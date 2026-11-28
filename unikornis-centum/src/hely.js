@@ -253,7 +253,17 @@ function helyUtvonal(M, p, q) {
 }
 
 /* ── az unikornis a képen ── */
-function helyUniAllit(M, x, y) { M.pos = [x, y]; M.uni.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")"); }
+function helyUniAllit(M, x, y) { M.pos = [x, y]; M.uni.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")"); helyUniMelyseg(M, y); }
+/* takarás (producer, 11-28): ha az unikornis egy ház MÖGÖTT jár (a talppontja feljebb van, mint a ház talpa), a ház eltakarja.
+   A házak talp szerint sorban állnak (data-y); az unikornis a legelső, nála lejjebb álló ház elé kerül a rajzolási sorban. */
+function helyUniMelyseg(M, y) {
+  if (!M.svg || !M.uni) return;
+  var hs = M.svg.querySelectorAll(".terkep-hely[data-y]"), elott = null;
+  for (var i = 0; i < hs.length; i++) if (+hs[i].getAttribute("data-y") > y) { elott = hs[i]; break; }
+  var hova = elott || (hs.length ? hs[hs.length - 1].nextSibling : null);
+  if (!hova || hova === M.uni || M.uni.nextSibling === hova) return;
+  hova.parentNode.insertBefore(M.uni, hova);
+}
 function helyEgyseg(M) { var m = M.svg.getScreenCTM && M.svg.getScreenCTM(); return m ? Math.sqrt(m.a * m.a + m.b * m.b) : 1; }
 function helyAllOldal(h) { return h.all[0] >= h.x ? 1 : -1; }   /* melyik oldalán áll a háznak (+1 jobbra) — felé fordul */
 /* SÉTA egy pontra; kesz() a végén. Új séta közben: az előző csendben abbamarad. */
@@ -554,7 +564,7 @@ function helyRajzol(host, o) {
   var helyek = sor.map(function (hh) {
     var j = M.jel[hh.id] || {}, rejt = !M.halo.lathato[hh.id], px = hh.x * w, py = hh.y * h;
     var bw = hh.w * w / k, bh = hh.h * h / k, kod = j.ny === "alszik" || rejt;
-    var fej = '<g class="terkep-hely' + (hh.posta ? " hely-" + hh.posta : "") + (j.alszik ? " alszik" : "") + (kod ? " ny-kod" : "") + (rejt ? " rejtett" : "") + '" data-id="' + hh.id + '" role="button" tabindex="0" aria-label="' + htmlVed(helyNevOf(hh.id)) + '">';
+    var fej = '<g class="terkep-hely' + (hh.posta ? " hely-" + hh.posta : "") + (j.alszik ? " alszik" : "") + (kod ? " ny-kod" : "") + (rejt ? " rejtett" : "") + '" data-id="' + hh.id + '" data-y="' + py.toFixed(1) + '" role="button" tabindex="0" aria-label="' + htmlVed(helyNevOf(hh.id)) + '">';
     if (fajl) {   /* 2. kör: a hely képe fájlból, az állapota szerint; a koppintható téglalap a táblából */
       var all = helyKepAllapot(hh, j, rejt), hk = hh.rk || k;
       return fej + '<rect x="' + (px - hh.w * w / 2).toFixed(1) + '" y="' + (py - hh.h * h).toFixed(1) + '" width="' + (hh.w * w).toFixed(1) + '" height="' + (hh.h * h + 12).toFixed(1) + '" fill="transparent"/>' +
