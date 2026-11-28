@@ -147,11 +147,11 @@ function blAblak(x, y, r) {   /* kerek ablak, mint kint: halványkék üveg, zö
    Közös motor minden házra. Egy háznak csak ennyi kell a saját sorában:
      ablakok:   [[x, y, r, keretszín], …]  — itt látszik a napszak és az időjárás (az Öreg tölgynél majd a göcsörtlyuk)
      aprosagok: [{ nev, x, y, rajz() }, …] — 8 db, sorrendben; teljes végigjátszásonként (kerülővel is) 1 marad meg
-   (később: a 8. után kis ajtó + 2. szoba — külön rajzterv, ez a kör még nem rajzolja).
+   A 8. után kis ajtó + 2. szoba: lent, „16a KIS AJTÓ + 2. SZOBA” (ajto2 + szobak).
    Napszak: belépésenként a következő (reggel → dél → délután → este); időjárás: véletlen, sosem ugyanaz kétszer egymás után;
    évszak a valódi naptárból (tél: hó, ősz: falevél, tavasz: szirom). A pálya alatt NEM változik. Este is világos.
    Mentés: P().lakas[ház] = { lakott (teljes végigjátszások), ns, ido (a legutóbbi), csillan (a legújabb apróság indexe, egyszer csillan) }
-   — a profil része, így a felhőbe is megy (sync.js). */
+   + benezett (a kis ajtón az első átbújás megvolt) — a profil része, így a felhőbe is megy (sync.js). */
 function blQ(p0, p1, p2, t) { var u = 1 - t; return [u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]; }
 BELSO.kisgomba.ablakok = [[1080, 225, 48, "#f59bb0"]];
 BELSO.nagygomba.ablakok = [[330, 206, 40, "#a8764f"], [1080, 204, 52, "#a8764f"]];
