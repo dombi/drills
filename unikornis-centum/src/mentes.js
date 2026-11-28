@@ -44,6 +44,7 @@ function profilNormal(p, k) {
   if (!p.jelvSzam) p.jelvSzam = alapJelvSzam();
   else { var ajsz = alapJelvSzam(), jk; for (jk in ajsz) if (typeof p.jelvSzam[jk] !== "number") p.jelvSzam[jk] = ajsz[jk]; }
   if (!p.napok) p.napok = {};
+  if (!p.lakas || typeof p.lakas !== "object") p.lakas = {};   /* 🍄 16a gyarapodó szoba (belso.js): házanként { lakott, ns, ido, csillan } */
   if (!p.meresNapok) p.meresNapok = {};             /* mérés-jelvény: Hűséges inas */
   if (typeof p.utolsoLiget !== "string") p.utolsoLiget = "";   /* ligetválasztó: hol járt utoljára (üres = az odú előtt) */
   if (typeof p.streakRekord !== "number") p.streakRekord = 0;
