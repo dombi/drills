@@ -15,6 +15,7 @@ var PALYAK = [
   {
     id: "bontas-felmondas", nev: "Mondd el a bontásokat", ikon: "🌰",
     szint: 8,
+    belso: "tolgy",   /* 🌳 16a: a pálya az Öreg tölgy belsejében, darabos módban (belso.js); ha kiveszed, a régi ösvény jön vissza */
     palcim: "Számbontás — hangosan, lentről fölfelé, kézmentes hang!",
     alap: { tipus: "szambontas" },
     kez_nelkul: true,

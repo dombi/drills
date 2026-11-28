@@ -171,6 +171,7 @@ function feladatMutat(f) {
   $("tovabb-megoldas-nelkul").hidden = !tovabbMehet;
   $("tovabb-megoldas-nelkul-f").hidden = !tovabbMehet;
   if (f.csalad === "felmondas") {
+    if (J.palya.belso) belsoBontasIndul(f.N);   /* 🌳 a tölgyben N bogár ül a darab mellett (belso.js) */
     $("valasz-egyenkent").hidden = true;
     $("valasz-felmondas").hidden = false;
     $("bontas-lepes").hidden = true;
@@ -330,6 +331,7 @@ function bontasSorEllenoriz() {
     J.mezoHiba = 0; hangCsilla();
     $("visszajelzes-f").textContent = ""; $("visszajelzes-f").className = "visszajelzes";
     J.lepesSor++;
+    if (J.palya.belso) belsoAtrop(J.lepesSor);   /* 🌳 egy bogár átröppen */
     if (J.lepesSor >= rows) { felmondSiker(); return; }
     bontasLepesMutat();
   } else {
@@ -656,6 +658,7 @@ function felmondSiker() {
   P().csillampor += jar; J.futoCsilla += jar;
   $("hallgat-f").hidden = true; $("bontas-kesz-gomb").hidden = true;
   J.parokKesz = szt ? 10 : (J.feladat.N + 1);
+  if (J.palya.belso && !szt) belsoAtrop(J.feladat.N + 1, true);   /* 🌳 a felmondás visszhangja: sorban átröppennek */
   /* a piros-kék gyöngyös lista jutalomként jelenik meg (nem a szöveges);
      a gyereknek NEM kell újra felmondania — a Tovább gomb visz tovább */
   $("felmond-lista").hidden = true;
@@ -692,6 +695,7 @@ function bontasLepesNyit() {
   J.lepesAktiv = true; J.mezoHiba = 0;
   var rows = lepesSorok(), minta = lepesMintaDb();
   J.lepesSor = Math.max(minta, J.parokKesz || 0);
+  if (J.palya.belso) belsoAtrop(J.lepesSor);   /* 🌳 a minta sorai már átröppentek */
   var bb = $("bontas-beiras");                    /* a kapcsoló: most vissza a hangra */
   if (beszedTamogatott) { bb.style.display = ""; bb.textContent = "🎤 Inkább mondom"; }
   else bb.style.display = "none";
