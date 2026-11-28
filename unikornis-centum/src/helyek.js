@@ -159,7 +159,7 @@ HELYEK.domboldal = {
    (terv/kozelkep-export.py erdoszel(); a lakók a figurak.js mai rajza: terv/figurak-alak.json). */
 HELYEK.erdoszel = {
   nev: "Erdőszél", vissza: "vilag", sorrend: true,
-  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "erdoszel", mappa: "kepek/erdoszel/", v: "20261127-1", kifestve: [-560, -160, 2720, 1220] },
+  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "erdoszel", mappa: "kepek/erdoszel/", v: "20261128-1", kifestve: [-560, -160, 2720, 1220] },
   retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",
   uni: 0.95, jk: 2.2,
   pontok: { kapu: [0.485, 0.955], villa: [0.489, 0.82], hid: [0.735, 0.642], tisztas: [0.50, 0.625] },
