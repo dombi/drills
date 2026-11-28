@@ -1927,10 +1927,16 @@ def erdoszel():
         koz += fenyo(x, y, h, ["#7fb58a", "#8fc09a", "#74a984"][int(r() * 3)])
     koz += '</g>'
     # ösvények (döngölt föld, kicsit kopott szél)
+    # előbb MINDEN út széle, utána minden út belseje: így a találkozásnál nem vág át egy szél a másik úton (producer, 11-28);
+    # a villánál kis kerek, kitaposott tér, hogy az ágak egy helyből nőjenek ki
+    vx, vy = E_UTAK[0][0][-1]
+    koz += '<ellipse cx="%d" cy="%d" rx="56" ry="30" fill="#d9c49a"/>' % (vx, vy + 4)
     for p, w in E_UTAK:
-        d = sima(p)
-        koz += ('<path d="%s" stroke="#d9c49a" stroke-width="%s" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-                '<path d="%s" stroke="#efdfba" stroke-width="%s" fill="none" stroke-linecap="round" stroke-linejoin="round"/>') % (d, f(w + 8), d, f(w))
+        koz += '<path d="%s" stroke="#d9c49a" stroke-width="%s" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' % (sima(p), f(w + 8))
+    koz += '<ellipse cx="%d" cy="%d" rx="52" ry="26" fill="#efdfba"/>' % (vx, vy + 4)
+    for p, w in E_UTAK:
+        koz += '<path d="%s" stroke="#efdfba" stroke-width="%s" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' % (sima(p), f(w))
+    koz += '<ellipse cx="%d" cy="%d" rx="30" ry="12" fill="#f6ead0" opacity=".7"/>' % (vx - 6, vy)   # a kitaposott közép, kicsit világosabb
     # az ér a tócsáig (a fák közül bukkan elő), nád, kövek
     tx, ty, rx, ry = E_TOCSA
     ed = sima(E_ER)
