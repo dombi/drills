@@ -53,7 +53,7 @@ var BELSO = {
     targyak: [
       { nev: "szőnyeg", x: 670, y: 374, rx: 170, ry: 30, all: [300, 372], rajz: function (m) {
         return '<ellipse rx="170" ry="30" ' + blAttr(m, "#f59bb0") + '/>' +
-          (m === "korv" ? '' : '<ellipse rx="120" ry="19" fill="none" stroke="#fffaf2" stroke-width="5" stroke-dasharray="14 10"/>'); } },
+          ''; } },   /* a fehér szaggatott belső kör lekerült (producer, 11-28) */
       { nev: "kosár", x: 222, y: 340, rx: 60, ry: 40, all: [372, 376], rajz: function (m) {
         return '<path d="M-55 20 L-40 -30 H40 L55 20Z" ' + blAttr(m, "#e8b36a") + '/>' +
           (m === "korv" ? '' : '<path d="M-48 -4 H48 M-44 -18 H44" stroke="#c48f4a" stroke-width="3"/><circle cx="-15" cy="-38" r="14" fill="#f0766a" stroke="' + BL_K + '" stroke-width="2"/><circle cx="15" cy="-40" r="13" fill="#fcd24a" stroke="' + BL_K + '" stroke-width="2"/>'); } },
