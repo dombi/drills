@@ -168,7 +168,7 @@ HELYEK.erdoszel = {
   helyek: [
     { id: "kisgomba",  x: 0.3419, y: 0.889, w: 0.16, h: 0.21, all: [0.4375, 0.906], jel: [0.325, 0.66], kep: "kisgomba",  rk: 2.0, doboz: [0.2575, 0.6889, 0.1675, 0.2178], ajto: [0.31, 0.827], cel: { palyak: ["oszkiv-10"] } },   /* ajto: 🍄 16a belépés (hely.js helyAjtoNezet) */
     { id: "nagygomba", x: 0.8438, y: 0.622, w: 0.17, h: 0.29,  all: [0.781, 0.649], jel: [0.8438, 0.30], kep: "nagygomba", rk: 2.6, doboz: [0.7550, 0.3267, 0.1800, 0.3133], ajto: [0.829, 0.556], cel: { palyak: ["oszkiv-20"] } },
-    { id: "ret",       x: 0.8406, y: 0.924, w: 0.235, h: 0.19, all: [0.7125, 0.8956], jel: [0.8406, 0.72], kep: "ret", lepes: 3, rk: 2.0, doboz: [0.7094, 0.7133, 0.2625, 0.2378], cel: { palyak: ["bujocska-ret"] } },
+    { id: "ret",       x: 0.8406, y: 0.924, w: 0.235, h: 0.19, all: [0.7125, 0.8956], jel: [0.8406, 0.72], kep: "ret", lepes: 3, rk: 2.0, doboz: [0.7094, 0.7133, 0.2625, 0.2378], ajto: [0.832, 0.82], cel: { palyak: ["bujocska-ret"] } },
     { id: "tolgy",     x: 0.2075, y: 0.717, w: 0.28, h: 0.53, all: [0.325, 0.767], jel: [0.2063, 0.19], kep: "tolgy", lepes: 3, rk: 3.4, doboz: [0.0612, 0.1611, 0.2925, 0.5889], ajto: [0.21, 0.545], cel: { palyak: ["bontas-felmondas"] } }   /* ajto: 🌳 16a a törzs boltíves odúja (hely.js helyAjtoNezet) */
   ],
   utak: [["kapu", "villa", []], ["villa", "kisgomba", [[0.459, 0.878]]], ["villa", "tolgy", [[0.40, 0.795]]], ["villa", "tisztas", [[0.494, 0.70]]],
