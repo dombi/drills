@@ -62,6 +62,7 @@ var PALYAK = [
   /* 🌿 MI BÚJT EL? (terv/mi-bujt-el-terv.html, src/bujocska.js) — a hiányzó szám: Cincin a levél mögött (3. kör, 2026-10-07) */
   {
     id: "bujocska-ret", nev: "Bújócska-rét", ikon: "🍃", bujocska: true,
+    belso: "ret",   /* 🍃 16a: a pálya a rétsarokban, a nagy levél alatt (belso.js, levelek + pitypang); ha kiveszed, a régi ösvény jön vissza */
     szint: 2,
     palcim: "Mi bújt el? Tízes barátok és pótlás húszig",
     alap: { tipus: "hianyzo", takaro: "level", min: 11, max: 20, b_max: 9 },

@@ -44,7 +44,7 @@ function profilNormal(p, k) {
   if (!p.jelvSzam) p.jelvSzam = alapJelvSzam();
   else { var ajsz = alapJelvSzam(), jk; for (jk in ajsz) if (typeof p.jelvSzam[jk] !== "number") p.jelvSzam[jk] = ajsz[jk]; }
   if (!p.napok) p.napok = {};
-  if (!p.lakas || typeof p.lakas !== "object") p.lakas = {};   /* 🍄 16a gyarapodó szoba (belso.js): házanként { lakott, ns, ido, csillan, benezett } */
+  if (!p.lakas || typeof p.lakas !== "object") p.lakas = {};   /* 🍄 16a gyarapodó szoba (belso.js): házanként { lakott, ns, ido, csillan, benezett, keszlet (🍃 a rét legutóbbi levél-négyese) } */
   for (var lk in p.lakas) if (p.lakas[lk] && typeof p.lakas[lk].benezett !== "boolean") p.lakas[lk].benezett = false;   /* 16a kis ajtó: az első átbújás („Nézzünk be!”) megvolt-e */
   if (!p.meresNapok) p.meresNapok = {};             /* mérés-jelvény: Hűséges inas */
   if (typeof p.utolsoLiget !== "string") p.utolsoLiget = "";   /* ligetválasztó: hol járt utoljára (üres = az odú előtt) */
