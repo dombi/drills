@@ -89,7 +89,8 @@ code{background:#f3ead8;padding:1px 5px;border-radius:4px;font-size:14px}
 <div class="d"><h3>3. Kerekítés</h3><span class="j">A) két lépésben (két szomszéd, aztán a közelebbi)</span> · B) a gyerek egyből beállítja</div>
 <div class="d"><h3>4. Csillag mércéje</h3><span class="j">A) kevés kattintás + hibátlanság (6/3.)</span> · B) csak hibátlanság</div>
 <div class="d"><h3>5. Ösvény hossza</h3><span class="j">A) 2 kör × 4 szint + főpróba</span> · B) 1 kör × 4 szint + főpróba (rövidebb, ha közel a dolgozat)</div>
-<div class="d"><h3>6. Bezárt állapot képe (10 nap után)</h3><span class="j">A) a bódén leeresztett ponyva + lakat (mint a zárt bódék), a cégér látszik</span> · B) a bódé elszürkül</div>
+<div class="d"><h3>6. Próba-recept (11/4.)</h3><span class="j">A) összeadás-kivonás 100-ig, csak a pultról nyitható</span> · B) Lili témája (10 000-es kör), szintén rejtve</div>
+<div class="d"><h3>7. Bezárt állapot képe (10 nap után)</h3><span class="j">A) a bódén leeresztett ponyva + lakat (mint a zárt bódék), a cégér látszik</span> · B) a bódé elszürkül</div>
 
 <h2>10. Kódkörök</h2>
 <table>
@@ -98,4 +99,15 @@ code{background:#f3ead8;padding:1px 5px;border-radius:4px;font-size:14px}
 <tr><td>2.</td><td>Ösvény (2 kör + főpróba) · csillagok · zsinór-szélkerék · láda · Lakat-híd.</td></tr>
 </table>
 <p class="k">Új fájl: <code>src/szamzar.js</code> (a zár + formák), recept: <code>src/dolgozatok.js</code>. A meglévőkből: <code>jutalom()</code>, felvesz–letesz (<code>jelenet.js</code>), bódé + cégér (<code>palyahely.js</code>), hang (<code>audio.js</code>). Stabil tag az 1. kör előtt.</p>
+<h2>11. Mi biztosítja, hogy más dolgozatra is könnyen átalakítható?</h2>
+<table>
+<tr><th>Biztosíték</th><th>Mit jelent</th></tr>
+<tr><td><b>1. Nincs dolgozat a kódban</b></td><td>A <code>szamzar.js</code> semmit nem tud Fanniról, az 1000-ről vagy a felmérőről: minden szám, név, dátum és feladatforma a receptből jön. Szabály: ha egy konkrét dolgozat miatt a kódhoz kell nyúlni, az hiba.</td></tr>
+<tr><td><b>2. A számkör mindent hangol</b></td><td>A recept <code>szamkor</code> mezőjéből jön a tárcsák száma (100 → 2, 1000 → 3, 1 000 000 → 7), a tárcsák nevei (e, t, sz, E, tE…), a szomszéd-fajták (egyes, tízes, százas, ezres…) és a kerekítés helyei.</td></tr>
+<tr><td><b>3. Egy forma = egy önálló darab</b></td><td>A formák közös listában vannak; egy új forma (pl. szó-zár, tört-zár) hozzáadása a többit nem érinti.</td></tr>
+<tr><td><b>4. Próba-recept már az 1. körben</b></td><td>Fanni receptje mellé egy MÁSIK receptet is írok (pl. összeadás-kivonás 100-ig, 2 tárcsával, a zár induló számával). Ha az kódváltozás nélkül fut, bizonyított, hogy a sablon működik. A gyerekek nem látják, csak a pultról nyitható.</td></tr>
+<tr><td><b>5. Leírás új recepthez</b></td><td>Rövid recept-útmutató (<code>terv/dolgozat-recept.md</code>): a mezők, a formák és a paramétereik, egy példa. Ebből egy későbbi beszélgetés (akár Sonnet) is kevés tokennel ír új dolgozatot.</td></tr>
+</table>
+<p><b>Mi megy majd azonnal (csak recept):</b> számok írása-olvasása, helyi/alaki/valódi érték, szomszédok, kerekítés, sorba rendezés, páros–páratlan és más válogatás (oszthatóság), összeadás, kivonás, szorzás, osztás eredménye, egyszerű szöveges feladat (cetli + zár).<br>
+<b>Egyszeri új forma kell:</b> számok betűvel írása (szó-zár), törtek, mértékegységek, geometria, maradékos osztás (két zár).</p>
 </body></html>
