@@ -3555,3 +3555,16 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 #kepernyo-jatek.sf-keskeny .jatekter.fuzet-nyitva #beiras-valt,
 #kepernyo-jatek.sf-keskeny .jatekter.fuzet-nyitva .beiro-cimke,
 #kepernyo-jatek.sf-keskeny .jatekter.fuzet-nyitva .haladas-pottyok{ display:none !important; }
+
+/* ═══ 🔐 Számzár (src/szamzar.js — Dolgozat-gyakorló, 2026-12-03) ═══ */
+.jl-panel .szz-fel, .jl-panel .szz-le, .jl-panel .szz-kar, .jl-panel .szz-kesz, .jl-panel .szz-kis, .jl-panel .szz-valaszt{ cursor:pointer; -webkit-user-select:none; user-select:none; }
+.jl-panel .szz-fel, .jl-panel .szz-le{ touch-action:none; }   /* tartva pörög: ne görgessen közben */
+.jl-panel .szz-razkod{ animation:szz-razkod .28s 2; transform-box:fill-box; transform-origin:center; }
+@keyframes szz-razkod{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-7px); } 75%{ transform:translateX(7px); } }
+.jl-panel .szz-gfel{ animation:szz-gfel .14s ease-out; }
+.jl-panel .szz-gle{ animation:szz-gle .14s ease-out; }
+@keyframes szz-gfel{ from{ transform:translateY(26px); opacity:.15; } to{ transform:none; opacity:1; } }
+@keyframes szz-gle{ from{ transform:translateY(-26px); opacity:.15; } to{ transform:none; opacity:1; } }
+.jl-panel .szz-hiv{ animation:szz-hiv 1.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes szz-hiv{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.07); } }
+@media (prefers-reduced-motion: reduce){ .jl-panel .szz-razkod, .jl-panel .szz-gfel, .jl-panel .szz-gle, .jl-panel .szz-hiv{ animation:none; } }
