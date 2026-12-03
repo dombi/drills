@@ -3164,8 +3164,6 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .lg-mezo button{ font:inherit; font-weight:700; font-size:clamp(14px,2.2vw,17px); border:0; border-radius:12px; padding:7px 14px; cursor:pointer; background:#8a4fd0; color:#fff; }
 .lg-mezo button:disabled{ opacity:.6; cursor:default; }
 .lg-mezo button.masod{ background:#ece0fb; color:#5a3f8a; }
-.lg-mezo .lg-kihagy{ flex-basis:100%; background:none; color:#8a7aa8; font-size:13px; font-weight:600; text-decoration:underline; padding:2px; }
-.lg-mezo .lg-kihagy[hidden]{ display:none; }
 /* 🔒 titkos kód (lakat.js): kis lakat a tábla oszlopán + a lakat-panel a 9 képpel */
 .lg-kislakat-fog{ cursor:pointer; }
 .lg-kislakat{ transform-box:fill-box; transform-origin:50% 0%; animation:lg-leng 3.6s ease-in-out infinite; pointer-events:none; }

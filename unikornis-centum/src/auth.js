@@ -7,7 +7,7 @@
      • a kilépés (a legelő kis kapuja) után a helyi mentés kiürül (a hang/válaszmód gép-beállítás marad).
    🦄 A BELÉPŐ A LEGELŐ (Belépő legelő 2. kör, legelo.js): üres tábla, a táblára koppintva a képen nyílik a mező; a gép
      gyerekeinek neve sehol nem látszik, mindenki beírja a belépőjét. Belépéskor csillámfelhő, kilépés a kis kapun.
-   „most felhő nélkül játszom” csak olyan gépen van, ahol még senki nem lépett be kóddal.
+   Felhő nélküli kibúvó NINCS (2026-12-03): ?felho mellett csak kóddal lehet játszani — különben az újonc lemarad a bevezetőről.
    📴 NET NÉLKÜL (offline 3. kör, hatizsak.js): a névkártyás gyerek net nélkül is belép a kódjával; a mentése a
      hátizsákjából jön, és a háttérben felmegy, ha lesz net. Kilépéskor a mentés a hátizsákba kerül. */
 function felhoIndit() {
