@@ -18,7 +18,9 @@ MODULES = [
     # ── Adatok ──
     "constants.js",       # 1) PALYAK, LENYEK, paletta, ikon SVG-k
     "receptek.js",
-    "helyek.js",          # 1c) 🐴 hely-táblák: a világkép (Thinking horses) 13 helye + a közelképek (csak adat; hely.js olvassa)        # 1b) 🧱 pálya-receptek: RECEPT() → a PALYAK-ba (az új pályák egy rövid adatsorból; első: 🏡 Számcsalád)
+    "helyek.js", 
+    "dolgozatok.js",      # 1d) 📝 Dolgozat-gyakorló receptjei: DOLGOZAT() → RECEPT, a Számzár-bódé a Nagyfa téren (a kép: szamzar.js)
+            # 1c) 🐴 hely-táblák: a világkép (Thinking horses) 13 helye + a közelképek (csak adat; hely.js olvassa)        # 1b) 🧱 pálya-receptek: RECEPT() → a PALYAK-ba (az új pályák egy rövid adatsorból; első: 🏡 Számcsalád)
 
     # ── Segédek ──
     "helpers.js",         # 2) $, el, veletlen, szo(), szamokKinyer()
@@ -101,7 +103,9 @@ MODULES = [
     "irasbeli.js",        # 6j4e) ✍️ Garas tornya: ✖️ írásbeli szorzás (GEN.irszor, JELENETEK.irszor, csigalépcső-kép, a torony a Piactéren)
     "szalag.js",          # 6j4h) 🎀 Szalagműhely: az egyenlet előszobája (szlFeladat, a hód mester, a ház, a mérőléc), GEN.szalag, JELENETEK.szalag
     "josda.js",           # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
-    "josda-emelet.js",    # 6j4g2) 🔭 Jósda · 1. emelet (1000-ig): kerekítés tízesre/százasra, ≈ cetli, fény-sáv, jóslat összeadás előtt, Elég lesz?, szorzat, csillagok, 🦊 pecsét
+    "josda-emelet.js", 
+    "szamzar.js",         # 6m) 🔐 Számzár: a Dolgozat-gyakorló képe + feladatai (tárcsák, kar, lakatok; formák: alak talany sorba valogat szomszed kerekit muvelet)
+      # 6j4g2) 🔭 Jósda · 1. emelet (1000-ig): kerekítés tízesre/százasra, ≈ cetli, fény-sáv, jóslat összeadás előtt, Elég lesz?, szorzat, csillagok, 🦊 pecsét
     "album-elemek.js",    # 6j5) 📸 album-elemek: a Fotóalbum rajzkészlete (keretek, hátterek, borító-vásznak, díszek, gép, film, könyv)
     "het.js",             # 6m) 📅 heti kártya: patkó-pecsétek, az ösvény végén és az odú falán, füzet — visszahívás 5. kör
     "kaland.js",          # 6l) 🗺️ kalandtérkép: a kissárkány nyomában (12 táj, felhőfújás, nyomok, képeslap-album, bagoly) — visszahívás 4. kör
