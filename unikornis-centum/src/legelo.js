@@ -20,7 +20,7 @@
        ott az unikornis felveszi a gyerek kinézetét, a táblára a neve kerül — aztán jön a választás ("valaszt").
      • A kis kapu a rét jobb szélén, mögötte ösvény ki a képből: csak a kilépésé. Belépés előtt csak megbillen; belépve az első
        koppintás kérdez („Tényleg kilépsz, Petra?”), a második kinyitja és kilép (felhoKilep → üres tábla).
-       Felhő nélkül játszva (a „felhő nélkül játszom” után) a kapu a belépő legelőre visz.
+       (A „most felhő nélkül játszom” gomb 2026-12-03-án kikerült: ?felho mellett név nélkül nem lehet játszani — különben az újonc lemarad a bevezetőről.)
    🔒 A TITKOS KÓD (3. kör, 2026-10-23, lakat.js): belépve a tábla oszlopán kis lakat lóg (nyitott = nincs, zárt = van);
      koppintásra a lakat-panel. A belépő mezőbe beírt kód után, ha van lakatja, a nagy lakat jön a csillámfelhő előtt
      (nyitoFrissit → lakatKapu); „belépve, de zárva” újraindítás után is a lakatot hozza (legeloNyit). */
@@ -323,7 +323,7 @@ function legeloMezo() {
   if (m) return m;
   m = el("div", "lg-mezo"); m.hidden = true;
   m.innerHTML = '<input maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="pl. CSILLAG-42" aria-label="Belépő">' +
-    '<button class="be">Belépek ➜</button><button class="masod megse">Mégse</button><button class="lg-kihagy" hidden>most felhő nélkül játszom</button>';
+    '<button class="be">Belépek ➜</button><button class="masod megse">Mégse</button>';
   host.appendChild(m);
   var inp = m.querySelector("input"), be = m.querySelector(".be");
   function kuld() {
@@ -337,7 +337,6 @@ function legeloMezo() {
   be.addEventListener("click", kuld);
   inp.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") kuld(); });
   m.querySelector(".megse").addEventListener("click", function () { hangGomb(); belepoRejt(); nyBubEl(host); });
-  m.querySelector(".lg-kihagy").addEventListener("click", function () { hangGomb(); NYITO.kihagy = true; legeloNyit(); });   /* csak ahol még senki nem lépett be kóddal */
   return m;
 }
 function legeloMezoGomb() { var b = $("nyito-szin").querySelector(".lg-mezo .be"); if (b) { b.disabled = false; b.textContent = "Belépek ➜"; } }
@@ -348,7 +347,6 @@ function legeloBelepoKer() {
   var t = L.svg.querySelector(".lg-tabla-g"), m = legeloMezo(), inp = m.querySelector("input");
   if (t) legeloBillent(t);
   legeloTablaSzol(LEGELO_MONDAT.belepo, 4);
-  m.querySelector(".lg-kihagy").hidden = gepJatekosok().length > 0;   /* ahol már léptek be kóddal, a felhő nélküli játék csak elveszne */
   if (m.hidden) { legeloMezoGomb(); inp.value = ""; }
   m.hidden = false;
   setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 50);
