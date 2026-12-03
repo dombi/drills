@@ -40,6 +40,7 @@ function palyaFelolvasMondat(pa, J) {
 /* koppintás egy zárt / alvó / pihenő / épülő pályára: mit mond (null = indulhat) */
 function palyaNemIndulMondat(pa, J) {
   if (pa.hamarosan) return "Ez az ösvény hamarosan nyílik meg!";
+  if (pa.dolgozat && !dolgozatNyitva(pa)) return DZ_ZARVA_MONDAT;   /* 📝 a 10 nap után (dolgozatok.js) */
   if (J.zarva) return J.alszik ? NYITAS_MONDAT.palyaAlszik : pa.konyvtar ? ekLakatMondat(pa) : zarvaMondat();
   if (J.elfogyott) return elfogyottMondat();
   return null;

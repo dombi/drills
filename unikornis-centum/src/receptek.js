@@ -31,7 +31,7 @@ function receptBekot() {
     var h = [];
     if (!GEN[pa.alap.tipus]) h.push("nincs gyártó: GEN." + pa.alap.tipus);
     if (!JELENETEK[pa.jelenet]) h.push("nincs kép: JELENETEK." + pa.jelenet);
-    if (pa.regio === "piac") { var hz = PIAC_HAZAK[pa.hely]; if (hz) { hz.palyak = (hz.palyak || []).concat(pa.id); if (!hz.palya) hz.palya = pa.id; } else h.push("nincs ilyen ház a Piactéren: " + pa.hely); }
+    if (pa.regio === "piac" && !pa.dolgozat) { var hz = PIAC_HAZAK[pa.hely]; if (hz) { hz.palyak = (hz.palyak || []).concat(pa.id); if (!hz.palya) hz.palya = pa.id; } else h.push("nincs ilyen ház a Piactéren: " + pa.hely); }
     if (pa.nyit && !PALYAK.some(function (p) { return p.id === pa.nyit.utan; })) h.push("nincs ilyen pálya a nyitáshoz: " + pa.nyit.utan);
     pa.allomasok.forEach(function (o) { if (o.stand && o.stand !== "odu" && !VS_SZIN[o.stand]) h.push("nincs sátor-szín: " + o.stand); });
     if (h.length && window.console) console.warn("🧱 recept " + pa.id + ": " + h.join(" · "));

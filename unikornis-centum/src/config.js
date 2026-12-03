@@ -107,7 +107,7 @@ function felulirLeiratkozik() {
   FELULIR.leir = [];
 }
 
-var NEHEZ_MEZOK = ["enabled", "recommended", "extraReward", "muvelet", "tablak", "darab", "kulcs", "korlat", "kuld"];   /* kuld: 🐉 0 = nem · 1–10 = rögzítve (Pult-mátrix 2. kör) */
+var NEHEZ_MEZOK = ["enabled", "recommended", "extraReward", "muvelet", "tablak", "darab", "kulcs", "korlat", "kuld", "nyitva"];   /* nyitva: 📝 dolgozat — "igen" / "nem" (üres: a recept napjai) */   /* kuld: 🐉 0 = nem · 1–10 = rögzítve (Pult-mátrix 2. kör) */
 var KONNYU_MUVELET = ["osszeadas", "szorzas"];   /* két csoport ütközésénél ez a könnyebb */
 
 /* a pult ugyanezt a szabályt használja (admin/index.html felulirOsszevon) — együtt változtasd! */
@@ -131,6 +131,7 @@ function felulirOsszevon(egyeni, csoportLista, alap) {
       if (typeof o.darab === "number") k.darab = Math.min(k.darab || 99, o.darab);
       if (o.kulcs === true) k.kulcs = true;
       if (typeof o.korlat === "number") k.korlat = Math.max(k.korlat || 0, o.korlat);
+      if (o.nyitva) k.nyitva = k.nyitva === "igen" || o.nyitva === "igen" ? "igen" : o.nyitva;   /* 📝 aki újranyitja, az nyer */
       if (typeof o.kuld === "number") k.kuld = Math.max(k.kuld == null ? 0 : k.kuld, o.kuld);   /* 🐉 aki számot mond, az nyer; közülük a nagyobb */
     });
   });
@@ -234,6 +235,7 @@ function palyaRejtve(pa) {
   if (pa && pa.szerszam && !szerszamLatszik(pa.szerszam)) return true;   /* 🧰 a létrát a pult nyitja (szerszam.js) */
   if (pa && pa.szerszam && pa.fok === "tabla" && !szerszamBeall().tabla) return true;   /* 📋 a Nyomozótábla a pultról kikapcsolható (alap: látszik) */
   if (pa && pa.meres && !meresLathato()) return true;   /* mérés-ligetek: élesítve 2026-09-27 (meres.js meresLathato) */
+  if (pa && pa.dolgozat && pa.dolgozat.rejtett && palyaFelulir(pa.id).enabled !== true) return true;   /* 📝 a próba-recept: csak a pultról (Látszik = igen) */
   return !!pa && palyaFelulir(pa.id).enabled === false;
 }
 function palyaAjanlott(pa) { return !!pa && palyaFelulir(pa.id).recommended === true; }
