@@ -1,5 +1,7 @@
 # 📝 Új dolgozat a Számzár-bódéba — útmutató
 
+> A bódé helye (12-04-től): a **Posta-kert** (a Postafa közelképe, bal oldal); a vésett lakatok a patak hídján. Új dolgozathoz a helyen semmit nem kell állítani.
+
 Tervlap: `terv/dolgozat-gyakorlo-tervlap.html` · recept-fájl: `src/dolgozatok.js` · kép + feladatok: `src/szamzar.js`
 
 **Szabály:** egy új dolgozathoz CSAK a `src/dolgozatok.js` kap egy új `DOLGOZAT({ … })` sort. Ha a kódhoz is hozzá kellene nyúlni, az vagy egy új forma (lásd lent), vagy hiba.
