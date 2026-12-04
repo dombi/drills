@@ -1,5 +1,7 @@
 # Lili Alakzatok — 2. kódkör: a négy hiányzó forma
 
+> ✅ **KÉSZ (12-04, 2. kódkör):** mind a négy forma a `src/terzar.js`-ben, a recept frissítve (4. lakat = „Sík”, a láda mind a 12-ből húz). Két teljes gépi végigjátszás + a hibafilmek képernyőképen megnézve.
+
 ✅ A producer (Gabi) 2026-12-04-én jóváhagyta: „mind a négy”. Határidő: **12-08**, a dolgozat **12-15**-én lesz.
 Forrás: OH-MAT05TB 64–82. o., a Tudáspróba a 82. oldalon.
 

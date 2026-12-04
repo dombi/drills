@@ -59,6 +59,10 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 | `elpar` | téglatest két kiemelt éle: kinyitja az igaz szavak lakatját (nincs közös pontjuk · egy közös pontjuk van · párhuzamosak · metszők · merőlegesek · kitérők) |
 | `szog` | felváltva: szöget állít be a pöttyökkel / a szög nevét nyitja ki (hegyes … teljes) |
 | `halo-el` | téglatest hálójáról a három színes él hossza cm-ben (négyzet = 1 vagy 2 cm) |
+| `halo-hajt` | kocka lesz-e a 6 négyzetből (Igen / Nem lakat); a 11 kockaháló + nem-hálók, könnyebbtől a nehezebbig; a 3D hajtogatás csak a válasz után |
+| `szakasz` | két szakasz négyzetrácson: az élpárok szavai a „kitérők” nélkül (párhuzamos · merőleges · metsző · nincs közös pont) |
+| `sokszog` | 4 állítás kis rajzzal (négyzet–téglalap, határoló szakaszok, kör, szemközti/szomszédos oldalak, derékszögek, konvex/konkáv): „Nyisd ki az igazakat!” |
+| `racsrajz` | koppintós rajzlap: téglalap a × b cm-ből (4 sarok), vagy párhuzamos / merőleges az A ponton át (1 pont); visszakoppintás töröl |
 
 Építmény-hiba: rétegenként szétnyílik, a bújtatott kocka rózsaszínen felvillan. 2. kódkör (jön): `halo-hajt` (összehajtható-e + hajtogatás-animáció).
 
