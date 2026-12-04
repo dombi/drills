@@ -1157,6 +1157,19 @@ function DOLGOZAT(r) {
   DOLGOZATOK.push(pa);
   return pa;
 }
+/* KÉT FÉL (felek, 12-04): melyik fél jön most — P().dzFel[id] (a láda kinyitásakor lép: szamzar.js dzBodeVege). A pálya első feladatánál
+   eldől (J.dzFel), a lakatok neve is átíródik; a GEN.szamzar innen veszi a lakat formaListáját. */
+function dzFelIdx(dz) { var p = typeof P === "function" && P(); return ((p && p.dzFel && p.dzFel[dz.id]) || 0) % dz.felek.length; }
+function dzFelLista(dz, cfg) {
+  if (!dz || !dz.felek || !J || !J.palya) return null;
+  if (J.dzFel == null) {
+    J.dzFel = dzFelIdx(dz);
+    var F0 = dz.felek[J.dzFel];
+    J.palya.allomasok.forEach(function (a, k) { if (k >= 1 && k <= 4) a.nev = F0.lakatNev[k - 1]; });
+  }
+  var F = dz.felek[J.dzFel];
+  return cfg.cel ? F.lada : F.lakatok[Math.max(0, Math.min(3, (J.allomasIdx || 1) - 1))];
+}
 /* nyitva van-e: a pult 📝 mezője nyer (igen / nem), különben a kezdőnaptól számolt napok */
 function dolgozatNyitva(pa) {
   var f = palyaFelulir(pa.id).nyitva;
@@ -1180,16 +1193,27 @@ DOLGOZAT({ id: "dolg-proba-100", nev: "Próba: 100-ig", ikon: "🔐", regio: "pi
   formak: ["muvelet", "alak", "szomszed"] });
 
 /* Lili dolgozata (5. o., Alakzatok, témazáró 12-15 — OH-MAT05TB 48–82. o., Tudáspróba 82. o.; tervlap: terv/dolgozat-lili-alakzatok-tervlap.html)
-   Az első térgeometriás recept (src/terzar.js). 2. kódkör (12-04, terv/dolgozat-lili-alakzatok-2kor.md): + szakasz, sokszog, racsrajz, halo-hajt → a 4. lakat a „Sík”.
+   Az első térgeometriás recept (src/terzar.js). 2. kódkör (12-04, terv/dolgozat-lili-alakzatok-2kor.md): + szakasz, sokszog, racsrajz, halo-hajt.
+   12-04, Gabi: „legyen a 20/20, és a játék adja” → KÉT FÉL (felek): egy leülés = egy fél (20 feladat), a bódé magától a soron következőt adja
+   (a láda kinyitásakor lép tovább; ha félbehagyja, legközelebb ugyanaz jön). A listákban az ISMÉTLÉS = SÚLY, matematikai alapon
+   (memória: feladat-sulyozas-matematikai-alapon — alap, ráépül, hibaforrás, felvételi, verseny-csapda/szerszám):
+   A) Építmények és hálók: alaprajz 4 · kockaszám 4 · kocka lesz? 4 · háló-él 3 · szemből 3 · hiány 2
+   B) Vonalak és szögek:   lap–él–csúcs 4 · rácsrajz 4 · élpár 3 · szakasz 3 · szög 3 · igaz–hamis 3
    forgat: lakatonként hányszor fordítható az építmény (9 = szabadon, 0 = álló kép, mint a felvételin); a láda mindig álló. */
+var DZ_LILI_FELEK = [
+  { nev: "Építmények és hálók", lakatNev: ["Alaprajz", "Építmények", "Hálók", "Vegyesen"],
+    lakatok: [["alaprajz", "alaprajz", "alaprajz", "kockaszam"], ["kockaszam", "kockaszam", "hiany", "nezet"], ["halo-hajt", "halo-hajt", "halo-el", "halo-el"],
+      ["halo-hajt", "nezet", "hiany", "halo-el"]],
+    lada: ["alaprajz", "kockaszam", "halo-hajt", "nezet"] },
+  { nev: "Vonalak és szögek", lakatNev: ["Testek", "Vonalak", "Szögek", "Síkidomok"],
+    lakatok: [["lec", "lec", "elpar", "elpar"], ["szakasz", "szakasz", "racsrajz", "elpar"], ["szog", "szog", "sokszog", "racsrajz"],
+      ["sokszog", "racsrajz", "lec", "szakasz"]],
+    lada: ["lec", "racsrajz", "szog", "sokszog"] }
+];
 DOLGOZAT({ id: "dolg-lili-alakzatok", nev: "Lili dolgozatára", ikon: "🔐", regio: "piac", kinek: "Lili", tema: "Alakzatok",
   nyitva: "2026-12-04", napok: 12, szamkor: 100, zsak: true, forgat: [9, 2, 1, 0],
   formak: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "halo-el", "halo-hajt", "szakasz", "szog", "sokszog", "racsrajz"],
-  /* 12-04, Gabi: „ne mindig ugyanazokat, ne mindig ugyanannyit — de ne legyen hosszabb, és egy pálya legyen”: zsákból húz.
-     Egy végigjátszásban: alaprajz 4 (+ a ládában), a többi forma 1–2; a láda mind a 12-ből húz 4 különbözőt, álló képen. */
-  lakatNev: ["Alaprajz", "Építmények", "Testek", "Sík"],
-  lakatok: [["alaprajz"], ["kockaszam", "hiany", "nezet"], ["lec", "elpar", "halo-el", "halo-hajt"], ["szakasz", "szog", "sokszog", "racsrajz"]],
-  lada: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "halo-el", "halo-hajt", "szakasz", "szog", "sokszog", "racsrajz"] });
+  felek: DZ_LILI_FELEK, lakatNev: DZ_LILI_FELEK[0].lakatNev, lakatok: DZ_LILI_FELEK[0].lakatok, lada: DZ_LILI_FELEK[0].lada });
 
 /* ══════════ A BÓDÉ A POSTA-KERTBEN (12-04, a producer: minden, ami „neked készült”, egy helyen) ══════════
    A Postafa közelképének bal oldalán, a kapu mellett áll; a vésett lakatok a patak hídjára kerülnek (a híd díszlete, dzHidLakatok).
@@ -32064,7 +32088,7 @@ function szzSzamKiir(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " ")
 GEN.szamzar = function (cfg) {
   var dz = szzRecept(), n = szzN(dz), i = J.feladatKesz, forma = cfg.forma;
   if (forma === "vegyes") {   /* sorban (a recept „sorban” mezője): a lista sorrendjében körbe; különben véletlenül */
-    var fl = (cfg.formaLista || dz.formak || ["alak"]).filter(function (f) { return SZZ_GYART[f]; });
+    var fl = (dzFelLista(dz, cfg) || cfg.formaLista || dz.formak || ["alak"]).filter(function (f) { return SZZ_GYART[f]; });   /* két fél: dolgozatok.js */
     if (cfg.zsak) {   /* zsák (12-04, Gabi): a lakat a készletéből húz — minden végigjátszás más keverék, egy lakaton belül nincs ismétlés, amíg van új */
       if (i === 0 || !cfg._zsak) {
         var z = [];
@@ -32568,6 +32592,7 @@ function dzBodeVege() {
     var p = P(), T = p.lakatok || (p.lakatok = {}), r = T[dz.id];
     if (!r) T[dz.id] = { tema: dz.tema || dz.nev || "", kinek: dz.kinek || "", datum: datum, feny: feny, szin: szin };
     else if (F[feny] > (F[r.feny] || 0)) r.feny = feny;   /* a legjobb fény marad */
+    if (dz.felek && J.dzFel != null) (p.dzFel || (p.dzFel = {}))[dz.id] = (J.dzFel + 1) % dz.felek.length;   /* a következő leülés a másik fél */
     ment();
   }
   var l = document.getElementById("bode-lada"); if (l) l.innerHTML = dzLada(true);

@@ -54,7 +54,7 @@ function szzSzamKiir(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " ")
 GEN.szamzar = function (cfg) {
   var dz = szzRecept(), n = szzN(dz), i = J.feladatKesz, forma = cfg.forma;
   if (forma === "vegyes") {   /* sorban (a recept „sorban” mezője): a lista sorrendjében körbe; különben véletlenül */
-    var fl = (cfg.formaLista || dz.formak || ["alak"]).filter(function (f) { return SZZ_GYART[f]; });
+    var fl = (dzFelLista(dz, cfg) || cfg.formaLista || dz.formak || ["alak"]).filter(function (f) { return SZZ_GYART[f]; });   /* két fél: dolgozatok.js */
     if (cfg.zsak) {   /* zsák (12-04, Gabi): a lakat a készletéből húz — minden végigjátszás más keverék, egy lakaton belül nincs ismétlés, amíg van új */
       if (i === 0 || !cfg._zsak) {
         var z = [];
@@ -558,6 +558,7 @@ function dzBodeVege() {
     var p = P(), T = p.lakatok || (p.lakatok = {}), r = T[dz.id];
     if (!r) T[dz.id] = { tema: dz.tema || dz.nev || "", kinek: dz.kinek || "", datum: datum, feny: feny, szin: szin };
     else if (F[feny] > (F[r.feny] || 0)) r.feny = feny;   /* a legjobb fény marad */
+    if (dz.felek && J.dzFel != null) (p.dzFel || (p.dzFel = {}))[dz.id] = (J.dzFel + 1) % dz.felek.length;   /* a következő leülés a másik fél */
     ment();
   }
   var l = document.getElementById("bode-lada"); if (l) l.innerHTML = dzLada(true);
