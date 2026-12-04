@@ -2,7 +2,7 @@
    Terv: terv/dolgozat-gyakorlo-tervlap.html (✅ mind A, 2026-12-03) · a receptek: src/dolgozatok.js (DOLGOZAT) · útmutató: terv/dolgozat-recept.md
    A KÓD NEM TUD KONKRÉT DOLGOZATRÓL: a számkör (→ a tárcsák száma), a formák és minden szám a receptből jön (J.palya.dolgozat).
    A gyerek a képen: a pörgethető tárcsákat (sz · t · e …) tekeri — koppintás a tárcsa felső felére = +1, az alsóra = −1, tartva pörög —,
-   a szám kilométeróraként fordul át (809 → 810), alattuk a valódi értékek; a kart meghúzva próbálja kinyitni a zárat.
+   a tárcsák függetlenek (9 után 0 ugyanazon a tárcsán; a producer, 12-04), alattuk a valódi értékek; a kart meghúzva próbálja kinyitni a zárat.
    Formák (állomás.forma): alak · talany · szomszed · kerekit · muvelet (a záron) · sorba · valogat (kis lakatokon) · vegyes (Odú-küszöb).
    ⚠️ Kiskapu (tervlap 4. pont pontosítva): a talány cetlijei NEM zöldülnek tekerés közben (akkor tárcsánként kipróbálható lenne),
    csak a kar meghúzásakor mutatják, melyik teljesül. A kerekítésnél a közelebbi cetli csak a két szomszéd beállítása után koppintható. */
@@ -360,14 +360,13 @@ function szzEsemenyek(L) {   /* egyszer kötjük az SVG-re; a belsejében a MOST
 }
 function szzLep(h, d) {
   if (!JL || !JL.f || !JL.f.szz) return;
-  var x = JL.f.szz, p = Math.pow(10, h), uj = x.v + d * p;
+  /* ✅ a producer (12-04, a gyerek kérése): a tárcsák FÜGGETLENEK, mint egy igazi számzáron — 9 után 0 jön ugyanazon a tárcsán,
+     a többi tárcsa nem mozdul (nincs kilométeróra-átfordulás) */
+  var x = JL.f.szz, p = Math.pow(10, h), regiJ = szzJegy(x.v, h), ujJ = (regiJ + d + 10) % 10;
   if (x.nyitva || x.fazis === "valaszt") return;
-  if (uj < 0 || uj > szzMax()) { szzAkad(); szzRazkod(); return; }
-  var regi = x.v; x.v = uj; x.katt++; x.akad = false; x.jelol = null;
-  x.gorget = {};
-  for (var i = 0; i < x.n; i++) if (szzJegy(regi, i) !== szzJegy(uj, i)) x.gorget[i] = d > 0 ? "fel" : "le";
+  x.v += (ujJ - regiJ) * p; x.katt++; x.akad = false; x.jelol = null;
+  x.gorget = {}; x.gorget[h] = d > 0 ? "fel" : "le";
   szzKlikk();
-  if (Object.keys(x.gorget).length > 1) szzCseng();   /* átfordult: a szomszéd tárcsa is kattant */
   var g = JL.svg.querySelector(".szz-zar-hely"); if (g) g.innerHTML = szzZarSvg(JL, x);
   x.gorget = null;
 }
@@ -403,7 +402,7 @@ function szzHuz(JL, x) {
   }
   if (x.v === x.cel) { szzNyit(JL, x, x.forma === "muvelet" ? x.cetli.replace("?", x.cel) : szzSzamKiir(x.cel)); return; }
   if (x.forma === "alak" && JL.seg >= 1) { x.jelol = {}; for (var i = 0; i < x.n; i++) if (szzJegy(x.v, i) !== szzJegy(x.cel, i)) x.jelol[i] = true; }
-  szzRossz(JL, x, String(x.v), x.forma === "muvelet" ? (JL.seg >= 1 ? "Számold a kattanásokat, és figyeld, mikor fordul át a tízes!" : "Még nem nyílik. Számold újra!") :
+  szzRossz(JL, x, String(x.v), x.forma === "muvelet" ? (JL.seg >= 1 ? "Számold a kattanásokat! Ha átlépi a tízest, a tízes tárcsát is tekerd!" : "Még nem nyílik. Számold újra!") :
     JL.seg >= 1 ? "Nézd meg a tárcsák alatt a valódi értékeket! A piros tárcsán nem stimmel." : "Még nem nyílik. Nézd meg újra a cetlit!");
 }
 function szzValaszt(JL, x, k) {
