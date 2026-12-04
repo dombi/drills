@@ -33175,6 +33175,11 @@ function tzSzogSvg(x) {
   s += '<path d="M' + C[0] + ' ' + C[1] + 'L' + tzPt(pt(0, R + 12)) + '" stroke="#6b4416" stroke-width="10" stroke-linecap="round"/>';
   s += '<path d="M' + C[0] + ' ' + C[1] + 'L' + tzPt(pt(a, R + 12)) + '" stroke="#4f7fa8" stroke-width="10" stroke-linecap="round"/>';
   s += '<circle cx="' + C[0] + '" cy="' + C[1] + '" r="12" fill="#e9c46a" stroke="#6b4416" stroke-width="3"/>';
+  /* 12-04, Gabi: „az egyenesszögre nagyon nehéz kattintani” — a számlap 24 láthatatlan szeletre oszlik: az irányra koppint bárhol (a közepén kívül), a kar oda ugrik */
+  if (!x.nev && !x.nyitva) for (var q = 0; q < 24; q++) {
+    var a0 = q * 15 - 7.5, a1 = q * 15 + 7.5, ri = 28, ro = R + 26;
+    s += '<path class="tz-potty" data-a="' + (q * 15) + '" d="M' + tzPt(pt(a0, ri)) + 'L' + tzPt(pt(a0, ro)) + 'A' + ro + ' ' + ro + ' 0 0 0 ' + tzPt(pt(a1, ro)) + 'L' + tzPt(pt(a1, ri)) + 'A' + ri + ' ' + ri + ' 0 0 1 ' + tzPt(pt(a0, ri)) + 'Z" fill="#fff" fill-opacity=".001" style="cursor:pointer"/>';
+  }
   if (x.nyitva) s += '<text x="' + C[0] + '" y="' + (C[1] + R + 42) + '" text-anchor="middle" font-size="24" fill="#3b2f4a"' + SZZ_FR + '>' + TZ_SZOG_NEV[tzSzogFajta(a)] + '</text>';
   return s + (M && !x.nyitva ? M.tabla : '');
 }
