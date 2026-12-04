@@ -17,7 +17,7 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 | mező | jelentése |
 |---|---|
 | `id` | egyedi: `dolg-<kinek>-<téma>` |
-| `nev` | a cégéren és az ösvény fejlécén (pl. „Lili dolgozatára”) |
+| `nev` | a cégéren és a bódé belsejében (pl. „Lili dolgozatára”) |
 | `kinek` | a gyerek neve: csak kiírjuk, mindenki játszhatja; üres = nincs név |
 | `tema` | rövid leírás (pult, felolvasás) |
 | `nyitva` | kezdőnap `ÉÉÉÉ-HH-NN` |
