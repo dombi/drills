@@ -39,10 +39,11 @@ function dzCsoportok(F) {
 function DOLGOZAT(r) {
   var all = [{ nev: "Rajt" }];
   /* a recept maga is megadhatja a 4 lakat formáit (lakatok) és a ládáét (lada); sorban: a formák a lista rendjében, nem véletlenül */
-  (r.lakatok || dzCsoportok(r.formak)).forEach(function (g) {
-    all.push({ nev: g.map(function (f) { return DZ_FORMA[f].nev; }).join(" · "), forma: "vegyes", formaLista: g, darab: 4, sorban: !!r.sorban });
+  /* zsak: minden lakat a saját készletéből húz (véletlen keverék, ismétlés csak ha a készlet kisebb a 4-nél); lakatNev: a lakatok neve, ha a formák listája túl hosszú */
+  (r.lakatok || dzCsoportok(r.formak)).forEach(function (g, j) {
+    all.push({ nev: (r.lakatNev && r.lakatNev[j]) || g.map(function (f) { return DZ_FORMA[f].nev; }).join(" · "), forma: "vegyes", formaLista: g, darab: 4, sorban: !!r.sorban, zsak: !!r.zsak });
   });
-  all.push({ nev: "A láda", forma: "vegyes", darab: 4, cel: true, halvany: true, formaLista: r.lada, sorban: !!r.sorban });
+  all.push({ nev: "A láda", forma: "vegyes", darab: 4, cel: true, halvany: true, formaLista: r.lada, sorban: !!r.sorban, zsak: !!r.zsak });
   var pa = RECEPT({ id: r.id, nev: r.nev, ikon: r.ikon || "🔐", regio: "piac", hely: "dolgozat", palcim: r.tema + (r.kinek ? " · " + r.kinek + " dolgozatára" : ""),
     alap: { tipus: "szamzar" }, darabFix: true, szint: 4, dolgozat: r, belso: "bode", allomasok: all });
   DOLGOZATOK.push(pa);
@@ -74,10 +75,14 @@ DOLGOZAT({ id: "dolg-proba-100", nev: "Próba: 100-ig", ikon: "🔐", regio: "pi
    Az első térgeometriás recept (src/terzar.js). 1. kódkör: a hajtogatós háló (halo-hajt) a 2. körben jön a 4. lakatba az alaprajz helyére.
    forgat: lakatonként hányszor fordítható az építmény (9 = szabadon, 0 = álló kép, mint a felvételin); a láda mindig álló. */
 DOLGOZAT({ id: "dolg-lili-alakzatok", nev: "Lili dolgozatára", ikon: "🔐", regio: "piac", kinek: "Lili", tema: "Alakzatok",
-  nyitva: "2026-12-04", napok: 12, szamkor: 100, sorban: true, forgat: [9, 2, 1, 0],
+  nyitva: "2026-12-04", napok: 12, szamkor: 100, zsak: true, forgat: [9, 2, 1, 0],
   formak: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "szog", "halo-el"],
-  lakatok: [["alaprajz"], ["lec", "kockaszam"], ["elpar", "szog"], ["halo-el", "alaprajz"]],
-  lada: ["hiany", "lec", "nezet", "elpar"] });
+  /* 12-04, Gabi: „ne mindig ugyanazokat, ne mindig ugyanannyit — de ne legyen hosszabb, és egy pálya legyen”: zsákból húz.
+     Egy végigjátszásban átlagosan: alaprajz 5, a többi 2–2,3; a 4. lakat és a láda mind a 8-ból húz 4 különbözőt. */
+  lakatNev: ["Alaprajz", "Építmények", "Testek", "Vegyes, álló kép"],
+  lakatok: [["alaprajz"], ["kockaszam", "hiany", "nezet"], ["lec", "elpar", "szog", "halo-el"],
+    ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "szog", "halo-el"]],
+  lada: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "szog", "halo-el"] });
 
 /* ══════════ A BÓDÉ A POSTA-KERTBEN (12-04, a producer: minden, ami „neked készült”, egy helyen) ══════════
    A Postafa közelképének bal oldalán, a kapu mellett áll; a vésett lakatok a patak hídjára kerülnek (a híd díszlete, dzHidLakatok).

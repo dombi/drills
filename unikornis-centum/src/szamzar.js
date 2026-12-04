@@ -55,7 +55,14 @@ GEN.szamzar = function (cfg) {
   var dz = szzRecept(), n = szzN(dz), i = J.feladatKesz, forma = cfg.forma;
   if (forma === "vegyes") {   /* sorban (a recept „sorban” mezője): a lista sorrendjében körbe; különben véletlenül */
     var fl = (cfg.formaLista || dz.formak || ["alak"]).filter(function (f) { return SZZ_GYART[f]; });
-    forma = cfg.sorban ? fl[i % fl.length] : fl[(i + veletlen(0, fl.length - 1)) % fl.length];
+    if (cfg.zsak) {   /* zsák (12-04, Gabi): a lakat a készletéből húz — minden végigjátszás más keverék, egy lakaton belül nincs ismétlés, amíg van új */
+      if (i === 0 || !cfg._zsak) {
+        var z = [];
+        while (z.length < (cfg.darab || 4)) { var k = keverTomb(fl.slice()); if (z.length && k[0] === z[z.length - 1] && k.length > 1) k.push(k.shift()); z = z.concat(k); }
+        cfg._zsak = z;
+      }
+      forma = cfg._zsak[i % cfg._zsak.length];
+    } else forma = cfg.sorban ? fl[i % fl.length] : fl[(i + veletlen(0, fl.length - 1)) % fl.length];
   }
   var x = SZZ_GYART[forma](dz, n, i, cfg);
   x.forma = forma; x.n = x.n || n; x.katt = 0;
