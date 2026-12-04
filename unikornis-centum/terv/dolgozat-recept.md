@@ -17,19 +17,19 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 | mező | jelentése |
 |---|---|
 | `id` | egyedi: `dolg-<kinek>-<téma>` |
-| `nev` | a cégéren és a bódé belsejében (pl. „Lili dolgozatára”) |
+| `nev` | a cégéren és a bódé belsejében (a krétatáblán a `kinek` áll) (pl. „Lili dolgozatára”) |
 | `kinek` | a gyerek neve: csak kiírjuk, mindenki játszhatja; üres = nincs név |
 | `tema` | rövid leírás (pult, felolvasás) |
 | `nyitva` | kezdőnap `ÉÉÉÉ-HH-NN` |
 | `napok` | ennyi napig nyitva (alap 10); utána látszik, de zárva (ponyva + lakat) |
 | `szamkor` | 100 → 2 tárcsa · 1000 → 3 · 10 000 → 4 · 1 000 000 → 7 (5 fölött a kar még kilóg: új elrendezés kell) |
-| `formak` | az állomások sorrendben (lásd a táblát); a végén magától jön az Odú-küszöb (vegyes) |
+| `formak` | a formák sorrendben (lásd a táblát) → 4 lakatba osztva (6 formánál 1·1·2·2, 4-nél kevesebbnél körbe ismétlődnek), a végén magától jön a láda (minden forma vegyesen) |
 | `muv` | csak a `muvelet` formánál: `osszead` · `kivon` · `vegyes` |
 | `rejtett: true` | csak a pultról nyitható (Látszik = igen) |
 
 ## A formák (a készlet)
 
-| forma | a gyerek… | alap darab |
+| forma | a gyerek… | (régi darab, már nem számít) |
 |---|---|---|
 | `alak` | betűvel írt / „4 sz + 7 t + 1 e” / „400 + 70 + 1” alakból beállítja a zárat | 4 |
 | `talany` | tárcsánként egy feltétel (helyi, valódi érték, legkisebb/legnagyobb páros/páratlan) + számjegyösszeg | 3 |
@@ -39,7 +39,7 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 | `kerekit` | a két szomszéd után a közelebbire koppint (tízesre, százasra) | 3 |
 | `muvelet` | a zár az első számon áll, odatekeri az eredményt (± egyjegyűvel, fele átlépéses) | 5 |
 
-A darabszámok összege + Odú-küszöb ≈ 20 feladat (ösvényhossz-szabály) → a jutalom a szokott.
+**2. kör (12-04): a pálya a bódé belsejében fut, ösvény nélkül** (`belso: "bode"`, a kép `szamzar.js` `BELSO.bode`): 4 lakat × 4 zár + a láda 4 zárja = 20 feladat (ösvényhossz-szabály) → a jutalom a szokott. A lakat fénye: arany = hibátlan és kevés kattintás (legfeljebb +1 a legkevesebbhez, csak a zár-formáknál számít), ezüst = legfeljebb 1 hiba, bronz = megoldva. A végén a vésett lakat a gyerek mentésébe kerül (`P().lakatok[id]`, a legjobb fény marad), és megjelenik a Lakat-hídon a bódé előtt.
 
 ## A pult
 
