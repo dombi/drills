@@ -76,3 +76,9 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 ## Új forma kell (egyszer), ha…
 
 számok betűvel írása (ötlet: szó-zár, tárcsákon számnév-darabok), törtek, mértékegységek, geometria, maradékos osztás (két zár). Új forma = egy új kulcs a `szamzar.js` `SZZ_GYART`-jában (+ rajz, ha kell) és egy sor a `dolgozatok.js` `DZ_FORMA`-jában.
+
+## Két fél (felek) és súlyozás (12-04, Gabi)
+- `felek: [{ nev, lakatNev, lakatok, lada }, …]` — egy leülés = egy fél (20 feladat); a bódé magától a soron következőt adja (`P().dzFel[id]`, a láda kinyitásakor lép; félbehagyva ugyanaz jön újra). Minta: Lili, `DZ_LILI_FELEK`.
+- A lakat-listákban az **ismétlés = súly** (zsák: pontosan ezt húzza, keverve).
+- A súly **matematikai alapon** dől el (általános szabály): alapfogalom · ráépül a következő anyag · gyakori hibaforrás · ⭐ felbukkan a felvételiben · ⭐ versenyfeladat-csapda vagy visszatérő verseny-szerszám. A tankönyvi Tudáspróba és a gyerek beszámolója csak másodlagos.
+
