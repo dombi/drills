@@ -105,6 +105,7 @@ MODULES = [
     "josda.js",           # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
     "josda-emelet.js", 
     "szamzar.js",         # 6m) 🔐 Számzár: a Dolgozat-gyakorló képe + feladatai (tárcsák, kar, lakatok; formák: alak talany sorba valogat szomszed kerekit muvelet)
+    "terzar.js",          # 6m2) 📐 Térzár: térgeometriás formák a Számzárban (alaprajz-zár, kockaszám, hiány, nézet, lap–él–csúcs, élpár, szög, háló) — Lili Alakzatok
       # 6j4g2) 🔭 Jósda · 1. emelet (1000-ig): kerekítés tízesre/százasra, ≈ cetli, fény-sáv, jóslat összeadás előtt, Elég lesz?, szorzat, csillagok, 🦊 pecsét
     "album-elemek.js",    # 6j5) 📸 album-elemek: a Fotóalbum rajzkészlete (keretek, hátterek, borító-vásznak, díszek, gép, film, könyv)
     "het.js",             # 6m) 📅 heti kártya: patkó-pecsétek, az ösvény végén és az odú falán, füzet — visszahívás 5. kör
