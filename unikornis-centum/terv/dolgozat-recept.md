@@ -28,6 +28,10 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 | `formak` | a formák sorrendben (lásd a táblát) → 4 lakatba osztva (6 formánál 1·1·2·2, 4-nél kevesebbnél körbe ismétlődnek), a végén magától jön a láda (minden forma vegyesen) |
 | `muv` | csak a `muvelet` formánál: `osszead` · `kivon` · `vegyes` |
 | `rejtett: true` | csak a pultról nyitható (Látszik = igen) |
+| `lakatok` | (nem kötelező) a 4 lakat formái kézzel: `[["alaprajz"], ["lec", "kockaszam"], …]` — ha nincs, a `formak`-ból osztja el |
+| `lada` | (nem kötelező) a láda 4 zárjának formái; ha nincs, minden forma vegyesen |
+| `sorban: true` | egy lakaton belül a formák a lista sorrendjében váltakoznak (nem véletlenül) |
+| `forgat` | (térgeometria) lakatonként hányszor fordítható az építmény: `[9, 2, 1, 0]` (9 = szabadon, 0 = álló kép); a láda mindig álló |
 
 ## A formák (a készlet)
 
@@ -40,6 +44,21 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 | `szomszed` | a zárral beállítja a kisebbik, aztán a nagyobbik egyes / tízes / százas szomszédot | 3 |
 | `kerekit` | a két szomszéd után a közelebbire koppint (tízesre, százasra) | 3 |
 | `muvelet` | a zár az első számon áll, odatekeri az eredményt (± egyjegyűvel, fele átlépéses) | 5 |
+
+**📐 Térgeometria (`src/terzar.js`, 12-04, Lili Alakzatok):**
+
+| forma | a gyerek… |
+|---|---|
+| `alaprajz` | a térhatású kiskocka-építményről betekeri a 3 × 3-as alaprajzot (tárcsák 0–4; a ★ mutatja a sarkot) |
+| `kockaszam` | hány kockából áll az építmény (a bújtatottakkal) — kétjegyű zár |
+| `hiany` | hány kiskocka hiányzik, hogy 3 × 3 × 3-as (néha 2 × 2 × 2-es) kocka legyen |
+| `nezet` | négyzetrácson beszínezi, amit a szem szemből lát, Kész |
+| `lec` | megjelöli a test lapjait / csúcsait / éleit (a pályán sorban: lap → csúcs → él), a számot a zárra |
+| `elpar` | téglatest két kiemelt éle: kinyitja az igaz szavak lakatját (nincs közös pontjuk · egy közös pontjuk van · párhuzamosak · metszők · merőlegesek · kitérők) |
+| `szog` | felváltva: szöget állít be a pöttyökkel / a szög nevét nyitja ki (hegyes … teljes) |
+| `halo-el` | téglatest hálójáról a három színes él hossza cm-ben (négyzet = 1 vagy 2 cm) |
+
+Építmény-hiba: rétegenként szétnyílik, a bújtatott kocka rózsaszínen felvillan. 2. kódkör (jön): `halo-hajt` (összehajtható-e + hajtogatás-animáció).
 
 **2. kör (12-04): a pálya a bódé belsejében fut, ösvény nélkül** (`belso: "bode"`, a kép `szamzar.js` `BELSO.bode`): 4 lakat × 4 zár + a láda 4 zárja = 20 feladat (ösvényhossz-szabály) → a jutalom a szokott. A lakat fénye: arany = hibátlan és kevés kattintás (legfeljebb +1 a legkevesebbhez, csak a zár-formáknál számít), ezüst = legfeljebb 1 hiba, bronz = megoldva. A végén a vésett lakat a gyerek mentésébe kerül (`P().lakatok[id]`, a legjobb fény marad), és megjelenik a Lakat-hídon a bódé előtt.
 

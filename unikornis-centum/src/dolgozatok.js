@@ -17,7 +17,16 @@ var DZ_FORMA = {
   valogat:  { nev: "Melyik lakat nyílik?", darab: 2 },
   szomszed: { nev: "Szomszédok", darab: 3 },
   kerekit:  { nev: "Kerekítés", darab: 3 },
-  muvelet:  { nev: "Tekerd oda!", darab: 5 }
+  muvelet:  { nev: "Tekerd oda!", darab: 5 },
+  /* 📐 térgeometria (src/terzar.js, Lili Alakzatok, 12-04) */
+  alaprajz:  { nev: "Alaprajz" },
+  kockaszam: { nev: "Hány kocka?" },
+  hiany:     { nev: "Mennyi hiányzik?" },
+  nezet:     { nev: "Szemből" },
+  lec:       { nev: "Lap, él, csúcs" },
+  elpar:     { nev: "Élpárok" },
+  szog:      { nev: "Szögek" },
+  "halo-el": { nev: "Háló" }
 };
 var DOLGOZATOK = [];
 /* a formák 4 egymás utáni csoportba (a későbbiek kapják a többletet); 4-nél kevesebb formánál körbe ismétlődnek */
@@ -29,10 +38,11 @@ function dzCsoportok(F) {
 }
 function DOLGOZAT(r) {
   var all = [{ nev: "Rajt" }];
-  dzCsoportok(r.formak).forEach(function (g) {
-    all.push({ nev: g.map(function (f) { return DZ_FORMA[f].nev; }).join(" · "), forma: "vegyes", formaLista: g, darab: 4 });
+  /* a recept maga is megadhatja a 4 lakat formáit (lakatok) és a ládáét (lada); sorban: a formák a lista rendjében, nem véletlenül */
+  (r.lakatok || dzCsoportok(r.formak)).forEach(function (g) {
+    all.push({ nev: g.map(function (f) { return DZ_FORMA[f].nev; }).join(" · "), forma: "vegyes", formaLista: g, darab: 4, sorban: !!r.sorban });
   });
-  all.push({ nev: "A láda", forma: "vegyes", darab: 4, cel: true, halvany: true });
+  all.push({ nev: "A láda", forma: "vegyes", darab: 4, cel: true, halvany: true, formaLista: r.lada, sorban: !!r.sorban });
   var pa = RECEPT({ id: r.id, nev: r.nev, ikon: r.ikon || "🔐", regio: "piac", hely: "dolgozat", palcim: r.tema + (r.kinek ? " · " + r.kinek + " dolgozatára" : ""),
     alap: { tipus: "szamzar" }, darabFix: true, szint: 4, dolgozat: r, belso: "bode", allomasok: all });
   DOLGOZATOK.push(pa);
@@ -60,6 +70,15 @@ DOLGOZAT({ id: "dolg-proba-100", nev: "Próba: 100-ig", ikon: "🔐", regio: "pi
   nyitva: "2026-12-03", napok: 3650, szamkor: 100, muv: "vegyes", rejtett: true,
   formak: ["muvelet", "alak", "szomszed"] });
 
+/* Lili dolgozata (5. o., Alakzatok, témazáró 12-15 — OH-MAT05TB 48–82. o., Tudáspróba 82. o.; tervlap: terv/dolgozat-lili-alakzatok-tervlap.html)
+   Az első térgeometriás recept (src/terzar.js). 1. kódkör: a hajtogatós háló (halo-hajt) a 2. körben jön a 4. lakatba az alaprajz helyére.
+   forgat: lakatonként hányszor fordítható az építmény (9 = szabadon, 0 = álló kép, mint a felvételin); a láda mindig álló. */
+DOLGOZAT({ id: "dolg-lili-alakzatok", nev: "Lili dolgozatára", ikon: "🔐", regio: "piac", kinek: "Lili", tema: "Alakzatok",
+  nyitva: "2026-12-04", napok: 12, szamkor: 100, sorban: true, forgat: [9, 2, 1, 0],
+  formak: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "szog", "halo-el"],
+  lakatok: [["alaprajz"], ["lec", "kockaszam"], ["elpar", "szog"], ["halo-el", "alaprajz"]],
+  lada: ["hiany", "lec", "nezet", "elpar"] });
+
 /* ══════════ A BÓDÉ A POSTA-KERTBEN (12-04, a producer: minden, ami „neked készült”, egy helyen) ══════════
    A Postafa közelképének bal oldalán, a kapu mellett áll; a vésett lakatok a patak hídjára kerülnek (a híd díszlete, dzHidLakatok).
    A pálya-csoport (regio) marad "piac": a nyitás és a pult besorolása nem változik. (Előtte: a Nagyfa tér bal telkén, 12-03.) */
@@ -76,6 +95,8 @@ HELYEK.postafa.diszlet.forEach(function (d) {
 function dzBodeRajz(hh, j) {
   var pas = (j && j.pas) || [], nyitott = pas.filter(dolgozatNyitva), F = pcF, cs = lkCsokkent();
   var fo = nyitott[0] || pas[0], cim = fo ? (fo.dolgozat.kinek ? fo.dolgozat.kinek + " dolgozatára" : fo.nev) : "Számzár", zar = !nyitott.length;
+  var nevek = nyitott.map(function (pa) { return pa.dolgozat.kinek; }).filter(function (k, i, T) { return k && T.indexOf(k) === i; });
+  if (nevek.length > 1) cim = nevek.join(" és ") + " dolgozatára";   /* egyszerre több gyereké is nyitva (12-04: Fanni és Lili) */
   var s = ltArnyek(44);
   s += '<rect x="-38" y="-46" width="76" height="46" fill="#c99a6a" stroke="#7a5532" stroke-width="2"/>';   /* a bódé teste */
   s += '<rect x="-34" y="-30" width="68" height="8" fill="#a8784a"/>';   /* pult */
