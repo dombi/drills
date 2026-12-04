@@ -32730,7 +32730,7 @@ SZZ_GYART["halo-el"] = function (dz, n, i) {
 /* ═════════════════ TESTEK (lap–él–csúcs, él-párok): csúcsok + lapok, a többit a gép számolja ═════════════════ */
 function tzTestek() {
   var ot = [];
-  for (var q = 0; q < 5; q++) { var a = Math.PI / 2 + q * 2 * Math.PI / 5; ot.push([1.3 + 1.3 * Math.cos(a), 1.3 + 1.3 * Math.sin(a)]); }
+  for (var q = 0; q < 5; q++) { var a = -Math.PI / 2 - .25 + q * 2 * Math.PI / 5;   /* egy csúcsa néz előre: a ferde vetítésben egyik lap sem nyomódik össze (12-04) */ ot.push([1.3 + 1.3 * Math.cos(a), 1.3 + 1.3 * Math.sin(a)]); }
   var hasab5V = ot.map(function (p) { return [p[0], p[1], 0]; }).concat(ot.map(function (p) { return [p[0], p[1], 2.2]; }));
   var hasab5F = [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]];
   for (q = 0; q < 5; q++) hasab5F.push([q, (q + 1) % 5, (q + 1) % 5 + 5, q + 5]);
@@ -32783,7 +32783,7 @@ function tzVetit(g, box) {
   var raw = g.t.V.map(function (p) { return [p[0] + TZ_OK * p[1], -(p[2] + TZ_OK * p[1])]; });
   var x0 = Math.min.apply(null, raw.map(function (p) { return p[0]; })), x1 = Math.max.apply(null, raw.map(function (p) { return p[0]; }));
   var y0 = Math.min.apply(null, raw.map(function (p) { return p[1]; })), y1 = Math.max.apply(null, raw.map(function (p) { return p[1]; }));
-  var s = Math.min(box.w / (x1 - x0), box.h / (y1 - y0), 120), ox = box.x + box.w / 2 - s * (x0 + x1) / 2, oy = box.y + box.h / 2 - s * (y0 + y1) / 2;
+  var s = Math.min(box.w / (x1 - x0), box.h / (y1 - y0), 120), ox = box.x + box.w / 2 - s * (x0 + x1) / 2, oy = box.fel ? box.y - s * y0 : box.y + box.h / 2 - s * (y0 + y1) / 2;   /* fel: a teteje a doboz tetején */
   return function (p) { return [ox + s * (p[0] + TZ_OK * p[1]), oy - s * (p[2] + TZ_OK * p[1])]; };
 }
 
@@ -32792,8 +32792,9 @@ var TZ_STILUS = '<style>.tz-ugr{animation:tzUgr .34s cubic-bezier(.3,1.5,.5,1) b
   '.tz-villan polygon{animation:tzVillan .45s ease-in-out 6 alternate}@keyframes tzVillan{from{fill:#fff}to{fill:#f59bb0}}' +
   '.tz-nyil{animation:tzNyil .55s ease-out both}@keyframes tzNyil{from{transform:translateY(var(--dy))}to{transform:none}}' +
   '.tz-be{animation:tzBe .9s ease-out both}@keyframes tzBe{from{opacity:0}to{opacity:1}}.tz-ki{animation:tzBe .5s ease-in reverse both}' +
+  '.tz-rajzol{stroke-dasharray:100;animation:tzRajzol 1.1s ease-out both}@keyframes tzRajzol{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}' +
   '@keyframes tzKarHuz{0%{transform:rotate(0)}35%{transform:rotate(78deg)}55%{transform:rotate(78deg)}80%{transform:rotate(-8deg)}100%{transform:rotate(0)}}' +
-  '@media (prefers-reduced-motion:reduce){.tz-ugr,.tz-villan polygon,.tz-nyil,.tz-be,.tz-ki{animation:none}}</style>';
+  '@media (prefers-reduced-motion:reduce){.tz-ugr,.tz-villan polygon,.tz-nyil,.tz-be,.tz-ki,.tz-rajzol{animation:none}}</style>';
 function tzRajz(JL, x) {
   var s = '<defs><linearGradient id="szz-gTar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1830"/><stop offset=".25" stop-color="#4a3c5e"/><stop offset=".75" stop-color="#4a3c5e"/><stop offset="1" stop-color="#1f1830"/></linearGradient></defs>' + TZ_STILUS + szzHatter();
   var f = x.forma;
@@ -32819,7 +32820,14 @@ function tzKockaSvg(o, X, Y, Z, rozsa, feny) {
 }
 function tzEpitSvg(x) {
   var V = tzNezet(x), n = x.n, szet = !!x.szet;
-  var a = szet ? (n === 2 ? 46 : 34) : n === 2 ? 64 : 52, o = { x: 225, y: 412 - n * a, a: a }, emel = 1.1,   /* szétnyílva a rétegek között egy kocka-magasság rés: minden réteg teteje látszik */ s = '<g class="tz-epit">';
+  var a = szet ? (n === 2 ? 46 : 34) : n === 2 ? 64 : 52, o = { x: 225, y: 412 - n * a, a: a }, emel = 1.1,
+    T = !szet && x.forma !== "nezet" ? tzZarTeteje(x) : null;
+  if (T != null) {   /* 12-04, a producer: a számolandó teteje egy vonalban a zár beíró helyével (a tárcsák tetejével) */
+    var m = 0; V.forEach(function (so, rr) { so.forEach(function (h, cc) { if (h) m = Math.min(m, (cc + rr) / 2 - h); }); });
+    if (x.keret) m = Math.min(m, -x.keret);
+    a = Math.min(a, (452 - T) / (n - m)); o = { x: 225, y: T - m * a, a: a };
+  }
+  var s = '<g class="tz-epit">';   /* szétnyílva (emel): a rétegek között egy kocka-magasság rés, minden réteg teteje látszik */
   s += '<rect x="0" y="0" width="440" height="470" fill="#fff" fill-opacity=".001"/>';
   /* a lap (alaprajz-rács) vastagsággal */
   var P = function (X, Y, Z) { return tzIso(o, X, Y, Z); }, d8 = [0, 9];
@@ -32874,11 +32882,13 @@ function tzSzemSvg(o, n) {   /* a szem a bal-elülső oldal előtt: onnan nézi 
     '<defs><marker id="tz-nyil" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="' + TZ_JEL + '"/></marker></defs>' +
     '<g transform="translate(' + tzPt([p[0] - 26, p[1] + 16]) + ')"><path d="M-24 0Q0 -20 24 0Q0 20 -24 0Z" fill="#fff" stroke="' + TZ_K.vonal + '" stroke-width="2.6"/><circle r="8" fill="#4f7fa8"/><circle r="3.4" fill="' + TZ_K.vonal + '"/></g>';
 }
-function tzForgGomb(x) {
+function tzForgGomb(x) {   /* 12-04, a producer: egyértelműbb — kis kocka forgó nyíllal + felirat, hányszor lehet még */
   if (!x.forg || x.nyitva) return '';
-  return '<g class="tz-forgat" style="cursor:pointer" transform="translate(52 62)"><circle r="34" fill="#fffdf4" stroke="#a8781f" stroke-width="3.5"/>' +
-    '<path d="M14 -12A18 18 0 1 0 18 6" fill="none" stroke="#6b4416" stroke-width="5" stroke-linecap="round"/><path d="M6 -20L18 -12L8 -2Z" fill="#6b4416"/>' +
-    (x.forg < 9 ? '<circle cx="26" cy="-24" r="13" fill="' + TZ_JEL + '"/><text x="26" y="-18" text-anchor="middle" font-size="16" fill="#fff"' + SZZ_FR + '>' + x.forg + '</text>' : '') + '</g>';
+  var o = { x: 46, y: 44, a: 17 }, k = tzKockaSvg(o, 0, 0, 0);
+  return '<g class="tz-forgat" style="cursor:pointer"><rect x="12" y="12" width="186" height="78" rx="18" fill="#fffdf4" stroke="#a8781f" stroke-width="3.5"/>' +
+    '<ellipse cx="46" cy="78" rx="30" ry="9" fill="none" stroke="' + TZ_JEL + '" stroke-width="4" stroke-dasharray="120 40"/><path d="M70 70 L82 77 L68 84 Z" fill="' + TZ_JEL + '"/>' + k +
+    '<text x="92" y="46" font-size="21" fill="#6b4416"' + SZZ_FR + '>Forgasd!</text>' +
+    '<text x="92" y="72" font-size="16" fill="' + (x.forg < 9 ? TZ_JEL : "#8a7a5a") + '"' + SZZ_FR + '>' + (x.forg < 9 ? "még " + x.forg + "×" : "szabadon") + '</text></g>';
 }
 
 /* --- a zár: a test, a kengyel, a tárcsák (rács / szám / cm), a kar --- */
@@ -32930,6 +32940,7 @@ function tzZarSvg(x) {
   s += '<circle cx="' + (kx + 42) + '" cy="' + (by + 84) + '" r="6" fill="#fff" opacity=".6"/></g></g>';
   return s + '</g>';
 }
+function tzZarTeteje(x) { return x.zar === "racs" ? (x.rombusz ? 155 : 150) : x.zar === "cm" ? 176 : 178; }   /* a tárcsák felső széle */
 function tzKarHiv(x) { return !x.nyitva && x.tar && x.tar.some(function (t) { return t.v; }); }
 function tzTarcsa(i, x0, y0, w, h, v, fs, kiemel) {
   var s = '<g class="szz-tar">';
@@ -32966,7 +32977,7 @@ function tzRacsSvg(x) {
 
 /* --- a test (lap–él–csúcs, él-párok) --- */
 function tzTestSvg(x) {
-  var t = tzTestek().filter(function (q) { return q.id === x.test; })[0], g = tzGeo(t), box = x.forma === "elpar" ? { x: 40, y: 60, w: 360, h: 280 } : { x: 50, y: 70, w: 350, h: 330 };
+  var t = tzTestek().filter(function (q) { return q.id === x.test; })[0], g = tzGeo(t), box = x.forma === "elpar" ? { x: 40, y: 60, w: 360, h: 280 } : { x: 50, y: tzZarTeteje(x), w: 350, h: 440 - tzZarTeteje(x), fel: true };
   var P = tzVetit(g, box), s = '', mod = x.forma === "lec" ? x.mit : null, jel = x.jel || [], ek = x.ek || [];
   var szam = function (k) { var q = jel.indexOf(k); return q < 0 ? 0 : q + 1; };
   var szinE = function (k) { return ek[0] === k ? "#e0417a" : ek[1] === k ? "#3f8fd0" : null; };
@@ -32978,6 +32989,7 @@ function tzTestSvg(x) {
   });
   g.E.forEach(function (e) { if (!e.lat) s += '<path d="M' + tzPt(P(t.V[e.a])) + 'L' + tzPt(P(t.V[e.b])) + '" stroke="' + (szinE(e.k) || TZ_K.vonal) + '" stroke-width="' + (szinE(e.k) ? 6 : 2.4) + '" stroke-dasharray="8 7" stroke-linecap="round" opacity="' + (szinE(e.k) ? 1 : .75) + '"/>'; });
   g.E.forEach(function (e) { if (e.lat) s += '<path d="M' + tzPt(P(t.V[e.a])) + 'L' + tzPt(P(t.V[e.b])) + '" stroke="' + (szinE(e.k) || TZ_K.vonal) + '" stroke-width="' + (szinE(e.k) ? 7 : 3) + '" stroke-linecap="round"/>'; });
+  if (x.forma === "elpar" && x.mutat) s += tzElparMutat(x, g, t, P);
   if (!mod) return s;
   var jelvany = function (p, n) { return '<g pointer-events="none"><circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="13" fill="' + TZ_JEL + '" stroke="#fff" stroke-width="2"/><text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 5.5).toFixed(1) + '" text-anchor="middle" font-size="15" fill="#fff"' + SZZ_FR + '>' + n + '</text></g>'; };
   if (mod === "lap") g.F.forEach(function (l) {
@@ -32997,6 +33009,42 @@ function tzTestSvg(x) {
   });
   return s;
 }
+
+/* --- élpár-hiba: a kép megmutatja, mit jelent a kifejezés (12-04, a producer) — a két él meghosszabbodik, és
+   metszők: lüktet a közös pont + derékszög-jel · párhuzamosak: a közös sík kiszíneződik, két pötty fut, sosem találkoznak ·
+   kitérők: a két él két külön lapon színeződik, a pöttyök elmennek egymás mellett. A negatív késleltetés miatt az újrarajzolás nem indítja újra. */
+function tzElparMutat(x, g, t, P) {
+  var el = Date.now() - x.mutat, dl = ' style="animation-delay:-' + el + 'ms"', V = t.V;
+  var s = '<defs><clipPath id="tz-klip"><rect x="8" y="8" width="412" height="452"/></clipPath></defs><g pointer-events="none" clip-path="url(#tz-klip)">';
+  var ab = x.ek[0].split("-").map(Number), cd = x.ek[1].split("-").map(Number), v = x.helyes;
+  var pa = P(V[ab[0]]), pb = P(V[ab[1]]), pc = P(V[cd[0]]), pd = P(V[cd[1]]);
+  var hossz = function (p, q, k) { var d = [q[0] - p[0], q[1] - p[1]]; return [[p[0] - d[0] * k, p[1] - d[1] * k], [q[0] + d[0] * k, q[1] + d[1] * k]]; };
+  var lap = function (e, szin) { var L = g.F.filter(function (l) { return l.v.indexOf(e[0]) >= 0 && l.v.indexOf(e[1]) >= 0; })[0]; return L ? '<polygon class="tz-be"' + dl + ' points="' + L.v.map(function (vi) { return tzPt(P(V[vi])); }).join(" ") + '" fill="' + szin + '" opacity=".35"/>' : ''; };
+  var felirat = function (p, sz) { p = [Math.max(sz.length * 4.6 + 20, Math.min(410 - sz.length * 4.6, p[0])), Math.max(30, Math.min(446, p[1]))]; return '<g class="tz-be"' + dl + '><rect x="' + (p[0] - sz.length * 4.6 - 8).toFixed(0) + '" y="' + (p[1] - 16).toFixed(0) + '" width="' + (sz.length * 9.2 + 16).toFixed(0) + '" height="26" rx="13" fill="#fffdf4" stroke="#a8781f" stroke-width="2"/><text x="' + p[0].toFixed(0) + '" y="' + (p[1] + 3).toFixed(0) + '" text-anchor="middle" font-size="16" fill="#3b2f4a"' + SZZ_FR + '>' + kiiras(sz) + '</text></g>'; };
+  if (v === "par") {   /* a közös sík: a két él végpontjai (ha ellentétes irányúak, fordítva) */
+    var A = V[ab[0]], B = V[ab[1]], C = V[cd[0]], D = V[cd[1]], egyir = (B[0] - A[0]) * (D[0] - C[0]) + (B[1] - A[1]) * (D[1] - C[1]) + (B[2] - A[2]) * (D[2] - C[2]) > 0;
+    s += '<polygon class="tz-be"' + dl + ' points="' + [pa, pb, egyir ? pd : pc, egyir ? pc : pd].map(tzPt).join(" ") + '" fill="#9ad08a" opacity=".45"/>';
+  }
+  if (v === "kiter") s += lap(ab, "#e0417a") + lap(cd, "#3f8fd0");
+  [[pa, pb, "#e0417a"], [pc, pd, "#3f8fd0"]].forEach(function (q, i) {   /* a meghosszabbított egyenes + rajta futó pötty */
+    var h = hossz(q[0], q[1], .6), ut = 'M' + tzPt(h[0]) + 'L' + tzPt(h[1]);
+    s += '<path class="tz-rajzol"' + dl + ' d="' + ut + '" pathLength="100" stroke="' + q[2] + '" stroke-width="4" stroke-linecap="round" opacity=".6" fill="none"/>';
+    if (v !== "metsz") s += '<circle r="7" fill="' + q[2] + '" stroke="#fff" stroke-width="2"><animateMotion dur="2.6s" repeatCount="indefinite" path="' + ut + '"/></circle>';
+  });
+  if (v === "metsz") {   /* a közös csúcs + derékszög-jel */
+    var k = ab.filter(function (i) { return cd.indexOf(i) >= 0; })[0], K = P(V[k]), m1 = P(V[ab[0] === k ? ab[1] : ab[0]]), m2 = P(V[cd[0] === k ? cd[1] : cd[0]]);
+    var u = function (p) { var d = [p[0] - K[0], p[1] - K[1]], l = Math.sqrt(d[0] * d[0] + d[1] * d[1]) || 1; return [d[0] / l * 24, d[1] / l * 24]; }, u1 = u(m1), u2 = u(m2);
+    s += '<path class="tz-be"' + dl + ' d="M' + tzPt([K[0] + u1[0], K[1] + u1[1]]) + 'L' + tzPt([K[0] + u1[0] + u2[0], K[1] + u1[1] + u2[1]]) + 'L' + tzPt([K[0] + u2[0], K[1] + u2[1]]) + '" fill="#fff3b0" fill-opacity=".8" stroke="#3b2f4a" stroke-width="3.5"/>';
+    s += '<circle class="szz-hiv" cx="' + K[0].toFixed(1) + '" cy="' + K[1].toFixed(1) + '" r="10" fill="#f2c94c" stroke="#3b2f4a" stroke-width="2.5"/>';
+    s += felirat([K[0] - 70, K[1] + 46], "közös pont, derékszög");
+  } else s += felirat([220, 440], v === "par" ? "egy síkban, sosem találkoznak" : "nem egy síkban, sosem találkoznak");
+  return s + '</g>';
+}
+var TZ_ELPAR_MAGYAR = {
+  metsz: "Nézd: a két élnek egy közös pontja van, ezért metszők. Derékszöget zárnak be, ezért merőlegesek is.",
+  par: "Nézd: egy síkban vannak, és akárhogy hosszabbítod, sosem találkoznak: párhuzamosak. Nincs közös pontjuk.",
+  kiter: "Nézd: sosem találkoznak, de nem is egy síkban vannak: ezek a kitérők. Nincs közös pontjuk."
+};
 
 /* --- szó-lakatok (él-párok, szög neve): koppintás nyit/zár --- */
 function tzSzavakSvg(x) {
@@ -33018,6 +33066,7 @@ function tzSzogSvg(x) {
   var C = [x.nev ? 215 : 250, 245], R = 160, r0 = 62, a = ((x.szog % 360) + 360) % 360, s = '';
   var pt = function (deg, rr) { var q = deg * Math.PI / 180; return [C[0] + rr * Math.cos(q), C[1] - rr * Math.sin(q)]; };
   s += '<circle cx="' + C[0] + '" cy="' + C[1] + '" r="' + R + '" fill="#fffdf4" stroke="#c9ad85" stroke-width="3"/>';
+  if (x.mutat) s += tzSzogMutat(x, C, R, pt, a);
   /* a szögtartomány */
   if (a === 0) s += '<circle cx="' + C[0] + '" cy="' + C[1] + '" r="' + r0 + '" fill="#f6d77a" opacity=".75" stroke="#c79a1a" stroke-width="3"/>';
   else { var e = pt(a, r0); s += '<path d="M' + C[0] + ' ' + C[1] + 'L' + tzPt(pt(0, r0)) + 'A' + r0 + ' ' + r0 + ' 0 ' + (a > 180 ? 1 : 0) + ' 0 ' + tzPt(e) + 'Z" fill="#f6d77a" opacity=".75" stroke="#c79a1a" stroke-width="3"/>'; }
@@ -33031,6 +33080,21 @@ function tzSzogSvg(x) {
   s += '<circle cx="' + C[0] + '" cy="' + C[1] + '" r="12" fill="#e9c46a" stroke="#6b4416" stroke-width="3"/>';
   if (x.nyitva) s += '<text x="' + C[0] + '" y="' + (C[1] + R + 42) + '" text-anchor="middle" font-size="24" fill="#3b2f4a"' + SZZ_FR + '>' + TZ_SZOG_NEV[tzSzogFajta(a)] + '</text>';
   return s;
+}
+
+/* szög-hiba (12-04, a producer): a számlapon kiszíneződnek a szögfajták tartományai, a mostani szögé világít */
+var TZ_SZOG_MAGYAR = { hegyes: "kisebb a derékszögnél", derek: "pont akkora, mint a füzet sarka", tompa: "nagyobb a derékszögnél, de kisebb az egyenesszögnél",
+  egyenes: "a két kar egy egyenesben van", homoru: "nagyobb az egyenesszögnél", teljes: "a kar körbefordult, vissza a helyére" };
+function tzSzogMutat(x, C, R, pt, a) {
+  var el = Date.now() - x.mutat, most = tzSzogFajta(a), rr = R - 4, s = '<g pointer-events="none" class="tz-be" style="animation-delay:-' + el + 'ms">';
+  var ek = function (a0, a1, f, id) { return '<path d="M' + C[0] + ' ' + C[1] + 'L' + tzPt(pt(a0, rr)) + 'A' + rr + ' ' + rr + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 0 ' + tzPt(pt(a1, rr)) + 'Z" fill="' + f + '" opacity="' + (most === id ? .9 : .35) + '"/>'; };
+  s += ek(0, 90, "#bfe3b4", "hegyes") + ek(90, 180, "#b9d7ef", "tompa") + ek(180, 359.9, "#e6d9f5", "homoru");
+  if (most === "teljes") s += '<circle cx="' + C[0] + '" cy="' + C[1] + '" r="' + rr + '" fill="none" stroke="#e0417a" stroke-width="6" opacity=".7"/>';
+  s += '<path d="M' + C[0] + ' ' + C[1] + 'L' + tzPt(pt(90, rr)) + 'M' + C[0] + ' ' + C[1] + 'L' + tzPt(pt(180, rr)) + '" stroke="' + (most === "derek" || most === "egyenes" ? "#e0417a" : "#6b4416") + '" stroke-width="3" stroke-dasharray="7 6"/>';
+  var cimke = function (deg, r0, sz, id) { var p = pt(deg, r0); return '<text x="' + p[0].toFixed(0) + '" y="' + (p[1] + 6).toFixed(0) + '" text-anchor="middle" font-size="' + (most === id ? 19 : 16) + '" fill="' + (most === id ? "#e0417a" : "#6b4416") + '"' + SZZ_FR + '>' + kiiras(sz) + '</text>'; };
+  s += cimke(45, R * .68, "hegyes", "hegyes") + cimke(135, R * .68, "tompa", "tompa") + cimke(270, R * .6, "homorú", "homoru") +
+    cimke(98, R * .86, "derékszög", "derek") + cimke(180, R * .62, "egyenesszög", "egyenes");
+  return s + '</g>';
 }
 
 /* --- téglatest-háló négyzetrácson (a: hossz, b: szélesség, c: magasság, kis négyzetben) --- */
@@ -33154,7 +33218,8 @@ function tzKesz(JL, x) {
   }
   if (x.forma === "szog" && !x.nev) {
     if (tzSzogFajta(x.szog) === x.cel) { tzNyit(JL, x, TZ_SZOG_NEV[x.cel]); return; }
-    szzRossz(JL, x, String(x.szog), JL.seg >= 1 ? "A derékszög olyan, mint a füzet sarka. A hegyes kisebb nála, a tompa nagyobb, de kisebb az egyenesnél." : "Még nem nyílik. Ez " + kiiras(TZ_SZOG_NEV[tzSzogFajta(x.szog)]) + ".");
+    var most = tzSzogFajta(x.szog); x.mutat = Date.now();
+    szzRossz(JL, x, String(x.szog), "Ez " + TZ_SZOG_NEV[most] + ": " + TZ_SZOG_MAGYAR[most] + ". A " + TZ_SZOG_NEV[x.cel] + " " + TZ_SZOG_MAGYAR[x.cel] + ". Nézd a színeket!");
     return;
   }
   if (!x.szavak.some(function (w) { return w.nyit; })) { mondd("Előbb nyisd ki a jó lakatokat!"); return; }
@@ -33164,8 +33229,9 @@ function tzKesz(JL, x) {
   }
   var hibas = x.szavak.filter(function (w) { return w.nyit !== w.jo; }).length;
   x.szavak.forEach(function (w) { w.nyit = false; });
-  var m = x.forma === "szog" ? (JL.seg >= 1 ? "A derékszög olyan, mint a füzet sarka. A hegyes kisebb nála, a tompa nagyobb, de kisebb az egyenesnél." : "Még nem ez. Nézd meg a sárga részt!")
-    : JL.seg >= 1 ? "Előbb azt nézd meg: van-e közös csúcsuk? Ha nincs: egy irányba mennek, vagy elkerülik egymást?" : hibas === 1 ? "Majdnem! Egy lakat nem stimmel. Kezdd újra!" : "Még nem jó. Kezdd újra!";
+  var m = x.forma === "szog" ? "Még nem ez. Nézd a színeket: melyik részbe esik a sárga szög? A derékszög pont akkora, mint a füzet sarka."
+    : TZ_ELPAR_MAGYAR[x.helyes] + (hibas === 1 ? " Majdnem jó volt: egy lakat nem stimmelt." : "") + " Próbáld újra!";
+  x.mutat = Date.now();   /* élpár, szög: a kép megmutatja, mit jelent a kifejezés */   /* a kép megmutatja, mit jelent a kifejezés */
   szzRossz(JL, x, x.helyes, m);
 }
 
