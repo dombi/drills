@@ -31,6 +31,8 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 | `lakatok` | (nem kötelező) a 4 lakat formái kézzel: `[["alaprajz"], ["lec", "kockaszam"], …]` — ha nincs, a `formak`-ból osztja el |
 | `lada` | (nem kötelező) a láda 4 zárjának formái; ha nincs, minden forma vegyesen |
 | `sorban: true` | egy lakaton belül a formák a lista sorrendjében váltakoznak (nem véletlenül) |
+| `zsak: true` | ⭐ minden lakat (és a láda) a saját formakészletéből húz, mint egy zsákból: minden végigjátszás más keverék, ugyanannyi feladat; egy lakaton belül nincs ismétlés, amíg van új. Ha a készlet nagyobb 4-nél, nem kerül sorra mind — így nem mindig ugyanazt és ugyanannyit kérdez (Gabi, 12-04) |
+| `lakatNev: [..]` | a 4 lakat neve, ha a formák listája túl hosszú a felirathoz |
 | `forgat` | (térgeometria) lakatonként hányszor fordítható az építmény: `[9, 2, 1, 0]` (9 = szabadon, 0 = álló kép); a láda mindig álló |
 
 ## A formák (a készlet)
