@@ -33314,7 +33314,7 @@ function tzHuz(JL, x) {
     var tipp = { lap: "A hátsó, eltakart lapokat is számold! Ott a pötty szaggatott.", csucs: "A hátsó csúcsokat is: ahol a szaggatott vonalak találkoznak!",
       el: "Számold külön: hány él van lent, hány fent, és hány megy fel?" }[x.mit];
     x.mutat = Date.now();   /* fogalom-film: mi a lap / él / csúcs */
-    szzRossz(JL, x, String(v), JL.seg >= 1 ? tipp : "Még nem nyílik. Nézd a filmet, aztán koppints mindegyikre, hogy ne maradjon ki egy sem!");
+    szzRossz(JL, x, String(v), JL.seg >= 1 ? tipp : "Még nem nyílik. Koppints mindegyikre, hogy ne maradjon ki egy sem!");
     return;
   }
   if (x.forma === "halo-el") {
@@ -33336,7 +33336,7 @@ function tzKesz(JL, x) {
   if (x.forma === "szog" && !x.nev) {
     if (tzSzogFajta(x.szog) === x.cel) { tzNyit(JL, x, TZ_SZOG_NEV[x.cel]); return; }
     var most = tzSzogFajta(x.szog); x.mutat = Date.now();
-    szzRossz(JL, x, String(x.szog), "Ez " + TZ_SZOG_NEV[most] + ": " + TZ_SZOG_MAGYAR[most] + ". Nézd a filmet, aztán próbáld újra!");
+    szzRossz(JL, x, String(x.szog), "Ez " + TZ_SZOG_NEV[most] + ": " + TZ_SZOG_MAGYAR[most] + ".");
     return;
   }
   if (!x.szavak.some(function (w) { return w.nyit; })) { mondd("Előbb nyisd ki a jó lakatokat!"); return; }
@@ -33345,9 +33345,9 @@ function tzKesz(JL, x) {
     return;
   }
   var rossz = x.szavak.filter(function (w) { return w.nyit && !w.jo; })[0], kimaradt = x.szavak.filter(function (w) { return !w.nyit && w.jo; })[0], m;
-  if (x.forma === "szog") m = "Te ezt nyitottad ki: " + rossz.sz + ". " + (/^[aeiouáéíóöőúüű]/i.test(rossz.sz) ? "Az " : "A ") + rossz.sz + " " + TZ_SZOG_MAGYAR[rossz.id] + ". Nézd a filmet, aztán próbáld újra!";
+  if (x.forma === "szog") m = "Te ezt nyitottad ki: " + rossz.sz + ". " + (/^[aeiouáéíóöőúüű]/i.test(rossz.sz) ? "Az " : "A ") + rossz.sz + " " + TZ_SZOG_MAGYAR[rossz.id] + ".";
   else m = (rossz ? "Te ezt is kinyitottad: „" + rossz.sz + "”. " + TZ_SZO_JELENT[rossz.id] + " Ez a két él nem ilyen."
-    : TZ_ELPAR_MAGYAR[x.helyes] + " Ez is igaz rájuk: „" + kimaradt.sz + "”.") + " Nézd a filmet, aztán próbáld újra!";
+    : TZ_ELPAR_MAGYAR[x.helyes] + " Ez is igaz rájuk: „" + kimaradt.sz + "”.");
   x.szavak.forEach(function (w) { w.nyit = false; });
   x.mutat = Date.now();   /* fogalom-film */
   szzRossz(JL, x, x.helyes, m);
