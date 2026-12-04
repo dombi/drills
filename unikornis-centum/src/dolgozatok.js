@@ -6,8 +6,9 @@
      napok (ennyi napig nyitva, alap 10; utána látszik, de zárva — a pult 📝 oszlopa újranyithatja), szamkor (100 → 2 tárcsa, 1000 → 3 …),
      formak (a szamzar.js SZZ_GYART kulcsai, sorrendben: alak · talany · sorba · valogat · szomszed · kerekit · muvelet),
      muv (csak a muvelet formánál: osszead · kivon · vegyes), rejtett: true (csak a pultról nyitható: Látszik = igen).
-   A DOLGOZAT() állítja össze a pályát (RECEPT): formánként egy állomás az alap darabszámmal, a végén Odú-küszöb (vegyes),
-   összesen ≈ 20 feladat (ösvényhossz-szabály) → a jutalom a szokott: ✨ feladatonként, állomásonként, pálya végén; 💧 a pálya végén. */
+   A DOLGOZAT() állítja össze a pályát (RECEPT) — 2. kör (12-04): a pálya a BÓDÉ BELSEJÉBEN (belso: "bode", szamzar.js BELSO.bode), ösvény nélkül:
+   Rajt + 4 LAKAT × 4 zár (a formák sorban, témánként 4 csoportba osztva: 6 formánál 1·1·2·2) + a LÁDA (cél, 4 zár, minden forma vegyesen)
+   = 20 feladat (ösvényhossz-szabály) → a jutalom a szokott: ✨ feladatonként, lakatonként, pálya végén; 💧 a pálya végén. */
 
 var DZ_FORMA = {
   alak:     { nev: "Állítsd be a zárat!", darab: 4 },
@@ -19,12 +20,21 @@ var DZ_FORMA = {
   muvelet:  { nev: "Tekerd oda!", darab: 5 }
 };
 var DOLGOZATOK = [];
+/* a formák 4 egymás utáni csoportba (a későbbiek kapják a többletet); 4-nél kevesebb formánál körbe ismétlődnek */
+function dzCsoportok(F) {
+  var n = F.length, G = [], i = 0;
+  if (n < 4) { for (var k = 0; k < 4; k++) G.push([F[k % n]]); return G; }
+  for (var c = 0; c < 4; c++) { var db = Math.floor(n / 4) + (c >= 4 - n % 4 ? 1 : 0); G.push(F.slice(i, i + db)); i += db; }
+  return G;
+}
 function DOLGOZAT(r) {
-  var all = [{ nev: "Rajt" }], ossz = 0;
-  r.formak.forEach(function (f) { var D = DZ_FORMA[f]; all.push({ nev: D.nev, forma: f, darab: D.darab }); ossz += D.darab; });
-  all.push({ nev: "Odú-küszöb", forma: "vegyes", darab: Math.max(3, Math.min(5, 20 - ossz)), cel: true, halvany: true });
+  var all = [{ nev: "Rajt" }];
+  dzCsoportok(r.formak).forEach(function (g) {
+    all.push({ nev: g.map(function (f) { return DZ_FORMA[f].nev; }).join(" · "), forma: "vegyes", formaLista: g, darab: 4 });
+  });
+  all.push({ nev: "A láda", forma: "vegyes", darab: 4, cel: true, halvany: true });
   var pa = RECEPT({ id: r.id, nev: r.nev, ikon: r.ikon || "🔐", regio: "piac", hely: "dolgozat", palcim: r.tema + (r.kinek ? " · " + r.kinek + " dolgozatára" : ""),
-    alap: { tipus: "szamzar" }, darabFix: true, szint: 4, dolgozat: r, allomasok: all });
+    alap: { tipus: "szamzar" }, darabFix: true, szint: 4, dolgozat: r, belso: "bode", allomasok: all });
   DOLGOZATOK.push(pa);
   return pa;
 }
@@ -85,5 +95,21 @@ function dzBodeRajz(hh, j) {
   s += '<path d="M' + F(-w / 2 + 8) + ' -80V-88M' + F(w / 2 - 8) + ' -80V-88" stroke="#7a5532" stroke-width="2"/>';
   s += '<rect x="' + F(-w / 2) + '" y="-104" width="' + F(w) + '" height="17" rx="4" fill="#fff3d6" stroke="#8a5a32" stroke-width="1.8"/>';
   s += '<text x="0" y="-91.5" text-anchor="middle" font-size="9.5" fill="#5a3a1a" font-family="Fredoka,sans-serif" font-weight="600">' + kiiras(cim) + '</text>';
-  return s;
+  return s + dzHidRajz();
+}
+/* 🔒 a Lakat-híd a bódé mellett (2. kör): kis fahíd, a korlátján a gyerek vésett lakatjai (P().lakatok, a bódé ládájából, szamzar.js dzBodeVege).
+   Minden gyerek a sajátjait látja; a lakat színe a gyerek színe, az arany fénylik. Ha a gyakorló bezárt, a lakat marad. */
+function dzHidRajz() {
+  var T = (typeof P === "function" && P() && P().lakatok) || {}, L = Object.keys(T).map(function (k) { return T[k]; });
+  var s = '<g transform="translate(-14 18)">' +
+    '<path d="M-26 0 Q0 -12 26 0" fill="none" stroke="#7a5532" stroke-width="7" stroke-linecap="round"/><path d="M-26 0 Q0 -12 26 0" fill="none" stroke="#c99a6a" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M-24 -1 V-16 M24 -1 V-16 M-8 -8 V-21 M8 -8 V-21" stroke="#7a5532" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M-24 -16 Q0 -28 24 -16" fill="none" stroke="#7a5532" stroke-width="2.6"/>';
+  L.slice(-6).forEach(function (l, i) {
+    var x = -18 + i * 7.2, y = -17 - 6 * Math.sin(Math.PI * (x + 24) / 48) + 5;
+    s += (l.feny === "arany" ? '<circle cx="' + x.toFixed(1) + '" cy="' + (y + 2).toFixed(1) + '" r="5" fill="#fff3b0" opacity=".8"/>' : '') +
+      '<path d="M' + (x - 2).toFixed(1) + ' ' + (y - 1).toFixed(1) + 'q2 -3.5 4 0" fill="none" stroke="#8a8f96" stroke-width="1.3"/>' +
+      '<rect x="' + (x - 2.8).toFixed(1) + '" y="' + (y - 1).toFixed(1) + '" width="5.6" height="5" rx="1.2" fill="' + (l.szin || "#c9a8e6") + '" stroke="' + ({ arany: "#c79a1a", ezust: "#8a93a6" }[l.feny] || "#a86a32") + '" stroke-width="1.1"/>';
+  });
+  return s + '</g>';
 }
