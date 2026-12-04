@@ -227,6 +227,7 @@ var TZ_STILUS = '<style>.tz-ugr{animation:tzUgr .34s cubic-bezier(.3,1.5,.5,1) b
   '.tz-villan polygon{animation:tzVillan .45s ease-in-out 6 alternate}@keyframes tzVillan{from{fill:#fff}to{fill:#f59bb0}}' +
   '.tz-nyil{animation:tzNyil .55s ease-out both}@keyframes tzNyil{from{transform:translateY(var(--dy))}to{transform:none}}' +
   '.tz-be{animation:tzBe .9s ease-out both}@keyframes tzBe{from{opacity:0}to{opacity:1}}.tz-ki{animation:tzBe .5s ease-in reverse both}' +
+  '@keyframes tzKarHuz{0%{transform:rotate(0)}35%{transform:rotate(78deg)}55%{transform:rotate(78deg)}80%{transform:rotate(-8deg)}100%{transform:rotate(0)}}' +
   '@media (prefers-reduced-motion:reduce){.tz-ugr,.tz-villan polygon,.tz-nyil,.tz-be,.tz-ki{animation:none}}</style>';
 function tzRajz(JL, x) {
   var s = '<defs><linearGradient id="szz-gTar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1830"/><stop offset=".25" stop-color="#4a3c5e"/><stop offset=".75" stop-color="#4a3c5e"/><stop offset="1" stop-color="#1f1830"/></linearGradient></defs>' + TZ_STILUS + szzHatter();
@@ -354,12 +355,14 @@ function tzZarSvg(x) {
     s += '<text x="580" y="326" text-anchor="middle" font-size="24" fill="#6b4416"' + SZZ_FR + '>cm</text>';
   }
   if (x.zar !== "racs") s += '<g transform="translate(580 ' + (by + bh - 28) + ')"><circle cy="-6" r="7" fill="#6b4416"/><path d="M-4 -4L-6 10H6L4 -4Z" fill="#6b4416"/></g>';
-  var kx = bx + bw + 6, kl = x.huz ? 34 : 0;
+  var kx = bx + bw + 6, el = x.huzIdo ? Date.now() - x.huzIdo : 9999;
+  /* a kar lehúzódik és visszarugózik (12-04, a producer: „itt is mozogjon a kar”); a negatív késleltetés miatt az újrarajzolás nem szakítja meg */
+  var anim = el < 700 && !lkCsokkent() ? ' style="transform-box:view-box;transform-origin:' + (kx + 14) + 'px ' + (by + 150) + 'px;animation:tzKarHuz .7s ease-out both;animation-delay:-' + el + 'ms"' : '';
   s += '<g class="tz-kar" style="cursor:pointer"><rect x="' + (kx - 4) + '" y="' + (by + 40) + '" width="80" height="210" fill="#fff" fill-opacity=".001"/>';
   s += '<rect x="' + kx + '" y="' + (by + 120) + '" width="20" height="60" rx="8" fill="#b8862e" stroke="#6b4416" stroke-width="3"/>';
-  s += '<path d="M' + (kx + 14) + ' ' + (by + 150) + 'L' + (kx + 46) + ' ' + (by + 96 + kl * 2.2) + '" stroke="#6b4416" stroke-width="12" stroke-linecap="round"/>';
-  s += '<circle class="' + (tzKarHiv(x) ? "szz-hiv" : "") + '" cx="' + (kx + 48) + '" cy="' + (by + 90 + kl * 2.3) + '" r="20" fill="#e0417a" stroke="#8a1f45" stroke-width="3"/>';
-  s += '<circle cx="' + (kx + 42) + '" cy="' + (by + 84 + kl * 2.3) + '" r="6" fill="#fff" opacity=".6"/></g>';
+  s += '<g' + anim + '><path d="M' + (kx + 14) + ' ' + (by + 150) + 'L' + (kx + 46) + ' ' + (by + 96) + '" stroke="#6b4416" stroke-width="12" stroke-linecap="round"/>';
+  s += '<circle class="' + (tzKarHiv(x) && !anim ? "szz-hiv" : "") + '" cx="' + (kx + 48) + '" cy="' + (by + 90) + '" r="20" fill="#e0417a" stroke="#8a1f45" stroke-width="3"/>';
+  s += '<circle cx="' + (kx + 42) + '" cy="' + (by + 84) + '" r="6" fill="#fff" opacity=".6"/></g></g>';
   return s + '</g>';
 }
 function tzKarHiv(x) { return !x.nyitva && x.tar && x.tar.some(function (t) { return t.v; }); }
@@ -542,7 +545,7 @@ function tzHibaEpit(JL, x, cimke, elso, tipp) {   /* építmény-hiba: rétegenk
 }
 function tzHuz(JL, x) {
   if (x.nyitva) return;
-  x.huz = true; jlRajz(); setTimeout(function () { if (JL && JL.f && JL.f.szz === x && !x.nyitva) { x.huz = false; jlRajz(); } }, 260);
+  x.huzIdo = Date.now(); jlRajz();
   var v = tzTarSzam(x);
   if (x.forma === "alaprajz") {
     var be = [], A = x.A; x.tar.forEach(function (t, i) { be.push(t.v); });
