@@ -53,7 +53,10 @@ function szzSzamKiir(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " ")
 /* ═════════════════ FELADAT (GEN.szamzar) ═════════════════ */
 GEN.szamzar = function (cfg) {
   var dz = szzRecept(), n = szzN(dz), i = J.feladatKesz, forma = cfg.forma;
-  if (forma === "vegyes") { var fl = (cfg.formaLista || dz.formak || ["alak"]).filter(function (f) { return SZZ_GYART[f]; }); forma = fl[(i + veletlen(0, fl.length - 1)) % fl.length]; }
+  if (forma === "vegyes") {   /* sorban (a recept „sorban” mezője): a lista sorrendjében körbe; különben véletlenül */
+    var fl = (cfg.formaLista || dz.formak || ["alak"]).filter(function (f) { return SZZ_GYART[f]; });
+    forma = cfg.sorban ? fl[i % fl.length] : fl[(i + veletlen(0, fl.length - 1)) % fl.length];
+  }
   var x = SZZ_GYART[forma](dz, n, i, cfg);
   x.forma = forma; x.n = x.n || n; x.katt = 0;
   if (x.v == null) x.v = x.start || 0;
