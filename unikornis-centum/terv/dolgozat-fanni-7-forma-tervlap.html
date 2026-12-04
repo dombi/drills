@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8">
+<title>🔐 Dolgozat-gyakorló: Fanni 7 új feladatfajtája — tervlap</title>
+<style>
+body{font-family:Fredoka,"Segoe UI",sans-serif;background:#fbf6ec;color:#3b2f4a;margin:0;padding:24px 32px;max-width:980px;line-height:1.5}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:30px 0 8px;border-bottom:2px solid #e8dcc8;padding-bottom:4px}
+.al{color:#7a6a8a;margin:0 0 14px}
+.doboz{background:#fff;border-left:5px solid #c9a8e6;border-radius:10px;padding:10px 16px;margin:12px 0}
+.d{background:#fff;border:2px solid #e8dcc8;border-radius:12px;padding:10px 16px;margin:10px 0}
+.d h3{margin:0 0 6px;font-size:17px}
+.j{color:#2f7a4a;font-weight:600}
+.k{color:#7a6a8a;font-size:14px}
+.figy{background:#fff4e0;border-left:5px solid #f3b23a;border-radius:10px;padding:8px 14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}td,th{border:1px solid #e8dcc8;padding:6px 10px;text-align:left;vertical-align:top}th{background:#f6eedd}
+code{background:#f3ead8;padding:1px 5px;border-radius:4px;font-size:14px}
+.cet{display:inline-block;background:#fffdf4;border:2px solid #c9ad85;border-radius:8px;padding:1px 10px;font-weight:600;margin:0 3px}
+.tar{display:inline-block;background:#3b2f4a;color:#ffe9a8;font-family:monospace;font-size:17px;border-radius:5px;padding:0 8px;margin:0 2px}
+</style></head><body>
+<h1>🔐 Dolgozat-gyakorló: Fanni 7 új feladatfajtája — tervlap</h1>
+<p class="al">Fanni Számzár-bódéja (<code>dolg-fanni-1000</code>, számok 1000-ig, röpdolgozat) · a 7 típus a 3. o. könyv-összevetésből (TB/MB + TC/MC), jóváhagyva 12-04 · a bódé 12-12 estig van nyitva · 2026-12-04</p>
+
+<h2>1. A cél egy mondatban</h2>
+<div class="doboz">Fanni bódéja ma csak 6 formát ismer; a könyvekben gyakori, <b>csapdás</b> típusok hiányoznak (a 0 a számkártyán, a kerek szám szomszédja, a 9 a rossz helyen). A 7 új forma után a bódé az egész röpdolgozat-témát lefedi, és <b>minden új forma a zárban él</b>: a gyerek tekeri, koppint, a karral ellenőriz — ugyanaz a mozdulat, csak más a gondolkodás.</div>
+
+<h2>2. Ami már eldőlt (nem kérdés)</h2>
+<table>
+<tr><th>Mi</th><th>Döntés</th></tr>
+<tr><td>A 7 típus</td><td>mind bekerül Fanni bódéjába (12-04)</td></tr>
+<tr><td>Keret</td><td>marad: bódé belseje, 4 lakat × 4 zár + láda 4 zár = 20 feladat, ✨ + 💧 a szokott arányokkal</td></tr>
+<tr><td>Tárcsák</td><td>függetlenek (9 után 0 ugyanazon a tárcsán) · nincs húzás · a felirat mondja ki a mozdulatot · jó válasznál csak „Igaz!”</td></tr>
+<tr><td>Kattintás-szám</td><td>nem számít bele semmibe (a kinézet-körben az egész kikerül) — az új formák már be sem kerülnek</td></tr>
+<tr><td>Újrahasználás</td><td>minden új forma a <code>szamkor</code>-ból dolgozik (100 → 2 tárcsa, 10 000 → 4 …), tehát a 4. osztályos 10 000-es dolgozat is használhatja kódváltozás nélkül</td></tr>
+</table>
+
+<h2>3. A hét forma</h2>
+
+<div class="d"><h3>① 📏 Számegyenes — <code>szamegyenes</code> (új forma)</h3>
+<p><b>A kép:</b> a zár fölött egy faléc a bódé falán, rovátkákkal (10 egyenlő szakasz). Csak a két vége van felírva, pl. <span class="cet">300</span> … <span class="cet">400</span>. Egy kis piros zászló áll az egyik rovátkán.</p>
+<ul>
+<li><b>a) Hová mutat?</b> — a felirat: „Melyik számnál áll a zászló? Tekerd a zárra!” → a gyerek leszámolja a rovátkákat, betekeri, kar.</li>
+<li><b>b) Hová kerül?</b> — a zár egy számon áll (pl. 370); „Koppints oda, ahol a 370 lakik!” → a zászló a koppintott rovátkára ugrik, kar.</li>
+<li><b>Lépték:</b> egy rovátka = 1, 10 vagy 100 (lásd 9/1. döntés: kell-e 2, 5, 50 is).</li>
+<li><b>Hiba:</b> a kar megakad; 2. hibánál a léc közepén felvillan a középső szám (350) — mankó, nem megoldás.</li>
+</ul></div>
+
+<div class="d"><h3>② ⚖️ Relációs jel — <code>relacio</code> (új forma)</h3>
+<p><b>A kép:</b> három sor, mindegyikben bal cetli · <b>jel-tárcsa</b> · jobb cetli. A jel-tárcsán három jel van: <span class="tar">&lt;</span> <span class="tar">=</span> <span class="tar">&gt;</span>; ugyanúgy tekeredik, mint a számtárcsa. Kar → a rossz sorok cetlije pirosra vált (mint a talánynál).</p>
+<p><b>Párok (a könyv szerint):</b> <span class="cet">329</span> ? <span class="cet">392</span> (ugyanazok a jegyek) · <span class="cet">3 sz + 9 t + 5 e</span> ? <span class="cet">4 százas</span> · <span class="cet">5 sz + 12 t</span> ? <span class="cet">620</span> (egyenlő!) · <span class="cet">98</span> ? <span class="cet">201</span> (kevesebb jegy, de nagyobb jegyek).</p>
+<p class="k">Miért három sor egyszerre: egy jelet 1/3 eséllyel el lehet találni; hármat csak 1/27 eséllyel (kiskapu-őr). A könyvben is soronként van több pár.</p></div>
+
+<div class="d"><h3>③ 🔙 Kerekítés visszafelé — <code>visszakerek</code> (új forma, a kerekítés mintájára)</h3>
+<p><b>A kép:</b> ugyanaz a cetli-sor, mint a kerekítésnél, csak fordítva: <span class="cet">[?]</span> · <span class="cet">600</span> · <span class="cet">[?]</span>, alatta „≈ százasokra”.</p>
+<ul>
+<li>Felirat: „Gondoltam egy számot. Százasra kerekítve 600. Mi lehet a <b>legkisebb</b>? Tekerd be!” → 550, kar. Aztán: „És a legnagyobb?” → 649, kar.</li>
+<li>Ez a két határ a lényeg (a felvételin és a Zrínyin is ez a csapda): 550 még felfelé kerekít, 650 már 700 lesz.</li>
+<li>Tízesre is: 600 → 595 … 604.</li>
+<li><b>Hiba:</b> 2. hibánál: „Ha pont középen van, felfelé kerekítünk.” / „650-et merre kerekítjük?”</li>
+</ul></div>
+
+<div class="d"><h3>④ 🎯 Kerek szám szomszédja — a <code>szomszed</code> bővül</h3>
+<p>Ma a kód kizárja a kerek számot. Ezután minden 3. szomszéd-feladat <b>kerek</b>: „A 250 tízes szomszédai?” → <span class="cet">240</span> &lt; 250 &lt; <span class="cet">260</span>. A csapda: a gyerek a 250-et tekeri be (a kerekített értékét). Hibánál a 2. tipp: „A 250 már kerek tízes. A szomszédja a következő kerek tízes.”</p></div>
+
+<div class="d"><h3>⑤ 🃏 Számkártya — <code>kartya</code> (új forma, az alak mintájára)</h3>
+<p><b>A kép:</b> a cetli helyén három kis fa kártya: <span class="cet">7</span> <span class="cet">5</span> <span class="cet">0</span>. Felirat: „Ezekből a kártyákból mi a <b>legkisebb</b> háromjegyű szám? Tekerd a zárra!” → 507 (nem 057!).</p>
+<ul>
+<li>Fajták: legnagyobb · legkisebb · (9/3. döntés) legnagyobb páros / legkisebb páratlan.</li>
+<li>A 0 a feladatok felében benne van — ez a csapda.</li>
+<li>Ha a zárra olyan szám kerül, amiben nem ezek a kártyák vannak: „Csak ezt a három kártyát használhatod, mindet egyszer.”</li>
+</ul></div>
+
+<div class="d"><h3>⑥ 🔎 Válogatás helyi érték szerint — a <code>valogat</code> új feltétele (<code>helyiertek</code>)</h3>
+<p>„Nyisd ki azokat a lakatokat, amelyekben a <b>százasok helyén 9</b> áll!” — a 8 kis lakat között vannak csalik, ahol a 9 máshol áll (<span class="cet">290</span> <span class="cet">909</span> <span class="cet">459</span>). Változatai: tízesek helyén 0 · egyesek helyén 5 · „a valódi értéke 70”.</p></div>
+
+<div class="d"><h3>⑦ 🔄 Váltásos bontás — az <code>alak</code> új cetlifajtája (<code>valtas</code>)</h3>
+<p>A cetlin: <span class="cet">3 sz + 15 t + 25 e</span> → 475 · <span class="cet">47 tízes + 8 egyes</span> → 478 · <span class="cet">36 tízes</span> → 360. A gyerek tekeri be a zárra, kar. Hibánál a 2. tipp: „15 tízes = 1 százas + 5 tízes.”</p>
+<p class="k">Saját kulcs (<code>valtas</code>), hogy a recept súlyozhassa — a sima alak-cetlik maradnak.</p></div>
+
+<h2>4. Fanni új receptje: 4 lakat = a 4 téma</h2>
+<p>A lakatok a röpdolgozat 4 témáját kapják, és <b>zsákból húznak</b> (<code>zsak: true</code>, mint Lilinél): minden végigjátszás más keveréket ad. A listában az ismétlés = súly (ami alap és csapdás, az jön többször).</p>
+<table>
+<tr><th>Lakat</th><th>Készlet (zsák)</th></tr>
+<tr><td>1. Helyi érték</td><td>alak · <b>valtas</b> · talany · <b>kartya</b> · <b>helyiertek</b></td></tr>
+<tr><td>2. Melyik nagyobb?</td><td><b>relacio</b> ×2 · sorba · <b>szamegyenes</b> · valogat</td></tr>
+<tr><td>3. Szomszédok</td><td>szomszed ×2 (benne a kerek ④) · <b>szamegyenes</b> · <b>kartya</b></td></tr>
+<tr><td>4. Kerekítés</td><td>kerekit ×2 · <b>visszakerek</b> ×2</td></tr>
+<tr><td>🧰 A láda</td><td>a négy csapda egyszerre: <b>kartya</b> (0-val) · <b>visszakerek</b> · <b>relacio</b> · <b>valtas</b></td></tr>
+</table>
+<p class="k">Felvételi-csíra: a számegyenes-leolvasás és a „legkisebb szám, ami kerekítve …” a 6. osztályos felvételin is visszajön, nagyobb számkörben.</p>
+
+<h2>5. Hang és mozgás</h2>
+<p>Semmi új hang: a jel-tárcsa ugyanúgy kattog, a zászló koppanva ugrik, a kártyák jó válasznál a tárcsák fölé repülnek, és beleülnek a helyükre (a gyerek látja, hogy a 0 középre került). Csak a változás mozog.</p>
+
+<h2>6. Kiskapu-őr (a gépi próba ezt nézi)</h2>
+<ul>
+<li>A zár <b>soha nem indul a jó válaszon</b> (visszakerek: nem a 600-on, hanem 000-n; kartya: 000-n; szamegyenes b): a zászló a léc szélén).</li>
+<li>Relációs jel: a jel-tárcsák <b>üresen</b> indulnak (egy negyedik, üres állás), így a kar azonnali meghúzása nem nyit.</li>
+<li>Kerek szomszéd: a 250-es feladatnál a zár a 250-en áll — a kar meghúzása hiba, nem jó válasz.</li>
+<li>A gépi végigjátszás mindkét recepttel (Fanni + próba) + a próba-recept kapja meg az új formák mindegyikét egyszer.</li>
+</ul>
+
+<h2>7. Mit nem csinálunk most</h2>
+<ul>
+<li>A kinézet-kör (kar a sorba/válogatnál, dolgozat-színek, úszó bódék, kikötő) — az Lili gyakorlója után jön, külön.</li>
+<li>Kerek szám kerekítése (a 250 tízesre = 250) — a kerekítés-zár ma két szomszédot kér, ez ott nem fér bele. Lásd 9/4.</li>
+<li>Műveletek, szöveges feladat — nincs a röpdolgozatban.</li>
+</ul>
+
+<h2>8. A munka nagysága</h2>
+<p><b>Közepes.</b> ④ ⑥ ⑦ kicsik (meglévő forma bővül); ③ ⑤ közepesek (a kerekítés és az alak rajzát használják); ① ② az igazán újak (léc a rovátkákkal; jel-tárcsa). Egy kódkör, kb. egy session; gépi végigjátszás a végén. Előtte stabil tag (<code>v6.8-stabil</code>).</p>
+
+<h2>9. Eldöntendők (javaslat: mind A)</h2>
+<div class="d"><h3>1. Számegyenes léptéke</h3><span class="j">A) 1, 10, 100 — a lakatban 10 és 100, a ládában 1 is</span> · B) ezen felül 2, 5, 50 is (a könyvben ritkábban van, nehezebb)</div>
+<div class="d"><h3>2. Relációs jel: hány pár egyszerre</h3><span class="j">A) három sor egyszerre, egy kar (kiskapu-őr: 1/27)</span> · B) egy pár, egy jel (gyorsabb, de 1/3 eséllyel kitalálható)</div>
+<div class="d"><h3>3. Számkártya fajtái</h3><span class="j">A) legnagyobb + legkisebb; a ládában páros/páratlan is</span> · B) csak legnagyobb + legkisebb · C) mind a négy mindenhol</div>
+<div class="d"><h3>4. Kerek szám kerekítése (250 tízesre)</h3><span class="j">A) most nem (a szomszéd-csapda ④ elég, a kerekítés-zár nem kap új fázist)</span> · B) a kerekítés is kapja meg: kerek számnál a gyerek egy „már kerek” gombot koppint</div>
+<div class="d"><h3>5. A bódé nyitva tartása</h3><span class="j">A) marad 12-12 estig; ha a röpdolgozat később van, a pultról nyitom újra</span> · B) most meghosszabbítjuk (pl. 12-19-ig)</div>
+<div class="d"><h3>6. A lakatok rendje</h3><span class="j">A) a 4. pont táblázata (4 téma, zsákból húzva)</span> · B) a mostani sorrend marad (6 forma sorban), az új 7 csak a ládába és véletlenül kerül</div>
+
+<p class="k">Nyitómondat a kódkörhöz: „Dolgozat-gyakorló: Fanni 7 új formája — kódkör. Döntések: …”</p>
+</body></html>
