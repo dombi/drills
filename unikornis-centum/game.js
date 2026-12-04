@@ -32645,7 +32645,6 @@ function tzTarSzam(x) { var v = 0; x.tar.forEach(function (t) { v = v * 10 + t.v
 SZZ_GYART.alaprajz = function (dz, n, i) {
   var k = tzKonnyu(), x = tzEpitX("alaprajz", 3, k ? 3 : 4, k ? 4 : 6, k ? 8 : 12, !k && i % 2 === 1, i);
   x.zar = "racs"; x.tar = []; for (var q = 0; q < 9; q++) x.tar.push({ v: 0, max: 4 });
-  x.rombusz = k;   /* 1. lakat: a tárcsák rombuszban, pontosan úgy elforgatva, mint az építmény alja (a producer, 12-04: a négyzet így nem érthető) */
   x.fokusz = null;   /* fény-kapocs: a kiemelt alaprajz-mező (0–8) — a tárcsa és az oszlop együtt világít */
   x.cel = x.A.map(function (s) { return s.join(""); }).join("/");
   x.kerdes = "Tekerd be az alaprajzot: hány kocka áll egy-egy mezőn? Aztán húzd meg a kart!";
@@ -32794,13 +32793,15 @@ var TZ_STILUS = '<style>.tz-ugr{animation:tzUgr .34s cubic-bezier(.3,1.5,.5,1) b
   '.tz-be{animation:tzBe .9s ease-out both}@keyframes tzBe{from{opacity:0}to{opacity:1}}.tz-ki{animation:tzBe .5s ease-in reverse both}' +
   '.tz-csusz{animation:tzCsusz 1s cubic-bezier(.3,1.2,.5,1) both}@keyframes tzCsusz{from{transform:translate(var(--dx),var(--dy));opacity:0}to{transform:none;opacity:1}}' +
   '.tz-feny{animation:tzFeny 1.3s ease-in-out both}@keyframes tzFeny{0%{opacity:0}30%{opacity:1}100%{opacity:0}}' +
+  '@keyframes tzRaful{0%{transform:none;opacity:0}8%{transform:none;opacity:.92}38%,74%{transform:var(--m);opacity:.88}96%{transform:none;opacity:.92}100%{transform:none;opacity:0}}' +
+  '@keyframes tzBeKi{0%{opacity:0}8%,90%{opacity:1}100%{opacity:0}}' +
   '.tz-rajzol{stroke-dasharray:100;animation:tzRajzol 1.1s ease-out both}@keyframes tzRajzol{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}' +
   '@keyframes tzKarHuz{0%{transform:rotate(0)}35%{transform:rotate(78deg)}55%{transform:rotate(78deg)}80%{transform:rotate(-8deg)}100%{transform:rotate(0)}}' +
   '@media (prefers-reduced-motion:reduce){.tz-ugr,.tz-villan polygon,.tz-nyil,.tz-be,.tz-ki,.tz-rajzol,.tz-csusz{animation:none}.tz-feny{display:none}}</style>';
 function tzRajz(JL, x) {
   var s = '<defs><linearGradient id="szz-gTar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1830"/><stop offset=".25" stop-color="#4a3c5e"/><stop offset=".75" stop-color="#4a3c5e"/><stop offset="1" stop-color="#1f1830"/></linearGradient></defs>' + TZ_STILUS + szzHatter();
   var f = x.forma;
-  if (f === "alaprajz" || f === "kockaszam" || f === "hiany") s += tzEpitSvg(x) + tzZarSvg(x) + tzForgGomb(x);
+  if (f === "alaprajz" || f === "kockaszam" || f === "hiany") s += tzEpitSvg(x) + tzZarSvg(x) + tzForgGomb(x) + (f === "alaprajz" ? tzMegmutatSvg(x) : '');
   else if (f === "nezet") s += tzEpitSvg(x) + tzRacsSvg(x) + szzKeszGomb(tzRacsDb(x) > 0);
   else if (f === "lec") s += tzTestSvg(x) + tzZarSvg(x);
   else if (f === "elpar") s += tzTestSvg(x) + tzSzavakSvg(x) + szzKeszGomb(x.szavak.some(function (w) { return w.nyit; }));
@@ -32829,6 +32830,7 @@ function tzEpitSvg(x) {
     if (x.keret) m = Math.min(m, -x.keret);
     a = Math.min(a, (452 - T) / (n - m)); o = { x: 225, y: T - m * a, a: a };
   }
+  x._o = szet ? null : o;   /* a „ráfekvés” bemutatóhoz */
   var s = '<g class="tz-epit">';   /* szétnyílva (emel): a rétegek között egy kocka-magasság rés, minden réteg teteje látszik */
   s += '<rect x="0" y="0" width="440" height="470" fill="#fff" fill-opacity=".001"/>';
   /* a lap (alaprajz-rács) vastagsággal */
@@ -32895,22 +32897,16 @@ function tzForgGomb(x) {   /* 12-04, a producer: egyértelműbb — kis kocka fo
 
 /* --- a zár: a test, a kengyel, a tárcsák (rács / szám / cm), a kar --- */
 function tzZarSvg(x) {
-  var bx = x.rombusz ? 430 : 455, by = 122, bw = x.rombusz ? 275 : 250, bh = 290, nyit = x.nyitva, kt = nyit ? -24 : 0, s = '<g class="szz-zar' + (x.akad ? ' szz-razkod' : '') + '">';
+  var bx = 455, by = 122, bw = 250, bh = 290, nyit = x.nyitva, kt = nyit ? -24 : 0, s = '<g class="szz-zar' + (x.akad ? ' szz-razkod' : '') + '">';
   var fk = x.forma === "alaprajz" && !x.nyitva ? x.fokusz : null;
   var kengyel = 'M520 ' + (by + 6 + kt) + 'V' + (80 + kt) + 'Q520 ' + (30 + kt) + ' 580 ' + (30 + kt) + 'Q640 ' + (30 + kt) + ' 640 ' + (80 + kt) + 'V' + (by + (nyit ? -12 : 6));
   s += '<path d="' + kengyel + '" fill="none" stroke="#9aa3ad" stroke-width="22" stroke-linecap="round"/><path d="' + kengyel + '" fill="none" stroke="#d6dce2" stroke-width="8" stroke-linecap="round"/>';
   s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="30" fill="#e9c46a" stroke="#8a5a1e" stroke-width="5"/>';
   s += '<rect x="' + (bx + 11) + '" y="' + (by + 11) + '" width="' + (bw - 22) + '" height="' + (bh - 22) + '" rx="22" fill="none" stroke="#f6dc94" stroke-width="3"/>';
-  if (x.zar === "racs" && x.rombusz) {   /* a tárcsák úgy állnak, mint a lap mezői a képen: rombuszban */
-    var tw = 46, st = 56, cx0 = 568, ry0 = 150, RP = function (X, Y) { return [cx0 + (X - Y) * .866 * st, ry0 + (X + Y) * st / 2]; };
-    var sarkok = [[0, 0], [3, 0], [3, 3], [0, 3]];
-    s += '<polygon points="' + sarkok.map(function (q) { var p = RP(q[0] * 1.02 - .03, q[1] * 1.02 - .03); return tzPt(p); }).join(" ") + '" fill="' + TZ_K.lap + '" opacity=".55"/>';
-    x.tar.forEach(function (t, i) { var p = RP(i % 3 + .5, Math.floor(i / 3) + .5); s += tzTarcsa(i, p[0] - tw / 2, p[1] - tw / 2, tw, tw, t.v, 28, i === fk); });
-    var sp = RP(sarkok[x.m][0], sarkok[x.m][1]);
-    s += dzCsillag(sp[0], sp[1] + (x.m === 0 ? -6 : x.m === 2 ? 6 : 0), 14, TZ_JEL, "#8a1f45");
-    s += '<text x="' + cx0 + '" y="360" text-anchor="middle" font-size="19" fill="#6b4416"' + SZZ_FR + '>alaprajz</text>';
-  } else if (x.zar === "racs") {
-    var cw = 62, gap = 6, x0 = 580 - (3 * cw + 2 * gap) / 2, y0 = 150;
+  if (x.zar === "racs") {
+    var cw = 62, gap = 6, x0 = 580 - (3 * cw + 2 * gap) / 2, y0 = 150, pp = cw + gap;
+    /* a tankönyvi alaprajz: zöld lap, rajta a mezők — ugyanaz a zöld, mint a lap az építmény alatt (12-04, Gabi + Gergő: egy sablon) */
+    s += '<rect class="tz-mutasd" x="' + (x0 - gap / 2 - 9) + '" y="' + (y0 - gap / 2 - 9) + '" width="' + (3 * pp + 18) + '" height="' + (3 * pp + 18) + '" rx="10" fill="' + TZ_K.lap + '" stroke="' + TZ_K.lapEl + '" stroke-width="3" style="cursor:pointer"/>';
     x.tar.forEach(function (t, i) { s += tzTarcsa(i, x0 + (i % 3) * (cw + gap), y0 + Math.floor(i / 3) * (cw + gap), cw, cw, t.v, 33, i === fk); });
     var sk = [[x0 - 12, y0 - 12], [x0 + 3 * cw + 2 * gap + 12, y0 - 12], [x0 + 3 * cw + 2 * gap + 12, y0 + 3 * cw + 2 * gap + 12], [x0 - 12, y0 + 3 * cw + 2 * gap + 12]][x.m];
     s += dzCsillag(sk[0], sk[1], 14, TZ_JEL, "#8a1f45");
@@ -32942,7 +32938,7 @@ function tzZarSvg(x) {
   s += '<circle cx="' + (kx + 42) + '" cy="' + (by + 84) + '" r="6" fill="#fff" opacity=".6"/></g></g>';
   return s + '</g>';
 }
-function tzZarTeteje(x) { return x.zar === "racs" ? (x.rombusz ? 155 : 150) : x.zar === "cm" ? 176 : 178; }   /* a tárcsák felső széle */
+function tzZarTeteje(x) { return x.zar === "racs" ? 150 : x.zar === "cm" ? 176 : 178; }   /* a tárcsák felső széle */
 function tzKarHiv(x) { return !x.nyitva && x.tar && x.tar.some(function (t) { return t.v; }); }
 function tzTarcsa(i, x0, y0, w, h, v, fs, kiemel) {
   var s = '<g class="szz-tar">';
@@ -33254,7 +33250,8 @@ function tzKatt(JL, x, t) {
   if ((e = t.closest(".tz-potty"))) { x.szog = +e.getAttribute("data-a"); szzKlikk(); jlRajz(); return; }
   if ((e = t.closest(".tz-cella"))) { var ck = e.getAttribute("data-c") + "," + e.getAttribute("data-z"); x.cellak[ck] = !x.cellak[ck]; x.rosszCella = null; szzKlikk(); jlRajz(); return; }
   if (t.closest(".szz-kesz")) { tzKesz(JL, x); return; }
-  if (x.szet && t.closest(".tz-epit")) { x.szet = false; jlRajz(); return; }
+  if (x.szet && t.closest(".tz-epit")) { x.szet = false; if (x.forma === "alaprajz") tzMegmutat(x); else jlRajz(); return; }   /* összeáll, és megmutatja: hogyan fekszik rá az alaprajz */
+  if (t.closest(".tz-mutasd")) { tzMegmutat(x); return; }
   if ((e = t.closest(".tz-oszlop"))) { x.fokusz = +e.getAttribute("data-i"); szzKlikk(); jlRajz(); return; }   /* az oszlopra koppint: a tárcsája világít */
 }
 function tzLep(x, i, d) {
@@ -33364,6 +33361,39 @@ function tzGepi(JL, x) {
   return { katt: sel.concat([S + '.szz-kesz']) };
 }
 
+/* ═════════════════ „RÁFEKVÉS” (12-04, Gabi: „legyen, ahogy a tankönyvben van, de egyértelmű legyen, hogy csak megmutattuk, hogy kell nézni”)
+   A zár mindig a tankönyvi négyzetes alaprajz. A bemutató: a zár zöld lapja a számokkal és a ★-gal lerepül, és pontosan ráfekszik
+   a lapra az építmény alatt (affin leképezés: a mezők középpontjaiból), ott marad egy kicsit, aztán visszaszáll.
+   Mikor: az 1. lakat minden alaprajzánál az elején · hiba után, amikor az építmény összeáll · bármikor, ha a zár zöld lapjára koppint. */
+var TZ_MUT = 4600;
+function tzMegmutat(x) {
+  if (x.nyitva || lkCsokkent() || window.__UC_GYORS) { if (typeof JL !== "undefined") jlRajz(); return; }
+  x.mutIdo = Date.now();
+  setTimeout(function () { if (typeof JL !== "undefined" && JL.f && JL.f.szz === x) jlRajz(); }, 30);
+  setTimeout(function () { if (typeof JL !== "undefined" && JL.f && JL.f.szz === x && !x.nyitva) jlRajz(); }, TZ_MUT + 60);
+}
+function tzMegmutatSvg(x) {
+  var el = x.mutIdo ? Date.now() - x.mutIdo : 1e9, o = x._o;
+  if (el >= TZ_MUT || !o || x.nyitva) return '';
+  var cw = 62, gap = 6, pp = cw + gap, x0 = 580 - (3 * cw + 2 * gap) / 2, y0 = 150, IX = tzIndexek(x), Iso = [];
+  for (var R = 0; R < 3; R++) for (var C = 0; C < 3; C++) Iso[IX[R][C]] = tzIso(o, C + .5, R + .5, 0);
+  var Sq = function (i) { return [x0 + (i % 3) * pp + cw / 2, y0 + Math.floor(i / 3) * pp + cw / 2]; };
+  var S0 = Sq(0), a = (Iso[1][0] - Iso[0][0]) / pp, b = (Iso[1][1] - Iso[0][1]) / pp, c = (Iso[3][0] - Iso[0][0]) / pp, d = (Iso[3][1] - Iso[0][1]) / pp;
+  var e = Iso[0][0] - a * S0[0] - c * S0[1], f = Iso[0][1] - b * S0[0] - d * S0[1];
+  var M = 'matrix(' + [a, b, c, d, e, f].map(function (v) { return v.toFixed(4); }).join(",") + ')', L = x0 - gap / 2, T = y0 - gap / 2;
+  var g = '<rect x="' + L + '" y="' + T + '" width="' + 3 * pp + '" height="' + 3 * pp + '" fill="' + TZ_K.lap + '" stroke="' + TZ_K.lapEl + '" stroke-width="4"/>';
+  for (var i = 0; i < 9; i++) {
+    var p = Sq(i);
+    g += '<rect x="' + (p[0] - pp / 2) + '" y="' + (p[1] - pp / 2) + '" width="' + pp + '" height="' + pp + '" fill="none" stroke="' + TZ_K.lapEl + '" stroke-width="2.5"/>';
+    g += '<text x="' + p[0] + '" y="' + (p[1] + 13) + '" text-anchor="middle" font-size="38" fill="#3b2f4a"' + SZZ_FR + '>' + x.tar[i].v + '</text>';
+  }
+  var sk = [[L, T], [L + 3 * pp, T], [L + 3 * pp, T + 3 * pp], [L, T + 3 * pp]][x.m];
+  g += dzCsillag(sk[0], sk[1], 16, TZ_JEL, "#8a1f45");
+  var kes = 'animation-delay:-' + el + 'ms';
+  return '<g pointer-events="none" style="transform-box:view-box;transform-origin:0 0;--m:' + M + ';animation:tzRaful ' + TZ_MUT + 'ms ease-in-out both;' + kes + '">' + g + '</g>' +
+    '<g pointer-events="none" transform="translate(226 0)" style="animation:tzBeKi ' + TZ_MUT + 'ms linear both;' + kes + '">' + tzFilmTabla("Az alaprajz: a lap felülről nézve.|A ★ sarok mindkettőn ugyanott van.", ' style="' + kes + '"', 214) + '</g>';
+}
+
 /* ═════════════════ MINTA-TÁRCSA (a pálya első alaprajzánál, 12-04): a zár egy oszlopot magától beteker ═════════════════
    Kigyullad egy elöl álló oszlop, a tárcsája odakattog a számához — hang nélkül is látszik, mit kell csinálni. */
 function tzMinta(JL, x) {
@@ -33383,7 +33413,7 @@ function tzMinta(JL, x) {
     szzFelirat("Nézd: ez az oszlop " + cel + " kocka magas, ezért a tárcsája " + cel + ". Tekerd be a többit is!");
     mondd("Nézd! Ez az oszlop " + szo(cel) + " kocka magas, ezért a tárcsája " + szo(cel) + ". Tekerd be a többit is!");
   };
-  setTimeout(lep, 1400);
+  setTimeout(lep, 1400 + (x.mutIdo ? TZ_MUT : 0));
 }
 
 /* ═════════════════ BEKÖTÉS a Számzár jelenetébe ═════════════════ */
@@ -33392,7 +33422,7 @@ function tzMinta(JL, x) {
   Z.rajz = function (JL) { var x = szzX(JL); return x.ter ? tzRajz(JL, x) : rajz0(JL); };
   Z.katt = function (JL, t) { var x = szzX(JL); if (x.ter) tzKatt(JL, x, t); else katt0(JL, t); };
   Z.gepi = function (JL) { var x = szzX(JL); return x.ter ? tzGepi(JL, x) : gepi0(JL); };
-  Z.indit = function (JL) { var x = szzX(JL); if (x.ter) { tzMinta(JL, x); return false; } return indit0(JL); };
+  Z.indit = function (JL) { var x = szzX(JL); if (x.ter) { if (x.forma === "alaprajz" && tzKonnyu()) tzMegmutat(x); tzMinta(JL, x); return false; } return indit0(JL); };
 })();
 /* ============ 6j5) 📸 ALBUM-ELEMEK: a Fotóalbum rajzkészlete (keretek, hátterek, borító-vásznak, díszek, gép, film, könyv) ============
    Forrás: Matekos/fotogep-album-rajzterv.html (✅ 2026-10-25) közös <defs>-e. Minden rajz EGY helyen él, a foto.js és az
