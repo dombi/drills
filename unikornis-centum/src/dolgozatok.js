@@ -26,7 +26,11 @@ var DZ_FORMA = {
   lec:       { nev: "Lap, él, csúcs" },
   elpar:     { nev: "Élpárok" },
   szog:      { nev: "Szögek" },
-  "halo-el": { nev: "Háló" }
+  "halo-el": { nev: "Háló" },
+  szakasz:     { nev: "Szakaszpárok" },   /* 2. kódkör (12-04) */
+  sokszog:     { nev: "Igaz vagy hamis?" },
+  racsrajz:    { nev: "Rajzolj!" },
+  "halo-hajt": { nev: "Kocka lesz?" }
 };
 var DOLGOZATOK = [];
 /* a formák 4 egymás utáni csoportba (a későbbiek kapják a többletet); 4-nél kevesebb formánál körbe ismétlődnek */
@@ -72,17 +76,16 @@ DOLGOZAT({ id: "dolg-proba-100", nev: "Próba: 100-ig", ikon: "🔐", regio: "pi
   formak: ["muvelet", "alak", "szomszed"] });
 
 /* Lili dolgozata (5. o., Alakzatok, témazáró 12-15 — OH-MAT05TB 48–82. o., Tudáspróba 82. o.; tervlap: terv/dolgozat-lili-alakzatok-tervlap.html)
-   Az első térgeometriás recept (src/terzar.js). 1. kódkör: a hajtogatós háló (halo-hajt) a 2. körben jön a 4. lakatba az alaprajz helyére.
+   Az első térgeometriás recept (src/terzar.js). 2. kódkör (12-04, terv/dolgozat-lili-alakzatok-2kor.md): + szakasz, sokszog, racsrajz, halo-hajt → a 4. lakat a „Sík”.
    forgat: lakatonként hányszor fordítható az építmény (9 = szabadon, 0 = álló kép, mint a felvételin); a láda mindig álló. */
 DOLGOZAT({ id: "dolg-lili-alakzatok", nev: "Lili dolgozatára", ikon: "🔐", regio: "piac", kinek: "Lili", tema: "Alakzatok",
   nyitva: "2026-12-04", napok: 12, szamkor: 100, zsak: true, forgat: [9, 2, 1, 0],
-  formak: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "szog", "halo-el"],
+  formak: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "halo-el", "halo-hajt", "szakasz", "szog", "sokszog", "racsrajz"],
   /* 12-04, Gabi: „ne mindig ugyanazokat, ne mindig ugyanannyit — de ne legyen hosszabb, és egy pálya legyen”: zsákból húz.
-     Egy végigjátszásban átlagosan: alaprajz 5, a többi 2–2,3; a 4. lakat és a láda mind a 8-ból húz 4 különbözőt. */
-  lakatNev: ["Alaprajz", "Építmények", "Testek", "Vegyes, álló kép"],
-  lakatok: [["alaprajz"], ["kockaszam", "hiany", "nezet"], ["lec", "elpar", "szog", "halo-el"],
-    ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "szog", "halo-el"]],
-  lada: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "szog", "halo-el"] });
+     Egy végigjátszásban: alaprajz 4 (+ a ládában), a többi forma 1–2; a láda mind a 12-ből húz 4 különbözőt, álló képen. */
+  lakatNev: ["Alaprajz", "Építmények", "Testek", "Sík"],
+  lakatok: [["alaprajz"], ["kockaszam", "hiany", "nezet"], ["lec", "elpar", "halo-el", "halo-hajt"], ["szakasz", "szog", "sokszog", "racsrajz"]],
+  lada: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "halo-el", "halo-hajt", "szakasz", "szog", "sokszog", "racsrajz"] });
 
 /* ══════════ A BÓDÉ A POSTA-KERTBEN (12-04, a producer: minden, ami „neked készült”, egy helyen) ══════════
    A Postafa közelképének bal oldalán, a kapu mellett áll; a vésett lakatok a patak hídjára kerülnek (a híd díszlete, dzHidLakatok).
