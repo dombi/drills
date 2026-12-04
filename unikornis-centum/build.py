@@ -19,7 +19,7 @@ MODULES = [
     "constants.js",       # 1) PALYAK, LENYEK, paletta, ikon SVG-k
     "receptek.js",
     "helyek.js", 
-    "dolgozatok.js",      # 1d) 📝 Dolgozat-gyakorló receptjei: DOLGOZAT() → RECEPT, a Számzár-bódé a Nagyfa téren (a kép: szamzar.js)
+    "dolgozatok.js",      # 1d) 📝 Dolgozat-gyakorló receptjei: DOLGOZAT() → RECEPT, a Számzár-bódé a Posta-kertben (Postafa közelkép) (a kép: szamzar.js)
             # 1c) 🐴 hely-táblák: a világkép (Thinking horses) 13 helye + a közelképek (csak adat; hely.js olvassa)        # 1b) 🧱 pálya-receptek: RECEPT() → a PALYAK-ba (az új pályák egy rövid adatsorból; első: 🏡 Számcsalád)
 
     # ── Segédek ──

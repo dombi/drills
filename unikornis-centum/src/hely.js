@@ -548,6 +548,7 @@ function helyDiszletRajz(M, elol) {
     else if (d.id === "kecske") b = '<g class="hely-madarak"><ellipse cy="-18" rx="24" ry="14" fill="#fffaf0" stroke="#8a7a6e" stroke-width="2"/><circle cx="24" cy="-28" r="9" fill="#fffaf0" stroke="#8a7a6e" stroke-width="2"/>' +
                                 '<path d="M-14 -6v12M12 -6v12M22 -36l-4 -8M28 -36l3 -8" stroke="#8a7a6e" stroke-width="3" stroke-linecap="round"/></g>';
     else if (d.id === "madarak") b = '<g class="hely-madarak">' + [[-30, -10], [0, -24], [26, -6]].map(function (q) { return '<path d="M' + (q[0] - 9) + ' ' + q[1] + 'q5 -6 9 0q4 -6 9 0" fill="none" stroke="#6b6280" stroke-width="2.4" stroke-linecap="round"/>'; }).join("") + '</g>';
+    if (d.jsKep) b += d.jsKep(d);   /* 🔒 JS-rajzos ráadás a díszleten (a Posta-kert patakhídján a vésett lakatok, dolgozatok.js) */
     /* a koppintás-mozdulat (CSS .el) a belső csoporton fut: a külső transform-attribútumát (a helyét) a CSS-transform felülírná (6. kör) */
     return '<g class="hely-diszlet" data-id="' + d.id + '"' + (d.haz ? ' data-haz="' + d.haz + '"' : '') + ' transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><g class="hd-mozog">' +
            '<rect x="' + (-d.w * w / 2).toFixed(1) + '" y="' + (-d.h * h).toFixed(1) + '" width="' + (d.w * w).toFixed(1) + '" height="' + (d.h * h).toFixed(1) + '" fill="transparent"/>' + b + '</g></g>';
@@ -812,6 +813,7 @@ function helySorrend(H, jel) {
     var j = jel[h.id]; if (!j || !j.pas || j.ny === "alszik") return;
     j.pas.forEach(function (pa) {
       var J = palyaJelek(pa); if (J.zarva || pa.hamarosan || (J.kesz && !J.vil)) return;
+      if (pa.dolgozat && typeof dolgozatNyitva === "function" && !dolgozatNyitva(pa)) return;   /* 📝 bezárt dolgozat-gyakorló (Posta-kert) nem világít */
       /* 6. kör (Dallam-tér): ha az újonc-menet többet is kijelöl (a liget első pályája + a vers), a vers (felmondás) az első — az alap */
       var k = [J.vil ? 0 : 1, J.vil && o && nyitasVersPalya(pa.id, o) ? 0 : 1, H.sorrend === "tabla" ? 0 : pa.szint || 99, i];   /* "tabla": a Postafa levelei a létrehozás sorrendjében */
       var kisebb = false;
