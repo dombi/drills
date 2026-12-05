@@ -1237,16 +1237,16 @@ DOLGOZAT({ id: "dolg-lili-alakzatok", nev: "Lili dolgozatára", ikon: "🔐", re
 /* Lili 2. dolgozata (12-05, Gabi): „Alakzatok sjö” — a producer képernyőképein látott feladattípusok, MINDEN változatukkal
    (bizonytalan esetben inkább benne): élpár (metsző · párhuzamos · kitérő), lap–csúcs–él (sorban), szakaszpár (párhuzamos · merőleges ·
    metsző · nincs közös pont), igaz–hamis a sokszögekről, rácsrajz (csak párhuzamos · merőleges — a téglalap a producer kérésére kimarad), kocka lesz? (háló / nem háló),
-   + a háló élhosszai (háló-család, „inkább tedd be”). A szögek és az építmények NEM kerültek bele (nem voltak a képeken).
+   (a háló élhosszai 12-05-én a producer kérésére kikerültek). A szögek és az építmények NEM kerültek bele (nem voltak a képeken).
    A változatok a pályán körbejárnak (terzar.js: J.tzElpar, J.tzSzak, J.tzRacs, J.tzLec), így egy leülésben mind sorra kerül.
-   20 feladat: lec 3 · élpár 3 · szakasz 4 · rácsrajz 3 · sokszög 3 · kocka lesz? 3 · háló-él 1. Külön díja (9 kör): a Kristálykocka-medál. */
+   20 feladat: lec 3 · élpár 4 · szakasz 4 · rácsrajz 3 · sokszög 3 · kocka lesz? 3. Külön díja (9 kör): a Kristálykocka-medál. */
 DOLGOZAT({ id: "dolg-lili-alakzatok-sjo", nev: "Lili dolgozatára", ikon: "🔐", regio: "piac", kinek: "Lili", kod: "LILI-15", szin: "levendula", tema: "Alakzatok sjö",
   nyitva: "2026-12-05", napok: 11, szamkor: 100, zsak: true, dij: "kockamedal", racsFajtak: ["par", "mero"],   /* 12-05, Gabi: téglalap-rajzolás NEM, csak párhuzamos / merőleges */
-  formak: ["lec", "elpar", "szakasz", "racsrajz", "sokszog", "halo-hajt", "halo-el"],
+  formak: ["lec", "elpar", "szakasz", "racsrajz", "sokszog", "halo-hajt"],
   lakatNev: ["Testek", "Élek, szakaszok", "Rajzolj!", "Síkidomok, hálók"],
   lakatok: [["lec", "lec", "lec", "elpar"], ["elpar", "elpar", "szakasz", "szakasz"], ["racsrajz", "racsrajz", "racsrajz", "szakasz"],
     ["sokszog", "sokszog", "halo-hajt", "halo-hajt"]],
-  lada: ["szakasz", "sokszog", "halo-hajt", "halo-el"] });
+  lada: ["szakasz", "sokszog", "halo-hajt", "elpar"] });   /* 12-05, Gabi: a háló-él (téglatest hálója, színes élek cm-ben) NEM kell */
 
 /* ══════════ 🛶 A POSTA-KERT: ÚSZÓ BÓDÉK, KIKÖTŐ, LAKAT-HÍD (kinézet-kör, 12-05) ══════════
    Rajzterv: terv/dolgozat-posta-kert-rajzterv.html (✅ mind a 10 A, a sapkán nincs lakat). A bódé a partról a FOLYÓRA költözött:
