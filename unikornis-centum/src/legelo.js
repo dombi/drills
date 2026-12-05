@@ -40,7 +40,7 @@ var LEGELO_ELR = {
 var LEGELO_ALAP_SOR = ["ragyogas", "vihar", "csillamharmat", "tuz", "ejfeny"];   /* ki melyik helyen áll alapból (a rajzterv szerint) */
 /* hová mennek vissza (P().utolsoLiget → a köszönés vége); ami nincs itt, ott csak köszön.
    8. hullám: a világkép helyei (helyek.js) — a pálya után a hely-id mentődik (hely.js helyPalyaVissza) */
-var LEGELO_HOVA = { erdoszel: "az Erdőszélre", "osszeado-utca": "az Összeadó utcába", "dallam-ter": "a Dallam-térre", kezmuvesek: "a Kézművesekhez",
+var LEGELO_HOVA = { erdoszel: "az Erdőszélre", "osszeado-utca": "a Kanyargó utcába", "dallam-ter": "a Dallam-térre", kezmuvesek: "a Kézművesekhez",
                     domboldal: "a Domboldalra", ter: "a Nagyfa térre", postafa: "a Postafához", konyvtar: "a Bagolykönyvtárba", fejtoro: "a Fejtörő-hegyre" };
 /* a régi mentések liget-értékei → a mai hely (a mentett mező marad, csak a köszönés fordítja le) */
 var LEGELO_REGI = { osszeado: "erdoszel", szorzo: "dallam-ter", szabo: "kezmuvesek", bajital: "kezmuvesek", pekseg: "kezmuvesek",
