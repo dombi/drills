@@ -1102,9 +1102,11 @@ function tzAllMutat(x, w) {
 var TZ_RR = { n: 12, m: 8, o: { x: 40, y: 96, g: 42 } };
 SZZ_GYART.racsrajz = function (dz, n, i) {
   J.tzRacs = (J.tzRacs || 0) + 1;
-  /* 12-05: az első három sorban téglalap → párhuzamos / merőleges (véletlen sorrendben), utána véletlen */
-  if (J.tzRacs === 2) J.tzRacsSor = Math.random() < .5 ? ["par", "mero"] : ["mero", "par"];
-  var fajta = J.tzRacs === 1 ? "teglalap" : J.tzRacs <= 3 ? J.tzRacsSor[J.tzRacs - 2] : ["teglalap", "par", "mero"][veletlen(0, 2)], x = { ter: true, forma: "racsrajz", fajta: fajta, pontok: [], cel: "racsrajz" };
+  /* 12-05: a recept `racsFajtak` mezője szűkítheti (alap: mind a három). Előbb mind sorra kerül — a téglalap elöl, a többi véletlen
+     sorrendben —, utána véletlen. */
+  var RF = (dz && dz.racsFajtak) || ["teglalap", "par", "mero"];
+  if (J.tzRacs === 1) J.tzRacsSor = RF.filter(function (f) { return f === "teglalap"; }).concat(keverTomb(RF.filter(function (f) { return f !== "teglalap"; })));
+  var fajta = J.tzRacs <= RF.length ? J.tzRacsSor[J.tzRacs - 1] : RF[veletlen(0, RF.length - 1)], x = { ter: true, forma: "racsrajz", fajta: fajta, pontok: [], cel: "racsrajz" };
   if (fajta === "teglalap") {
     do { x.a = veletlen(2, 7); x.b = veletlen(1, 5); } while (x.a === x.b);
     x.kerdes = "Rajzolj egy téglalapot: az egyik oldala " + x.a + " cm, a másik " + x.b + " cm! Egy négyzet oldala 1 cm. Koppints a négy sarkára, aztán a Kész lakatra.";
