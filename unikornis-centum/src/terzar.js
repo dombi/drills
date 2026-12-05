@@ -701,7 +701,7 @@ function tzKatt(JL, x, t) {
   if ((e = t.closest(".tz-pont"))) { tzPontKatt(x, e.getAttribute("data-p").split(",").map(Number)); return; }
   if ((e = t.closest(".tz-potty"))) { x.szog = +e.getAttribute("data-a"); szzKlikk(); jlRajz(); return; }
   if ((e = t.closest(".tz-cella"))) { var ck = e.getAttribute("data-c") + "," + e.getAttribute("data-z"); x.cellak[ck] = !x.cellak[ck]; x.rosszCella = null; szzKlikk(); jlRajz(); return; }
-  if (t.closest(".szz-kesz")) { tzKesz(JL, x); return; }
+  if (t.closest(".szz-kesz")) { szzKarLe(t.closest(".szz-kesz")); tzKesz(JL, x); return; }   /* 🕹️ a kar lemegy (szamzar.js) */
   if (x.szet && t.closest(".tz-epit")) { x.szet = false; if (x.forma === "alaprajz") tzMegmutat(x); else jlRajz(); return; }   /* összeáll, és megmutatja: hogyan fekszik rá az alaprajz */
   if (t.closest(".tz-mutasd")) { tzMegmutat(x); return; }
   if ((e = t.closest(".tz-oszlop"))) { x.fokusz = +e.getAttribute("data-i"); szzKlikk(); jlRajz(); return; }   /* az oszlopra koppint: a tárcsája világít */

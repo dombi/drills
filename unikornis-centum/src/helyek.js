@@ -293,11 +293,11 @@ HELYEK["dallam-ter"] = {
    Rajz: kepek/postafa/ (terv/kozelkep-export.py postafa(); a tábla-számok onnan: postafa_tabla()). */
 HELYEK.postafa = {
   nev: "Postafa", vissza: "vilag", sorrend: "tabla",
-  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "postafa", mappa: "kepek/postafa/", v: "20261127-1", kifestve: [-560, -160, 2720, 1220] },
+  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "postafa", mappa: "kepek/postafa/", v: "20261205-1", kifestve: [-560, -160, 2720, 1220] },
   retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",
   uni: 0.95, jk: 1.6,
   pontok: { kapu: [0.119, 0.978], fa: [0.50, 0.85] },
-  patak: [[1.025, 0.502], [0.9375, 0.609], [0.904, 0.711], [0.905, 0.85], [0.93, 1.05]],
+  /* 🛶 12-05: a patakból folyó lett (a jobb harmadban); a partot a járható sokszög adja, a stég kinyúlik a vízre — patak-vonal nincs */
   helyek: [
     { id: "level-1", posta: "level", x: 0.275,  y: 0.622, w: 0.05, h: 0.075, all: [0.316, 0.856], jel: [0.275, 0.655],  kep: "level", rk: 0.9, doboz: [0.2500, 0.4933, 0.0500, 0.1333], cel: { palyak: [] } },
     { id: "level-2", posta: "level", x: 0.3594, y: 0.561, w: 0.05, h: 0.075, all: [0.375, 0.828], jel: [0.3594, 0.594], kep: "level", rk: 0.9, doboz: [0.3344, 0.4322, 0.0500, 0.1333], cel: { palyak: [] } },
@@ -305,16 +305,16 @@ HELYEK.postafa = {
     { id: "level-4", posta: "level", x: 0.5656, y: 0.639, w: 0.05, h: 0.075, all: [0.5656, 0.822], jel: [0.5656, 0.672], kep: "level", rk: 0.9, doboz: [0.5406, 0.5100, 0.0500, 0.1333], cel: { palyak: [] } },
     { id: "level-5", posta: "level", x: 0.6438, y: 0.561, w: 0.05, h: 0.075, all: [0.625, 0.828],  jel: [0.6438, 0.594], kep: "level", rk: 0.9, doboz: [0.6188, 0.4322, 0.0500, 0.1333], cel: { palyak: [] } },
     { id: "level-6", posta: "level", x: 0.725,  y: 0.622, w: 0.05, h: 0.075, all: [0.694, 0.856], jel: [0.725, 0.655],  kep: "level", rk: 0.9, doboz: [0.7000, 0.4933, 0.0500, 0.1333], cel: { palyak: [] } },
-    { id: "duc",  posta: "duc",  x: 0.8125, y: 0.80,  w: 0.08, h: 0.38,  all: [0.77, 0.835], galamb: [0.834, 0.572], jel: [0.8125, 0.41], kep: "duc", rk: 2.0, doboz: [0.7625, 0.4222, 0.1000, 0.3889], cel: { palyak: [] } },
+    { id: "duc",  posta: "duc",  x: 0.15625, y: 0.8667, w: 0.08, h: 0.38, all: [0.205, 0.90], galamb: [0.1781, 0.6367], jel: [0.15625, 0.477], kep: "duc", rk: 2.0, doboz: [0.10625, 0.4867, 0.1000, 0.3889], cel: { palyak: [] } },   /* 🛶 12-05: balra költözött (a bódé régi helyére) */
     { id: "lada", posta: "lada", x: 0.40,   y: 0.817, w: 0.06, h: 0.15,  all: [0.355, 0.845], jel: [0.358, 0.70], kep: "lada", rk: 1.4, doboz: [0.3688, 0.6667, 0.0688, 0.1556], cel: { palyak: [] } }
   ],
   utak: [["kapu", "fa", [[0.30, 0.93]]], ["fa", "level-3", []], ["fa", "level-4", []], ["fa", "level-2", []], ["fa", "level-5", []], ["fa", "level-1", []], ["fa", "level-6", []],
-         ["fa", "lada", []], ["fa", "duc", [[0.70, 0.86]]]],
-  jarhato: [[[-0.20, 0.80], [0.10, 0.77], [0.25, 0.80], [0.32, 0.83], [0.36, 0.82], [0.45, 0.81], [0.55, 0.81], [0.64, 0.82], [0.70, 0.84], [0.75, 0.82],
-             [0.85, 0.80], [0.875, 0.85], [0.88, 1.10], [-0.20, 1.10]]],
+         ["fa", "lada", []], ["kapu", "duc", []]],
+  jarhato: [[[-0.20, 0.80], [0.10, 0.77], [0.25, 0.80], [0.32, 0.83], [0.36, 0.82], [0.45, 0.81], [0.55, 0.81], [0.64, 0.82], [0.70, 0.86],
+             [0.69, 0.93], [0.96, 0.985], [0.97, 1.10], [-0.20, 1.10]]],   /* 🛶 a part a folyóig + a stég */
   diszlet: [
     { id: "zaszlo", x: 0.4325, y: 0.775, w: 0.03, h: 0.08, elol: true, kep: "lada-zaszlo", doboz: [0.4200, 0.6967, 0.0250, 0.0778] },   /* a láda zászlaja: csak meglebben */
-    { id: "hid", x: 0.905, y: 0.80, w: 0.08, h: 0.08, mondat: "A híd. Arra van a falu!" }
+    { id: "hid", x: 0.87875, y: 0.6911, w: 0.18, h: 0.10, mondat: "A híd. Arra van a falu!" }   /* 🔒 a Lakat-híd közepe (kozelkep-export.py p_hid) */
   ]
 };
 /* a helyek neve (átnevezés = egy sor; a mai LIGET_NEV mintájára) · felveteli: „Doromboló-hegy” (producer, 2026-11-25: lakója majd a pékség macskája) */

@@ -1,4 +1,4 @@
-# 📝 Új dolgozat a Számzár-bódéba — útmutató
+# 📝 Új dolgozat a Posta-kertbe (tutaj a stégen) — útmutató
 
 > A bódé helye (12-04-től): a **Posta-kert** (a Postafa közelképe, bal oldal); a vésett lakatok a patak hídján. Új dolgozathoz a helyen semmit nem kell állítani.
 
@@ -10,7 +10,7 @@ Tervlap: `terv/dolgozat-gyakorlo-tervlap.html` · recept-fájl: `src/dolgozatok.
 
 ```js
 DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio: "piac", kinek: "Fanni", tema: "Számok 1000-ig",
-  nyitva: "2026-12-03", napok: 10, szamkor: 1000,
+  kod: "FANNI-17", szin: "rozsa", nyitva: "2026-12-03", napok: 10, szamkor: 1000,
   formak: ["alak", "talany", "sorba", "valogat", "szomszed", "kerekit"] });
 ```
 
@@ -21,7 +21,9 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 | `id` | egyedi: `dolg-<kinek>-<téma>` |
 | `nev` | a cégéren és a bódé belsejében (a krétatáblán a `kinek` áll) (pl. „Lili dolgozatára”) |
 | `kinek` | a gyerek neve: csak kiírjuk, mindenki játszhatja; üres = nincs név |
-| `tema` | rövid leírás (pult, felolvasás) |
+| `tema` | rövid leírás (pult, felolvasás) — a tutaj krétatábláján NAGY betűvel ez áll, alatta kicsiben a `kinek` |
+| `kod` | a gazda belépőkódja (pl. `FANNI-17`): csak az ő gépén evez át a zárt tutaj a kikötőbe, ott kapja a 9 zászlós Révész-sapkát; másoknál a tutaj 3 nappal a zárás után magától a kikötőben áll |
+| `szin` | a dolgozat színe (tutaj, lakat a hídon): `rozsa` · `menta` · `citrom` · … (`DZ_SZIN` a `src/dolgozatok.js`-ben); ha nincs, magától választ |
 | `nyitva` | kezdőnap `ÉÉÉÉ-HH-NN` |
 | `napok` | ennyi napig nyitva (alap 10); utána látszik, de zárva (ponyva + lakat) |
 | `szamkor` | 100 → 2 tárcsa · 1000 → 3 · 10 000 → 4 · 1 000 000 → 7 (5 fölött a kar még kilóg: új elrendezés kell) |

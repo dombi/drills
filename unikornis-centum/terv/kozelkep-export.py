@@ -3272,10 +3272,17 @@ P_FA = (800, 700)                                                               
 P_LEVEL = ((440, 560), (575, 505), (700, 575), (905, 575), (1030, 505), (1160, 560))   # a levelek talppontja (level-1 … level-6)
 P_SZAL = 116                                                                          # a zsinór teteje (az ág) a talppont fölött
 P_LADA = (640, 735)
-P_DUC = (1300, 722)
+P_DUC = (250, 780)                                                                     # 12-05 (Posta-kert): balra, a régi bódé helyére
 P_PATAK = [(1640, 452), (1590, 488), (1500, 548), (1446, 640), (1448, 765), (1488, 945), (1510, BY1 + 10)]   # 11-27: a rét túlsó szélén ered (a bokrok mögül), lefelé szélesedik
 P_UT = [(40, BY1 + 10), (150, 940), (260, 860), (420, 812), (600, 786), (800, 774)]
-P_UT2 = [(800, 774), (980, 786), (1130, 774), (1236, 754)]
+P_UT2 = [(800, 774), (960, 806), (1060, 838), (1112, 848)]                            # 12-05: a fától a stégre
+P_UT3 = [(980, 812), (1100, 768), (1190, 700), (1262, 648)]                            # 12-05: elágazás a Lakat-hídra
+P_UT4 = [(1100, 880), (180, 900), (150, 880)]                                          # (nem használt)
+# 🛶 12-05 a FOLYÓ (terv/dolgozat-posta-kert-rajzterv.html, 1. kép): bal part (fentről le) és jobb part (lentről fel)
+P_FOLYO_BAL = [(1132, 446), (1236, 498), (1266, 566), (1268, 652), (1160, 768), (1062, 900), (1030, BY1 + 10)]
+P_FOLYO_JOBB = [(BX1 + 10, BY1 + 10), (BX1 + 10, 700), (1600, 650), (1500, 562), (1474, 520), (1404, 474), (1262, 446), (1170, 440)]
+P_HID = ((1266, 640), (1546, 604), 70, 1.25)    # a Lakat-híd: két vég, ívmagasság, nagyság (a dolgozatok.js DZ_HID ugyanez, a közepéhez mérve)
+P_STEG = ((1088, 850), (1530, 900))
 PIROS, PIROS_S = "#e8505b", "#b5303e"
 
 
@@ -3374,9 +3381,12 @@ def p_fa(r):
         s += ag(sima([pts[0], ((pts[0][0] * 2 + pts[1][0]) / 3, (pts[0][1] * 2 + pts[1][1]) / 3 - 6), pts[1]]), 18)
         ex, ey = pts[-1]
         s += '<g filter="url(#firka)"><path d="%s" fill="#8cc47f" stroke="%s" stroke-width="2"/></g>' % (pamacs(ex, ey - 6, 52, 32, 8, r), INK)
-    # felfelé ágazó vastag ágak a lombba
+    # felfelé ágazó vastag ágak a lombba — 12-05 (a producer, 12-04 4. pont): a korona 0,8-szoros, hogy a teteje beférjen a képbe
+    korona = ''
     for vx, vy, cx, cy, w in ((-170, -440, -80, -330, 22), (180, -450, 90, -340, 22), (10, -500, -10, -400, 26), (-60, -480, -40, -380, 14), (90, -490, 50, -390, 14)):
-        s += ag("M%s,%s Q%s,%s %s,%s" % (f(fx + vx * .1), f(fy - 290), f(fx + cx), f(fy + cy), f(fx + vx), f(fy + vy)), w)
+        korona += ag("M%s,%s Q%s,%s %s,%s" % (f(fx + vx * .1), f(fy - 290), f(fx + cx), f(fy + cy), f(fx + vx), f(fy + vy)), w)
+    s += '<g transform="translate(%s %s) scale(.8) translate(%s %s)">%s</g>' % (f(fx), f(fy - 300), f(-fx), f(-(fy - 300)), korona)
+    korona = ''
     # a törzs: lent a gyökerekkel kiszélesedik, fent a lombig ér
     s += fok('<path d="M%s,%s Q%s,%s %s,%s Q%s,%s %s,%s Q%s,%s %s,%s L%s,%s Q%s,%s %s,%s Q%s,%s %s,%s Q%s,%s %s,%s Z" fill="url(#kereg)"/>' % (
         f(fx - 74), f(fy + 4), f(fx - 36), f(fy - 18), f(fx - 34), f(fy - 120), f(fx - 32), f(fy - 220), f(fx - 26), f(fy - 290), f(fx - 30), f(fy - 330), f(fx - 40), f(fy - 350),
@@ -3386,54 +3396,91 @@ def p_fa(r):
         '<ellipse cx="%s" cy="%s" rx="8" ry="11" fill="#6e4a36"/>' % (f(fx - 8), f(fy - 150)), 2.4)
     for cx_, cy_, rx_, ry_, c in ((fx - 240, fy - 440, 210, 96, "#86c07a"), (fx + 240, fy - 440, 210, 96, "#8cc47f"), (fx, fy - 470, 290, 130, "#94c983"),
                                   (fx - 120, fy - 570, 200, 100, "#9ccf8c"), (fx + 130, fy - 575, 190, 96, "#94c983"), (fx - 10, fy - 385, 120, 48, "#86c07a")):
-        s += '<g filter="url(#firka)"><path d="%s" fill="%s" stroke="%s" stroke-width="2.2"/></g>' % (pamacs(cx_, cy_, rx_, ry_, 11, r), c, INK)
-    s += '<path d="%s" fill="#fff" opacity=".22" stroke="none"/>' % pamacs(fx - 150, fy - 590, 90, 40, 8, r, 1.2)
-    s += '<path d="%s" fill="#3c2f5e" opacity=".07" stroke="none"/>' % pamacs(fx + 170, fy - 400, 150, 50, 8, r, 1.2)
+        korona += '<g filter="url(#firka)"><path d="%s" fill="%s" stroke="%s" stroke-width="2.2"/></g>' % (pamacs(cx_, cy_, rx_, ry_, 11, r), c, INK)
+    korona += '<path d="%s" fill="#fff" opacity=".22" stroke="none"/>' % pamacs(fx - 150, fy - 590, 90, 40, 8, r, 1.2)
+    korona += '<path d="%s" fill="#3c2f5e" opacity=".07" stroke="none"/>' % pamacs(fx + 170, fy - 400, 150, 50, 8, r, 1.2)
     for _ in range(14):   # piros almák / bogyók a lombban
         x = fx + (r() - .5) * 620; y = fy - 400 - r() * 220
-        s += '<circle cx="%s" cy="%s" r="5" fill="#f4a38c" stroke="%s" stroke-width="1.2"/>' % (f(x), f(y), INK)
+        korona += '<circle cx="%s" cy="%s" r="5" fill="#f4a38c" stroke="%s" stroke-width="1.2"/>' % (f(x), f(y), INK)
+    s += '<g transform="translate(%s %s) scale(.8) translate(%s %s)">%s</g>' % (f(fx), f(fy - 300), f(-fx), f(-(fy - 300)), korona)
     return s
 
 
+def p_partx(pts, y):
+    """a part x-e az y magasságban (a töréspontok között lineárisan)"""
+    q = sorted(pts, key=lambda t: t[1])
+    if y <= q[0][1]: return q[0][0]
+    for a, b in zip(q, q[1:]):
+        if a[1] <= y <= b[1]:
+            return a[0] + (b[0] - a[0]) * (y - a[1]) / max(1, b[1] - a[1])
+    return q[-1][0]
+
+
+def p_folyoban(x, y, m=0):
+    return y > 440 and p_partx(P_FOLYO_BAL, y) - m < x < p_partx(P_FOLYO_JOBB, y) + m
+
+
 def p_patak():
-    """a patak: a rét túlsó szélén, a bokrok mögül ered (vékonyan), és lefelé szélesedik (távlat) — kitöltött sáv, nem kerek végű vonal"""
-    q = ivpontok(P_PATAK, 10)
-    y0, y1 = P_PATAK[0][1], 760
-    def fel(y): return 5 + 31 * max(0, min(1, (y - y0) / (y1 - y0)))   # a fél-szélesség
-    bal, jobb = [], []
-    for i in range(len(q)):
-        a = q[min(i + 1, len(q) - 1)]; b = q[max(i - 1, 0)]
-        dx, dy = a[0] - b[0], a[1] - b[1]; L = (dx * dx + dy * dy) ** .5 or 1
-        nx, ny = -dy / L, dx / L; w = fel(q[i][1])
-        bal.append((q[i][0] + nx * w, q[i][1] + ny * w)); jobb.append((q[i][0] - nx * w, q[i][1] - ny * w))
-    pd = lambda pts: "M" + " L".join("%s,%s" % (f(x), f(y)) for x, y in pts)
-    viz = pd(bal + jobb[::-1]) + " Z"
-    s = '<path d="%s" fill="url(#vizp)" stroke="#86c0e3" stroke-width="7" stroke-linejoin="round"/>' % viz
-    s += '<path d="%s" stroke="#d4eefa" stroke-width="5" fill="none" stroke-dasharray="40 60" opacity=".7"/>' % sima(P_PATAK[2:])
-    s += '<g filter="url(#firka)">' + "".join('<path d="%s" stroke="#7fb36e" stroke-width="3" fill="none"/>' % pd(p_) for p_ in (bal, jobb)) + '</g>'
-    # a forrás: bokrok és egy kis kő takarják az eredetét
-    fx, fy = P_PATAK[0]
-    s += '<g filter="url(#firka)" stroke="%s" stroke-width="2">' % INK + bokor(fx - 30, fy + 10, .9, "#8cc47f", "#a7d99a") + bokor(fx + 26, fy + 6, .8) + '</g>'
-    s += fok('<ellipse cx="%s" cy="%s" rx="13" ry="7" fill="#d8d2e6"/>' % (f(fx - 6), f(fy + 14)), 1.6)
+    """🛶 12-05: a patakból széles, csillogó FOLYÓ lett a kép jobb harmadában: hátul a dombok közül keskenyen indul, elöl szélesen kifut"""
+    viz = sima(P_FOLYO_BAL + P_FOLYO_JOBB) + " Z"
+    s = '<path d="%s" fill="url(#vizp)" stroke="#86c0e3" stroke-width="6" stroke-linejoin="round"/>' % viz
+    s += '<g filter="url(#firka)">' + "".join('<path d="%s" stroke="#7fb36e" stroke-width="3.4" fill="none"/>' % sima(p_) for p_ in (P_FOLYO_BAL, P_FOLYO_JOBB[2:])) + '</g>'
+    for x, y, w in ((1250, 600, 30), (1330, 690, 44), (1480, 720, 50), (1200, 840, 40), (1380, 960, 60), (1620, 800, 54), (1560, 660, 30)):
+        s += '<path d="M%s,%s h%s" stroke="#d4eefa" stroke-width="4" stroke-linecap="round" opacity=".8"/>' % (f(x), f(y), f(w))
+    fx, fy = P_FOLYO_BAL[0]   # a forrás: bokrok takarják
+    s += '<g filter="url(#firka)" stroke="%s" stroke-width="2">' % INK + bokor(fx - 20, fy + 8, .9, "#8cc47f", "#a7d99a") + bokor(fx + 50, fy + 4, .8) + '</g>'
+    return s
+
+
+def p_kikoto():
+    """⚓ a kikötő hátul, a kanyarban (a bezárt tutajok a JS-ben ülnek rá: dolgozatok.js dzKikotoRajz): csónakház zászlóval + 3 móló"""
+    s = '<g filter="url(#firka)" stroke="#8a7a9a" stroke-width="1.6"><rect x="1150" y="486" width="48" height="34" fill="#e9d3b4"/><path d="M1144,486 L1174,462 L1204,486 Z" fill="#b5704f"/>' \
+        '<rect x="1166" y="500" width="16" height="20" fill="#8a5e40"/></g>'
+    s += '<path d="M1174,462 V438" stroke="#7a5532" stroke-width="2"/><path d="M1174,440 L1190,445 L1174,450 Z" fill="#e0417a"><animate attributeName="d" values="M1174,440 L1190,445 L1174,450 Z;M1174,440 L1188,447 L1174,450 Z;M1174,440 L1190,445 L1174,450 Z" dur="1.6s" repeatCount="indefinite"/></path>'
+    for y, w, x0, x1 in ((529, 6, 1250, 1446), (511, 4.6, 1240, 1428), (495, 3.6, 1228, 1414)):   # 3 móló (a dolgozatok.js dzKikotoHely sorai előtt)
+        s += '<path d="M%s,%s L%s,%s" stroke="#a8784a" stroke-width="%s" stroke-linecap="round"/>' % (f(x0), f(y), f(x1), f(y + 4), f(w))
+        for k in range(x0 + 28, int(x1), 44):
+            s += '<path d="M%s,%s v%s" stroke="#7a5532" stroke-width="%s"/>' % (f(k), f(y - 2 + (k - x0) * 4 / (x1 - x0)), f(w * 2.2), f(w * .5))
     return s
 
 
 def p_hid():
-    x, y = 1446, 702
-    return fok(('<path d="M%s,%s Q%s,%s %s,%s" stroke="#9a6f52" stroke-width="16" fill="none"/><path d="M%s,%s Q%s,%s %s,%s" stroke="#c99a6a" stroke-width="10" fill="none"/>'
-                '<path d="M%s,%s V%s M%s,%s V%s M%s,%s V%s M%s,%s Q%s,%s %s,%s" stroke="#8a6a52" stroke-width="4" fill="none"/>') % (
-        f(x - 78), f(y), f(x), f(y - 34), f(x + 78), f(y), f(x - 78), f(y), f(x), f(y - 34), f(x + 78), f(y),
-        f(x - 62), f(y - 8), f(y - 38), f(x), f(y - 22), f(y - 54), f(x + 62), f(y - 8), f(y - 38), f(x - 62), f(y - 38), f(x), f(y - 64), f(x + 62), f(y - 38)), 2)
+    """🔒 a Lakat-híd: nagy, íves, a folyó közepén; a korlátján a lakatok a JS-ben (dolgozatok.js dzHidLakatok)"""
+    (x1, y1), (x2, y2), magas, k = P_HID
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2 - magas
+    Q = lambda d: 'M%s,%s Q%s,%s %s,%s' % (f(x1), f(y1 + d), f(mx), f(my + d), f(x2), f(y2 + d))
+    s = '<path d="%s" stroke="#8a5e40" stroke-width="%s" fill="none"/>' % (Q(14 * k), f(26 * k))
+    s += '<path d="%s" stroke="#c99a6a" stroke-width="%s" fill="none" stroke-linecap="round"/>' % (Q(0), f(14 * k))
+    t = .06
+    while t < .97:
+        xx = (1 - t) ** 2 * x1 + 2 * (1 - t) * t * mx + t * t * x2; yy = (1 - t) ** 2 * y1 + 2 * (1 - t) * t * my + t * t * y2
+        s += '<path d="M%s,%s V%s" stroke="#8a6a52" stroke-width="%s" stroke-linecap="round"/>' % (f(xx), f(yy + 2 * k), f(yy - 40 * k), f(5 * k))
+        t += .088
+    s += '<path d="%s" stroke="#9a6f52" stroke-width="%s" fill="none" stroke-linecap="round"/>' % (Q(-40 * k), f(7 * k))
+    s += '<path d="%s" stroke="#b48460" stroke-width="%s" fill="none"/>' % (Q(-20 * k), f(4 * k))
+    return fok(s, 2)
+
+
+def p_steg():
+    """a stég elöl, a közeli partról a vízre (mellette a tutajok, a JS-ben)"""
+    (x1, y1), (x2, y2) = P_STEG
+    s = '<path d="M%s,%s L%s,%s" stroke="#8a5e40" stroke-width="20" stroke-linecap="round"/><path d="M%s,%s L%s,%s" stroke="#c99a6a" stroke-width="12" stroke-linecap="round"/>' % (
+        f(x1), f(y1), f(x2), f(y2), f(x1), f(y1 - 6), f(x2), f(y2 - 6))
+    for k in range(x1 + 12, x2, 30):
+        s += '<path d="M%s,%s v14" stroke="#a87a4e" stroke-width="1.6"/>' % (f(k), f(y1 - 12 + (k - x1) * (y2 - y1) / (x2 - x1)))
+    for k in (x1 + 70, x1 + 240, x1 + 410):
+        yy = y1 + (k - x1) * (y2 - y1) / (x2 - x1)
+        s += '<rect x="%s" y="%s" width="10" height="44" rx="3" fill="#a8784a" stroke="#6a4a2e" stroke-width="1.8"/>' % (f(k - 5), f(yy - 4))
+    return s
 
 
 def postafa():
     M = "postafa"
     r = Rnd(707)
     fx, fy = P_FA
-    uq = ivpontok(P_UT, 8) + ivpontok(P_UT2, 8)
-    pq = ivpontok(P_PATAK, 8)
+    uq = ivpontok(P_UT, 8) + ivpontok(P_UT2, 8) + ivpontok(P_UT3, 8)
     def foglalt(x, y):
-        return (tav_vonal(uq, x, y) < 40 or tav_vonal(pq, x, y) < 60 or (abs(x - fx) < 90 and fy - 260 < y < fy + 20) or
+        return (tav_vonal(uq, x, y) < 40 or p_folyoban(x, y, 40) or (1080 < x < 1560 and 830 < y < 930) or (abs(x - fx) < 90 and fy - 260 < y < fy + 20) or
                 (abs(x - P_LADA[0]) < 46 and P_LADA[1] - 120 < y < P_LADA[1] + 10) or (abs(x - P_DUC[0]) < 60 and y < P_DUC[1] + 10 and y > P_DUC[1] - 340) or
                 any(abs(x - lx) < 40 and ly - 130 < y < ly + 10 for lx, ly in P_LEVEL))
 
@@ -3468,8 +3515,8 @@ def postafa():
     for x, y, rr in ((-300, 520, 36), (-120, 540, 30), (60, 520, 28), (1320, 520, 26), (1700, 640, 32), (1900, 620, 36), (2080, 660, 34)):
         koz += lomb(x, y, rr, ["#8fc98a", "#9fd19a", "#7fbf86", "#a7d99a"][int(r() * 4)])
     koz += '</g>'
-    koz += p_patak() + p_hid()
-    koz += ut(P_UT, 60) + ut(P_UT2, 44)
+    koz += p_patak() + p_kikoto() + p_hid() + p_steg()
+    koz += ut(P_UT, 60) + ut(P_UT2, 44) + ut(P_UT3, 34) + ut([(1546, 604), (1566, 570), (1530, 530)], 20)
     koz += '<ellipse cx="%d" cy="%d" rx="150" ry="22" fill="#f4e6c4" stroke="#d9c79c" stroke-width="3"/>' % (fx, fy + 74)
     koz += p_fa(r)
     koz += '<g transform="translate(%d %d)">%s</g>' % (P_LADA[0], P_LADA[1], p_lada_zart())
@@ -3499,11 +3546,12 @@ def postafa():
 
     # mozgó: felhők, lepkék, a patak csillogása, egy galamb köröz a dúc fölött, a fáról le-lehull egy levél; fölül madárcsapat
     csill = "".join(('<path d="%s" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="14 90" opacity=".8">'
-                     '<animate attributeName="stroke-dashoffset" values="0;-104" dur="%ss" repeatCount="indefinite"/></path>') % (sima([(x + dx * min(1, (y - 520) / 240 + .2), y) for x, y in P_PATAK[2:]]), d)
-                    for dx, d in ((-16, 2.6), (14, 3.4)))
+                     '<animate attributeName="stroke-dashoffset" values="0;-104" dur="%ss" repeatCount="indefinite"/></path>') % (sima(pts), d)
+                    for pts, d in (([(1200, 470), (1290, 560), (1330, 700), (1240, 860), (1180, 1000)], 2.6), ([(1300, 480), (1420, 580), (1500, 720), (1460, 880), (1420, 1040)], 3.4),
+                                   ([(1560, 650), (1680, 760), (1760, 900), (1800, 1040)], 3.0)))
     kor = ('<g><g><path d="M10,-2 Q2,-14 -8,-10 Q-14,-6 -12,-2 Q-4,4 10,-2 Z M-2,-8 Q6,-22 14,-16 Q8,-8 2,-6 Z" fill="#fbfaf6" stroke="%s" stroke-width="1.4"/>'
            '<animateTransform attributeName="transform" type="scale" values="1,1;1,.5;1,1" dur=".4s" repeatCount="indefinite"/></g>'
-           '<animateMotion path="M1240,380 C1320,300 1420,320 1400,400 C1380,460 1260,460 1240,380 Z" dur="11s" repeatCount="indefinite" rotate="auto"/></g>') % INK
+           '<animateMotion path="M190,420 C270,340 370,360 350,440 C330,500 210,500 190,420 Z" dur="11s" repeatCount="indefinite" rotate="auto"/></g>') % INK
     hull = ('<g opacity="0"><path d="M0,0 q6,-8 14,-4 q-4,8 -14,4 Z" fill="#8cc47f" stroke="%s" stroke-width="1"/>'
             '<animateMotion path="M620,380 C660,440 580,500 640,560 C690,610 620,660 660,720" dur="9s" begin="2s" repeatCount="indefinite" rotate="auto"/>'
             '<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="9s" begin="2s" repeatCount="indefinite"/></g>') % INK

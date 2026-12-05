@@ -506,10 +506,19 @@ function szzLanc(x) {   /* a lánc szemei (6 hely) + a két vég jele */
   });
   return s;
 }
-function szzKeszGomb(kesz) {   /* a nagy lakat-gomb: ezzel kéri az ellenőrzést */
-  return '<g class="szz-kesz" style="cursor:pointer" transform="translate(722 106)"><circle r="54" fill="#fff" fill-opacity=".001"/>' +
-    '<g class="' + (kesz ? "szz-hiv" : "") + '" opacity="' + (kesz ? 1 : .45) + '"><path d="M-20 -8V-26Q-20 -46 0 -46Q20 -46 20 -26V-8" fill="none" stroke="#9aa3ad" stroke-width="9" stroke-linecap="round"/>' +
-    '<rect x="-34" y="-10" width="68" height="52" rx="12" fill="#e0417a" stroke="#8a1f45" stroke-width="3.5"/><text x="0" y="24" text-anchor="middle" font-size="20" fill="#fff"' + SZZ_FR + '>Kész</text></g></g>';
+/* 🕹️ kinézet-kör (12-04, 1. pont, mind A): a „Kész” lakat-gomb helyett itt is KAR — mint a zár oldalán. A class marad (szz-kesz):
+   a terzar.js és a gépi próba így változatlanul megy. Húzáskor mindig látványosan lemegy (szzKarLe) és klakkan. */
+var SZZ_KAR_T = 0;
+function szzKeszGomb(kesz) {
+  var le = Date.now() - SZZ_KAR_T < 600;
+  return '<g class="szz-kesz' + (le ? " szz-kar-le" : "") + '" style="cursor:pointer" transform="translate(716 100) scale(1.3)"><rect x="-44" y="-56" width="90" height="110" fill="#fff" fill-opacity=".001"/>' +
+    '<rect x="-16" y="16" width="32" height="34" rx="9" fill="#b8862e" stroke="#6b4416" stroke-width="3"/>' +
+    '<g class="szz-kar-kar"><path d="M0 32L28 -24" stroke="#6b4416" stroke-width="11" stroke-linecap="round"/>' +
+    '<g class="' + (kesz ? "szz-hiv" : "") + '" opacity="' + (kesz ? 1 : .55) + '"><circle cx="30" cy="-30" r="18" fill="#e0417a" stroke="#8a1f45" stroke-width="3"/><circle cx="25" cy="-35" r="5.5" fill="#fff" opacity=".6"/></g></g></g>';
+}
+function szzKarLe(el) {   /* a kis kar lemegy (a DOM-on rögtön, és az újrarajzolt képen is) */
+  SZZ_KAR_T = Date.now(); szzKlikk();
+  if (el) { el.classList.remove("szz-kar-le"); void el.getBoundingClientRect(); el.classList.add("szz-kar-le"); }
 }
 
 JELENETEK.szamzar = {
@@ -564,7 +573,7 @@ JELENETEK.szamzar = {
     }
     if (x.zarol && (e = t.closest(".szz-rov"))) { x.zaszlo = +e.getAttribute("data-r"); x.akad = false; szzKlikk(); jlRajz(); return; }   /* 📏 a zászló a rovátkára ugrik */
     if (x.forma === "valogat" && (e = t.closest(".szz-kis"))) { var l = x.lakatok[+e.getAttribute("data-l")]; l.nyit = !l.nyit; l.rossz = false; szzKlikk(); jlRajz(); return; }
-    if ((e = t.closest(".szz-kesz"))) { szzKeszEll(JL, x); return; }
+    if ((e = t.closest(".szz-kesz"))) { szzKarLe(e); szzKeszEll(JL, x); return; }
     if (x.fazis === "valaszt" && (e = t.closest(".szz-valaszt"))) { szzValaszt(JL, x, e.getAttribute("data-k")); return; }
   },
   gepi: function (JL) {   /* a gépi próba (kiskapu-őr) helyes bevitele: a tárcsák a célig, aztán a kar */
@@ -618,8 +627,9 @@ function szzRazkod() { var z = JL && JL.svg.querySelector(".szz-zar"); if (!z) r
 
 /* ═════════════════ A KAR: próbálja kinyitni ═════════════════ */
 function szzHuz(JL, x) {
-  if (x.nyitva || x.fazis === "valaszt") return;
-  x.huz = true; jlRajz(); setTimeout(function () { if (JL && JL.f && JL.f.szz === x) { x.huz = false; if (!x.nyitva) jlRajz(); } }, 260);
+  if (x.nyitva) return;
+  x.huz = true; szzKlikk(); jlRajz(); setTimeout(function () { if (JL && JL.f && JL.f.szz === x) { x.huz = false; if (!x.nyitva) jlRajz(); } }, 520);
+  if (x.fazis === "valaszt") { szzAkad(); jlSzol("Koppints arra a számra, amelyikhez közelebb van!", true); return; }   /* 🕹️ nem hiba: csak megmutatja, mit vár */
   if (x.forma === "talany") {
     x.zold = x.cetlik.map(function (c) { return c.h < 0 ? String(x.v).split("").reduce(function (a, b) { return a + +b; }, 0) === c.ossz && x.v >= Math.pow(10, x.n - 1) : szzJegy(x.v, c.h) === c.d; });
     if (x.v === x.cel) { szzNyit(JL, x, szzSzamKiir(x.v)); return; }
@@ -732,20 +742,15 @@ function szzKeszEll(JL, x) {
    1 hiba, bronz = megoldva. A cél az elejétől a láda (saját nagy lakatja = az utolsó, vegyes kör); a végén kinyílik, és kiemelkedik a
    vésett lakat → P().lakatok (a Lakat-híd a bódé mellett, dolgozatok.js). A szélkerék az ablakban a zsinórral gyorsul. */
 var DZ_FENY = { bronz: "#c98a4a", ezust: "#cfd4de", arany: "#f2c94c", kesz: "#e9c46a", lila: "#cdb6ea" };
-var DZ_ERT = { hiba: 0, tobb: 0 }, DZ_ZS = 0;
-function dzMinKatt(x) {   /* a független tárcsákon a legkevesebb kattintás a kiinduló számtól a célig */
-  var m = 0; for (var h = 0; h < x.n; h++) { var d = Math.abs(szzJegy(x.v0 || 0, h) - szzJegy(x.cel, h)); m += Math.min(d, 10 - d); }
-  return m;
-}
-function dzErtJo(x) {
-  if (x && x.v0 != null && x.cel != null && /^(alak|talany|muvelet)$/.test(x.forma) && !x.uj && x.katt > dzMinKatt(x) + 1) DZ_ERT.tobb++;
-  DZ_ZS++; dzKerek();
-}
+/* ⚠️ 12-04 (a producer): a kerülő tekerés NEM hiba → nincs kattintás-számláló; csak a valódi hiba lassítja a szélkereket */
+var DZ_ERT = { hiba: 0 }, DZ_ZS = 0;
+function dzErtJo() { DZ_ZS++; dzKerek(); }
 function dzErtHiba() { DZ_ERT.hiba++; DZ_ZS = 0; dzKerek(); }
 function dzKerek() {   /* zsinór: a szélkerék gyorsul (4 mp → 0,6 mp / fordulat); hibánál lelassul */
   var k = document.getElementById("bode-kerek"); if (k) k.style.animationDuration = Math.max(.6, 4 - DZ_ZS * .6).toFixed(2) + "s";
 }
-function dzFenyMost() { return DZ_ERT.hiba === 0 && DZ_ERT.tobb === 0 ? "arany" : DZ_ERT.hiba <= 1 ? "ezust" : "bronz"; }
+/* 🎨 kinézet-kör: a lakat a DOLGOZAT SZÍNÉBEN (receptben: szin), nem bronz/ezüst/arany; az értékelés a csillag-helyeken marad */
+function dzSzinMost() { var dz = J && J.palya && J.palya.dolgozat; return dz ? dzSzin(dz) : DZ_FENY.kesz; }
 function dzGyerekSzin() {   /* a gyerek színe: a profil nevéből, mindig ugyanaz */
   var n = String(mentes.leny || ""), h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 997;
   return ["#c9a8e6", "#7cc4e8", "#f59bb0", "#9ad08a", "#f0a86a", "#8fd4c8"][h % 6];
@@ -755,8 +760,8 @@ function dzLakat(m, sk, nyit, szin) {
   var t = 'transform="scale(' + (sk || 1) + ')"', kg = nyit ? 'translate(14 -16)' : '';
   if (m === "korv") return '<g ' + t + '><path d="M-22 -10 V-30 A22 22 0 0 1 22 -30 V-10" fill="none" stroke="#7a6a8a" stroke-width="7" stroke-dasharray="9 7"/>' +
     '<rect x="-34" y="-12" width="68" height="56" rx="10" fill="#fff6ea" fill-opacity=".4" stroke="#7a6a8a" stroke-width="3.5" stroke-dasharray="9 7"/></g>';
-  var c = szin || DZ_FENY[m] || DZ_FENY.kesz;
-  return '<g ' + t + '>' + (m === "arany" ? '<circle r="54" cy="12" fill="#fff3b0" opacity=".5"/>' : '') +
+  var c = szin || (m === "szin" ? dzSzinMost() : DZ_FENY[m]) || DZ_FENY.kesz;
+  return '<g ' + t + '>' +
     '<g transform="' + kg + '"><path d="M-22 -10 V-30 A22 22 0 0 1 22 -30 V-10" fill="none" stroke="' + BL_K + '" stroke-width="11"/><path d="M-22 -10 V-30 A22 22 0 0 1 22 -30 V-10" fill="none" stroke="#b9bfca" stroke-width="5"/></g>' +
     '<rect x="-34" y="-12" width="68" height="56" rx="10" fill="' + c + '" stroke="' + BL_K + '" stroke-width="3.5"/>' +
     '<path d="M-24 -2 h22" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>' +
@@ -811,8 +816,8 @@ BELSO.bode = {
       dzCsillag(0, 0, 17, van === "lila" ? "#b48ee0" : "#f2c94c") + '</g></g>';
   },
   bogarHely: function (p, k) { var o = [[-96, -34], [96, -34], [-96, 26], [96, 26]][k % 4]; return [p[0] + o[0], p[1] + o[1]]; },
-  allomasra: function (ti) { DZ_ERT = { hiba: 0, tobb: 0 }; if (!ti) { DZ_ZS = 0; dzKerek(); } },
-  keszMod: function () { var m = dzFenyMost(); (BL.fenyek || (BL.fenyek = [])).push(m); return m; },
+  allomasra: function (ti) { DZ_ERT = { hiba: 0 }; if (!ti) { DZ_ZS = 0; dzKerek(); } },
+  keszMod: function () { return "szin"; },
   targyak: DZ_RUD.map(function (x, i) {
     return { nev: "lakat " + (i + 1), x: x, y: 150, rx: 36, ry: 46, mx: 530, my: 240, all: [250, 398], felirat: "Tedd fel a rúdra!",
       rajz: function (m) { return dzLakat(m, .9); } };
@@ -821,23 +826,20 @@ BELSO.bode = {
   ablakok: [[1068, 186, 56, "#a8764f"]],
   vege: dzBodeVege
 };
-/* a láda kinyílik: a fedél felpattan, fény ömlik ki, kiemelkedik a vésett lakat (a gyerek színe, dátum) → P().lakatok */
+/* a láda kinyílik: a fedél felpattan, fény ömlik ki, kiemelkedik a vésett lakat (a dolgozat színe, dátum) → P().lakatok
+   kinézet-kör: minden kinyitás +1 fényfok (max. 5, soha nem fakul) és +1 kör (a 9 zászló, a kilences díj) — dolgozatok.js dzLakatKor */
 function dzBodeVege() {
-  var F = { bronz: 1, ezust: 2, arany: 3 }, L = (BL && BL.fenyek) || [], atl = L.length ? L.reduce(function (a, m) { return a + (F[m] || 1); }, 0) / L.length : 1;
-  var feny = atl >= 2.6 ? "arany" : atl >= 1.8 ? "ezust" : "bronz", dz = (J && J.palya && J.palya.dolgozat) || null, szin = dzGyerekSzin();
-  var d = new Date(), datum = (d.getMonth() + 1) + "." + (d.getDate() < 10 ? "0" : "") + d.getDate() + ".";
+  var dz = (J && J.palya && J.palya.dolgozat) || null, d = new Date(), datum = (d.getMonth() + 1) + "." + (d.getDate() < 10 ? "0" : "") + d.getDate() + ".";
   if (dz) {
-    var p = P(), T = p.lakatok || (p.lakatok = {}), r = T[dz.id];
-    if (!r) T[dz.id] = { tema: dz.tema || dz.nev || "", kinek: dz.kinek || "", datum: datum, feny: feny, szin: szin };
-    else if (F[feny] > (F[r.feny] || 0)) r.feny = feny;   /* a legjobb fény marad */
-    if (dz.felek && J.dzFel != null) (p.dzFel || (p.dzFel = {}))[dz.id] = (J.dzFel + 1) % dz.felek.length;   /* a következő leülés a másik fél */
+    dzLakatKor(dz, datum);
+    if (dz.felek && J.dzFel != null) (P().dzFel || (P().dzFel = {}))[dz.id] = (J.dzFel + 1) % dz.felek.length;   /* a következő leülés a másik fél */
     ment();
   }
   var l = document.getElementById("bode-lada"); if (l) l.innerHTML = dzLada(true);
   var sz = document.getElementById("bode-szellem"); if (sz) sz.remove();
   var k5 = document.querySelector('#bl-kesz [data-targy="4"]'); if (k5) k5.setAttribute("opacity", "0");   /* a felpattant lakat helyén a fény */
   var rep = document.getElementById("bl-repul"); if (!rep) return;
-  rep.insertAdjacentHTML("beforeend", '<g class="bode-emel" style="transform:translate(880px,170px) scale(1.15)">' + dzLakat(feny === "arany" ? "arany" : "kesz", 1, false, szin) +
+  rep.insertAdjacentHTML("beforeend", '<g class="bode-emel" style="transform:translate(880px,170px) scale(1.15)">' + dzLakat("szin", 1) +
     '<text y="36" text-anchor="middle" font-size="12" fill="' + BL_K + '" font-family="Fredoka,sans-serif">' + datum + '</text></g>');
   hangCsilla(); szzKlakk();
 }
