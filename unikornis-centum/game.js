@@ -1279,7 +1279,7 @@ var DZ_STEG = [{ x: 1230, y: 772, s: .72 }, { x: 1420, y: 820, s: .78 }, { x: 13
 DZ_STEG.forEach(function (q, i) {
   var sz = [.719, .953], all = [[.719, .953], [.875, .99], [.80, .968], [.94, .998]][i];
   HELYEK.postafa.helyek.push({ id: "tutaj-" + (i + 1), dz: true, x: q.x / 1600, y: q.y / 900, w: 190 * q.s / 1600, h: 180 * q.s / 900, all: all,
-    jel: [q.x / 1600, (q.y - 200 * q.s) / 900], rk: q.s, nincs: true, jsKep: dzTutajHely, cel: { palyak: [] } });
+    jel: [q.x / 1600, (q.y - 228 * q.s) / 900], rk: q.s, nincs: true, jsKep: dzTutajHely, cel: { palyak: [] } });
 });
 HELYEK.postafa.utak.push(["fa", "tutaj-1", [[0.66, 0.90]]], ["tutaj-1", "tutaj-3", []], ["tutaj-3", "tutaj-2", []], ["tutaj-2", "tutaj-4", []]);
 HELYEK.postafa.diszlet.forEach(function (d) {
@@ -1383,14 +1383,24 @@ function dzTutaj(szin, all, o) {
     b += '<path d="M-30 -91V-78M30 -91V-78" stroke="#8a6a42" stroke-width="2"/>';
   }
   b += '<path d="M-60 -84L0 -112L60 -84Z" fill="#c98b62" stroke="#7a5532" stroke-width="2.2" stroke-linejoin="round"/><path d="M-48 -88L0 -108L48 -88" fill="none" stroke="#b07550" stroke-width="1.4"/>';
-  var mt = all === "kikoto" ? -130 : -166;   /* az árbóc teteje: rajta a szélkerék, alatta a krétatábla (a zászlók a tető élén szabadon) */
+  /* krétatábla az árbócon: NAGYBAN a téma (hosszú témánál két sorban), alatta a gyerek neve (a producer, 12-05: „nem látszik a kiírás” → nagyobb tábla) */
+  var tema = o.tema || "", sorok = [tema];
+  if (tema.length > 11 && tema.indexOf(" ") > 0) {   /* két sorba tördelve, a lehető legkiegyenlítettebben */
+    var sz = tema.split(" "), leg = null;
+    for (i = 1; i < sz.length; i++) { var a1 = sz.slice(0, i).join(" "), a2 = sz.slice(i).join(" "), d = Math.max(a1.length, a2.length); if (!leg || d < leg.d) leg = { d: d, s: [a1, a2] }; }
+    sorok = leg.s;
+  }
+  var hossz = Math.max.apply(null, sorok.map(function (t) { return t.length; })), fs = Math.min(24, 136 / Math.max(1, hossz * .56)),
+    tw = 150, th = sorok.length * (fs + 2) + (o.kinek ? 21 : 0) + 10, ty = -118 - th;
+  var mt = all === "kikoto" ? -130 : ty - 14;   /* az árbóc teteje: rajta a szélkerék, alatta a krétatábla (a zászlók a tető élén szabadon) */
   if (o.kor != null && all !== "kikoto") b += dzFuzer(o.kor, szin);
   b += '<path d="M0 -112V' + (mt + 2) + '" stroke="#7a5532" stroke-width="2.4"/>';
-  if (all !== "kikoto") {   /* krétatábla az árbócon: nagyban a téma, alatta a gyerek neve (a producer, 12-05) */
-    var tema = o.tema || "", fs = Math.min(12, 80 / Math.max(1, tema.length * .56)), th = o.kinek ? 30 : 22;
-    b += '<rect x="-46" y="' + (-118 - th) + '" width="92" height="' + th + '" rx="3" fill="#4f6b58" stroke="#7a5532" stroke-width="2"/>';
-    b += '<text x="0" y="' + (o.kinek ? -134 : -125) + '" text-anchor="middle" font-size="' + fs.toFixed(1) + '" fill="#f4f1e6" font-family="Fredoka,sans-serif" font-weight="600">' + kiiras(tema) + '</text>';
-    if (o.kinek) b += '<text x="0" y="-122" text-anchor="middle" font-size="8.5" fill="#d9e6d2" font-family="Fredoka,sans-serif">' + kiiras(o.kinek) + '</text>';
+  if (all !== "kikoto") {
+    b += '<rect x="' + (-tw / 2) + '" y="' + ty + '" width="' + tw + '" height="' + th + '" rx="5" fill="#4f6b58" stroke="#7a5532" stroke-width="3"/>';
+    sorok.forEach(function (t, k) {
+      b += '<text x="0" y="' + (ty + 5 + (k + 1) * (fs + 2) - 3).toFixed(1) + '" text-anchor="middle" font-size="' + fs.toFixed(1) + '" fill="#f4f1e6" font-family="Fredoka,sans-serif" font-weight="600">' + kiiras(t) + '</text>';
+    });
+    if (o.kinek) b += '<text x="0" y="' + (-118 - 8) + '" text-anchor="middle" font-size="18" fill="#d9e6d2" font-family="Fredoka,sans-serif">' + kiiras(o.kinek) + '</text>';
   }
   b += '<g transform="translate(0 ' + mt + ')"><g>' +
     [0, 90, 180, 270].map(function (a, q) { return '<path d="M0 0L10 -3.4L8 2.2Z" transform="rotate(' + a + ')" fill="' + (nyit ? ["#e0417a", "#4f9fd8", "#f3b23a", "#5eb36a"][q] : "#c9bfae") + '"/>'; }).join("") +
