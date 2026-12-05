@@ -46,6 +46,14 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 | `szomszed` | a zárral beállítja a kisebbik, aztán a nagyobbik egyes / tízes / százas szomszédot | 3 |
 | `kerekit` | a két szomszéd után a közelebbire koppint (tízesre, százasra) | 3 |
 | `muvelet` | a zár az első számon áll, odatekeri az eredményt (± egyjegyűvel, fele átlépéses) | 5 |
+| `szamegyenes` | 📏 léc 10 szakasszal, csak a két vége felírva: a) melyik számnál áll a zászló → zár · b) a zár mutatja a számot (nem tekerhető), koppint a rovátkára → kar. Lépték a lakatban 10/100, a ládában 1 is | — |
+| `relacio` | ⚖️ három sor egyszerre (bal cetli · jel-tárcsa · jobb cetli), a jel-tárcsa: üres · < · = · >, egy kar; párok: azonos jegyek (329 ? 392), bontott (3 sz + 9 t + 5 e ? 4 százas), váltásos (5 sz + 12 t ? 620), kevesebb jegy (98 ? 201) | — |
+| `visszakerek` | 🔙 „…kerekítve 600: mi a legkisebb? És a legnagyobb?” → 550, 649 (tízesre / százasra); a zár 0-ról indul | — |
+| `kartya` | 🃏 a kártyákból (a felében 0) a legnagyobb / legkisebb szám; a ládában (cél) legnagyobb páros / legkisebb páratlan is | — |
+| `helyiertek` | 🔎 a válogatás képén: „amelyekben a százasok helyén 9 áll” / „van 70 valódi értékű számjegy”; csalik: a jegy máshol áll | — |
+| `valtas` | 🔄 az alak képén: 3 sz + 15 t + 25 e · 47 tízes + 8 egyes · 36 tízes → a zárra | — |
+
+A `szomszed` 12-04 óta minden 3. alkalommal KEREK számot ad (a 250 tízes szomszédai: 240, 260 — a csapda a 250). Az új formák pályánként számolják, hányadik jön (`szzSorszam`), így a zsákos lakatokban is váltakoznak a fajták. A kattintás-szám nem számít bele az értékelésbe.
 
 **📐 Térgeometria (`src/terzar.js`, 12-04, Lili Alakzatok):**
 
