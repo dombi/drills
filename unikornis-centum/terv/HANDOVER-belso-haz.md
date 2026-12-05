@@ -75,4 +75,5 @@ bizonytalan voltál (helyek.js ajtó-pont, színek, koordináták); a build és 
 
 | Dátum | Ház / pálya | Javítás az átnézéskor | Tanulság |
 |---|---|---|---|
+| 2026-12-05 | Pince / erdo-melye (rajzterv: csak az áttekintő vázlat) | semmi kódhiba; a lépcső rajza nyers | Sonnet jól beköt; a gépen nincs node → a `node --check` elmarad; build: `PYTHONIOENCODING=utf-8 py -3 build.py`; gépi próbán a tárgy letétele = kattintás a `[data-bl=targy]`-ra |
 | | | | |
