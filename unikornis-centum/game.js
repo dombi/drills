@@ -1234,6 +1234,20 @@ DOLGOZAT({ id: "dolg-lili-alakzatok", nev: "Lili dolgozatára", ikon: "🔐", re
   formak: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "halo-el", "halo-hajt", "szakasz", "szog", "sokszog", "racsrajz"],
   felek: DZ_LILI_FELEK, lakatNev: DZ_LILI_FELEK[0].lakatNev, lakatok: DZ_LILI_FELEK[0].lakatok, lada: DZ_LILI_FELEK[0].lada });
 
+/* Lili 2. dolgozata (12-05, Gabi): „Alakzatok sjö” — a producer képernyőképein látott feladattípusok, MINDEN változatukkal
+   (bizonytalan esetben inkább benne): élpár (metsző · párhuzamos · kitérő), lap–csúcs–él (sorban), szakaszpár (párhuzamos · merőleges ·
+   metsző · nincs közös pont), igaz–hamis a sokszögekről, rácsrajz (téglalap · párhuzamos · merőleges), kocka lesz? (háló / nem háló),
+   + a háló élhosszai (háló-család, „inkább tedd be”). A szögek és az építmények NEM kerültek bele (nem voltak a képeken).
+   A változatok a pályán körbejárnak (terzar.js: J.tzElpar, J.tzSzak, J.tzRacs, J.tzLec), így egy leülésben mind sorra kerül.
+   20 feladat: lec 3 · élpár 3 · szakasz 4 · rácsrajz 3 · sokszög 3 · kocka lesz? 3 · háló-él 1. Külön díja (9 kör): a Kristálykocka-medál. */
+DOLGOZAT({ id: "dolg-lili-alakzatok-sjo", nev: "Lili dolgozatára", ikon: "🔐", regio: "piac", kinek: "Lili", kod: "LILI-15", szin: "levendula", tema: "Alakzatok sjö",
+  nyitva: "2026-12-05", napok: 11, szamkor: 100, zsak: true, dij: "kockamedal",
+  formak: ["lec", "elpar", "szakasz", "racsrajz", "sokszog", "halo-hajt", "halo-el"],
+  lakatNev: ["Testek", "Élek, szakaszok", "Rajzolj!", "Síkidomok, hálók"],
+  lakatok: [["lec", "lec", "lec", "elpar"], ["elpar", "elpar", "szakasz", "szakasz"], ["racsrajz", "racsrajz", "racsrajz", "szakasz"],
+    ["sokszog", "sokszog", "halo-hajt", "halo-hajt"]],
+  lada: ["szakasz", "sokszog", "halo-hajt", "halo-el"] });
+
 /* ══════════ 🛶 A POSTA-KERT: ÚSZÓ BÓDÉK, KIKÖTŐ, LAKAT-HÍD (kinézet-kör, 12-05) ══════════
    Rajzterv: terv/dolgozat-posta-kert-rajzterv.html (✅ mind a 10 A, a sapkán nincs lakat). A bódé a partról a FOLYÓRA költözött:
    minden dolgozat egy tutaj-bódé a stégnél (4 hely: tutaj-1…4, dzStegKioszt — a postafaKioszt hívja minden megnyitáskor).
@@ -1545,20 +1559,21 @@ function dzUjraRajz(M) {   /* a közelkép újra (a tutaj a stégről a kikötő
   if (VILAG_M === M && M.svg.isConnected) { var U = renderKozelkep(M.host, fomenuLigetek(), "postafa", M.all, true, true); }
 }
 /* 🏅 a kilences díj: a 9. zászló felhúzódik („9!”), a kissárkány pörög, a fejére száll a Révész-sapka (és bekerül a ruhaládába) */
+/* a recept `dij` mezője: melyik különdíj (sarkany-holmi.js, kulon: true); ha nincs, a Révész-sapka */
 function dzDijAtad(M, pa, kesz) {
-  var r = dzLakatAdat(pa.dolgozat.id), k = kuldTar();
-  if (k.holmi.ruha.indexOf("revesz") < 0) k.holmi.ruha.push("revesz");
-  k.rajta.fej = "revesz"; r.dij = "kesz"; ment();
-  esemeny("dz_dij", { dolgozat: pa.id, holmi: "revesz" });
+  var r = dzLakatAdat(pa.dolgozat.id), k = kuldTar(), hid = pa.dolgozat.dij || "revesz", h = SH_HOLMI_BY[hid];
+  if (k.holmi.ruha.indexOf(hid) < 0) k.holmi.ruha.push(hid);
+  k.rajta[h.hely] = hid; r.dij = "kesz"; ment();
+  esemeny("dz_dij", { dolgozat: pa.id, holmi: hid });
   var x = dzHelyEl(M, pa.id);
   helyNevTabla(M, "9!"); mondd("Kilenc!");
   var z = x && x.el && x.el.querySelector(".dz-zaszlo9"); if (z) z.style.filter = "drop-shadow(0 0 3px #fff3b0)";
   setTimeout(function () {
-    if (x && x.el && dolgozatNyitva(pa)) {   /* a tutajos felveszi a sapkát (újrarajzolva), és pörög egyet */
+    if (x && x.el && dolgozatNyitva(pa)) {   /* a tutajos felveszi a díjat (újrarajzolva), és pörög egyet */
       var g = x.el.querySelector(".hb > g"); if (g) g.innerHTML = dzTutajHely(x.h);
       var sk = x.el.querySelector(".dz-sk"); if (sk && !lkCsokkent()) sk.classList.add("dz-sk-porog");
     }
-    hangCsilla(); helyNevTabla(M, "Révész-sapka!"); mondd("Révész-sapka!");
+    hangCsilla(); helyNevTabla(M, h.nev + "!"); mondd(h.nev + "!");
     setTimeout(kesz, 1800);
   }, nyugiMod() || window.__UC_GYORS ? 0 : 1400);
 }
@@ -24990,6 +25005,19 @@ SH_HOLMI.push({ id: "revesz", tip: "ruha", hely: "fej", nev: "Révész-sapka", k
     '<path d="M15 -20Q30 -18 36 -11Q24 -10 12 -15Z" fill="#2f3a52"' + shSk("#1f2638", 1.8) + "/>" +
     '<g transform="translate(0 -6)"><path d="M-8 -40C-11 -50 -6 -55 -2 -57C-1 -51 0 -45 0 -40Z" fill="' + p.szarv + '"' + kv + '/><path d="M8 -42C7 -52 12 -56 17 -57C17 -51 15 -45 14 -40Z" fill="' + p.szarv + '"' + kv + "/></g>";
 }, "a sapkát"]] });
+/* 🏅 KÜLÖNDÍJ 2 (12-05, Gabi): a KRISTÁLYKOCKA-MEDÁL — 9× Lili „Alakzatok sjö” dolgozata (dolgozatok.js, recept `dij`).
+   Aranylánc a nyakon, rajta egy kis lila kristálykocka (három látszó lapja: világos teteje, két sötétebb oldala). kulon: true. */
+function shKockaMedal(cx, cy, s) {
+  var w = s * .87, P = function (q) { return q.map(function (v) { return shF(v[0]) + " " + shF(v[1]); }).join("L"); }, k = ' stroke="#5a4a8a" stroke-width="1.4" stroke-linejoin="round"';
+  return '<path d="M' + shF(cx) + " " + shF(cy - s - 5) + "V" + shF(cy - s) + '" fill="none" stroke="#c99a3a" stroke-width="1.8"/>' +
+    '<path d="M' + P([[cx, cy - s], [cx + w, cy - s / 2], [cx, cy], [cx - w, cy - s / 2]]) + 'Z" fill="#efe6ff"' + k + "/>" +
+    '<path d="M' + P([[cx - w, cy - s / 2], [cx, cy], [cx, cy + s], [cx - w, cy + s / 2]]) + 'Z" fill="#bba5ec"' + k + "/>" +
+    '<path d="M' + P([[cx, cy], [cx + w, cy - s / 2], [cx + w, cy + s / 2], [cx, cy + s]]) + 'Z" fill="#9580d6"' + k + "/>" +
+    '<path d="M' + shF(cx - w * .55) + " " + shF(cy - s * .2) + "l" + shF(w * .25) + " " + shF(s * .14) + '" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>';
+}
+function shMedalLanc(d) { return '<path d="' + d + '" fill="none" stroke="#a8781f" stroke-width="3.2" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#f2c94c" stroke-width="1.8" stroke-dasharray="2.6 1.8" stroke-linecap="round"/>'; }
+SH_HOLMI.push({ id: "kockamedal", tip: "ruha", hely: "nyak", nev: "Kristálykocka-medál", kulon: true,
+  r: [["e", shMedalLanc("M-5 -37Q9 -25 27 -39") + shKockaMedal(9, -19, 7.5), "a medált"]] });
 var SH_HOLMI_BY = {}; SH_HOLMI.forEach(function (h) { SH_HOLMI_BY[h.id] = h; });
 
 /* ════════════ A RUHÁK SZEMBŐL ÉS HÁTULRÓL (terv/sarkany-test-rajzterv.html, jóváhagyva 2026-10-24) ════════════
@@ -25072,6 +25100,10 @@ var SH_NEZET = {
       [0, "fej", function (p, R) { return lnNzSzarvak(p, R, -9); }]],
     hatul: [[0, "fej", '<path d="M-24 -15Q-25 -39 0 -41Q25 -39 24 -15Q0 -9 -24 -15Z" fill="#fbf7ee"' + shSk("#5a5470", 2.2) + '/><path d="M-25 -13Q0 -6 25 -13L24 -20Q0 -13 -24 -20Z" fill="#3f5a8a"' + shSk("#2c3e63", 2) + "/>", 1],
       [0, "fej", function (p, R) { return lnNzSzarvak(p, R, -9); }]]
+  },
+  kockamedal: {   /* 🏅 szemből: lánc + középen a kristálykocka; hátulról csak a lánc */
+    elol: [[0, "nyak", shMedalLanc("M-18 -41Q0 -28 18 -41") + shKockaMedal(0, -22, 7.5)]],
+    hatul: [[0, "nyak", shMedalLanc("M-19 -39Q0 -45 19 -39")]]
   },
   csizma: { elol: shCsizmaNezet("elol"), hatul: shCsizmaNezet("hatul") },
   kopeny: { elol: shKopenyElol(), hatul: shKopenyHatul() }
@@ -25261,7 +25293,7 @@ function shLadaSVG(k) {
     '<rect x="-60" y="-72" width="120" height="78" fill="transparent"/></g>';
 }
 /* egy ruhadarab önmagában (a kölyök nélkül), a ládából kivett képhez — viewBox -20 -20 40 40 */
-var SH_RUHA_KEP = { sal: "translate(-1 19) scale(.5)", sapka: "translate(-10 41) scale(.53)", csizma: "translate(-1 7) scale(.72)", kopeny: "translate(10 14) scale(.38)" };
+var SH_RUHA_KEP = { sal: "translate(-1 19) scale(.5)", sapka: "translate(-10 41) scale(.53)", csizma: "translate(-1 7) scale(.72)", kopeny: "translate(10 14) scale(.38)", kockamedal: "translate(-16 -8) scale(1.5)" };
 function shRuhaKep(h, p) {
   var R = shReszek(h, KULD_RESZ, null, p);
   var fej = R.f ? '<g transform="translate(' + LENY_RAJZ.fioka.fej[0] + " " + LENY_RAJZ.fioka.fej[1] + ')">' + R.f + "</g>" : "";
@@ -33311,7 +33343,9 @@ SZZ_GYART.lec = function (dz, n, i) {
     naplo: t.nev + " " + mit + " " + db };
 };
 SZZ_GYART.elpar = function (dz, n, i) {
-  var g = tzGeo(tzTestek()[1]), E = g.E, fajta = ["metsz", "par", "kiter"][(i + veletlen(0, 2)) % 3], a, b, t;
+  /* 12-05: a fajták körbejárnak a pályán (véletlen kezdéssel) — 3 élpárban mind a három előjön */
+  if (J.tzElpar == null) J.tzElpar = veletlen(0, 2);
+  var g = tzGeo(tzTestek()[1]), E = g.E, fajta = ["metsz", "par", "kiter"][J.tzElpar++ % 3], a, b, t;
   for (t = 0; t < 200; t++) {
     a = E[veletlen(0, E.length - 1)]; b = E[veletlen(0, E.length - 1)];
     if (a === b) continue;
@@ -34130,7 +34164,8 @@ function tzSzakaszPar(fajta) {
     metsz: { A: [1, 4], B: [6, 4], C: [2, 2], D: [5, 5], K: [4, 4] }, nincs: { A: [1, 1], B: [4, 2], C: [5, 4], D: [6, 7], K: null } }[fajta];
 }
 SZZ_GYART.szakasz = function (dz, n, i) {
-  var fajta = ["par", "mero", "metsz", "nincs"][(i + veletlen(0, 3)) % 4], S = tzSzakaszPar(fajta);
+  if (J.tzSzak == null) J.tzSzak = veletlen(0, 3);   /* 12-05: körbejár (véletlen kezdéssel): 4 szakaszpárban mind a négy */
+  var fajta = ["par", "mero", "metsz", "nincs"][J.tzSzak++ % 4], S = tzSzakaszPar(fajta);
   var jo = { nincs: fajta === "par" || fajta === "nincs", egy: fajta === "mero" || fajta === "metsz", par: fajta === "par", metsz: fajta === "mero" || fajta === "metsz", mero: fajta === "mero" };
   return { ter: true, forma: "szakasz", S: S, helyes: fajta, cel: "szakasz",
     szavak: TZ_ELPAR_SZO.slice(0, 5).map(function (w) { return { id: w[0], sz: w[1], jo: jo[w[0]], nyit: false }; }),
@@ -34287,7 +34322,9 @@ function tzAllMutat(x, w) {
 var TZ_RR = { n: 12, m: 8, o: { x: 40, y: 96, g: 42 } };
 SZZ_GYART.racsrajz = function (dz, n, i) {
   J.tzRacs = (J.tzRacs || 0) + 1;
-  var fajta = J.tzRacs === 1 ? "teglalap" : ["teglalap", "par", "mero"][veletlen(0, 2)], x = { ter: true, forma: "racsrajz", fajta: fajta, pontok: [], cel: "racsrajz" };
+  /* 12-05: az első három sorban téglalap → párhuzamos / merőleges (véletlen sorrendben), utána véletlen */
+  if (J.tzRacs === 2) J.tzRacsSor = Math.random() < .5 ? ["par", "mero"] : ["mero", "par"];
+  var fajta = J.tzRacs === 1 ? "teglalap" : J.tzRacs <= 3 ? J.tzRacsSor[J.tzRacs - 2] : ["teglalap", "par", "mero"][veletlen(0, 2)], x = { ter: true, forma: "racsrajz", fajta: fajta, pontok: [], cel: "racsrajz" };
   if (fajta === "teglalap") {
     do { x.a = veletlen(2, 7); x.b = veletlen(1, 5); } while (x.a === x.b);
     x.kerdes = "Rajzolj egy téglalapot: az egyik oldala " + x.a + " cm, a másik " + x.b + " cm! Egy négyzet oldala 1 cm. Koppints a négy sarkára, aztán a Kész lakatra.";

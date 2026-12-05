@@ -130,6 +130,20 @@ DOLGOZAT({ id: "dolg-lili-alakzatok", nev: "Lili dolgozatára", ikon: "🔐", re
   formak: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "halo-el", "halo-hajt", "szakasz", "szog", "sokszog", "racsrajz"],
   felek: DZ_LILI_FELEK, lakatNev: DZ_LILI_FELEK[0].lakatNev, lakatok: DZ_LILI_FELEK[0].lakatok, lada: DZ_LILI_FELEK[0].lada });
 
+/* Lili 2. dolgozata (12-05, Gabi): „Alakzatok sjö” — a producer képernyőképein látott feladattípusok, MINDEN változatukkal
+   (bizonytalan esetben inkább benne): élpár (metsző · párhuzamos · kitérő), lap–csúcs–él (sorban), szakaszpár (párhuzamos · merőleges ·
+   metsző · nincs közös pont), igaz–hamis a sokszögekről, rácsrajz (téglalap · párhuzamos · merőleges), kocka lesz? (háló / nem háló),
+   + a háló élhosszai (háló-család, „inkább tedd be”). A szögek és az építmények NEM kerültek bele (nem voltak a képeken).
+   A változatok a pályán körbejárnak (terzar.js: J.tzElpar, J.tzSzak, J.tzRacs, J.tzLec), így egy leülésben mind sorra kerül.
+   20 feladat: lec 3 · élpár 3 · szakasz 4 · rácsrajz 3 · sokszög 3 · kocka lesz? 3 · háló-él 1. Külön díja (9 kör): a Kristálykocka-medál. */
+DOLGOZAT({ id: "dolg-lili-alakzatok-sjo", nev: "Lili dolgozatára", ikon: "🔐", regio: "piac", kinek: "Lili", kod: "LILI-15", szin: "levendula", tema: "Alakzatok sjö",
+  nyitva: "2026-12-05", napok: 11, szamkor: 100, zsak: true, dij: "kockamedal",
+  formak: ["lec", "elpar", "szakasz", "racsrajz", "sokszog", "halo-hajt", "halo-el"],
+  lakatNev: ["Testek", "Élek, szakaszok", "Rajzolj!", "Síkidomok, hálók"],
+  lakatok: [["lec", "lec", "lec", "elpar"], ["elpar", "elpar", "szakasz", "szakasz"], ["racsrajz", "racsrajz", "racsrajz", "szakasz"],
+    ["sokszog", "sokszog", "halo-hajt", "halo-hajt"]],
+  lada: ["szakasz", "sokszog", "halo-hajt", "halo-el"] });
+
 /* ══════════ 🛶 A POSTA-KERT: ÚSZÓ BÓDÉK, KIKÖTŐ, LAKAT-HÍD (kinézet-kör, 12-05) ══════════
    Rajzterv: terv/dolgozat-posta-kert-rajzterv.html (✅ mind a 10 A, a sapkán nincs lakat). A bódé a partról a FOLYÓRA költözött:
    minden dolgozat egy tutaj-bódé a stégnél (4 hely: tutaj-1…4, dzStegKioszt — a postafaKioszt hívja minden megnyitáskor).
@@ -441,20 +455,21 @@ function dzUjraRajz(M) {   /* a közelkép újra (a tutaj a stégről a kikötő
   if (VILAG_M === M && M.svg.isConnected) { var U = renderKozelkep(M.host, fomenuLigetek(), "postafa", M.all, true, true); }
 }
 /* 🏅 a kilences díj: a 9. zászló felhúzódik („9!”), a kissárkány pörög, a fejére száll a Révész-sapka (és bekerül a ruhaládába) */
+/* a recept `dij` mezője: melyik különdíj (sarkany-holmi.js, kulon: true); ha nincs, a Révész-sapka */
 function dzDijAtad(M, pa, kesz) {
-  var r = dzLakatAdat(pa.dolgozat.id), k = kuldTar();
-  if (k.holmi.ruha.indexOf("revesz") < 0) k.holmi.ruha.push("revesz");
-  k.rajta.fej = "revesz"; r.dij = "kesz"; ment();
-  esemeny("dz_dij", { dolgozat: pa.id, holmi: "revesz" });
+  var r = dzLakatAdat(pa.dolgozat.id), k = kuldTar(), hid = pa.dolgozat.dij || "revesz", h = SH_HOLMI_BY[hid];
+  if (k.holmi.ruha.indexOf(hid) < 0) k.holmi.ruha.push(hid);
+  k.rajta[h.hely] = hid; r.dij = "kesz"; ment();
+  esemeny("dz_dij", { dolgozat: pa.id, holmi: hid });
   var x = dzHelyEl(M, pa.id);
   helyNevTabla(M, "9!"); mondd("Kilenc!");
   var z = x && x.el && x.el.querySelector(".dz-zaszlo9"); if (z) z.style.filter = "drop-shadow(0 0 3px #fff3b0)";
   setTimeout(function () {
-    if (x && x.el && dolgozatNyitva(pa)) {   /* a tutajos felveszi a sapkát (újrarajzolva), és pörög egyet */
+    if (x && x.el && dolgozatNyitva(pa)) {   /* a tutajos felveszi a díjat (újrarajzolva), és pörög egyet */
       var g = x.el.querySelector(".hb > g"); if (g) g.innerHTML = dzTutajHely(x.h);
       var sk = x.el.querySelector(".dz-sk"); if (sk && !lkCsokkent()) sk.classList.add("dz-sk-porog");
     }
-    hangCsilla(); helyNevTabla(M, "Révész-sapka!"); mondd("Révész-sapka!");
+    hangCsilla(); helyNevTabla(M, h.nev + "!"); mondd(h.nev + "!");
     setTimeout(kesz, 1800);
   }, nyugiMod() || window.__UC_GYORS ? 0 : 1400);
 }
