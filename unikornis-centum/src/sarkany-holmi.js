@@ -234,6 +234,17 @@ var SH_HOLMI = [
   return r;
 })(), sor: [1, 2, 3, 4, 5, 0, 8, 9, 6, 7] }
 ];
+/* 🏅 KÜLÖNDÍJ (kinézet-kör, 12-05; terv/dolgozat-posta-kert-rajzterv.html 2¾.): a RÉVÉSZ-SAPKA — 9× a saját dolgozat pályája
+   (dolgozatok.js dzDijAtad). kulon: true → nem kérhető a kívánság-táblán (kuldKeresOpciok), csak így lehet megszerezni.
+   Egy darabból áll (a 10 részlet mind „kész”); lakat nincs rajta (a producer). */
+SH_HOLMI.push({ id: "revesz", tip: "ruha", hely: "fej", nev: "Révész-sapka", kulon: true, r: [["f", function (p) {
+  var kv = shSk(p.d, 2.4);
+  return '<path d="M-22 -26Q-26 -45 2 -48Q30 -47 28 -30Q2 -21 -22 -26Z" fill="#fbf7ee"' + shSk("#5a5470", 2.2) + "/>" +
+    '<path d="M-20 -19Q2 -13 24 -21L23 -29Q2 -21 -21 -26Z" fill="#3f5a8a"' + shSk("#2c3e63", 2) + "/>" +
+    '<path d="M-17 -22Q3 -17 21 -24" fill="none" stroke="#e9c46a" stroke-width="1.8" stroke-dasharray="3 2"/>' +
+    '<path d="M15 -20Q30 -18 36 -11Q24 -10 12 -15Z" fill="#2f3a52"' + shSk("#1f2638", 1.8) + "/>" +
+    '<g transform="translate(0 -6)"><path d="M-8 -40C-11 -50 -6 -55 -2 -57C-1 -51 0 -45 0 -40Z" fill="' + p.szarv + '"' + kv + '/><path d="M8 -42C7 -52 12 -56 17 -57C17 -51 15 -45 14 -40Z" fill="' + p.szarv + '"' + kv + "/></g>";
+}, "a sapkát"]] });
 var SH_HOLMI_BY = {}; SH_HOLMI.forEach(function (h) { SH_HOLMI_BY[h.id] = h; });
 
 /* ════════════ A RUHÁK SZEMBŐL ÉS HÁTULRÓL (terv/sarkany-test-rajzterv.html, jóváhagyva 2026-10-24) ════════════
@@ -310,6 +321,13 @@ var SH_NEZET = {
     hatul: shSalNezet([[-20, -39], [0, -44], [20, -39]], [[5, -40], [6.7, -34.7], [8.4, -29.3], [10, -24]], "M6 -19l-1 5M10 -18l0 6M14 -19l1 5", null)
   },
   sapka: { elol: shSapkaNezet("elol"), hatul: shSapkaNezet("hatul") },
+  revesz: {   /* 🏅 szemből / hátulról: fehér korona, sötétkék szalag aranyzsinórral, szemből a sötét ellenző; a szarvak kibújnak */
+    elol: [[0, "fej", '<path d="M-24 -15Q-25 -39 0 -41Q25 -39 24 -15Q0 -10 -24 -15Z" fill="#fbf7ee"' + shSk("#5a5470", 2.2) + '/><path d="M-25 -14Q0 -8 25 -14L24 -21Q0 -15 -24 -21Z" fill="#3f5a8a"' + shSk("#2c3e63", 2) + '/>' +
+      '<path d="M-21 -17Q0 -12 21 -17" fill="none" stroke="#e9c46a" stroke-width="1.8" stroke-dasharray="3 2"/><path d="M-19 -12Q0 -2 19 -12Q0 -7 -19 -12Z" fill="#2f3a52"' + shSk("#1f2638", 1.6) + "/>", 1],
+      [0, "fej", function (p, R) { return lnNzSzarvak(p, R, -9); }]],
+    hatul: [[0, "fej", '<path d="M-24 -15Q-25 -39 0 -41Q25 -39 24 -15Q0 -9 -24 -15Z" fill="#fbf7ee"' + shSk("#5a5470", 2.2) + '/><path d="M-25 -13Q0 -6 25 -13L24 -20Q0 -13 -24 -20Z" fill="#3f5a8a"' + shSk("#2c3e63", 2) + "/>", 1],
+      [0, "fej", function (p, R) { return lnNzSzarvak(p, R, -9); }]]
+  },
   csizma: { elol: shCsizmaNezet("elol"), hatul: shCsizmaNezet("hatul") },
   kopeny: { elol: shKopenyElol(), hatul: shKopenyHatul() }
 };
