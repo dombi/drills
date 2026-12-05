@@ -1063,7 +1063,7 @@ HELYEK["dallam-ter"] = {
    Rajz: kepek/postafa/ (terv/kozelkep-export.py postafa(); a tábla-számok onnan: postafa_tabla()). */
 HELYEK.postafa = {
   nev: "Postafa", vissza: "vilag", sorrend: "tabla",
-  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "postafa", mappa: "kepek/postafa/", v: "20261205-3", kifestve: [-560, -160, 2720, 1220] },
+  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "postafa", mappa: "kepek/postafa/", v: "20261205-4", kifestve: [-560, -160, 2720, 1220] },
   retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",
   uni: 0.95, jk: 1.6,
   pontok: { kapu: [0.119, 0.978], fa: [0.30, 0.85] },
@@ -1081,11 +1081,11 @@ HELYEK.postafa = {
   ],
   utak: [["kapu", "fa", [[0.19, 0.93]]], ["fa", "level-3", []], ["fa", "level-4", []], ["fa", "level-2", []], ["fa", "level-5", []], ["fa", "level-1", []], ["fa", "level-6", []],
          ["fa", "lada", []], ["kapu", "duc", []]],
-  jarhato: [[[-0.20, 0.80], [0.05, 0.77], [0.13, 0.80], [0.20, 0.83], [0.25, 0.82], [0.30, 0.81], [0.38, 0.80], [0.44, 0.78], [0.47, 0.735], [0.49, 0.75],
+  jarhato: [[[-0.20, 0.80], [0.05, 0.77], [0.13, 0.80], [0.20, 0.83], [0.25, 0.82], [0.30, 0.81], [0.38, 0.80], [0.43, 0.76], [0.455, 0.70], [0.49, 0.71],
              [0.47, 0.84], [0.435, 0.93], [0.43, 0.955], [0.975, 0.985], [0.975, 1.10], [-0.20, 1.10]]],   /* 🛶 a part a folyóig + a híd lába + a stég */
   diszlet: [
     { id: "zaszlo", x: 0.2325, y: 0.775, w: 0.03, h: 0.08, elol: true, kep: "lada-zaszlo", doboz: [0.2200, 0.6967, 0.0250, 0.0778] },   /* a láda zászlaja: csak meglebben */
-    { id: "hid", x: 0.7453, y: 0.7333, w: 0.44, h: 0.26, mondat: "A híd. Arra van a falu!" }   /* 🔒⛓️ a Lakat-híd (lánchíd) — a talppont a két torony talppontjának közepe alatt (kozelkep-export.py p_hid) */
+    { id: "hid", x: 0.7453, y: 0.7111, w: 0.44, h: 0.26, mondat: "A híd. Arra van a falu!" }   /* 🔒⛓️ a Lakat-híd (lánchíd) — a talppont a két torony talppontjának közepe alatt (kozelkep-export.py p_hid) */
   ]
 };
 /* a helyek neve (átnevezés = egy sor; a mai LIGET_NEV mintájára) · felveteli: „Doromboló-hegy” (producer, 2026-11-25: lakója majd a pékség macskája) */
@@ -1452,7 +1452,7 @@ function dzTutajHely(hh) {
 }
 /* ── 🔒⛓️ a Lakat-híd = LÁNCHÍD (12-05, kinézet-kör 2.): a lakatok ÖSSZE-VISSZA lógnak a függesztőoszlopokon — csomókban, különböző
    magasságban, ferdén, néhány a fő láncon. A mértan a kozelkep-export.py p_hid-jé (P_HID); a diszlet talppontja (DZ_HID.o) ehhez mérve. ── */
-var DZ_HID = { x1: 850, y1: 645, x2: 1535, y2: 532, k: .95, o: [1192.5, 660] };
+var DZ_HID = { x1: 850, y1: 612, x2: 1535, y2: 572, k: .95, o: [1192.5, 640] };   /* 12-05: laposabb (a producer: ne dőljön ennyire „felém”) */
 function dzHidGeo() {
   var H = DZ_HID, k = H.k, Hm = 175 * k, mx = (H.x1 + H.x2) / 2, dmid = (H.y1 + H.y2) / 2 - 16 * k;
   var A = [H.x1 + 6 * k, H.y1 - Hm + 22 * k], B = [H.x2 - 6 * k, H.y2 - Hm + 22 * k], cy = (4 * (dmid - 22 * k) - A[1] - B[1]) / 2;
@@ -1497,7 +1497,7 @@ function dzHidKoppint(M, d, cel) {
 /* ── 🪧 a krétatábla (12-05, kinézet-kör 2., terv/dolgozat-posta-kert-2-rajzterv.html 3.): pálya-adat CSAK itt látszik. A keresztrúdról
    lehajlik, ha ráállsz (egér) / az 1. koppintásra (érintés); kattintás / 2. koppintás = beszállás. Egyszerre egy tábla. Egy külön rétegben
    (a kép tetején) rajzolódik, hogy a szomszéd tutaj ne takarja. A kikötőben ugyanez, kicsiben (beszállás nincs). ── */
-var DZ_TB_K = 1.7;   /* a tábla nagyítása a tutajhoz képest (a rajzterv 1-szerese a játékban apró lenne) */
+var DZ_TB_K = 1;   /* a tábla nagysága a tutajhoz képest: a rajzterv szerinti (12-05, a producer: ne legyen nagyobb) */
 function dzRovidHo(d) { return ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."][d.getMonth()]; }
 function dzNyitvaMeg(pa) {   /* { nap: „Még 3 nap” | „Ma még”, datum: „dec. 8-ig nyitva” } — az utolsó nyitott nap a záráskor előtti nap */
   var utolso = new Date(dzZarIdo(pa) - 864e5), ma = new Date(); ma.setHours(0, 0, 0, 0);
@@ -1508,7 +1508,7 @@ function dzNyitvaMeg(pa) {   /* { nap: „Még 3 nap” | „Ma még”, datum: 
 function dzTablaRajz(pa, kikoto) {
   var dz = pa.dolgozat, zarva = kikoto || dzHol(pa) !== "nyitott", r = dzLakatAdat(dz.id), tema = dz.tema || pa.nev || "", dij = dzDij(dz), h = SH_HOLMI_BY[dij];
   var fs = Math.min(15, 122 / Math.max(1, tema.length * .56));
-  var s = (kikoto ? '' : '<path d="M-13 0L-30 9M13 0L30 9" stroke="#8a8f96" stroke-width="1.6" stroke-dasharray="2 1.5"/>') +
+  var s =
     '<rect x="-66" y="9" width="132" height="106" rx="5" fill="#3f5a4a" stroke="#a8784a" stroke-width="4"/>' +
     '<path d="M-56 84Q-20 80 10 85" stroke="#f4f1e6" stroke-width=".8" opacity=".25" fill="none"/>' +
     '<g font-family="Fredoka,sans-serif" fill="#f4f1e6" text-anchor="middle">' +
@@ -1541,7 +1541,7 @@ function dzTablaRakd(M, id, pa, x, y, k, kikoto) {
 }
 function dzTablaNyit(M, id) {
   var h = helyKeres(M.H, id), pa = h && h.cel.palyak[0] && palyaKeres(h.cel.palyak[0]); if (!pa) return;
-  dzTablaRakd(M, id, pa, h.x * M.H.kep.w, h.y * M.H.kep.h - 160 * h.rk, h.rk * DZ_TB_K);
+  dzTablaRakd(M, id, pa, h.x * M.H.kep.w, h.y * M.H.kep.h - 351 * h.rk, h.rk * DZ_TB_K);   /* a díj FÖLÖTT jelenik meg (12-05, a producer): az alja az árboc csúcsa fölött */
   var el = M.svg.querySelector('.terkep-hely[data-id="' + id + '"]'); if (el) el.classList.add("dz-nyit");
 }
 /* hely.js kozelKoppint: true = ez a koppintás a táblát nyitotta (érintés, 1. koppintás) — nincs beszállás */
