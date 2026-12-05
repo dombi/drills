@@ -25017,7 +25017,7 @@ function shKockaMedal(cx, cy, s) {
 }
 function shMedalLanc(d) { return '<path d="' + d + '" fill="none" stroke="#a8781f" stroke-width="3.2" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#f2c94c" stroke-width="1.8" stroke-dasharray="2.6 1.8" stroke-linecap="round"/>'; }
 SH_HOLMI.push({ id: "kockamedal", tip: "ruha", hely: "nyak", nev: "Kristálykocka-medál", kulon: true,
-  r: [["e", shMedalLanc("M-5 -37Q9 -25 27 -39") + shKockaMedal(9, -19, 7.5), "a medált"]] });
+  r: [["e", shMedalLanc("M-1 -45Q12 -34 26 -46") + shKockaMedal(13, -27, 7.5), "a medált"]] });   /* 12-05: feljebb, a nyakon (Gabi: „nem illeszkedik a nyakra”) */
 var SH_HOLMI_BY = {}; SH_HOLMI.forEach(function (h) { SH_HOLMI_BY[h.id] = h; });
 
 /* ════════════ A RUHÁK SZEMBŐL ÉS HÁTULRÓL (terv/sarkany-test-rajzterv.html, jóváhagyva 2026-10-24) ════════════
@@ -25293,7 +25293,7 @@ function shLadaSVG(k) {
     '<rect x="-60" y="-72" width="120" height="78" fill="transparent"/></g>';
 }
 /* egy ruhadarab önmagában (a kölyök nélkül), a ládából kivett képhez — viewBox -20 -20 40 40 */
-var SH_RUHA_KEP = { sal: "translate(-1 19) scale(.5)", sapka: "translate(-10 41) scale(.53)", csizma: "translate(-1 7) scale(.72)", kopeny: "translate(10 14) scale(.38)", kockamedal: "translate(-16 -8) scale(1.5)" };
+var SH_RUHA_KEP = { sal: "translate(-1 19) scale(.5)", sapka: "translate(-10 41) scale(.53)", csizma: "translate(-1 7) scale(.72)", kopeny: "translate(10 14) scale(.38)", kockamedal: "translate(-17.5 4) scale(1.5)" };
 function shRuhaKep(h, p) {
   var R = shReszek(h, KULD_RESZ, null, p);
   var fej = R.f ? '<g transform="translate(' + LENY_RAJZ.fioka.fej[0] + " " + LENY_RAJZ.fioka.fej[1] + ')">' + R.f + "</g>" : "";
