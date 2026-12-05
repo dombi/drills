@@ -30377,7 +30377,7 @@ var SZL_SZIN = [["#f6a5c0", "#c0567f"], ["#9ec9f0", "#5f84b0"]];
 
 /* ═════════════════ GYÁRTÓ (tiszta adat) ═════════════════
    egy állapot (all) = a sorok rajza: [{ s: [{ id, v, c, sz (szaggatott: „annyi, mint…”), ism (?) , n (felirat alatta) }], k: { id, v, c, ism } | null }]
-   egy lépés: a polcról EGY tárgy kell: { t: "d" (tekercs → a sor végére) | "k" (kapocs → a sor fölé), v } a „hova” helyre (r0 · r1 · k0 · k1);
+   egy lépés: a polcról EGY tárgy kell: { t: "d" (szalagdarab → a sor végére) | "k" (kapocs → a sor fölé), v } a „hova” helyre (r0 · r1 · k0 · k1);
    kul: a lépés a különbséget teszi ki (a hosszabb szalag vége, elszínezve); atfest: a meglévő szalag végét festi át (nem toldja);
    a csali ugyanaz a szám a másik fajtával, kétsoros feladatnál a másik sor is rossz. */
 function szlSeg(id, v, c, o) { o = o || {}; return { id: id, v: v, c: c == null ? String(v) : c, sz: !!o.sz, ism: !!o.ism, kul: !!o.kul, n: o.n || "" }; }
@@ -30386,7 +30386,7 @@ function szlKulSeg(id, d, ism) { return szlSeg(id, d, ism ? "?" : String(d), { k
 function szlKap(id, v, c, ism) { return { id: id, v: v, c: c == null ? String(v) : c, ism: !!ism }; }
 function szlLep(mondat, t, v, hova, all) { return { mondat: mondat, targy: { t: t, v: v }, hova: hova, all: all }; }
 function szlKet(a, b) { return [a, b]; }
-function szlIsm(l, csali) { l.ismeretlen = true; l.csali = csali; if (!l.ut) l.ut = "Ezt még nem tudjuk, mennyi. Melyik tekercs kell?"; return l; }
+function szlIsm(l, csali) { l.ismeretlen = true; l.csali = csali; if (!l.ut) l.ut = "Ezt még nem tudjuk, mennyi. Melyik szalagdarab kell?"; return l; }
 var SZL_TIPUSOK = ["valt-ered", "valt-valt", "valt-kiind", "resz-ered", "resz-resz", "ossz-ered", "ossz-kul"];
 function szlFeladat(tipus) {
   var N = keverTomb(SZL_NEVEK.slice()), A = N[0], B = N[1], D = veletlenElem(SZL_DOLGOK), a, b, c, d, L, Q, so, K;
@@ -30549,7 +30549,7 @@ function szlKartya(x, utasitas) {
 }
 function szlUtasitas(x) {
   if (x.fazis === "ki") return "Kinek van több? Koppints a nevére!";
-  if (x.fazis === "kirak") { var l = x.f.lepesek[x.lep]; return l && l.ut && !x.halvany ? l.ut : "Vedd fel a tekercset vagy a kapcsot, és tedd a szalaghoz!"; }
+  if (x.fazis === "kirak") { var l = x.f.lepesek[x.lep]; return l && l.ut && !x.halvany ? l.ut : "Vedd fel a szalagdarabot vagy a kapcsot, és tedd a szalaghoz!"; }
   if (x.fazis === "felel") return (x.f.mond && !x.halvany ? x.f.mond + " " : "") + "Mennyi van a kérdőjel helyén? Írd a táblára!";
   return "Írd a táblára a számot!";
 }
@@ -30557,7 +30557,7 @@ function szlFelolvas(x) {
   var F = x.f;
   var tort = F.lepesek.filter(function (l) { return !l.folyt; }).map(function (l) { return l.mondat; }).join(" ") + " " + F.kerdes.mondat;
   if (x.fazis === "ki") return tort + " Kinek van több? Koppints a nevére!";
-  return tort + " Rakd ki mondatonként! Vedd fel a tekercset vagy a kapcsot, és tedd a szalaghoz!";
+  return tort + " Rakd ki mondatonként! Vedd fel a szalagdarabot vagy a kapcsot, és tedd a szalaghoz!";
 }
 function szlFelirat(x, utasitas) {
   JL.f.szoveg = JL.f.keplet = utasitas;
@@ -30567,10 +30567,12 @@ function szlFelirat(x, utasitas) {
 function szlPolc(x) {
   if (x.forma !== "kirak" || x.lep >= x.f.lepesek.length) { x.polc = null; return; }
   var l = x.f.lepesek[x.lep], t = l.targy;
-  if (l.ismeretlen) { x.polc = keverTomb([{ t: "d", v: "?", len: t.v, jo: true, ism: true }, { t: "d", v: l.csali, jo: false }]); return; }
+  if (l.ismeretlen) { x.polc = keverTomb([{ t: "d", v: "?", len: t.v, jo: true, ism: true }, { t: "d", v: l.csali, jo: false }]); szlPolcSzin(x); return; }
   if (l.masolat) { x.polc = keverTomb([{ t: "d", v: t.v, jo: true, sz: true }, { t: "d", v: x.f.lepesek[x.lep + 1].targy.v, jo: false }]); return; }
   x.polc = keverTomb([{ t: t.t, v: t.v, jo: true }, { t: t.t === "d" ? "k" : "d", v: t.v, jo: false }]);
+  szlPolcSzin(x);
 }
+function szlPolcSzin(x) { if (x.polc && x.f.sorok.length === 1) x.polc.forEach(function (T) { T.szin = SZL_SZIN[0]; }); }
 
 /* ═════════════════ ELRENDEZÉS (laptop + 📱 telefon, álló) ═════════════════ */
 var SZL_KEP = {
@@ -30582,7 +30584,7 @@ var SZL_KEP = {
 function szlK() { return SZL_KEP[JL && JL.keskeny ? "keskeny" : "teljes"]; }
 var SZL_FR = ' font-family="Fredoka,sans-serif" font-weight="600"';
 
-/* ═════════════════ RAJZ: szalag, kapocs, tekercs, rúd ═════════════════ */
+/* ═════════════════ RAJZ: szalag, kapocs, szalagdarab, rúd ═════════════════ */
 /* egy szalagdarab: (x, y) a bal széle, középmagasságban; w hossz; sz: szaggatott („annyi, mint…”); ism: ? */
 function szlDarab(x, y, w, szin, c, o) {
   o = o || {}; var F = pcF, h = o.h || 30, s = '<g' + (o.attr || '') + '>';
@@ -30606,13 +30608,14 @@ function szlKapocs(x0, x1, y, c, o) {
        '<text x="' + F(m) + '" y="' + F(yb - 15.5) + '" text-anchor="middle" font-size="16"' + SZL_FR + ' fill="' + (o.ism ? "#e0417a" : "#3c2a50") + '">' + kiiras(c) + '</text>';
   return s + '</g>';
 }
-/* a polc tárgyai: tekercs (darab) · kapocs-kártya (egész). (x, y) a közepe */
-function szlTekercs(x, y, v, attr, sz) {   /* sz: a másik szalag mása (szaggatott, „ugyanannyi”) */
-  var F = pcF;
-  return '<g' + (attr || '') + ' transform="translate(' + F(x) + ' ' + F(y) + ')"><g class="kf-ic"><rect x="-44" y="-30" width="88" height="56" fill="transparent"/>' +
-    '<path d="M6 4Q30 0 40 14L36 22Q26 10 6 14Z" fill="#fce49a" stroke="#c9962a" stroke-width="1.8"/>' +
-    '<ellipse cx="-6" cy="0" rx="24" ry="22" fill="' + (sz ? "#fffaf4" : "#fce49a") + '" stroke="#c9962a" stroke-width="2.2"' + (sz ? ' stroke-dasharray="5 4"' : '') + '/><ellipse cx="-6" cy="0" rx="15" ry="14" fill="none" stroke="#e8c46a" stroke-width="1.4"/>' +
-    '<text x="-6" y="6" text-anchor="middle" font-size="17"' + SZL_FR + ' fill="#6e4a1a">' + v + '</text></g></g>';
+/* a polc tárgyai: szalagdarab (darab) · kapocs-kártya (egész). (x, y) a közepe
+   szalagdarab (a producer, 12-05: „tekercs” helyett, A forma): egyenes szalag-darab, a jobb vége cikcakkosan levágva;
+   egysoros feladatnál a szalag színében, kétsorosnál semleges (a szín ne árulja el, kinek a sorába kell); sz: szaggatott (? / „ugyanannyi”) */
+function szlSzalagdarab(x, y, v, attr, sz, szin) {
+  var F = pcF, c = szin || ["#efe3cf", "#a88a62"], fill = sz ? "#fffaf4" : c[0];
+  return '<g' + (attr || '') + ' transform="translate(' + F(x) + ' ' + F(y) + ')"><g class="kf-ic"><rect x="-46" y="-28" width="92" height="56" fill="transparent"/>' +
+    '<path d="M-38 -15H30L37 -9L30 -3L37 3L30 9L37 15H-38Q-42 15 -42 11V-11Q-42 -15 -38 -15Z" fill="' + fill + '" stroke="' + c[1] + '" stroke-width="2.2" stroke-linejoin="round"' + (sz ? ' stroke-dasharray="6 4"' : '') + '/>' +
+    '<text x="-4" y="6" text-anchor="middle" font-size="17"' + SZL_FR + ' fill="' + (v === "?" ? "#e0417a" : "#3c2a50") + '">' + v + '</text></g></g>';
 }
 function szlKapocsKartya(x, y, v, attr) {
   var F = pcF;
@@ -30621,7 +30624,7 @@ function szlKapocsKartya(x, y, v, attr) {
     '<path d="M-30 14Q-30 8 -24 8H-6Q0 8 0 2Q0 8 6 8H24Q30 8 30 14" fill="none" stroke="#6e4a36" stroke-width="2.4" stroke-linecap="round"/>' +
     '<text x="0" y="-4" text-anchor="middle" font-size="17"' + SZL_FR + ' fill="#3c2a50">' + v + '</text></g></g>';
 }
-function szlTargy(x, y, T, attr) { return T.t === "k" ? szlKapocsKartya(x, y, T.v, attr) : szlTekercs(x, y, T.v, attr, T.sz || T.ism); }
+function szlTargy(x, y, T, attr) { return T.t === "k" ? szlKapocsKartya(x, y, T.v, attr) : szlSzalagdarab(x, y, T.v, attr, T.sz || T.ism, T.szin); }
 function szlPolcRajz(K, n) {
   var F = pcF, y = K.polcY + 20, xa = K.polcX[0] - 60, xb = K.polcX[n - 1] + 60;
   return '<g filter="url(#lt-firka)"><path d="M' + F(xa) + ' ' + y + 'H' + F(xb) + 'V' + (y + 9) + 'H' + F(xa) + 'Z" fill="#c99a6a" stroke="#8a5a3a" stroke-width="2"/>' +
@@ -30945,7 +30948,7 @@ function szlKirakRajz(JL, x, K) {
       var kv = x.felul && x.felul.id === r.k.id ? x.felul.v : r.k.v, kc = r.k.ism && kesz ? String(F.helyes) : x.felul && x.felul.id === r.k.id ? String(x.felul.v) : r.k.c;
       s += szlKapocs(K.x0, K.x0 + kv * u, y, kc, { ism: r.k.ism && !kesz, jelolt: x.kiszin && F.kerdes.cel === r.k.id, hiba: x.felul && x.felul.id === r.k.id });
     }
-    /* a letevés helyei: a sor (tekercs) és a sor fölötte (kapocs) */
+    /* a letevés helyei: a sor (szalagdarab) és a sor fölötte (kapocs) */
     if (x.fazis === "kirak" && !JL.lezart) {
       var elo = szlElokep(JL, x, K, i, y, xx, u);   /* a kézben tartott tárgy halvány előképe: hova kerülne (a producer, 11-13) */
       s += '<rect class="jl-hely" data-hely="r' + i + '" x="' + P(K.x0) + '" y="' + (y - 20) + '" width="' + P(K.x1 - K.x0) + '" height="40" rx="10" fill="transparent"/>' + elo;
@@ -30960,7 +30963,7 @@ function szlKirakRajz(JL, x, K) {
     var bt = x.polc.filter(function (T) { return T.t === "k"; })[0];
     s += szlPolcRajz(K, 2) + '<ellipse cx="' + P(K.polcX[0]) + '" cy="' + K.polcY + '" rx="58" ry="40" fill="url(#lt-gNyHalo)"/>' + szlTargy(K.polcX[0], K.polcY, bt, '');
   }
-  /* a polc: tekercs + kapocs */
+  /* a polc: szalagdarab + kapocs */
   if (x.fazis === "kirak" && x.polc && !JL.lezart) {
     s += szlPolcRajz(K, 2);
     x.polc.forEach(function (T, i) {
@@ -31000,7 +31003,7 @@ function szlKi(JL, x, i) {
   hangGomb();
   if (i === x.f.ki) {
     JL.st.kiJo = (JL.st.kiJo || 0) + 1; x.kiJel = i; x.fazis = "kirak";
-    hangCsilla(); szlLepesKezd(JL, x, x.f.lepesek[0].mondat + " Vedd fel a tekercset vagy a kapcsot, és tedd a szalaghoz!");
+    hangCsilla(); szlLepesKezd(JL, x, x.f.lepesek[0].mondat + " Vedd fel a szalagdarabot vagy a kapcsot, és tedd a szalaghoz!");
     return;
   }
   /* a „kinek van több?” magában nem ad ✨-t, de a hiba visszahozza a következő feladatokra */
@@ -31015,13 +31018,13 @@ function szlKirakTesz(JL, x, i, hova) {
     return;
   }
   /* rossz letevés: hibának számít (különben a 2 tárgy és a 2 sor tippelhető volna) */
-  jlRossz(T.t === "k" ? "kapocs" : "tekercs", szlNaplo("kirak " + x.f.tipus));
+  jlRossz(T.t === "k" ? "kapocs" : "szalagdarab", szlNaplo("kirak " + x.f.tipus));
   var sorJo = hova.charAt(1) === l.hova.charAt(1), fajtaJo = T.t === l.targy.t && hova.charAt(0) === l.hova.charAt(0), m;
   if (!sorJo && x.f.sorok.length > 1) m = "Kiről szól ez a mondat? Az ő szalagjához tedd!";
   else if (l.targy.t === "k") m = T.t === "k" ? "A kapocs a szalag fölé kerül." : "Ez a szám az egészet mondja meg. Az egész a kapocs, a szalag fölé kerül.";
-  else m = T.t === "d" ? "A tekercs a szalag végére kerül." : "Ez a szám egy darab, ami hozzájön: a tekercs a szalag végére kerül.";
-  if (l.kul) m = !sorJo ? "Kinek van több? Az ő szalagja a hosszabb: annak a végére kerül." : "Ennyivel hosszabb az ő szalagja: ez a szalag vége, nem az egész. A tekercs kell!";
-  if (l.ismeretlen && sorJo) m = T.jo ? "A tekercs a szalag végére kerül." : "Ezt a számot még nem tudjuk. Ami még ismeretlen, az a kérdőjeles tekercs!";
+  else m = T.t === "d" ? "A szalagdarab a szalag végére kerül." : "Ez a szám egy darab, ami hozzájön: a szalagdarab a szalag végére kerül.";
+  if (l.kul) m = !sorJo ? "Kinek van több? Az ő szalagja a hosszabb: annak a végére kerül." : "Ennyivel hosszabb az ő szalagja: ez a szalag vége, nem az egész. A szalagdarab kell!";
+  if (l.ismeretlen && sorJo) m = T.jo ? "A szalagdarab a szalag végére kerül." : "Ezt a számot még nem tudjuk. Ami még ismeretlen, az a kérdőjeles szalagdarab!";
   if (l.masolat && T.t === "d" && sorJo) m = "Előbb ugyanannyit tegyél, mint a másiké: annyit, amennyi a felső szalag!";
   jlRajz(); jlSzol(m, true);
   if (JL.seg >= 2 && l.targy.t === "k") { x.bemutatKell = true; szlVar(f, 1800, function () { if (!x.bemutat) szlBemutat(JL, x); }); }   /* 2. hibától a hód újra megmutatja */
