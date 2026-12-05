@@ -343,7 +343,127 @@ function szzLecSvg(x) {
    a számegyenes-feladat fa lécén. ① a szomszéd számát NEM írja ki: csak a rovátka világít, a gyerek a lécről olvassa le (kiskapu ellen)
    ② már az első hibánál · ③ a rossz szám piros pötty a lécen · ④ a kerekítésnél is; a „melyikhez közelebb” hibánál két ív a két távolsággal.
    Elrendezés: a léc bal felül (mint a számegyenesnél), alatta kisebben a szomszéd-cetli, alatta a film táblája; a zár 80-nal jobbra lép. */
-function szzFilmIndit(x, mod) { x.film = { mod: mod, rossz: mod === "kozel" ? null : x.v }; x.mutat = Date.now(); x.filmK = null; }
+function szzFilmIndit(x, mod) { x.film = { mod: mod, rossz: mod === "kozel" ? null : x.v }; szzPopIndit(x); }
+function szzFilmKicsi(x) { x.mutat = Date.now() - 2 * TZ_LEP; x.filmK = null; }   /* a kis léc a végső állapotában (súgó) */
+
+/* ═════ 🦄 FELUGRÓ SZÁMEGYENES (12-05, a producer: „animációsabb legyen — ugorjon elő egy kép, azon mutassa a számegyenes a szomszédokat;
+   ha értelmesen mozoghat rajta valami, mozogjon; érződjön, mennyit, hova távolodik”; ✅ mind A)
+   ① a kép a zárból ugrik elő, a jelenet fölött · ② a sarokban álló unikornis felugrik a lécre, és rovátkánként lépked: balra a kisebbik
+   szomszédig, aztán jobbra a nagyobbikig; lépésenként kopp + számláló (a távolság), a cél-rovátka felvillan (szám nélkül), a nyom a lécen marad
+   ③ a végén a kép összezsugorodik a kis léccé a sarokba; a kis lécre koppintva újra előugrik · ④ a rossz szám piros pötty, oda nem megy
+   ⑤ minden hibánál; koppintásra háromszoros tempó. Az idő „virtuális” (x.film.pop.t): az újrarajzolás ugyanazt a képkockát rajzolja. */
+var SZZ_POP = { lx: 90, lw: 620, ly: 292, tik: 40 };
+function szzPopIndit(x) {
+  if (lkCsokkent() || window.__UC_GYORS) { x.film.pop = null; szzFilmKicsi(x); return; }   /* kevesebb mozgás: rögtön a kis súgó */
+  x.film.pop = { t: 0, gyors: false, terv: szzPopTerv(x) };
+  szzFilmKicsi(x);
+  clearInterval(SZZ_POP.id);
+  SZZ_POP.id = setInterval(function () {
+    var pop = x.film && x.film.pop;
+    if (!pop || !JL || !JL.f || JL.f.szz !== x || x.nyitva || !JL.svg.isConnected) { clearInterval(SZZ_POP.id); return; }
+    var elozo = szzPopKocka(x, pop.t);
+    pop.t += SZZ_POP.tik * (pop.gyors ? 3 : 1);
+    if (pop.t >= pop.terv.vege) { clearInterval(SZZ_POP.id); x.film.pop = null; szzFilmKicsi(x); jlRajz(); var k = JL.def.kep(JL).uni; jlUniSetal(k[0], k[1], function () {}); return; }
+    var most = szzPopKocka(x, pop.t);
+    if (most.lepes !== elozo.lepes && most.lepes > 0) beep(980, .03, "triangle", 0, .05);   /* kopp: egy rovátka */
+    if (most.erk !== elozo.erk) szzCseng();
+    szzPopFrissit(x);
+  }, SZZ_POP.tik);
+}
+function szzPopTerv(x) {   /* a léc tartománya, a kis lépés, a két út állomásai és az idővonal */
+  var p = Math.pow(10, x.k), kozel = x.film.mod === "kozel", kis = kozel || x.k === 0 ? (kozel ? p / 10 : 1) : p / 10, lo, hi;
+  if (kozel) { lo = x.kis; hi = x.nagy; }
+  else if (x.k === 0) { lo = Math.max(0, x.alap - 5); hi = lo + 10; }
+  else { lo = Math.max(0, x.kis - p); hi = x.nagy + p; }
+  var ut = function (cel) {   /* a számtól a célig: előbb a legközelebbi kis rovátkára, aztán rovátkánként */
+    var a = [], v = x.alap, d = cel < v ? -1 : 1;
+    while (v !== cel && a.length < 80) { var m = ((v % kis) + kis) % kis; v = d < 0 ? (m ? v - m : v - kis) : (m ? v - m + kis : v + kis); if (d < 0 ? v < cel : v > cel) v = cel; a.push(v); }
+    return a;
+  };
+  var L = ut(x.kis), R = ut(x.nagy), S = Math.min(330, 2600 / Math.max(L.length, R.length, 1)), t = 0, T = {};
+  T.be = t; t += 600; T.fel = t; t += 500; T.bal = t; t += L.length * S; T.balEr = t; t += 800; T.vissza = t; t += 450; T.jobb = t; t += R.length * S; T.jobbEr = t; t += 800; T.ki = t; t += 1000; T.zsug = t; t += 600;
+  return { lo: lo, hi: hi, kis: kis, p: p, kozel: kozel, L: L, R: R, S: S, T: T, vege: t };
+}
+function szzPopX(P, v) { return SZZ_POP.lx + (v - P.lo) / (P.hi - P.lo) * SZZ_POP.lw; }
+function szzPopKocka(x, t) {   /* egy pillanat: hol az unikornis, merre néz, hány lépést tett, mi villan, mi a felirat */
+  var P = x.film.pop.terv, T = P.T, ly = SZZ_POP.ly - 6, ax = szzPopX(P, x.alap), k = { lepes: 0, erk: 0, bal: null, jobb: null, dir: -1, szamlalo: null };
+  var ugras = function (x0, y0, x1, y1, f, h) { return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f - Math.sin(Math.PI * f) * h]; };
+  var otthon = JL.def.kep(JL).uni;
+  if (t < T.fel) { k.uni = [otthon[0], otthon[1]]; k.fazis = "be"; }
+  else if (t < T.bal) { k.uni = ugras(otthon[0], otthon[1], ax, ly, (t - T.fel) / 500, 120); k.fazis = "fel"; }
+  else if (t < T.vissza) {
+    var i = Math.min(P.L.length, Math.floor((t - T.bal) / P.S)), f = t < T.balEr ? ((t - T.bal) % P.S) / P.S : 0, hol = i ? P.L[i - 1] : x.alap;
+    var kov = P.L[Math.min(i, P.L.length - 1)], hx = szzPopX(P, hol);
+    k.uni = t < T.balEr ? ugras(hx, ly, szzPopX(P, kov), ly, f, 14) : [szzPopX(P, x.kis), ly];
+    k.lepes = i; k.bal = t < T.balEr ? hol : x.kis; k.erk = t >= T.balEr ? 1 : 0; k.fazis = t < T.balEr ? "bal" : "balEr";
+    k.szamlalo = Math.abs(x.alap - k.bal);
+  } else {
+    k.bal = x.kis; k.erk = 1; k.dir = 1;
+    if (t < T.jobb) { k.uni = ugras(szzPopX(P, x.kis), ly, ax, ly, (t - T.vissza) / 450, 30); k.fazis = "vissza"; }
+    else {
+      var j = Math.min(P.R.length, Math.floor((t - T.jobb) / P.S)), g = t < T.jobbEr ? ((t - T.jobb) % P.S) / P.S : 0, hj = j ? P.R[j - 1] : x.alap;
+      k.uni = t < T.jobbEr ? ugras(szzPopX(P, hj), ly, szzPopX(P, P.R[Math.min(j, P.R.length - 1)]), ly, g, 14) : [szzPopX(P, x.nagy), ly];
+      k.lepes = 100 + j; k.jobb = t < T.jobbEr ? hj : x.nagy; k.erk = t >= T.jobbEr ? 2 : 1; k.fazis = t < T.jobbEr ? "jobb" : t < T.zsug ? "jobbEr" : "zsug";
+      if (t >= T.zsug) { k.uni = ugras(szzPopX(P, x.nagy), ly, otthon[0], otthon[1], Math.min(1, (t - T.zsug) / 600), 80); k.dir = 1; }   /* a végén hazaugrik a sarokba */
+      k.szamlalo = Math.abs(k.jobb - x.alap);
+    }
+  }
+  return k;
+}
+function szzPopSvg(x) {
+  var pop = x.film.pop, P = pop.terv, T = P.T, t = pop.t, K = szzPopKocka(x, t), ly = SZZ_POP.ly, s = '', v, H = SZZ_HELYI[x.k], A = szzSzamKiir(x.alap);
+  var px = function (v) { return szzPopX(P, v); };
+  var zsug = t >= T.zsug ? Math.min(1, (t - T.zsug) / 600) : 0, be = Math.min(1, t / 600);
+  var e = be < 1 ? 1 - Math.pow(1 - be, 3) * Math.cos(be * 6) : 1;   /* rugós előugrás */
+  var sc = zsug ? 1 - zsug * .5 : .35 + .65 * e, tx = zsug ? -204 * zsug : 80 * (1 - sc), ty = zsug ? -168 * zsug : 30 * (1 - sc);
+  s += '<g class="szz-pop" style="cursor:pointer"><rect width="' + SZZ_W + '" height="' + SZZ_H + '" fill="#3b2f4a" opacity="' + (.32 * Math.min(be * 2, 1) * (1 - zsug)).toFixed(2) + '"/>';
+  s += '<g transform="translate(' + (400 + tx).toFixed(1) + ' ' + (235 + ty).toFixed(1) + ') scale(' + sc.toFixed(3) + ') translate(-400 -235)" opacity="' + (1 - zsug * .7).toFixed(2) + '">';
+  s += '<rect x="40" y="36" width="720" height="360" rx="28" fill="#fffaf0" stroke="#a8781f" stroke-width="5"/><rect x="52" y="48" width="696" height="336" rx="20" fill="none" stroke="#f2dca0" stroke-width="3"/>';
+  /* a felirat: mit csinál most */
+  var sz = K.fazis === "be" || K.fazis === "fel" ? (P.kozel ? "Melyikhez van közelebb a " + A + "?" : x.kerekSzam ? "A " + A + " kerek " + H + ". Hol vannak a szomszédai?" : "Itt a " + A + ". Hol vannak a " + H + " szomszédai?") :
+    K.fazis === "bal" ? "Balra: a kisebb számok felé…" : K.fazis === "balEr" || K.fazis === "vissza" ? (P.kozel ? "Ennyit lépett balra." : "Ez a kisebbik " + H + " szomszéd!") :
+    K.fazis === "jobb" ? "Jobbra: a nagyobb számok felé…" : P.kozel ? (x.alap - x.kis === x.nagy - x.alap ? "Pont középen: a nagyobbikra kerekítünk." : "Melyik felé kellett kevesebbet lépni?") : "Ez a nagyobbik " + H + " szomszéd!";
+  s += '<text x="400" y="104" text-anchor="middle" font-size="' + (sz.length > 34 ? 25 : 29) + '" fill="#3b2f4a"' + SZZ_FR + '>' + kiiras(sz) + '</text>';
+  /* a léc: kis rovátkák, a kerek ' + H + '-ek nagyobbak; felirat csak a két végén (és a zászló száma) */
+  s += '<rect x="' + (SZZ_POP.lx - 14) + '" y="' + (ly - 11) + '" width="' + (SZZ_POP.lw + 28) + '" height="22" rx="5" fill="#c99a6a" stroke="#7a5532" stroke-width="3"/>';
+  /* a nyom: a megtett út a lécen (rózsaszín sáv) + alatta a távolság */
+  [[K.bal, "#f6a5c0"], [K.jobb, "#a9d4f0"]].forEach(function (n) {
+    if (n[0] == null || n[0] === x.alap) return;
+    var a = Math.min(px(n[0]), px(x.alap)), b = Math.max(px(n[0]), px(x.alap));
+    s += '<rect x="' + a.toFixed(1) + '" y="' + (ly - 8) + '" width="' + (b - a).toFixed(1) + '" height="16" rx="4" fill="' + n[1] + '"/>';
+    s += '<text x="' + ((a + b) / 2).toFixed(1) + '" y="' + (ly + 76) + '" text-anchor="middle" font-size="24" fill="' + (n[1] === "#f6a5c0" ? "#c0567f" : "#4f7fa8") + '"' + SZZ_FR + '>' + szzSzamKiir(Math.abs(n[0] - x.alap)) + '</text>';
+  });
+  for (v = P.lo; v <= P.hi; v += P.kis) {
+    var nagy = v === P.lo || v === P.hi || (!P.kozel && x.k > 0 && v % P.p === 0) || (P.kozel && v === P.lo + 5 * P.kis) || (x.k === 0 && !P.kozel && v % 5 === 0);
+    s += '<path d="M' + px(v).toFixed(1) + ' ' + (ly - (nagy ? 22 : 13)) + 'V' + (ly + (nagy ? 22 : 13)) + '" stroke="#5a3a1a" stroke-width="' + (nagy ? 3.5 : 2) + '"/>';
+  }
+  /* a cél-rovátka villan, ha odaért (szám nélkül: a gyerek olvassa le) */
+  [[1, x.kis], [2, x.nagy]].forEach(function (c) {
+    if (K.erk < c[0]) return;
+    s += '<path class="szz-hiv" d="M' + px(c[1]).toFixed(1) + ' ' + (ly - 30) + 'V' + (ly + 30) + '" stroke="#f2c94c" stroke-width="12" stroke-linecap="round"/><path d="M' + px(c[1]).toFixed(1) + ' ' + (ly - 30) + 'V' + (ly + 30) + '" stroke="#a8781f" stroke-width="3.5"/>';
+  });
+  [P.lo, P.hi].forEach(function (v) { s += '<text x="' + px(v).toFixed(1) + '" y="' + (ly + 50) + '" text-anchor="middle" font-size="24" fill="#3b2f4a"' + SZZ_FR + '>' + szzSzamKiir(v) + '</text>'; });
+  /* a rossz szám: piros pötty (oda nem megy) */
+  var r = x.film.rossz;
+  if (r != null && r !== x.alap && r >= P.lo && r <= P.hi) s += '<circle cx="' + px(r).toFixed(1) + '" cy="' + ly + '" r="10" fill="#e0417a" stroke="#fff" stroke-width="3"/>';
+  /* a zászló a számnál, alatta a száma */
+  var zx = px(x.alap);
+  s += '<path d="M' + zx.toFixed(1) + ' ' + (ly + 2) + 'V' + (ly + 34) + '" stroke="#a8781f" stroke-width="2" stroke-dasharray="3 3"/><text x="' + zx.toFixed(1) + '" y="' + (ly + 50) + '" text-anchor="middle" font-size="22" fill="#a8781f"' + SZZ_FR + '>' + A + '</text>';
+  /* a számláló az unikornis feje fölött */
+  if (K.szamlalo && (K.fazis === "bal" || K.fazis === "jobb")) s += '<g transform="translate(' + K.uni[0].toFixed(1) + ' ' + (ly - 128) + ')"><circle r="21" fill="#fff" stroke="' + (K.fazis === "bal" ? "#c0567f" : "#4f7fa8") + '" stroke-width="3"/><text y="8" text-anchor="middle" font-size="' + (K.szamlalo > 99 ? 16 : 22) + '" fill="#3b2f4a"' + SZZ_FR + '>' + szzSzamKiir(K.szamlalo) + '</text></g>';
+  if (t > T.ki && t < T.zsug) s += '<text x="400" y="372" text-anchor="middle" font-size="18" fill="#a07a3a"' + SZZ_FR + '>Koppints, ha újra látni szeretnéd: a kis lécen.</text>';
+  return s + '</g></g>';
+}
+function szzPopFrissit(x) {   /* egy képkocka: a kép + az unikornis (egész újrarajzolás nélkül) */
+  var g = JL.svg.querySelector(".szz-pop-hely"); if (!g || !x.film || !x.film.pop) return;
+  g.innerHTML = szzPopSvg(x);
+  var K = szzPopKocka(x, x.film.pop.t), ir = JL.svg.querySelector(".pc-uni-irany");
+  jlUniAllit(K.uni[0], K.uni[1]);
+  /* a képen nagyobb az unikornis: felugráskor nő, hazaugráskor visszakisebbedik */
+  var T = x.film.pop.terv.T, t = x.film.pop.t, n = t < T.fel ? 0 : t < T.bal ? (t - T.fel) / 500 : t < T.zsug ? 1 : 1 - Math.min(1, (t - T.zsug) / 600);
+  if (JL.uni) JL.uni.setAttribute("transform", "translate(" + pcF(K.uni[0]) + " " + pcF(K.uni[1]) + ") scale(" + (1 + .9 * n).toFixed(3) + ")");
+  if (ir) ir.style.setProperty("--dir", K.fazis === "be" || K.fazis === "fel" ? -1 : K.dir);
+}
 function szzFilmLec(x) {   /* 10 szakasz; szomszédnál egy lépés = a szomszéd fajtája (1 · 10 · 100), a „közelebb”-nél a tizede, a két szomszéd között */
   var p = Math.pow(10, x.k);
   if (x.film.mod === "kozel") return { A: x.kis, lep: p / 10 };
@@ -590,10 +710,11 @@ JELENETEK.szamzar = {
     if (x.forma === "relacio") return s + szzRelSvg(x);
     var film = x.film && (x.forma === "szomszed" || x.forma === "kerekit");   /* 📏 számszomszéd-film: a léc bal felül, a cetli alá kerül kisebben */
     if (film) s += szzFilmSvg(x);
-    s += '<g class="szz-cetli-hely"' + (film ? ' transform="translate(4 116) scale(.8)"' : '') + '>' + szzCetliSvg(JL, x) + '</g><g class="szz-zar-hely"' + (x.forma === "szamegyenes" || film ? ' transform="translate(80 0)"' : '') + '>' + szzZarSvg(JL, x) + '</g>';   /* 📏 a léc helyéért a zár jobbra lép */
+    s += '<g class="szz-cetli-hely"' + (film ? ' transform="translate(4 116) scale(.8)"' : '') + '>' + szzCetliSvg(JL, x) + '</g><g class="szz-zar-hely"' + (x.forma === "szamegyenes" || film ? ' transform="translate(80 0)"' : '') + '>' + szzZarSvg(JL, x) + '</g>';
+    if (film && x.film.pop) s += '<g class="szz-pop-hely">' + szzPopSvg(x) + '</g>';   /* 🦄 a felugró kép, minden fölött (csak az unikornis van fölötte) */   /* 📏 a léc helyéért a zár jobbra lép */
     return s;
   },
-  utan: function (JL) { szzEsemenyek(JL); },
+  utan: function (JL) { szzEsemenyek(JL); var x = szzX(JL); if (x && x.film && x.film.pop) szzPopFrissit(x); },
   fogRajz: function (JL, F) { var l = szzX(JL).lakatok.filter(function (q) { return q.id === F.id; })[0]; return szzKisLakat(F.x, F.y - 10, l ? l.n : F.n, { m: 1.05 }); },
   felvesz: function (JL, id) {
     var x = szzX(JL); if (x.forma !== "sorba") return null;
@@ -616,7 +737,8 @@ JELENETEK.szamzar = {
       return;
     }
     if (t.closest(".szz-tar")) return;
-    if (x.film && t.closest(".szz-film")) { tzFilmUgrik(x, 2); return; }   /* 📏 számszomszéd-film: koppintásra a következő lépés */
+    if (x.film && x.film.pop && t.closest(".szz-pop")) { x.film.pop.gyors = true; return; }   /* 🦄 koppintás a képre: háromszoros tempó */
+    if (x.film && !x.film.pop && t.closest(".szz-film")) { szzPopIndit(x); jlRajz(); return; }   /* 📏 a kis lécre koppintva újra előugrik */
     if ((e = t.closest(".szz-kar"))) { szzHuz(JL, x); return; }
     if (x.forma === "relacio" && (e = t.closest(".szz-jfel, .szz-jle"))) {   /* ⚖️ jel-tárcsa: üres → < → = → > */
       if (x.nyitva) return;
