@@ -3591,3 +3591,12 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .terkep-hely.dz-csere-cel { cursor: pointer; }
 @keyframes dzGyuru { 0%, 100% { transform: scale(.7); opacity: .5; } 50% { transform: scale(1.1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .terkep-hely.dz-csere-cel .dz-csere-gyuru { animation: none; } }
+/* 🚩 a zászló-füzér: az új zászló a tető sarkából felszalad a helyére (dolgozatok.js dzZaszloFel) */
+.dz-zf-var { transform: translate(var(--dx), var(--dy)) scale(.5); opacity: 0; }
+.dz-zf-fel { animation: dzZfFel 1.4s ease-out forwards; }
+@keyframes dzZfFel {
+  0% { transform: translate(var(--dx), var(--dy)) scale(.5); opacity: 0; }
+  12% { opacity: 1; }
+  72% { transform: translate(0, -4px) scale(1.4); filter: drop-shadow(0 0 5px #fff3b0); }
+  100% { transform: none; opacity: 1; }
+}
