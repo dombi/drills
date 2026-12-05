@@ -3571,4 +3571,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .jl-panel .szz-kar-kar{ transform-box:view-box; transform-origin:0 32px; }
 .jl-panel .szz-kar-le .szz-kar-kar{ animation:szz-karle .55s ease-out; }
 @keyframes szz-karle{ 0%{ transform:rotate(0); } 30%,55%{ transform:rotate(72deg); } 100%{ transform:rotate(0); } }
-@media (prefers-reduced-motion: reduce){ .jl-panel .szz-razkod, .jl-panel .szz-gfel, .jl-panel .szz-gle, .jl-panel .szz-hiv{ animation:none; } }
+/* 📏 számszomszéd-film (12-05): a lépések elemei beúsznak; a negatív késleltetés miatt újrarajzoláskor nem indul újra */
+.jl-panel .szz-fbe{ animation:szz-fbe .8s ease-out both; }
+@keyframes szz-fbe{ from{ opacity:0; } to{ opacity:1; } }
+@media (prefers-reduced-motion: reduce){ .jl-panel .szz-razkod, .jl-panel .szz-gfel, .jl-panel .szz-gle, .jl-panel .szz-hiv, .jl-panel .szz-fbe{ animation:none; } }
