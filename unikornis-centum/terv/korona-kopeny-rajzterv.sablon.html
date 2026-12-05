@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Égi koronák, köpenyek, Öltöző — rajzterv</title>
+<style>
+  :root{ --bg:#fdf4fb; --panel:#fff; --ink:#2a2140; --muted:#6b6280; --pink:#e0417a; --pink-soft:#ffd6ea;
+    --violet:#8a4fd0; --violet-soft:#ece0fb; --green:#3f9e6a; --green-soft:#dff3e7; --line:#efe4f4; --warn:#b86a00; --warn-soft:#fff3dc; --red:#c0392b; --red-soft:#fde3df; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#1d1828; --panel:#27203a; --ink:#f1ebfb; --muted:#b8aecb; --line:#3a3150;
+    --pink-soft:#4a2338; --violet-soft:#35264f; --green-soft:#1f3a2b; --warn-soft:#3d2f14; --red-soft:#4a2220; } }
+  :root[data-theme="dark"]{ --bg:#1d1828; --panel:#27203a; --ink:#f1ebfb; --muted:#b8aecb; --line:#3a3150;
+    --pink-soft:#4a2338; --violet-soft:#35264f; --green-soft:#1f3a2b; --warn-soft:#3d2f14; --red-soft:#4a2220; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;padding:24px 16px 70px}
+  .wrap{max-width:1100px;margin:0 auto}
+  header.top{background:linear-gradient(120deg,var(--violet),var(--pink));color:#fff;border-radius:22px;padding:24px 26px;box-shadow:0 12px 30px rgba(138,79,208,.28)}
+  header.top h1{margin:0 0 6px;font-size:27px} header.top .sub{opacity:.95;max-width:720px}
+  .chip{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;margin:10px 6px 0 0}
+  h2{font-size:20px;margin:34px 0 10px;padding-left:12px;border-left:6px solid var(--pink)}
+  .lead{color:var(--muted);margin:4px 0 12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .valt{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:16px}
+  .valt.most{border:2px dashed var(--red);background:var(--red-soft)}
+  .valt.javasolt{border:2px solid var(--green)}
+  .valt h3{margin:0 0 2px;font-size:18px} .valt .mit{color:var(--muted);margin:0 0 8px;font-size:14.5px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:2px}
+  .badge.j{background:var(--green);color:#fff} .badge.r{background:var(--red);color:#fff}
+  .sor{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr;gap:8px}
+  .sor figure{margin:0;background:#f3fbff;border-radius:12px;padding:4px;text-align:center}
+  .sor figure svg{width:100%;height:auto;display:block}
+  .sor figcaption{font-size:12.5px;color:#556}
+  .harom{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .harom figure{margin:0;background:#f3fbff;border-radius:12px;padding:4px;text-align:center}
+  .harom svg{width:100%;height:auto;display:block}
+  .harom figcaption{font-size:12.5px;color:#556}
+  .kicsi{display:flex;gap:10px;align-items:flex-end;margin-top:8px;flex-wrap:wrap}
+  .kicsi figure{margin:0;background:#f3fbff;border-radius:10px;padding:4px 6px;text-align:center}
+  .kicsi figcaption{font-size:12px;color:#556}
+  ul.pro{margin:8px 0 0;padding-left:20px;font-size:14.5px} ul.pro li{margin:2px 0}
+  .dontes{border-left:6px solid var(--violet);background:var(--violet-soft);border-radius:12px;padding:12px 16px}
+  table{border-collapse:collapse;width:100%;font-size:14.5px} td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  @media (max-width:700px){ .sor{grid-template-columns:1fr 1fr} .harom{grid-template-columns:1fr} }
+<style>
+  .kartyak{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .kartya{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+  .kartya h3{margin:0;font-size:17px} .kartya .ar{float:right;font-weight:700;color:var(--violet);font-size:14px}
+  .kartya .mit{color:var(--muted);font-size:13.5px;margin:2px 0 6px}
+  .ket{display:grid;grid-template-columns:1fr 1.25fr;gap:6px}
+  .ket figure,.jelenet figure{margin:0;background:#f3fbff;border-radius:12px;padding:4px;text-align:center}
+  .ket svg,.jelenet svg{width:100%;height:auto;display:block}
+  .ket figcaption,.jelenet figcaption{font-size:12px;color:#556}
+  .jelenet{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+  ol.lepes li{margin:4px 0}
+  @media (max-width:900px){ .kartyak{grid-template-columns:1fr 1fr} } @media (max-width:600px){ .kartyak{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>👑 Égi koronák, köpenyek és az Öltöző — rajzterv</h1>
+  <div class="sub">Hat új korona és hozzájuk illő köpeny, mindegyik külön megvehető tárgy. Utána az <b>Öltöző</b>, amely úgy működik, mint a fodrászat: az unikornis középen áll, a szekrényből koppintással próbálsz, és a tükörben is látod magad. Minden rajz a játék <b>valódi</b> unikornisán van.</div>
+  <span class="chip">csak rajz — a játék nem változik</span><span class="chip">6 korona · 6 köpeny · 1 helyszín</span><span class="chip">oldalnézet; a szemből és hátulról nézet a kódkörben készül</span>
+</header>
+
+<h2>1. A hat korona</h2>
+<p class="lead">Bal oldalt közelről, jobb oldalt az egész unikornis (Csillámharmat). Az első kártya a mostani Hold-korona, összehasonlításnak.</p>
+<div class="kartyak" id="koronak"></div>
+
+<h2>2. A hat köpeny</h2>
+<p class="lead">Mindegyik köpeny külön tárgy. Bal oldalt csak a köpeny van rajta, jobb oldalt a teljes készlet: a korona és a köpeny együtt.</p>
+<div class="kartyak" id="kopenyek"></div>
+
+<h2>3. Más unikornisokon is szép?</h2>
+<p class="lead">Két készlet a három alap unikornison: Tűz, Csillámharmat és Ragyogás.</p>
+<div class="panel" id="lenyek"></div>
+
+<h2>4. Az Öltöző (a fodrászat mintájára)</h2>
+<p class="lead">Egy pillanat a próbából: a gyerek épp a Telihold-koronát és a Telihold-köpenyt próbálja, és a buborék megkérdezi, megveszi-e.</p>
+<div class="jelenet"><figure><svg viewBox="0 0 400 300" id="oltozo"></svg><figcaption>Öltöző: szekrény bal oldalt, unikornis középen a csillagon, tükör jobb oldalt</figcaption></figure></div>
+<div class="panel" style="margin-top:12px">
+  <b>Így megy egy próba, a fodrászat mintájára:</b>
+  <ol class="lepes">
+    <li>A szekrény tetején hat fül van: fej, nyak, hát, láb, szárny és farok. Koppintással nyitod ki a fiókot.</li>
+    <li>A fiókban a holmik kicsi képe látszik. A zöld pipa azt jelzi, hogy már a tiéd. A többin az ár látszik.</li>
+    <li>Ha egy holmira koppintasz, az unikornis <b>rögtön felveszi próbára</b>, és megjelenik a „✨ próba ✨” felirat.</li>
+    <li>Ha még nem a tiéd, kérdez a buborék, mint a fodrásznál: „Megveszed 150 csillámporért?”. A ✔ megveszi, a ✖ leveszi a próbát.</li>
+    <li>Ha újra koppintasz egy felvett holmira, az unikornis leveszi. A 🧺 kosár mindent egyszerre levesz.</li>
+    <li>A tükörben a tükörképed látszik. Ha megérinted, az unikornis megfordul, és szemből is megnézheted magad. Ehhez a meglévő fordulás-rajzot használjuk.</li>
+  </ol>
+</div>
+
+<h2>5. Eldöntendő kérdések</h2>
+<div class="dontes">
+  <ol>
+    <li><b>Hol legyen az Öltöző?</b><br>
+      <b>A) Szabóság az utcán, a fodrász mellett</b> <span class="badge j">javasolt</span>: ugyanúgy működik, mint a fodrász, ezért a gyerek már ismeri.<br>
+      B) Öltözősarok az odúban, a mostani szekrény helyén.</li>
+    <li><b>Mi lesz a bolt „Holmik” fülével és az odú szekrényével?</b><br>
+      <b>A) A holmikat ezután a Szabóságban veszed, próba után.</b> <span class="badge j">javasolt</span> Az odú szekrénye megmarad otthoni gyors átöltözésnek.<br>
+      B) Mindhárom megmarad.</li>
+    <li><b>Hová kerüljön a köpeny?</b><br>
+      <b>A) A hátra, mint a Csillagköpeny</b> <span class="badge j">javasolt</span>: a takaró és a köpeny egyszerre nem vehető fel. Ez a kevesebb munka.<br>
+      B) Saját köpeny-helyre: a takaró fölé is felvehető, de minden nézetben át kell igazítani.</li>
+    <li><b>Árak.</b> Javaslat: korona 150–200 ✨, köpeny 210–260 ✨. A Napfogyatkozás és a Sarki fény a legdrágább (lásd a kártyákon).</li>
+    <li><b>Szett-csillogás?</b> Ha valaki a koronát és a hozzá illő köpenyt is felveszi, a korona ékköve lassan csillogni kezd. Ez apró jutalom a gyűjtögetőknek, Fanninak is. <span class="badge j">javasolt</span></li>
+    <li><b>A régi Hold-korona</b> megmarad, aki megvette, megtartja. A Telihold-korona mellette lesz új tárgy.</li>
+  </ol>
+</div>
+</div>
+
+<script>/*__RENDERER__*/</script>
+<script>
+/* ══ PROTOTÍPUS: az új koronák és köpenyek rajza. A kódkörben a renderer.js ruhaSVG / HAT_DISZ táblájába kerül. ══ */
+function f1(v) { return (+v).toFixed(1); }
+function kkCs5(cx, cy, R, r) { var s = ""; for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; s += (i ? "L" : "M") + f1(cx + q * Math.cos(a)) + " " + f1(cy + q * Math.sin(a)) + " "; } return s + "Z"; }
+function kkSugar(cx, cy, R, r, n) { var s = ""; for (var i = 0; i < 2 * n; i++) { var a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; s += (i ? "L" : "M") + f1(cx + q * Math.cos(a)) + " " + f1(cy + q * Math.sin(a)) + " "; } return s + "Z"; }
+function kkSzikra(x, y, r, c) { return '<path d="M' + x + ' ' + (y - r) + ' Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + ' Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + ' Z" fill="' + c + '" stroke="none"/>'; }
+function kkHoldfazis(x, y, r, f) {   /* f: 0 újhold … 1 telihold; jobbról világos */
+  var s = '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#2a3366" stroke="#e8ecf8" stroke-width="1"/>';
+  if (f <= 0) return s;
+  if (f >= 1) return s + '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff2c0" stroke="#222" stroke-width="1"/>';
+  var rx = f1(r * Math.abs(1 - 2 * f));
+  return s + '<path d="M' + x + ' ' + (y - r) + ' A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + r) + ' A' + rx + ' ' + r + ' 0 0 ' + (f < 0.5 ? 0 : 1) + ' ' + x + ' ' + (y - r) + ' Z" fill="#fff2c0" stroke="none"/>';
+}
+var PANT = "M258 100 Q261 88 268 86 L308 86 Q315 88 318 100 Z";   /* közös korona-pánt a fej tetején (a Hold-korona helyén) */
+function kkKorona(belso) { return '<g stroke="#222" stroke-width="1.3" stroke-linejoin="round">' + belso + '</g>'; }
+
+var UJ_RUHA = {
+  "fej-telihold": kkKorona(
+    '<path d="M268 86 l4 -8 l4 8 Z M300 86 l4 -8 l4 8 Z" fill="#dfe3f4"/><path d="' + PANT + '" fill="#dfe3f4"/>' +
+    '<circle cx="288" cy="73" r="16" fill="#fff6d8" opacity=".55" stroke="none"/><circle cx="288" cy="74" r="11.5" fill="#fff2c0"/>' +
+    '<g stroke="none" fill="#ead79a"><circle cx="284" cy="71" r="2.8"/><circle cx="292.5" cy="78" r="2"/><circle cx="292" cy="68.5" r="1.4"/></g>' +
+    '<path d="M281 68 Q283 65 287 64.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<circle cx="270" cy="94" r="2.4" fill="#9ec9f0"/><circle cx="288" cy="94" r="2.8" fill="#c9a8e6"/><circle cx="306" cy="94" r="2.4" fill="#9ec9f0"/>') +
+    kkSzikra(268, 70, 3.2, "#fff6d8") + kkSzikra(309, 66, 2.6, "#fff6d8"),
+  "fej-fogyatkozas": kkKorona(
+    '<path d="' + PANT + '" fill="#3a3070"/><path d="M262 93 Q288 88 314 93" fill="none" stroke="#ffd24d" stroke-width="2.4"/>' +
+    '<path d="' + kkSugar(288, 73, 18, 11.5, 12) + '" fill="#ffd24d"/>' +
+    '<circle cx="288" cy="73" r="10.5" fill="#241d48"/><circle cx="288" cy="73" r="10.5" fill="none" stroke="#fff3b0" stroke-width="1.4"/>' +
+    '<circle cx="272" cy="96" r="2.2" fill="#ffb347"/><circle cx="304" cy="96" r="2.2" fill="#ffb347"/>') +
+    kkSzikra(296, 65.5, 4.2, "#ffffff"),
+  "fej-csillag": kkKorona(
+    '<path d="M258 100 L259 84 L267 92 L273 79 L281 90 L288 74 L295 90 L303 79 L309 92 L317 84 L318 100 Z" fill="#ffd24d"/>' +
+    '<path d="' + kkCs5(288, 67, 8.5, 3.8) + '" fill="#fff2a0"/><path d="' + kkCs5(273, 73, 4.6, 2) + '" fill="#9ec9f0"/><path d="' + kkCs5(303, 73, 4.6, 2) + '" fill="#9ec9f0"/>' +
+    '<circle cx="268" cy="96" r="2.4" fill="#5b8de0"/><circle cx="288" cy="95" r="3" fill="#e0417a"/><circle cx="308" cy="96" r="2.4" fill="#5b8de0"/>') +
+    kkSzikra(286, 64, 1.8, "#fff"),
+  "fej-mars": kkKorona(
+    '<path d="' + PANT + '" fill="#d98a5a"/><path d="M266 90 l3 4 M278 89 l3 4 M296 89 l3 4 M308 90 l3 4" stroke="#a5532c" stroke-width="1.2"/>' +
+    '<ellipse cx="288" cy="74" rx="20" ry="5.5" fill="none" stroke="#8a8aa0" stroke-width="1" stroke-dasharray="2 2"/>' +
+    '<circle cx="288" cy="73" r="10.5" fill="#d9643a"/>' +
+    '<path d="M281 74 q4 -3 8 0 q3 3 7 1 M283 79 q3 2 7 0" fill="none" stroke="#a8432c" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<ellipse cx="288" cy="64" rx="5" ry="2.2" fill="#fff" stroke-width="1"/>' +
+    '<path d="M268 74 Q288 82 308 74" fill="none" stroke="#8a8aa0" stroke-width="1" stroke-dasharray="2 2"/>' +
+    '<circle cx="268.5" cy="75" r="2.4" fill="#b9b2a8"/><circle cx="306" cy="71" r="1.7" fill="#cfc8be"/>'),
+  "fej-szaturnusz": kkKorona(
+    '<path d="' + PANT + '" fill="#f2d38a"/><path d="M262 93 Q288 89 314 93" fill="none" stroke="#c9883e" stroke-width="1.6"/>' +
+    '<g transform="rotate(-14 288 74)"><ellipse cx="288" cy="74" rx="21" ry="5.5" fill="none" stroke="#c9a86a" stroke-width="3.4"/>' +
+    '<circle cx="288" cy="74" r="10" fill="#f2c46b"/><path d="M279 71 L297 71 M278.5 76 L297.5 76" stroke="#d9a24a" stroke-width="1.6"/>' +
+    '<path d="M267 74 A21 5.5 0 0 0 309 74" fill="none" stroke="#e8d6a8" stroke-width="3.4"/>' +
+    '<path d="M267 74 A21 5.5 0 0 0 309 74" fill="none" stroke="#222" stroke-width=".8" transform="translate(0 2.2)"/></g>' +
+    '<circle cx="270" cy="95" r="2.3" fill="#e0417a"/><circle cx="306" cy="95" r="2.3" fill="#e0417a"/>'),
+  "fej-sarkifeny": kkKorona(
+    '<path d="M265 87 C258 78 268 72 262 60 C272 68 276 77 274 87 Z" fill="#7fe0b0" opacity=".92"/>' +
+    '<path d="M276 87 C270 75 282 68 278 54 C290 64 290 76 288 87 Z" fill="#b89cf0" opacity=".92"/>' +
+    '<path d="M288 87 C284 76 296 70 294 58 C304 67 304 78 300 87 Z" fill="#7fe0b0" opacity=".92"/>' +
+    '<path d="M300 87 C298 78 308 74 306 64 C314 71 315 80 312 87 Z" fill="#f6a5c0" opacity=".92"/>' +
+    '<path d="' + PANT + '" fill="#2f6f7a"/><path d="M262 93 Q288 89 314 93" fill="none" stroke="#e8f7ff" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/>' +
+    '<circle cx="288" cy="95" r="2.8" fill="#7fe0b0"/>') +
+    kkSzikra(270, 58, 2.4, "#fff") + kkSzikra(299, 52, 2, "#fff")
+};
+
+/* köpeny: a Csillagköpeny formája (hát-hely), saját színnel és mintával */
+var KF = "M100 121 C112 110 140 103.5 172 103.5 C196 103.5 214 106.5 231 114 L218 160 L204 202 Q194 214 182 208 Q170 220 156 212 Q142 224 128 214 Q114 224 102 214 Q90 222 80 212 C78 180 82 142 100 121 Z";
+var KB = "M100 121 C84 142 80 180 80 212 Q86 216 91 216 C88 184 92 146 106 124 Z";
+var GALLER = "M104 121 C116 112 142 107 172 107 C196 107 212 110 228 116.5";
+var SZEGELY = "M84 206 Q92 214 102 208 Q114 218 128 208 Q142 218 156 206 Q170 214 182 202 Q194 208 204 198";
+function kkKopeny(fo, belso, szegely, redo, minta, csat) {
+  return '<g stroke="#222" stroke-width="1.6" stroke-linejoin="round"><path d="' + KF + '" fill="' + fo + '"/><path d="' + KB + '" fill="' + belso + '"/></g>' +
+    '<g fill="none" stroke="' + redo + '" stroke-width="2" stroke-linecap="round"><path d="M122 150 Q118 180 116 210 M190 150 Q188 176 184 204"/></g>' +
+    minta +
+    '<path d="' + GALLER + '" fill="none" stroke="' + szegely + '" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="' + SZEGELY + '" fill="none" stroke="' + szegely + '" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<g stroke="#222" stroke-width="1.2">' + csat + '</g>';
+}
+UJ_RUHA["hat-telihold"] = kkKopeny("#3d4a8c", "#9fb0e8", "#e8ecf8", "#2f3a72",
+  '<circle cx="152" cy="148" r="20" fill="#fff6d8" opacity=".25"/><circle cx="152" cy="148" r="15" fill="#fff2c0" stroke="#222" stroke-width="1.2"/>' +
+  '<g fill="#ead79a"><circle cx="147" cy="144" r="3.4"/><circle cx="158" cy="153" r="2.4"/><circle cx="157" cy="141" r="1.6"/></g>' +
+  '<g>' + [0, 0.25, 0.5, 0.75, 1].map(function (f, i) { return kkHoldfazis(110 + i * 19, 186 - i * 1.5, 5.2, f); }).join("") + '</g>' +
+  kkSzikra(124, 130, 3, "#fff6d8") + kkSzikra(192, 140, 3, "#fff6d8") + kkSzikra(186, 172, 2.4, "#fff6d8"),
+  '<circle cx="104" cy="121" r="6" fill="#fff2c0"/><circle cx="104" cy="121" r="2.4" fill="#c9a8e6" stroke="none"/>');
+UJ_RUHA["hat-fogyatkozas"] = kkKopeny("#2b2450", "#f0b84a", "#ffd24d", "#1d1838",
+  '<path d="' + kkSugar(152, 154, 28, 17, 14) + '" fill="#ffd24d" stroke="#222" stroke-width="1"/>' +
+  '<circle cx="152" cy="154" r="15" fill="#1c1838" stroke="#fff3b0" stroke-width="1.6"/>' + kkSzikra(162, 143, 5.5, "#fff") +
+  '<g fill="#ffd24d"><circle cx="112" cy="140" r="1.6"/><circle cx="196" cy="136" r="1.6"/><circle cx="190" cy="182" r="1.4"/><circle cx="114" cy="190" r="1.4"/></g>',
+  '<circle cx="104" cy="121" r="6" fill="#ffd24d"/><circle cx="104" cy="121" r="3" fill="#241d48" stroke="none"/>');
+UJ_RUHA["hat-csillag"] = kkKopeny("#4a63b8", "#bcd0f5", "#fff2a0", "#3a4f98",
+  '<path d="M110 142 L130 132 L150 138 L168 128 L178 150 L198 146 L192 172" fill="none" stroke="#dfe8ff" stroke-width="1.3" stroke-dasharray="3 2.5"/>' +
+  '<g fill="#fff2a0" stroke="#222" stroke-width="1">' +
+  [[110, 142, 4.5], [130, 132, 5], [150, 138, 4], [168, 128, 5.5], [178, 150, 5], [198, 146, 4], [192, 172, 6.5]].map(function (p) { return '<path d="' + kkCs5(p[0], p[1], p[2], p[2] * 0.44) + '"/>'; }).join("") + '</g>' +
+  '<path d="M112 190 L140 174" stroke="#fff2a0" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>' + kkSzikra(142, 173, 4, "#fff"),
+  '<path d="' + kkCs5(104, 121, 7.5, 3.3) + '" fill="#fff2a0"/>');
+UJ_RUHA["hat-mars"] = kkKopeny("#c8553a", "#f0a07a", "#f7d2a8", "#a8432c",
+  '<g fill="none" stroke="#a8432c" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M98 160 Q120 152 142 160 Q164 168 186 158 Q200 152 212 156"/><path d="M92 184 Q114 176 136 184 Q158 192 180 182 Q192 177 202 180"/></g>' +
+  '<g fill="#e07650" stroke="#a8432c" stroke-width="1"><circle cx="128" cy="140" r="4"/><circle cx="176" cy="172" r="3"/><circle cx="150" cy="196" r="2.6"/></g>' +
+  '<g stroke="#222" stroke-width="1"><circle cx="188" cy="128" r="5" fill="#b9b2a8"/><circle cx="204" cy="140" r="3.4" fill="#cfc8be"/></g>',
+  '<circle cx="104" cy="121" r="6" fill="#d9643a"/><ellipse cx="104" cy="117.5" rx="3" ry="1.4" fill="#fff" stroke="none"/>');
+UJ_RUHA["hat-szaturnusz"] = kkKopeny("#e3a95a", "#f7e2b0", "#fff2c8", "#c9883e",
+  '<g transform="rotate(-14 152 154)"><ellipse cx="152" cy="154" rx="32" ry="8" fill="none" stroke="#c9a86a" stroke-width="5"/>' +
+  '<circle cx="152" cy="154" r="15" fill="#f2c46b" stroke="#222" stroke-width="1.2"/><path d="M139 150 L165 150 M138.5 158 L165.5 158" stroke="#d9a24a" stroke-width="2.2"/>' +
+  '<path d="M120 154 A32 8 0 0 0 184 154" fill="none" stroke="#fff2c8" stroke-width="5"/></g>' +
+  '<g fill="#fff2c8"><circle cx="112" cy="134" r="2"/><circle cx="198" cy="132" r="2"/><circle cx="114" cy="192" r="1.6"/><circle cx="192" cy="184" r="1.6"/></g>',
+  '<circle cx="104" cy="121" r="6" fill="#f2c46b"/><ellipse cx="104" cy="121" rx="8.5" ry="2.4" fill="none" stroke="#c9883e" stroke-width="1.4"/>');
+UJ_RUHA["hat-sarkifeny"] = kkKopeny("#1f3d55", "#7fe0b0", "#e8f7ff", "#16304a",
+  '<g fill="none" stroke-linecap="round" opacity=".85">' +
+  '<path d="M110 126 Q104 144 112 160 Q118 172 112 182" stroke="#7fe0b0" stroke-width="7"/>' +
+  '<path d="M134 118 Q128 138 136 154 Q142 168 136 180" stroke="#b89cf0" stroke-width="7"/>' +
+  '<path d="M158 116 Q152 136 160 152 Q166 166 160 178" stroke="#7fe0b0" stroke-width="7"/>' +
+  '<path d="M182 118 Q176 136 184 150 Q190 162 184 172" stroke="#f6a5c0" stroke-width="7"/></g>' +
+  '<path d="M90 198 Q110 184 130 196 Q150 184 172 196 Q188 186 204 194 L202 204 L88 210 Z" fill="#f4fbff" stroke="#222" stroke-width="1.2"/>' +
+  kkSzikra(122, 186, 2.4, "#fff") + kkSzikra(198, 132, 2.8, "#fff"),
+  '<circle cx="104" cy="121" r="6" fill="#7fe0b0"/><circle cx="104" cy="121" r="2.6" fill="#f6a5c0" stroke="none"/>');
+
+/* a renderer ruhaSVG-je előbb az új táblában néz (a próba idejére) */
+var ruhaSVG_regi = ruhaSVG;
+ruhaSVG = function (id) { return UJ_RUHA[id] || ruhaSVG_regi(id); };
+/* ══ vége a prototípusnak ══ */
+
+var SZETT = [
+  ["telihold", "Telihold", 150, 210, "Ezüst pánt, a közepén ragyogó telihold, apró kráterekkel.", "Éjkék, a szegélyén a hold fázisai, újholdtól teliholdig."],
+  ["fogyatkozas", "Napfogyatkozás", 200, 260, "Sötét korong, körülötte arany napkorona, a szélén egy villanó gyémántgyűrű.", "Éjfekete, rajta a fogyatkozás nagy, arany sugárkoszorúja."],
+  ["csillag", "Csillag", 150, 210, "Ötágú arany korona, a csúcsán nagy csillag, két kék kiscsillag mellette.", "Világoskék, rajta csillagkép és egy hullócsillag."],
+  ["mars", "Mars", 170, 230, "Rozsdavörös bolygó jégsapkával, körülötte a két kis holdja keringési pályán.", "Vörös homokdűnék, kráterek és a két hold."],
+  ["szaturnusz", "Szaturnusz", 170, 230, "Csíkos, aranysárga bolygó ferde gyűrűvel.", "Homokarany, a hátán egy nagy gyűrűs bolygó."],
+  ["sarkifeny", "Sarki fény", 200, 260, "Zöld, lila és rózsaszín fény-függönyök lobognak a pánt fölött.", "Éjkék, rajta hullámzó fény-függönyök, alul havas domb."]
+];
+function kin() { return { sorenySzin: 0, szemSzin: null, frizura: "egyenes", festek: { soreny: null, farok: null, tincs: null } }; }
+var SZAM = 0;
+function uni(rajz, oltozet) { return unikornisSVG("u" + (++SZAM), { rajz: rajz }, 1, oltozet, kin()); }
+var VB_OLDAL = "-100 -142 200 158", VB_FEJ = "8 -130 86 66";
+
+(function () {
+  var h = '<div class="kartya" style="border:2px dashed var(--red)"><h3>Mostani Hold-korona <span class="ar">140 ✨</span></h3><p class="mit">Összehasonlításnak: lapos, halvány, kicsi.</p>' +
+    '<div class="ket"><figure><svg viewBox="' + VB_FEJ + '">' + uni("kek", { fej: "fej-r" }) + '</svg><figcaption>közelről</figcaption></figure>' +
+    '<figure><svg viewBox="' + VB_OLDAL + '">' + uni("kek", { fej: "fej-r" }) + '</svg><figcaption>egész alak</figcaption></figure></div></div>';
+  SZETT.forEach(function (s) {
+    h += '<div class="kartya"><h3>' + s[1] + '-korona <span class="ar">' + s[2] + ' ✨</span></h3><p class="mit">' + s[4] + '</p>' +
+      '<div class="ket"><figure><svg viewBox="' + VB_FEJ + '">' + uni("kek", { fej: "fej-" + s[0] }) + '</svg><figcaption>közelről</figcaption></figure>' +
+      '<figure><svg viewBox="' + VB_OLDAL + '">' + uni("kek", { fej: "fej-" + s[0] }) + '</svg><figcaption>egész alak</figcaption></figure></div></div>';
+  });
+  document.getElementById("koronak").innerHTML = h;
+
+  h = "";
+  SZETT.forEach(function (s) {
+    h += '<div class="kartya"><h3>' + s[1] + '-köpeny <span class="ar">' + s[3] + ' ✨</span></h3><p class="mit">' + s[5] + '</p>' +
+      '<div class="ket"><figure><svg viewBox="' + VB_OLDAL + '">' + uni("kek", { hat: "hat-" + s[0] }) + '</svg><figcaption>csak a köpeny</figcaption></figure>' +
+      '<figure><svg viewBox="' + VB_OLDAL + '">' + uni("kek", { hat: "hat-" + s[0], fej: "fej-" + s[0] }) + '</svg><figcaption>teljes készlet</figcaption></figure></div></div>';
+  });
+  document.getElementById("kopenyek").innerHTML = h;
+
+  var LENY = [["korall", "Tűz"], ["kek", "Csillámharmat"], ["rozsa", "Ragyogás"]];
+  h = "";
+  ["fogyatkozas", "sarkifeny"].forEach(function (k) {
+    var nev = SZETT.filter(function (s) { return s[0] === k; })[0][1];
+    h += '<h3 style="margin:8px 0 0">' + nev + '-készlet</h3><div class="harom">';
+    LENY.forEach(function (u) { h += '<figure><svg viewBox="' + VB_OLDAL + '">' + uni(u[0], { fej: "fej-" + k, hat: "hat-" + k }) + '</svg><figcaption>' + u[1] + '</figcaption></figure>'; });
+    h += '</div>';
+  });
+  document.getElementById("lenyek").innerHTML = h;
+
+  /* ── ÖLTÖZŐ-JELENET (400×300, mint a szalon) ── */
+  var o = '<rect width="400" height="300" fill="#f6ead8"/><rect y="262" width="400" height="38" fill="#e2bd8e"/>' +
+    '<g stroke="#c99a68" stroke-width="1"><path d="M0 275 H400 M0 288 H400 M60 262 V275 M170 275 V288 M300 262 V275 M240 288 V300"/></g>' +
+    '<g fill="#efdcc0"><path d="' + kkCs5(160, 24, 6, 2.6) + '"/><path d="' + kkCs5(250, 40, 4.5, 2) + '"/><path d="' + kkCs5(208, 14, 3.5, 1.5) + '"/></g>';
+  /* szekrény */
+  o += '<rect x="6" y="36" width="114" height="226" rx="5" fill="#8a5a3a" stroke="#5e3a22" stroke-width="2"/><rect x="12" y="66" width="102" height="170" rx="3" fill="#fbefe0"/>';
+  var FUL = ["👑", "📿", "🧥", "🧦", "🕊️", "🎀"];
+  FUL.forEach(function (e, i) {
+    var x = 18 + i * 17;
+    o += '<rect x="' + (x - 1) + '" y="42" width="16" height="20" rx="4" fill="' + (i === 0 ? "#fbefe0" : "#b07a52") + '" stroke="#5e3a22" stroke-width="1"/>' +
+      '<text x="' + (x + 7) + '" y="56" text-anchor="middle" font-size="10">' + e + '</text>';
+  });
+  var TETEL = [["fej-a", 1], ["fej-k", 0, 60], ["fej-r", 1], ["fej-telihold", 0, 150], ["fej-fogyatkozas", 0, 200], ["fej-csillag", 0, 150], ["fej-mars", 0, 170], ["fej-szaturnusz", 0, 170]];
+  TETEL.forEach(function (t, j) {
+    var cx = 38 + (j % 2) * 50, cy = 86 + Math.floor(j / 2) * 38;
+    if (t[0] === "fej-telihold") o += '<circle cx="' + cx + '" cy="' + (cy + 2) + '" r="20" fill="#fff6a8" opacity=".8"/>';
+    o += '<rect x="' + (cx - 21) + '" y="' + (cy - 16) + '" width="42" height="34" rx="6" fill="#fff" stroke="#e5d2bd"/>';
+    o += '<g transform="translate(' + cx + ' ' + (cy + 2) + ') scale(.42) translate(-288 -80)">' + ruhaSVG(t[0]) + '</g>';
+    if (t[1]) o += '<circle cx="' + (cx + 17) + '" cy="' + (cy - 13) + '" r="6" fill="#3fae6a" stroke="#fff" stroke-width="1.5"/><text x="' + (cx + 17) + '" y="' + (cy - 10.3) + '" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">✓</text>';
+    else o += '<rect x="' + (cx - 14) + '" y="' + (cy + 12) + '" width="28" height="10" rx="5" fill="#fff" stroke="#39b7d6" stroke-width="1.1"/><text x="' + cx + '" y="' + (cy + 19.6) + '" text-anchor="middle" font-size="7" font-weight="800" fill="#1f7fa0">' + t[2] + ' ✨</text>';
+  });
+  o += '<g><circle cx="26" cy="248" r="8" fill="#ffd9a0" opacity=".35"/><text x="26" y="251.5" text-anchor="middle" font-size="9" font-weight="800" fill="#7a4a2a">◀</text>' +
+    '<text x="63" y="251.5" text-anchor="middle" font-size="9" font-weight="800" fill="#ffd9a0">1 / 2</text>' +
+    '<circle cx="100" cy="248" r="8" fill="#ffd9a0"/><text x="100" y="251.5" text-anchor="middle" font-size="9" font-weight="800" fill="#7a4a2a">▶</text></g>';
+  /* kosár */
+  o += '<g><path d="M130 272 h28 l-3 18 h-22 Z" fill="#d9a86a" stroke="#8a5a3a" stroke-width="1.4"/><path d="M134 272 q10 -12 20 0" fill="none" stroke="#8a5a3a" stroke-width="1.6"/>' +
+    '<text x="164" y="286" font-size="8" font-weight="800" fill="#7a4a2a">mindent levesz</text></g>';
+  /* csillag-szőnyeg + unikornis próbában */
+  o += '<ellipse cx="214" cy="214" rx="82" ry="20" fill="#c9b2e6"/><path d="' + kkCs5(214, 212, 24, 10) + '" fill="#ece0fb"/>';
+  var probaRuha = { fej: "fej-telihold", hat: "hat-telihold" };
+  o += '<g transform="translate(214,207)">' + unikornisSVG("olt-uni", { rajz: "kek" }, 1.12, probaRuha, kin()) + '</g>';
+  o += '<text x="214" y="246" text-anchor="middle" font-size="9" font-weight="800" fill="#8a4fd0">✨ próba ✨</text>';
+  /* buborék */
+  o += '<g><rect x="134" y="6" width="150" height="40" rx="12" fill="#fff" stroke="#8a4fd0" stroke-width="1.6"/><path d="M196 46 l8 9 l4 -9 Z" fill="#fff" stroke="#8a4fd0" stroke-width="1.6"/><path d="M197 45 h10" stroke="#fff" stroke-width="2.4"/>' +
+    '<text x="146" y="22" font-size="9" font-weight="800" fill="#4a2a80">Megveszed 150 csillámporért?</text>' +
+    '<circle cx="252" cy="32" r="9" fill="#3fae6a"/><text x="252" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">✔</text>' +
+    '<circle cx="272" cy="32" r="9" fill="#e06a6a"/><text x="272" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">✖</text>' +
+    '<text x="146" y="38" font-size="8" fill="#6b6280">Telihold-korona</text></g>';
+  /* tükör */
+  o += '<defs><clipPath id="kk-tukor"><ellipse cx="350" cy="150" rx="38" ry="80"/></clipPath></defs>' +
+    '<rect x="346" y="228" width="8" height="34" fill="#b0733f"/><ellipse cx="350" cy="264" rx="24" ry="5" fill="#b0733f"/>' +
+    '<ellipse cx="350" cy="150" rx="42" ry="84" fill="#e0b24a" stroke="#a07a20" stroke-width="2"/><ellipse cx="350" cy="150" rx="38" ry="80" fill="#e3f3fa"/>' +
+    '<g clip-path="url(#kk-tukor)"><g transform="translate(350,196) scale(-1,1)">' + unikornisSVG("olt-tukor", { rajz: "kek" }, 0.44, probaRuha, kin()) + '</g>' +
+    '<path d="M322 90 L340 72 M322 112 L352 82" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/></g>';
+  document.getElementById("oltozo").innerHTML = o;
+})();
+</script>
+</body>
+</html>
