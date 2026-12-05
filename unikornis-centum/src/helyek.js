@@ -199,7 +199,7 @@ HELYEK.erdoszel = {
    Az ér nem járható (patak; a kövekhez az utcáról lehet odaállni). A pontok, utak, járható részek a rajzból: terv/kozelkep-export.py
    (utca_tabla() kiírja). A régi Összeadó liget a menetből kikerült (a kódja a 8. hullámig biztonsági háló). */
 HELYEK["osszeado-utca"] = {
-  nev: "Összeadó utca", vissza: "vilag", sorrend: true,
+  nev: "Kanyargó utca", vissza: "vilag", sorrend: true,
   kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "osszeado-utca", mappa: "kepek/osszeado-utca/", v: "20261127-1", kifestve: [-560, -160, 2720, 1220] },
   retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",
   uni: 0.95, jk: 2.2,
@@ -216,7 +216,7 @@ HELYEK["osszeado-utca"] = {
     { id: "kovek",      x: 0.622,  y: 0.66,  w: 0.16,  h: 0.10,  all: [0.623, 0.744], jel: [0.622, 0.56], kep: "kovek", lepes: 3, rk: 1.8, doboz: [0.5219, 0.5300, 0.2000, 0.1356], cel: { palyak: ["lepegeto"] } },
     { id: "kerites",    x: 0.756,  y: 0.575, w: 0.15,  h: 0.13,  all: [0.770, 0.675], jel: [0.756, 0.44], kep: "kerites", lepes: 3, rk: 1.9, doboz: [0.6737, 0.4511, 0.1650, 0.1356], cel: { palyak: ["atlepo"] } },
     { id: "bokroskert", x: 0.8925, y: 0.82,  w: 0.17,  h: 0.15,  all: [0.865, 0.751], jel: [0.8925, 0.64], kep: "bokroskert", lepes: 3, rk: 2.2, doboz: [0.7950, 0.6289, 0.1950, 0.2111], cel: { palyak: ["szazas-bujocska"] } },
-    { id: "nagyhaz",    x: 0.875,  y: 0.465, w: 0.14,  h: 0.30,  all: [0.851, 0.513], jel: [0.83, 0.20], kep: "nagyhaz", rk: 2.8, doboz: [0.7662, 0.0822, 0.1925, 0.3867], cel: { palyak: ["erdo-melye", "erdo-szive"] } }
+    { id: "nagyhaz",    x: 0.875,  y: 0.465, w: 0.14,  h: 0.30,  all: [0.851, 0.513], jel: [0.83, 0.20], kep: "nagyhaz", rk: 2.8, doboz: [0.7662, 0.0822, 0.1925, 0.3867],  ajto: [0.88, 0.42], cel: { palyak: ["erdo-melye", "erdo-szive"] } }
   ],
   utak: [["kapu", "favago", [[0.188, 0.958]]], ["favago", "korte", [[0.285, 0.939], [0.350, 0.931]]], ["korte", "letra", [[0.462, 0.908]]],
          ["letra", "kanyar", [[0.547, 0.848]]], ["kanyar", "kovek", [[0.588, 0.782], [0.614, 0.753]]], ["kovek", "kerites", [[0.659, 0.721], [0.694, 0.707], [0.730, 0.698]]],
@@ -320,7 +320,7 @@ HELYEK.postafa = {
 };
 /* a helyek neve (átnevezés = egy sor; a mai LIGET_NEV mintájára) · felveteli: „Doromboló-hegy” (producer, 2026-11-25: lakója majd a pékség macskája) */
 var HELY_NEV = {
-  odu: "Odú", kert: "Kert", postafa: "Postafa", erdoszel: "Erdőszél", utca: "Utca", ter: "Nagyfa tér", "osszeado-utca": "Összeadó utca",
+  odu: "Odú", kert: "Kert", postafa: "Postafa", erdoszel: "Erdőszél", utca: "Utca", ter: "Nagyfa tér", "osszeado-utca": "Kanyargó utca",
   "dallam-ter": "Dallam-tér", kezmuvesek: "Kézművesek", domboldal: "Domboldal", konyvtar: "Bagolykönyvtár", fejtoro: "Fejtörő-hegy",
   felveteli: "Doromboló-hegy", szabo: "Szabóműhely", bajital: "Bájitalkonyha", pekseg: "Mézes pékség",
   bolt: "Tüske néni boltja", vasar: "Tündérvásár", zsib: "Zsivány standja", szalag: "Szalagműhely", deli: "Déli vásár", irasbeli: "Garas tornya", josda: "Jósda",
@@ -331,5 +331,5 @@ var HELY_NEV = {
   duc: "Galambdúc", lada: "Levelesláda"   /* a levelek neve: a pálya neve (helyNevOf → postafa) */
 };
 /* „hol?” alak a közelképekhez (8. hullám: a vers-hívás mondja — nyitas.js nyitasVersHivas) */
-var HELY_BEN = { erdoszel: "az Erdőszélen", "osszeado-utca": "az Összeadó utcában", "dallam-ter": "a Dallam-téren", kezmuvesek: "a Kézműveseknél",
+var HELY_BEN = { erdoszel: "az Erdőszélen", "osszeado-utca": "a Kanyargó utcában", "dallam-ter": "a Dallam-téren", kezmuvesek: "a Kézműveseknél",
                  domboldal: "a Domboldalon", ter: "a Nagyfa téren", postafa: "a Postafánál" };
