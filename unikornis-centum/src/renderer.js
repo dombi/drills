@@ -1215,6 +1215,7 @@ function unikornisSVG(id, c, meret, oltozet, kinezet) {
     /* a hát-takaróra a sörény omlik: a sörény-csoportot a takaró után még egyszer kirajzoljuk (a nyak keretében) */
     if (h === "hat") { var sor = art.match(/<g class="ucg uni-soreny">[\s\S]*?<\/g>/); if (sor) ruha += uniIzKeret("nyak", sor[0]); }
   });
+  if (oltozet && typeof egiSzettCsillog === "function") { var szc = egiSzettCsillog(oltozet); if (szc) ruha += uniIzKeret("fej", szc); }   /* korona + illő köpeny: csillog (egi-ruhak.js) */
   art = nyakAlattBe(art, oltozet && NYAK_ALATT[oltozet.nyak], "oldal");   /* a sál a fej ALÁ (sal-rajzterv) */
   UNI_RAJZ_ADAT[id] = { rajz: rajz, kinezet: kinezet || null, oltozet: oltozet || null };   /* a fordulás szemből-képéhez (uniNezetMutat) */
   return '<g id="' + id + '" transform="scale(' + s + ')">' +
@@ -1693,6 +1694,7 @@ function nyakAlattBe(art, d, nezet) {
 }
 function ruhaSVG(itemId) {
   var s;
+  if (typeof EGI_RUHA !== "undefined" && EGI_RUHA[itemId]) return EGI_RUHA[itemId];   /* égi koronák + köpenyek, a Hold-korona új rajza (egi-ruhak.js) */
   switch (itemId) {
     case "fej-a": /* Virágkoszorú – a fej TETEJÉN ívelve (zóna: fej-korona, y≤96); egységes bélyegkép-spec: élénk, elütő színű szirmok */
       return '<g stroke="#222" stroke-width="1.4" stroke-linejoin="round">' +

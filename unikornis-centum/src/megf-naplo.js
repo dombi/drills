@@ -17,7 +17,7 @@
 
 var MEGF = { napok: 60, utanPerc: 15 };
 /* a pálya-vég utáni első cél: a pálya-vég képernyő, a térkép és a ligetválasztó még nem cél — a következő hely vagy pálya az */
-var MEGF_KEPERNYO = { "kepernyo-odu": "odu", "kepernyo-kert": "kert", "kepernyo-utca": "utca", "kepernyo-szalon": "szalon",
+var MEGF_KEPERNYO = { "kepernyo-odu": "odu", "kepernyo-kert": "kert", "kepernyo-utca": "utca", "kepernyo-szalon": "szalon", "kepernyo-szabosag": "szabosag",
   "kepernyo-bank": "bank", "kepernyo-tunemenykert": "tunemenykert" };
 var _megfUtan = null;   /* { pid, ms } — a legutóbbi pálya-vég, amíg ki nem derül, hová ment utána (csak a memóriában) */
 

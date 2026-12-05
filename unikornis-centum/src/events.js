@@ -260,5 +260,6 @@ function esemenyek() {
   $("tk-vissza").addEventListener("click", function () { hangGomb(); tkKilep(true); });
   $("szalon-vissza").addEventListener("click", function () { hangGomb(); mondd("Kész! Szuper lettél."); visszaUgrik("szalon"); });
   $("bank-vissza").addEventListener("click", function () { hangGomb(); visszaUgrik("bank"); });
+  $("szabosag-vissza").addEventListener("click", function () { hangGomb(); szabProbaVege(); mondd("Kész! Szuper lettél."); visszaUgrik("szabosag"); });
 }
 

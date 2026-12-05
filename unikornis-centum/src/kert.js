@@ -1064,12 +1064,13 @@ var BOLT_FULEK = [
 /* 🚪 az újoncnál a bolt kevesebb füllel nyit (nyitas.js nyitasBoltFulek): az első napokban csak a ruhák polca */
 function boltFulek() {
   var l = nyitasBoltFulek();
-  return BOLT_FULEK.filter(function (f) { return (!l || l.indexOf(f.id) >= 0) && (f.id !== "foto" || fotoNyitva()); });   /* 📷 a gép a 12. naptól (foto.js) */
+  return BOLT_FULEK.filter(function (f) { return f.id !== "holmik" && (!l || l.indexOf(f.id) >= 0) && (f.id !== "foto" || fotoNyitva()); });   /* 🧵 a holmik a Szabóságban (szabosag.js) */   /* 📷 a gép a 12. naptól (foto.js) */
 }
 function renderOduPanel() {
   var host = $("odu-bolt-szinter");
   if (!host) return;
   var fl = boltFulek();
+  if (!fl.length) { oduPanelZar(); return; }   /* 🚪 újonc: a bolt polca még üres (a holmik a Szabóságban) */
   if (!fl.some(function (f) { return f.id === ODU_FUL; })) ODU_FUL = fl[0].id;
   host.innerHTML = boltSzinterSVG();
   var svg = host.querySelector("svg");

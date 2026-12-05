@@ -45,6 +45,7 @@ var VISSZA = {
   utca:    { szulo: "terkep", felirat: "← " + VILAG_NEV, gomb: "utca-vissza" },
   szalon:  { szulo: "utca",   felirat: "← Utca",   gomb: "szalon-vissza" },
   bank:    { szulo: "utca",   felirat: "← Utca",   gomb: "bank-vissza" },
+  szabosag: { szulo: "utca",  felirat: "← Utca",   gomb: "szabosag-vissza" },
   tunemenykert: { szulo: "utca", felirat: "← Utca", gomb: "tk-vissza" }
 };
 function visszaFeliratok() {   /* indításkor: minden vissza-gomb a táblából kapja a feliratát */
@@ -69,8 +70,8 @@ var BEMUTATAS = {
   /* 🚪 újonc (tervlap 4.③): az első végigjátszott pálya után az utca felragyog, az utcán a Bolt — a ✨ így kap értelmet */
   ujoncBolt: { kepernyo: "kepernyo-fomenu", ragyog: ['.terkep-hely[data-id="utca"] .hb'], feltetel: ujoncElsoBolt,
                mondat: "Gyere, vegyünk valamit a csillámporodból!" },
-  ujoncBoltUtca: { kepernyo: "kepernyo-utca", ragyog: ["#utca-bolt"], feltetel: ujoncElsoBolt,
-                   mondat: "Itt a Csillagbolt! Koppints rá!" },
+  ujoncBoltUtca: { kepernyo: "kepernyo-utca", ragyog: ["#utca-szabo"], feltetel: ujoncElsoBolt,   /* a holmik a Szabóságban (2026-12-05) */
+                   mondat: "Itt a Szabóság! Itt fel is próbálhatod a holmikat. Koppints rá!" },
   /* 🧺 2026-10-24: a Tündérvásár a Piactérre költözött (piac.js) — annak szól, aki eddig a térképen látta (újoncnak nem) */
   vasarKoltozott: { kepernyo: "kepernyo-fomenu", ragyog: ['.terkep-hely[data-id="ter"] .hb'],
                     feltetel: function () { return !nyitasMenet() && !!fomenuLigetek().regiok.vasar; },

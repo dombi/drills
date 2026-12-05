@@ -21,9 +21,10 @@ var FOTO_HELYEK = {
   odu:    { host: "odu-szoba",      matrica: { uni: "#odu-uni-flip", sarkany: "#ln-fioka-flip" } },
   kert:   { host: "kert-szinter",   matrica: { uni: ".kert-uni-svg", sarkany: "#ln-kert-tanc" } },
   kaland: { host: "kt-terkep",      matrica: {} },
-  szalon: { host: "szalon-szinter", matrica: { uni: "#szalon-uni-forg" }, fokusz: "#szalon-uni-forg" }
+  szalon: { host: "szalon-szinter", matrica: { uni: "#szalon-uni-forg" }, fokusz: "#szalon-uni-forg" },
+  szabosag: { host: "szabosag-szinter", matrica: { uni: "#szab-uni-forg" }, fokusz: "#szab-uni-forg" }
 };
-var FOTO_HELY_NEV = { odu: "az odú", kert: "a kert", kaland: "a kalandtérkép", szalon: "a fodrász" };
+var FOTO_HELY_NEV = { odu: "az odú", kert: "a kert", kaland: "a kalandtérkép", szalon: "a fodrász", szabosag: "a Szabóság" };
 
 function fotoTar(p) {
   p = p || P();

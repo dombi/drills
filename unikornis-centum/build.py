@@ -132,7 +132,10 @@ MODULES = [
     "kert-tajkep.js",     # 10c2) 🌿 a patakparti C2 kert képe (fekvő/álló), hal + szitakötő — a Tény-kert is erre épül
     "teny-kert.js",       # 10c3) 🌷 Tény-kert: virág-modul (12 forma), tövek a spirálon, belesétálás + ráközelítés, közeli kép, hír
     "kert.js",            # 10d) kert/udvar (séta, trükkök, berendezés, ételek)
+    "probafulke.js",      # 10e0) Próbafülke: a fodrászat és a Szabóság közös elemei (szekrény, levevő, buborék, vásárló-ablak, próba)
     "szalon.js",          # 10e) fodrászat/szépségszalon + utca-hub
+    "egi-ruhak.js",       # 10e1) égi koronák + köpenyek (rajz, szemből/hátulról, polc, szett-csillogás)
+    "szabosag.js",        # 10e2) 🧵 Szabóság: holmik próbája és vétele (Próbafülke), az utcán a fodrász mellett
     "foto.js",            # 10g) 📸 fotógép: Bolt „Fotó” fül, 📷 gomb a helyeken, kereső, pillanatkép + matrica, film, képtár (IndexedDB + felhő)
     "album.js",           # 10g2) 📸 Fotóalbum: borító + lapok, tálca 7 füllel, felvesz–letesz, gombsor, felirat, PNG-letöltés
     "bank.js",            # 10f) 🏦 Tündérbank: ✨→💧 váltás (VALUTAK/VALTASOK tábla, pályás nyitás)

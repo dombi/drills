@@ -190,7 +190,7 @@ function dropProbal(esely) {
   var lehet = [];
   RUHA_HELY.forEach(function (h) {
     (RUHAK[h.kulcs] || []).forEach(function (t, rang) {
-      if (!p.oltozet.van[t.id] && !t.emlek) { var suly = [3, 2, 1][rang] || 1; for (var s = 0; s < suly; s++) lehet.push({ t: t, rang: rang, kulcs: h.kulcs }); }
+      if (!p.oltozet.van[t.id] && !t.emlek && !t.nincsDrop) { var suly = [3, 2, 1][rang] || 1; for (var s = 0; s < suly; s++) lehet.push({ t: t, rang: rang, kulcs: h.kulcs }); }
     });
   });
   if (!lehet.length) { p.csillampor += 5; p.dropUres = 0; ment(); return { vigasz: true }; }
@@ -422,8 +422,9 @@ function renderSzekreny() {
     blk.appendChild(el("div", "gyujt-szakasz-cim", SZEKRENY_SZAK[f.id]));
     if (db) blk.appendChild(racs);
     else {
-      var ures = el("div", "szekreny-ures kattint", "Még üres. Ezt a Boltban veheted meg, az utcán!");
-      ures.addEventListener("click", function () { hangGomb(); mondd("Ezt a Boltban veheted meg, az utcán!"); });
+      var hol = f.id === "holmik" ? "a Szabóságban" : "a Boltban";   /* 🧵 a holmik a Szabóságban (2026-12-05) */
+      var ures = el("div", "szekreny-ures kattint", "Még üres. Ezt " + hol + " veheted meg, az utcán!");
+      ures.addEventListener("click", function () { hangGomb(); mondd("Ezt " + hol + " veheted meg, az utcán!"); });
       blk.appendChild(ures);
     }
     host.appendChild(blk);
