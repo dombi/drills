@@ -2152,51 +2152,56 @@ function kkHoldfazis(x, y, r, f) {   /* f: 0 újhold … 1 telihold; jobbról vi
   var rx = f1(r * Math.abs(1 - 2 * f));
   return s + '<path d="M' + x + ' ' + (y - r) + ' A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + r) + ' A' + rx + ' ' + r + ' 0 0 ' + (f < 0.5 ? 0 : 1) + ' ' + x + ' ' + (y - r) + ' Z" fill="#fff2c0" stroke="none"/>';
 }
-var PANT = "M258 100 Q261 88 268 86 L308 86 Q315 88 318 100 Z";   /* közös korona-pánt a fej tetején (a Hold-korona helyén) */
-function kkKorona(belso) { return '<g stroke="#222" stroke-width="1.3" stroke-linejoin="round">' + belso + '</g>'; }
+/* A korona a fej TETEJÉN ül (fej-körvonal: x262→y78, x292→y72, x322→y80), a szarv (tő 268–285, csúcs 306,24) a pántból nő ki.
+   A rajz a régi Hold-korona keretében készült: a pánt-rész eltolása (5,-20), a dísz (embléma) a szarv ELÉ kerül: (23,-17). */
+var PANT = "M258 100 Q261 88 268 86 L308 86 Q315 88 318 100 Q288 93 258 100 Z";   /* alja a fej ívét követi */
+function kkKorona(pant, embl, szikrak) {
+  return '<g stroke="#222" stroke-width="1.3" stroke-linejoin="round"><g transform="translate(5 -20)">' + pant + '</g>' +
+    (embl ? '<g transform="translate(23 -17)">' + embl + '</g>' : '') + '</g>' + (szikrak || "");
+}
 
 var UJ_RUHA = {
   "fej-telihold": kkKorona(
     '<path d="M268 86 l4 -8 l4 8 Z M300 86 l4 -8 l4 8 Z" fill="#dfe3f4"/><path d="' + PANT + '" fill="#dfe3f4"/>' +
-    '<circle cx="288" cy="73" r="16" fill="#fff6d8" opacity=".55" stroke="none"/><circle cx="288" cy="74" r="11.5" fill="#fff2c0"/>' +
+    '<circle cx="270" cy="94" r="2.4" fill="#9ec9f0"/><circle cx="288" cy="93.5" r="2.6" fill="#c9a8e6"/><circle cx="306" cy="94" r="2.4" fill="#9ec9f0"/>',
+    '<circle cx="288" cy="73" r="15" fill="#fff6d8" opacity=".55" stroke="none"/><circle cx="288" cy="74" r="11" fill="#fff2c0"/>' +
     '<g stroke="none" fill="#ead79a"><circle cx="284" cy="71" r="2.8"/><circle cx="292.5" cy="78" r="2"/><circle cx="292" cy="68.5" r="1.4"/></g>' +
-    '<path d="M281 68 Q283 65 287 64.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>' +
-    '<circle cx="270" cy="94" r="2.4" fill="#9ec9f0"/><circle cx="288" cy="94" r="2.8" fill="#c9a8e6"/><circle cx="306" cy="94" r="2.4" fill="#9ec9f0"/>') +
-    kkSzikra(268, 70, 3.2, "#fff6d8") + kkSzikra(309, 66, 2.6, "#fff6d8"),
+    '<path d="M281 68 Q283 65 287 64.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+    kkSzikra(326, 46, 2.8, "#fff6d8")),
   "fej-fogyatkozas": kkKorona(
-    '<path d="' + PANT + '" fill="#3a3070"/><path d="M262 93 Q288 88 314 93" fill="none" stroke="#ffd24d" stroke-width="2.4"/>' +
-    '<path d="' + kkSugar(288, 73, 18, 11.5, 12) + '" fill="#ffd24d"/>' +
-    '<circle cx="288" cy="73" r="10.5" fill="#241d48"/><circle cx="288" cy="73" r="10.5" fill="none" stroke="#fff3b0" stroke-width="1.4"/>' +
-    '<circle cx="272" cy="96" r="2.2" fill="#ffb347"/><circle cx="304" cy="96" r="2.2" fill="#ffb347"/>') +
-    kkSzikra(296, 65.5, 4.2, "#ffffff"),
+    '<path d="' + PANT + '" fill="#3a3070"/><path d="M262 92 Q288 87 314 92" fill="none" stroke="#ffd24d" stroke-width="2.4"/>' +
+    '<circle cx="272" cy="95.5" r="2.2" fill="#ffb347"/><circle cx="304" cy="95.5" r="2.2" fill="#ffb347"/>',
+    '<path d="' + kkSugar(288, 73, 16, 10.5, 12) + '" fill="#ffd24d"/>' +
+    '<circle cx="288" cy="73" r="9.5" fill="#241d48"/><circle cx="288" cy="73" r="9.5" fill="none" stroke="#fff3b0" stroke-width="1.4"/>',
+    kkSzikra(318, 48, 4, "#ffffff")),
   "fej-csillag": kkKorona(
-    '<path d="M258 100 L259 84 L267 92 L273 79 L281 90 L288 74 L295 90 L303 79 L309 92 L317 84 L318 100 Z" fill="#ffd24d"/>' +
-    '<path d="' + kkCs5(288, 67, 8.5, 3.8) + '" fill="#fff2a0"/><path d="' + kkCs5(273, 73, 4.6, 2) + '" fill="#9ec9f0"/><path d="' + kkCs5(303, 73, 4.6, 2) + '" fill="#9ec9f0"/>' +
-    '<circle cx="268" cy="96" r="2.4" fill="#5b8de0"/><circle cx="288" cy="95" r="3" fill="#e0417a"/><circle cx="308" cy="96" r="2.4" fill="#5b8de0"/>') +
-    kkSzikra(286, 64, 1.8, "#fff"),
+    '<path d="M258 100 L259 84 L267 92 L273 79 L281 90 L288 80 L295 90 L303 79 L309 92 L317 84 L318 100 Q288 93 258 100 Z" fill="#ffd24d"/>' +
+    '<path d="' + kkCs5(273, 74, 4.4, 1.9) + '" fill="#9ec9f0"/><path d="' + kkCs5(303, 74, 4.4, 1.9) + '" fill="#9ec9f0"/>' +
+    '<circle cx="268" cy="95" r="2.4" fill="#5b8de0"/><circle cx="288" cy="94" r="2.8" fill="#e0417a"/><circle cx="308" cy="95" r="2.4" fill="#5b8de0"/>',
+    '<path d="' + kkCs5(288, 74, 9, 4) + '" fill="#fff2a0"/>',
+    kkSzikra(309, 53, 1.8, "#fff")),
   "fej-mars": kkKorona(
-    '<path d="' + PANT + '" fill="#d98a5a"/><path d="M266 90 l3 4 M278 89 l3 4 M296 89 l3 4 M308 90 l3 4" stroke="#a5532c" stroke-width="1.2"/>' +
-    '<ellipse cx="288" cy="74" rx="20" ry="5.5" fill="none" stroke="#8a8aa0" stroke-width="1" stroke-dasharray="2 2"/>' +
-    '<circle cx="288" cy="73" r="10.5" fill="#d9643a"/>' +
+    '<path d="' + PANT + '" fill="#d98a5a"/><path d="M266 90 l3 4 M278 89 l3 4 M296 89 l3 4 M308 90 l3 4" stroke="#a5532c" stroke-width="1.2"/>',
+    '<ellipse cx="288" cy="74" rx="16" ry="4.5" fill="none" stroke="#8a8aa0" stroke-width="1" stroke-dasharray="2 2"/>' +
+    '<circle cx="288" cy="73" r="10" fill="#d9643a"/>' +
     '<path d="M281 74 q4 -3 8 0 q3 3 7 1 M283 79 q3 2 7 0" fill="none" stroke="#a8432c" stroke-width="1.6" stroke-linecap="round"/>' +
-    '<ellipse cx="288" cy="64" rx="5" ry="2.2" fill="#fff" stroke-width="1"/>' +
-    '<path d="M268 74 Q288 82 308 74" fill="none" stroke="#8a8aa0" stroke-width="1" stroke-dasharray="2 2"/>' +
-    '<circle cx="268.5" cy="75" r="2.4" fill="#b9b2a8"/><circle cx="306" cy="71" r="1.7" fill="#cfc8be"/>'),
+    '<ellipse cx="288" cy="64.5" rx="4.6" ry="2" fill="#fff" stroke-width="1"/>' +
+    '<path d="M272 74 Q288 81 304 74" fill="none" stroke="#8a8aa0" stroke-width="1" stroke-dasharray="2 2"/>' +
+    '<circle cx="303" cy="77" r="2.3" fill="#b9b2a8"/><circle cx="300" cy="67" r="1.6" fill="#cfc8be"/>'),
   "fej-szaturnusz": kkKorona(
-    '<path d="' + PANT + '" fill="#f2d38a"/><path d="M262 93 Q288 89 314 93" fill="none" stroke="#c9883e" stroke-width="1.6"/>' +
-    '<g transform="rotate(-14 288 74)"><ellipse cx="288" cy="74" rx="21" ry="5.5" fill="none" stroke="#c9a86a" stroke-width="3.4"/>' +
-    '<circle cx="288" cy="74" r="10" fill="#f2c46b"/><path d="M279 71 L297 71 M278.5 76 L297.5 76" stroke="#d9a24a" stroke-width="1.6"/>' +
-    '<path d="M267 74 A21 5.5 0 0 0 309 74" fill="none" stroke="#e8d6a8" stroke-width="3.4"/>' +
-    '<path d="M267 74 A21 5.5 0 0 0 309 74" fill="none" stroke="#222" stroke-width=".8" transform="translate(0 2.2)"/></g>' +
-    '<circle cx="270" cy="95" r="2.3" fill="#e0417a"/><circle cx="306" cy="95" r="2.3" fill="#e0417a"/>'),
-  "fej-sarkifeny": kkKorona(
-    '<path d="M265 87 C258 78 268 72 262 60 C272 68 276 77 274 87 Z" fill="#7fe0b0" opacity=".92"/>' +
-    '<path d="M276 87 C270 75 282 68 278 54 C290 64 290 76 288 87 Z" fill="#b89cf0" opacity=".92"/>' +
-    '<path d="M288 87 C284 76 296 70 294 58 C304 67 304 78 300 87 Z" fill="#7fe0b0" opacity=".92"/>' +
-    '<path d="M300 87 C298 78 308 74 306 64 C314 71 315 80 312 87 Z" fill="#f6a5c0" opacity=".92"/>' +
-    '<path d="' + PANT + '" fill="#2f6f7a"/><path d="M262 93 Q288 89 314 93" fill="none" stroke="#e8f7ff" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/>' +
-    '<circle cx="288" cy="95" r="2.8" fill="#7fe0b0"/>') +
-    kkSzikra(270, 58, 2.4, "#fff") + kkSzikra(299, 52, 2, "#fff")
+    '<path d="' + PANT + '" fill="#f2d38a"/><path d="M262 92 Q288 88 314 92" fill="none" stroke="#c9883e" stroke-width="1.6"/>' +
+    '<circle cx="270" cy="95" r="2.3" fill="#e0417a"/><circle cx="306" cy="95" r="2.3" fill="#e0417a"/>',
+    '<g transform="rotate(-14 288 74)"><ellipse cx="288" cy="74" rx="17" ry="4.6" fill="none" stroke="#c9a86a" stroke-width="3"/>' +
+    '<circle cx="288" cy="74" r="9.5" fill="#f2c46b"/><path d="M279.5 71 L296.5 71 M279 76 L297 76" stroke="#d9a24a" stroke-width="1.6"/>' +
+    '<path d="M271 74 A17 4.6 0 0 0 305 74" fill="none" stroke="#e8d6a8" stroke-width="3"/></g>'),
+  /* sarki fény: a függönyök a szarv KÉT OLDALÁN lobognak (közvetlenül a végső helyen rajzolva), a szarv szabad marad */
+  "fej-sarkifeny": '<g stroke="#222" stroke-width="1.3" stroke-linejoin="round">' +
+    '<path d="M266 72 C260 62 270 56 264 44 C274 52 280 62 279 72 Z" fill="#7fe0b0" opacity=".92"/>' +
+    '<path d="M299 70 C295 60 305 54 303 40 C313 50 313 62 310 70 Z" fill="#b89cf0" opacity=".92"/>' +
+    '<path d="M311 72 C309 63 319 59 317 48 C326 56 327 66 323 74 Z" fill="#f6a5c0" opacity=".92"/>' +
+    '<g transform="translate(5 -20)"><path d="' + PANT + '" fill="#2f6f7a"/><path d="M262 92 Q288 88 314 92" fill="none" stroke="#e8f7ff" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/>' +
+    '<circle cx="288" cy="94" r="2.8" fill="#7fe0b0"/></g></g>' +
+    kkSzikra(262, 40, 2.4, "#fff") + kkSzikra(322, 42, 2, "#fff")
 };
 
 /* köpeny: a Csillagköpeny formája (hát-hely), saját színnel és mintával */
@@ -2266,7 +2271,7 @@ var SZETT = [
 function kin() { return { sorenySzin: 0, szemSzin: null, frizura: "egyenes", festek: { soreny: null, farok: null, tincs: null } }; }
 var SZAM = 0;
 function uni(rajz, oltozet) { return unikornisSVG("u" + (++SZAM), { rajz: rajz }, 1, oltozet, kin()); }
-var VB_OLDAL = "-100 -142 200 158", VB_FEJ = "8 -130 86 66";
+var VB_OLDAL = "-100 -142 200 158", VB_FEJ = "14 -142 80 66";
 
 (function () {
   var h = '<div class="kartya" style="border:2px dashed var(--red)"><h3>Mostani Hold-korona <span class="ar">140 ✨</span></h3><p class="mit">Összehasonlításnak: lapos, halvány, kicsi.</p>' +
@@ -2314,7 +2319,7 @@ var VB_OLDAL = "-100 -142 200 158", VB_FEJ = "8 -130 86 66";
     var cx = 38 + (j % 2) * 50, cy = 86 + Math.floor(j / 2) * 38;
     if (t[0] === "fej-telihold") o += '<circle cx="' + cx + '" cy="' + (cy + 2) + '" r="20" fill="#fff6a8" opacity=".8"/>';
     o += '<rect x="' + (cx - 21) + '" y="' + (cy - 16) + '" width="42" height="34" rx="6" fill="#fff" stroke="#e5d2bd"/>';
-    o += '<g transform="translate(' + cx + ' ' + (cy + 2) + ') scale(.42) translate(-288 -80)">' + ruhaSVG(t[0]) + '</g>';
+    o += '<g transform="translate(' + cx + ' ' + (cy + 2) + ') scale(.42) translate(-300 -62)">' + ruhaSVG(t[0]) + '</g>';
     if (t[1]) o += '<circle cx="' + (cx + 17) + '" cy="' + (cy - 13) + '" r="6" fill="#3fae6a" stroke="#fff" stroke-width="1.5"/><text x="' + (cx + 17) + '" y="' + (cy - 10.3) + '" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">✓</text>';
     else o += '<rect x="' + (cx - 14) + '" y="' + (cy + 12) + '" width="28" height="10" rx="5" fill="#fff" stroke="#39b7d6" stroke-width="1.1"/><text x="' + cx + '" y="' + (cy + 19.6) + '" text-anchor="middle" font-size="7" font-weight="800" fill="#1f7fa0">' + t[2] + ' ✨</text>';
   });
