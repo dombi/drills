@@ -305,6 +305,7 @@ function helyNevEger(M) {
   M.svg.addEventListener("pointerover", function (e) {
     if (e.pointerType !== "mouse") return;
     var g = e.target.closest && e.target.closest(".terkep-hely"); if (!g || g === most) return;
+    if (/^tutaj-/.test(g.getAttribute("data-id"))) return;   /* 🛶 a tutajnál a krétatábla hajlik le (dolgozatok.js dzTablaKezel) */
     most = g; helyNevTabla(M, helyNevOf(g.getAttribute("data-id")), true);
   });
   M.svg.addEventListener("pointerout", function (e) {
@@ -581,7 +582,7 @@ function helyRajzol(host, o) {
       (j.ny === "vil" ? ltNyHalo(HELY_MAGAS) : "") +
       '<g class="hb' + (j.ny === "vil" ? " ny-vilagit" : "") + '">' + helyKepRajz(hh.kep, hh, j, helyKepAllapot(hh, j, rejt)) + '</g>' + (kod ? ltNyKod(HELY_MAGAS) : "") + '</g></g>';
   }).join("");
-  var jelek = sor.map(function (hh) { return helyJelRajz(M.jel[hh.id], hh.jel[0] * w, hh.jel[1] * h, k * .9); }).join("");
+  var jelek = sor.map(function (hh) { return hh.dz ? "" : helyJelRajz(M.jel[hh.id], hh.jel[0] * w, hh.jel[1] * h, k * .9); }).join("");   /* 🛶 a tutajon nincs jel: pálya-adat csak a krétatáblán (dolgozatok.js) */
   host.innerHTML =
     '<svg class="hely-svg" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">' + LT_DEFS +
       (fajl
@@ -992,7 +993,8 @@ function kozelKoppint(id) {
   if (M.fut && M.fut.hely) { helySetal(M, id); return; }
   hangGomb();
   var h = helyKeres(M.H, id), j = M.jel[id] || {}, nev = helyNevOf(id);
-  helyNevTabla(M, nev);
+  if (h && h.dz && typeof dzTablaKopp === "function" && dzTablaKopp(M, h)) return;   /* 🛶 érintés: az 1. koppintás a krétatáblát hajtja le (dolgozatok.js) */
+  if (!(h && h.dz)) helyNevTabla(M, nev);
   if (!M.halo.lathato[id] || j.ny === "alszik") { mondd(h.cel.palyak ? NYITAS_MONDAT.palyaAlszik : NYITAS_MONDAT.alszik); helySetal(M, id); return; }
   if (h.posta === "duc" && !h.cel.palyak.length) { mondd(POSTA_NINCS); helySetal(M, id); return; }   /* 7. kör: a galamb a dúcban ül */
   if (h.cel.palyak) { helyPalyaKoppint(M, h, j); return; }
