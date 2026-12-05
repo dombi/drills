@@ -32713,6 +32713,54 @@ function szzLecSvg(x) {
   if (x.zarol && !x.nyitva) for (j = 0; j <= 10; j++) s += '<rect class="szz-rov" data-r="' + j + '" x="' + (x0 + j * dx - dx / 2) + '" y="' + (y - 50) + '" width="' + dx + '" height="96" fill="#fff" fill-opacity=".001" style="cursor:pointer"/>';
   return s;
 }
+/* ═════ 📏 SZÁMSZOMSZÉD-FILM (12-05, a producer: „ha rossz a válasz, jöjjön oktató animáció, a számegyenes mutassa a szomszédokat”; ✅ mind A)
+   A Térzár fogalom-filmje (tzFilmLep / tzFilmUgrik: 2 lépés, magától lép, koppintásra előbbre ugrik, a végén súgóként kint marad)
+   a számegyenes-feladat fa lécén. ① a szomszéd számát NEM írja ki: csak a rovátka világít, a gyerek a lécről olvassa le (kiskapu ellen)
+   ② már az első hibánál · ③ a rossz szám piros pötty a lécen · ④ a kerekítésnél is; a „melyikhez közelebb” hibánál két ív a két távolsággal.
+   Elrendezés: a léc bal felül (mint a számegyenesnél), alatta kisebben a szomszéd-cetli, alatta a film táblája; a zár 80-nal jobbra lép. */
+function szzFilmIndit(x, mod) { x.film = { mod: mod, rossz: mod === "kozel" ? null : x.v }; x.mutat = Date.now(); x.filmK = null; }
+function szzFilmLec(x) {   /* 10 szakasz; szomszédnál egy lépés = a szomszéd fajtája (1 · 10 · 100), a „közelebb”-nél a tizede, a két szomszéd között */
+  var p = Math.pow(10, x.k);
+  if (x.film.mod === "kozel") return { A: x.kis, lep: p / 10 };
+  return { A: Math.max(0, Math.floor((x.alap - 5 * p) / (5 * p)) * 5 * p), lep: p };
+}
+function szzFilmSvg(x) {
+  var F = tzFilmLep(x, 2), L = szzFilmLec(x), x0 = 26, dx = 34, y = 60, s = '', j, kozel = x.film.mod === "kozel", veg = L.A + 10 * L.lep;
+  var px = function (v) { return x0 + (v - L.A) / L.lep * dx; };
+  var ses = function (v, h, kes) { var a = px(x.alap), b = px(v), m = (a + b) / 2; return '<path class="szz-fbe" d="M' + a.toFixed(1) + ' ' + (y - 16) + 'Q' + m.toFixed(1) + ' ' + (y - 16 - h) + ' ' + b.toFixed(1) + ' ' + (y - 16) + '" fill="none" stroke="#e0417a" stroke-width="3.5" stroke-dasharray="7 5" stroke-linecap="round"' + kes + '/>'; };
+  s += '<g class="szz-film" style="cursor:pointer"><rect x="0" y="0" width="396" height="112" fill="#fff" fill-opacity=".001"/>';
+  s += '<rect x="8" y="' + (y - 9) + '" width="376" height="18" rx="4" fill="#c99a6a" stroke="#7a5532" stroke-width="2.5"/>';
+  for (j = 0; j <= 10; j++) { var v0 = j === 0 || j === 10; s += '<path d="M' + (x0 + j * dx) + ' ' + (y - (v0 ? 19 : 13)) + 'V' + (y + (v0 ? 19 : 13)) + '" stroke="#5a3a1a" stroke-width="' + (v0 ? 3.5 : 2.5) + '"/>'; }
+  [L.A, veg].forEach(function (v) { s += '<text x="' + px(v) + '" y="' + (y + 42) + '" text-anchor="middle" font-size="23" fill="#3b2f4a"' + SZZ_FR + '>' + szzSzamKiir(v) + '</text>'; });
+  /* ③ a gyerek rossz száma: piros pötty (ha a lécen kívül esik: piros nyíl a léc végén, arra van) */
+  var r = x.film.rossz;
+  if (r != null && r !== x.alap) {
+    if (r >= L.A && r <= veg) s += '<circle cx="' + px(r).toFixed(1) + '" cy="' + y + '" r="9" fill="#e0417a" stroke="#fff" stroke-width="2.5"/>';
+    else { var nx = r < L.A ? 4 : 388, ir = r < L.A ? -1 : 1; s += '<path d="M' + (nx - ir * 14) + ' ' + (y - 11) + 'L' + nx + ' ' + y + 'L' + (nx - ir * 14) + ' ' + (y + 11) + 'Z" fill="#e0417a" stroke="#fff" stroke-width="2"/>'; }
+  }
+  /* 2. lépés: a két szomszéd rovátkája világít (szám nélkül), ívek ugranak oda a zászlótól; „közelebb”-nél az ívek fölött a távolság */
+  if (F.k >= 1) [x.kis, x.nagy].forEach(function (v) {
+    var vx = px(v).toFixed(1), h = kozel ? 16 + Math.min(18, Math.abs(v - x.alap) / L.lep * 3) : 30;   /* a hosszabb ugrás magasabb, de a kép tetején belül marad */
+    s += '<g class="szz-fbe"' + F.kesik(1) + '><path class="szz-hiv" d="M' + vx + ' ' + (y - 22) + 'V' + (y + 22) + '" stroke="#f2c94c" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M' + vx + ' ' + (y - 22) + 'V' + (y + 22) + '" stroke="#a8781f" stroke-width="3"/></g>';
+    s += ses(v, h, F.kesik(1));
+    if (kozel) s += '<text class="szz-fbe" x="' + ((px(x.alap) + px(v)) / 2).toFixed(1) + '" y="' + (y - 20 - h / 2 - 6).toFixed(1) + '" text-anchor="middle" font-size="19" fill="#c0567f"' + SZZ_FR + F.kesik(1) + '>' + szzSzamKiir(Math.abs(v - x.alap)) + '</text>';
+  });
+  /* a zászló a számnál (két rovátka között is állhat: épp ez a lényeg) */
+  var zx = px(x.alap);
+  s += '<path d="M' + zx.toFixed(1) + ' ' + (y - 2) + 'V' + (y - 44) + '" stroke="#5a3a1a" stroke-width="3"/><path d="M' + zx.toFixed(1) + ' ' + (y - 44) + 'L' + (zx + 22).toFixed(1) + ' ' + (y - 36) + 'L' + zx.toFixed(1) + ' ' + (y - 28) + 'Z" fill="#ffe9a8" stroke="#a8781f" stroke-width="2"/>';
+  /* a tábla: a lépés mondata */
+  var A = szzSzamKiir(x.alap), H = SZZ_HELYI[x.k], t0, t1;
+  if (kozel) { t0 = "Itt a " + A + ", a két|" + H + " szomszéd között."; t1 = x.alap - x.kis === x.nagy - x.alap ? "Pont középen van:|ilyenkor a nagyobbikra|kerekítünk." : "Melyikhez kell|kevesebbet lépni?"; }
+  else {
+    t0 = "Itt a " + A + "|a számegyenesen." + (r != null && r !== x.alap ? "|A piros: a te számod." : "");
+    t1 = x.kerekSzam ? "A " + A + " kerek " + H + ".|A szomszédai: egy lépés|balra, egy jobbra." : x.k === 0 ? "Egyes szomszéd:|egy lépés balra,|egy lépés jobbra." : szzNagy(H) + " szomszéd: a két|legközelebbi kerek " + H + ".";
+  }
+  var sorok = (F.k ? t1 : t0).split("|"), w = 268, th = 14 + sorok.length * 21;
+  s += '<g class="szz-fbe" pointer-events="none"' + F.kesik(F.k) + '><rect x="8" y="214" width="' + w + '" height="' + th + '" rx="14" fill="#fffdf4" stroke="#a8781f" stroke-width="2.5"/>';
+  sorok.forEach(function (q, i) { s += '<text x="' + (8 + w / 2) + '" y="' + (236 + i * 21) + '" text-anchor="middle" font-size="16" fill="#3b2f4a"' + SZZ_FR + '>' + kiiras(q) + '</text>'; });
+  return s + '</g></g>';
+}
 /* ⚖️ a relációs zár: ugyanaz a kengyel, test és kar; benne három sor: bal cetli · jel-tárcsa · jobb cetli */
 function szzRelSvg(x) {
   var G = { bx: 96, bw: 608, by: 124, bh: 300 }, s = '<g class="szz-zar' + (x.akad ? ' szz-razkod' : '') + '">' + szzTestSvg(G, x.nyitva);
@@ -32750,7 +32798,7 @@ function szzHatter(x) {
   var s = '<rect width="' + SZZ_W + '" height="' + SZZ_H + '" fill="#f7ecd6"/>';
   s += '<rect y="372" width="' + SZZ_W + '" height="98" fill="#d9b98a"/><path d="M0 372H800" stroke="#b08a5a" stroke-width="3"/>';
   for (var i = 0; i < 6; i++) s += '<path d="M' + (i * 150 - 20) + ' 372L' + (i * 150 - 60) + ' 470" stroke="#c4a073" stroke-width="2"/>';
-  if (!x || x.forma !== "szamegyenes") s += '<path d="M24 40Q60 26 96 40" stroke="#c9a875" stroke-width="3" fill="none"/>';   /* a számegyenesnél ott a léc */   /* a bódé ponyvája a kép tetején */
+  if (!x || x.forma !== "szamegyenes" && !x.film) s += '<path d="M24 40Q60 26 96 40" stroke="#c9a875" stroke-width="3" fill="none"/>';   /* a számegyenesnél ott a léc */   /* a bódé ponyvája a kép tetején */
   return s;
 }
 /* a nagy zár: kengyel, test, tárcsák, valódi értékek, kar */
@@ -32915,7 +32963,9 @@ JELENETEK.szamzar = {
       return s;
     }
     if (x.forma === "relacio") return s + szzRelSvg(x);
-    s += '<g class="szz-cetli-hely">' + szzCetliSvg(JL, x) + '</g><g class="szz-zar-hely"' + (x.forma === "szamegyenes" ? ' transform="translate(80 0)"' : '') + '>' + szzZarSvg(JL, x) + '</g>';   /* 📏 a léc helyéért a zár jobbra lép */
+    var film = x.film && (x.forma === "szomszed" || x.forma === "kerekit");   /* 📏 számszomszéd-film: a léc bal felül, a cetli alá kerül kisebben */
+    if (film) s += szzFilmSvg(x);
+    s += '<g class="szz-cetli-hely"' + (film ? ' transform="translate(4 116) scale(.8)"' : '') + '>' + szzCetliSvg(JL, x) + '</g><g class="szz-zar-hely"' + (x.forma === "szamegyenes" || film ? ' transform="translate(80 0)"' : '') + '>' + szzZarSvg(JL, x) + '</g>';   /* 📏 a léc helyéért a zár jobbra lép */
     return s;
   },
   utan: function (JL) { szzEsemenyek(JL); },
@@ -32941,6 +32991,7 @@ JELENETEK.szamzar = {
       return;
     }
     if (t.closest(".szz-tar")) return;
+    if (x.film && t.closest(".szz-film")) { tzFilmUgrik(x, 2); return; }   /* 📏 számszomszéd-film: koppintásra a következő lépés */
     if ((e = t.closest(".szz-kar"))) { szzHuz(JL, x); return; }
     if (x.forma === "relacio" && (e = t.closest(".szz-jfel, .szz-jle"))) {   /* ⚖️ jel-tárcsa: üres → < → = → > */
       if (x.nyitva) return;
@@ -33053,6 +33104,7 @@ function szzHuz(JL, x) {
     var cel = x.fazis === "kis" ? x.kis : x.nagy;
     if (x.v === cel) {
       x.talalt[x.fazis] = cel; szzKlakk(); hangCsilla();
+      if (x.film) x.film.rossz = null;   /* 📏 a film súgóként kint marad, a régi piros pötty eltűnik */
       if (x.fazis === "kis") {
         x.fazis = "nagy"; x.v = x.alap; x.cel = x.nagy;
         szzFelirat("Most a nagyobbik " + SZZ_HELYI[x.k] + " szomszédot!"); jlRajz(); mondd("Igaz! Most a nagyobbikat!");
@@ -33064,6 +33116,7 @@ function szzHuz(JL, x) {
       return;
     }
     var mit = x.fazis === "kis" ? "kisebbik" : "nagyobbik";
+    szzFilmIndit(x, "szomszed");   /* 📏 hiba → számszomszéd-film (a piros pötty: a gyerek száma) */
     szzRossz(JL, x, String(x.v), JL.seg >= 1 && x.kerekSzam ? "A " + szzSzamKiir(x.alap) + " már kerek " + SZZ_HELYI[x.k] + ". A szomszédja a " + (x.fazis === "kis" ? "előző" : "következő") + " kerek " + SZZ_HELYI[x.k] + "." :
       JL.seg >= 1 ? (x.k === 0 ? "Az egyes szomszéd eggyel " + (x.fazis === "kis" ? "kisebb." : "nagyobb.") : "A " + SZZ_HELYI[x.k] + " szomszéd kerek " + SZZ_HELYI[x.k] + ": a " + (x.fazis === "kis" ? "jobb oldali tárcsák nullán állnak." : "jobb oldali tárcsák nullán állnak, és nagyobb a számnál.")) : "Még nem nyílik. Ez a " + mit + " " + SZZ_HELYI[x.k] + " szomszéd?");
     return;
@@ -33077,6 +33130,7 @@ function szzValaszt(JL, x, k) {
   var v = k === "kis" ? x.kis : x.nagy;
   if (v === x.helyes) { szzNyit(JL, x, szzSzamKiir(x.alap) + " ≈ " + szzSzamKiir(v)); return; }
   var kozep = x.kis + Math.pow(10, x.k) / 2;
+  szzFilmIndit(x, "kozel");   /* 📏 hiba → film: két ív a két távolsággal */
   szzRossz(JL, x, String(v), x.alap === kozep ? "Pont középen van! Ilyenkor a nagyobbikra kerekítünk." : JL.seg >= 1 ? "Számold meg, hány lépés az egyikig, és hány a másikig!" : "Hm. Melyik van közelebb?");
 }
 function szzNyit(JL, x, kiir) {
