@@ -293,7 +293,7 @@ HELYEK["dallam-ter"] = {
    Rajz: kepek/postafa/ (terv/kozelkep-export.py postafa(); a tábla-számok onnan: postafa_tabla()). */
 HELYEK.postafa = {
   nev: "Postafa", vissza: "vilag", sorrend: "tabla",
-  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "postafa", mappa: "kepek/postafa/", v: "20261205-4", kifestve: [-560, -160, 2720, 1220] },
+  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "postafa", mappa: "kepek/postafa/", v: "20261205-6", kifestve: [-560, -160, 2720, 1220] },
   retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",
   uni: 0.95, jk: 1.6,
   pontok: { kapu: [0.119, 0.978], fa: [0.30, 0.85] },
@@ -315,7 +315,7 @@ HELYEK.postafa = {
              [0.47, 0.84], [0.435, 0.93], [0.43, 0.955], [0.975, 0.985], [0.975, 1.10], [-0.20, 1.10]]],   /* 🛶 a part a folyóig + a híd lába + a stég */
   diszlet: [
     { id: "zaszlo", x: 0.2325, y: 0.775, w: 0.03, h: 0.08, elol: true, kep: "lada-zaszlo", doboz: [0.2200, 0.6967, 0.0250, 0.0778] },   /* a láda zászlaja: csak meglebben */
-    { id: "hid", x: 0.7453, y: 0.7111, w: 0.44, h: 0.26, mondat: "A híd. Arra van a falu!" }   /* 🔒⛓️ a Lakat-híd (lánchíd) — a talppont a két torony talppontjának közepe alatt (kozelkep-export.py p_hid) */
+    { id: "hid", x: 0.7281, y: 0.7111, w: 0.42, h: 0.26, mondat: "A híd. Arra van a falu!" }   /* 🔒⛓️ a Lakat-híd (lánchíd) — a talppont a két torony talppontjának közepe alatt (kozelkep-export.py p_hid) */
   ]
 };
 /* a helyek neve (átnevezés = egy sor; a mai LIGET_NEV mintájára) · felveteli: „Doromboló-hegy” (producer, 2026-11-25: lakója majd a pékség macskája) */
