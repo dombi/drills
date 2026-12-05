@@ -3575,3 +3575,10 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .jl-panel .szz-fbe{ animation:szz-fbe .8s ease-out both; }
 @keyframes szz-fbe{ from{ opacity:0; } to{ opacity:1; } }
 @media (prefers-reduced-motion: reduce){ .jl-panel .szz-razkod, .jl-panel .szz-gfel, .jl-panel .szz-gle, .jl-panel .szz-hiv, .jl-panel .szz-fbe{ animation:none; } }
+
+/* 🪧 Posta-kert, kinézet-kör 2. (12-05): a tutaj lehajló krétatáblája (dolgozatok.js dzTablaRakd) — a keresztrúdról lehajlik, a felhajtott deszka eltűnik */
+.dz-tabla { cursor: pointer; }
+.dz-tabla .dz-tb { transform-box: fill-box; transform-origin: 50% 0; animation: dzLehajlik .5s cubic-bezier(.34,1.56,.64,1) both; }
+.dz-tabla.dz-nyugi .dz-tb { animation: none; }
+@keyframes dzLehajlik { from { transform: scaleY(.04); opacity: 0; } 30% { opacity: 1; } to { transform: scaleY(1); opacity: 1; } }
+.terkep-hely.dz-nyit .dz-pl { opacity: 0; }
