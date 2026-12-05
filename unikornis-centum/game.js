@@ -1491,8 +1491,8 @@ function dzTutaj(szin, all, o) {
   if (nyit && sk && sk !== "tojas") {
     b += '<g transform="translate(70 -13) scale(.62)"><g class="dz-sk">' + sk + '</g></g>';
     b += '<g>' + dzLapat() + '<animateTransform attributeName="transform" type="rotate" values="-7 80 -30;7 80 -30;-7 80 -30" dur="2.8s" begin="-' + faz + 's" repeatCount="indefinite"/></g>';
-    if (o.uj) b += '<g data-kopp="dz-uj:' + o.uj + '" style="cursor:pointer"><rect x="40" y="-120" width="80" height="110" fill="#fff" fill-opacity=".001"/><g transform="translate(96 -104)"><g><path d="M0 -14L4 -4L14 -4L6 2L9 12L0 6L-9 12L-6 2L-14 -4L-4 -4Z" fill="#ffd24d" stroke="#c79a1a" stroke-width="1.6"/>' +
-      '<text y="4" text-anchor="middle" font-size="7" font-weight="700" fill="#7a4a10" font-family="Fredoka,sans-serif">új</text><animateTransform attributeName="transform" type="scale" values="1;1.18;1" dur="1.6s" repeatCount="indefinite"/></g></g></g>';
+    if (o.uj) b += '<g data-kopp="dz-uj:' + o.uj + '" style="cursor:pointer"><rect x="40" y="-120" width="80" height="110" fill="#fff" fill-opacity=".001"/><g transform="translate(98 -110) scale(1.25)"><g><path d="M0 -21L6 -6L21 -6L9 3L13.5 18L0 9L-13.5 18L-9 3L-21 -6L-6 -6Z" fill="#ffd24d" stroke="#c79a1a" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<text y="6.5" text-anchor="middle" font-size="13" font-weight="700" fill="#7a3a00" stroke="#fff6c0" stroke-width="2.4" paint-order="stroke" font-family="Fredoka,sans-serif">új</text><animateTransform attributeName="transform" type="scale" values="1;1.18;1" dur="1.6s" repeatCount="indefinite"/></g></g></g>';
   } else if (nyit && sk === "tojas") {
     b += '<g transform="translate(70 -14)"><g><path d="M-14 0H14L11 -10H-11Z" fill="#c99a6a" stroke="#7a5532" stroke-width="1.6"/><ellipse cy="-17" rx="9" ry="12" fill="#fff3d2" stroke="#6a4f9e" stroke-width="1.8"/><circle cx="-3" cy="-20" r="2" fill="#f6a5c0"/><circle cx="3" cy="-13" r="1.6" fill="#9ec9f0"/>' +
       '<animateTransform attributeName="transform" type="rotate" values="0;-5;5;0" dur="3s" repeatCount="indefinite"/></g></g><g transform="translate(52 -14) rotate(-14)">' + dzLapat(true) + '</g>';
