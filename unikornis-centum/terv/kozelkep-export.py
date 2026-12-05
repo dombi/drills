@@ -3276,12 +3276,12 @@ P_DUC = (165, 780)                                                              
 P_PATAK = [(1640, 452), (1590, 488), (1500, 548), (1446, 640), (1448, 765), (1488, 945), (1510, BY1 + 10)]   # 11-27: a rét túlsó szélén ered (a bokrok mögül), lefelé szélesedik
 P_UT = [(40, BY1 + 10), (150, 940), (250, 870), (360, 812), (480, 774)]
 P_UT2 = [(480, 774), (560, 800), (640, 842), (700, 866)]                               # 12-05: a fától a stégre
-P_UT3 = [(560, 800), (640, 762), (700, 706), (752, 664)]                               # 12-05: elágazás a Lakat-hídra (a palló partra futó végéig)
+P_UT3 = [(560, 800), (630, 750), (690, 680), (746, 632)]                               # 12-05: elágazás a Lakat-hídra (a palló partra futó végéig)
 P_UT4 = [(1100, 880), (180, 900), (150, 880)]                                          # (nem használt)
 # 🛶 12-05 a FOLYÓ (terv/dolgozat-posta-kert-rajzterv.html, 1. kép): bal part (fentről le) és jobb part (lentről fel)
 P_FOLYO_BAL = [(1000, 446), (986, 500), (936, 560), (884, 610), (806, 690), (730, 780), (684, 866), (652, 960), (640, BY1 + 10)]   # 12-05, kinézet-kör 2.: a kép fele
 P_FOLYO_JOBB = [(BX1 + 10, BY1 + 10), (BX1 + 10, 640), (1900, 608), (1600, 566), (1480, 544), (1330, 520), (1230, 496), (1150, 478), (1090, 460), (1066, 446)]
-P_HID = ((850, 645), (1535, 532), .95)          # 🔒⛓️ 12-05 a Lakat-híd = LÁNCHÍD: a két torony talppontja, nagyság (a dolgozatok.js DZ_HID ugyanez)
+P_HID = ((850, 612), (1535, 572), .95)          # 🔒⛓️ 12-05 a Lakat-híd = LÁNCHÍD: a két torony talppontja, nagyság (a dolgozatok.js DZ_HID ugyanez)
 P_KIKOTO = (1080, 528)                           # a kikötő talppontja (dolgozatok.js DZ_KIKOTO_PONT)
 P_STEG = ((684, 868), (1560, 900))
 PIROS, PIROS_S = "#e8505b", "#b5303e"
