@@ -3582,3 +3582,12 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .dz-tabla.dz-nyugi .dz-tb { animation: none; }
 @keyframes dzLehajlik { from { transform: scaleY(.04); opacity: 0; } 30% { opacity: 1; } to { transform: scaleY(1); opacity: 1; } }
 .terkep-hely.dz-nyit .dz-pl { opacity: 0; }
+/* 🔄 díjcsere (dolgozatok.js dzCsereKopp): a felvett díj felemelkedik és dereng; a többi kampón lüktető gyűrű */
+.dz-dij-tart { transition: transform .35s ease, filter .35s ease; }
+.dz-dij-fog { cursor: pointer; }
+.terkep-hely.dz-csere-fel .dz-dij-tart { transform: translateY(-22px) scale(1.15); filter: drop-shadow(0 0 6px #fff3b0) drop-shadow(0 0 3px #b89be8); }
+.dz-csere-gyuru { display: none; }
+.terkep-hely.dz-csere-cel .dz-csere-gyuru { display: inline; transform-box: fill-box; transform-origin: center; animation: dzGyuru 1.2s ease-in-out infinite; }
+.terkep-hely.dz-csere-cel { cursor: pointer; }
+@keyframes dzGyuru { 0%, 100% { transform: scale(.7); opacity: .5; } 50% { transform: scale(1.1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .terkep-hely.dz-csere-cel .dz-csere-gyuru { animation: none; } }
