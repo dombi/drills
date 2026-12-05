@@ -1,0 +1,342 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Posta-kert 2.: lánchíd, krétatábla, díj a kampón — rajzterv</title>
+<style>
+:root{ --bg:#fffaf3; --ink:#3b2f55; --lila:#6a3fb8; --keret:#eadcf7; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:Fredoka,"Segoe UI",sans-serif; }
+main{ max-width:1180px; margin:0 auto; padding:20px 16px 60px; }
+h1{ color:var(--lila); margin:0 0 4px; } h2{ color:var(--lila); border-bottom:2px solid var(--keret); padding-bottom:4px; margin-top:34px; }
+.doboz{ background:#fff; border:2px solid var(--keret); border-radius:14px; padding:12px 16px; margin-bottom:12px; }
+.javasolt{ display:inline-block; background:#e2f6dc; color:#2f7a2e; font-weight:800; font-size:12px; border-radius:999px; padding:1px 9px; }
+.racs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+.kartya{ background:#fff; border:2px solid var(--keret); border-radius:14px; padding:8px; text-align:center; }
+.kartya svg{ width:100%; height:auto; display:block; border-radius:10px; }
+.kartya b{ display:block; margin-top:6px; color:#4b2f8a; } .kartya span{ font-size:13px; color:#6b6280; }
+.kep{ width:100%; height:auto; display:block; border-radius:14px; border:2px solid var(--keret); background:#fff; }
+.kicsi{ font-size:13px; color:#6b6280; } li{ margin:4px 0; }
+ol.jel{ columns:2; font-size:14px; } @media(max-width:760px){ ol.jel{ columns:1; } }
+table{ border-collapse:collapse; width:100%; font-size:14px; } td,th{ border:1px solid var(--keret); padding:6px 8px; text-align:left; vertical-align:top; }
+th{ background:#f6effd; }
+.uj{ background:#fff3c4; border-radius:6px; padding:0 4px; }
+/* ── a lehajló krétatábla ── */
+.tt{ cursor:pointer; }
+.tt .tb{ transform-box:fill-box; transform-origin:50% 0; transform:scaleY(.04); opacity:0; transition:transform .5s cubic-bezier(.34,1.56,.64,1), opacity .12s; }
+.tt.nyit .tb{ transform:scaleY(1); opacity:1; }
+.tt .pl{ transition:opacity .15s; } .tt.nyit .pl{ opacity:0; }
+#jelzo{ min-height:28px; font-weight:700; color:#2f7a2e; text-align:center; margin-top:6px; }
+</style></head><body><main>
+<h1>⛓️ Posta-kert, 2. kör: lánchíd, krétatábla, díj a kampón · rajzterv</h1>
+<p>Dolgozat-gyakorló, kinézet-kör 2. A döntések 12-05-én születtek, mind A: a gyerek a <b>saját sárkányáról</b> ismeri fel a saját tutaját · a krétatábla lehajlik, ha ráállsz, az árbocon nincs felirat · lánchíd, a lakatok a láncokon, a folyó a kép fele, hosszabb a stég · a díj az árboc csúcsán, kampón lóg, alatta 9 zászló, <b>bárki</b> megszerezheti, dolgozatonként külön 9 körrel · két új különdíj: Békás gumicsizma és Lámpás-hátizsák · díjcsere az árbocok között. <span class="uj">Új (12-05, a producer): <b>semmilyen pálya-adat nem látszik, amíg nem állsz rá a tutajra.</b></span> Nagyság: <b>közepes</b> (a közelkép jobb fele újra, a tutaj teteje új, 2 új holmi). Állapot: <b>📄 jóváhagyásra vár.</b></p>
+
+<div class="doboz"><b>Mit CSINÁL a gyerek a képen?</b> Lenéz a stégre, és a <b>saját sárkányát</b> keresi: ahol az ő sárkánya evez, az az ő tutaja. A többi tutajon idegen sárkány evez. Az árbocok csúcsán <b>a díjak lógnak</b>, mint a vásári céllövöldében: látja, mit lehet nyerni, de hogy mi a tutaj témája, kié és meddig van nyitva, azt nem tudja. Ehhez rá kell állnia a tutajra, és akkor <b>lehajlik a krétatábla</b>. Ha tetszik, beszáll. Ha egy másik díj kell neki, leakasztja a kampóról, és átakasztja arra a tutajra, amelyiket gyakorolni akarja.</div>
+
+<h2>1. Az összkép: széles folyó, lánchíd, hosszú stég</h2>
+<svg class="kep" id="ossz" viewBox="0 0 1600 900"></svg>
+<ol class="jel">
+ <li><b>A folyó a kép fele.</b> Hátul a dombok közül indul, és elöl a kép jobb felét egészen kitölti. A Postafa és a dúc balra húzódik, a levelek ugyanott lógnak.</li>
+ <li><b>A lánchíd</b> két kőkapu-toronnyal ível át a folyón. A tornyok tetejéről két nagy lánc lóg be a híd közepéig, ezek tartják a hidat. <b>A lakatok a láncokon lógnak</b>, mindegyik a saját dolgozata színében és fényfokán.</li>
+ <li><b>A stég</b> hosszabb lett, és mélyebben nyúlik be a vízbe. 4 tutaj fér mellé, mindegyik a saját cölöpjéhez van láncolva.</li>
+ <li><b>A tutajokon nincs felirat.</b> A ponyva színe, a lámpás és a tutajos sárkány látszik, meg az árbocon a díj. A krétatábla fel van hajtva, a háta üres deszka.</li>
+ <li><b>Ráálltál:</b> lehajlik a tábla (itt Lili Alakzatok-tutaja). Egyszerre mindig csak egy tábla van lent.</li>
+ <li><b>A kikötő</b> hátul, a kanyarban, a híd mögött. Ugyanaz, mint eddig, csak messzebb került.</li>
+ <li><b>A Galambdúc</b> a bal szélen.</li>
+</ol>
+
+<h2>2. A tutaj új teteje: árboc, kampó, díj, felhajtott tábla</h2>
+<svg class="kep" id="teto" viewBox="0 0 1200 430"></svg>
+<table style="margin-top:10px">
+<tr><th>Mi látszik mindig (kép)</th><th>Mi látszik csak ráálláskor (a táblán)</th></tr>
+<tr><td>A ponyva a dolgozat színében · a lámpás (ég = nyitva, sötét = zárva) · a tutajos sárkány: a <b>saját</b> tutajodon a te sárkányod, másén egy idegen, aki soha nem viseli pont a te öltözékedet · <b>a díj a kampón</b>, enyhén lengedezik · <b>9 zászló</b> a tető élén: a <b>te</b> köreid ezen a dolgozaton, szám nélkül · a lakat a láncon, a dolgozat színében.</td>
+<td>A téma, nagyban · kinek készült · a díj képe és neve („9 körért”) · meddig nyitva („még 7 napig”), dátum nélkül · <i>a „banknyitó-e”, ha kiderül, mit jelent</i>.</td></tr>
+</table>
+<p class="kicsi">Ha a díjat már megszerezted ezért a dolgozatért (9 kör megvan), a díj helyén <b>arany csillag</b> csillog a kampón. Ez a jobb oldali tutaj.</p>
+
+<h2>3. A krétatábla: próbáld ki!</h2>
+<svg class="kep" id="demo" viewBox="0 0 1200 440"></svg>
+<div id="jelzo">Állj rá egy tutajra az egérrel (vagy koppints rá).</div>
+<table style="margin-top:6px">
+<tr><th>Egérrel (laptop)</th><th>Érintéssel (tablet)</th></tr>
+<tr><td><b>Ráállás</b> a tutajra: lehajlik a tábla. <b>Elmozdulás</b>: felhajlik. <b>Kattintás</b> a tutajra: beszállás, nyílik a bódé-belső.</td>
+<td><b>1. koppintás</b>: lehajlik a tábla. <b>2. koppintás</b> ugyanarra a tutajra (vagy a táblára): beszállás. Koppintás egy másik tutajra: az első tábla felhajlik, a másik lehajlik. Koppintás a vízre vagy a rétre: felhajlik.</td></tr>
+</table>
+<p class="kicsi">A tábla felirata hang nélkül is érthető, rövid: nincs rajta magyarázat. A zárt tutajra is rá lehet állni: lehajlik a tábla, rajta „Zárva”, de beszállni nem lehet. A kikötőben a régi tutajok ugyanígy mutatják a tábláikat kicsiben (lásd a 6. döntést).</p>
+
+<h2>4. A lánchíd: a lakatok a láncokon</h2>
+<svg class="kep" id="hid" viewBox="0 0 1200 420"></svg>
+<p class="kicsi">Két kőkapu-torony, a tetejükön egy-egy kis lila tető és zászló. A két fő lánc a tornyok tetejéről lóg be a híd közepéig, onnan függesztőrudak tartják a pallót. Minden lakat a láncon lóg, a gyerek nevének szalagjával. A fényfok ugyanaz, mint eddig (1–5, soha nem fakul). Ha több a lakat, a hátsó láncra is kerül, utána a tornyok kapujának rácsára.</p>
+
+<h2>5. A díjak: két régi, két új</h2>
+<div class="racs" id="dijak"></div>
+<p class="kicsi">Mind különdíj: a kívánság-táblán nem kérhető, csak 9 körrel lehet megszerezni, ezen vagy egy másik dolgozaton. Ha a gyerek felveszi, a sárkánya mindenhol viseli (odú, ösvény, a saját tutaja).</p>
+
+<h2>6. Díjcsere az árbocok között (felvesz–letesz)</h2>
+<div class="racs" id="csere"></div>
+<p class="kicsi">Csak a gyerek <b>saját nézetében</b> cserél (a többieknél a recept szerinti díj lóg). A zászlók a dolgozatnál maradnak, nem vándorolnak a díjjal. Az arany csillagot (megszerzett díjat) nem lehet levenni. Csak a stégen álló tutajok között lehet cserélni. Ha lebeg a díj, és a gyerek máshová koppint, a díj visszaszáll a helyére.</p>
+
+<h2>Döntések</h2>
+<table>
+<tr><th>#</th><th>Kérdés</th><th>A <span class="javasolt">javasolt</span></th><th>B</th></tr>
+<tr><td>1</td><td>A díj a kampón ráállás nélkül is látszik?</td><td><b>Igen.</b> A díj tárgy, nem adat: a 12-05-i kérés szerint „kirakva, hogy lássa”. A <b>neve</b> csak a táblán van</td><td>A kampó üres, a díj csak ráálláskor ugrik fel rá</td></tr>
+<tr><td>2</td><td>A 9 zászló ráállás nélkül is látszik?</td><td><b>Igen.</b> Ez a gyerek saját haladása, szám nincs rajta</td><td>Csak a táblán, egy 9 pöttyös sorban</td></tr>
+<tr><td>3</td><td>Mit ír a tábla a nyitvatartásról?</td><td><b>„Még 7 napig”</b> (utolsó napon „Ma még”)</td><td>Dátum: „dec. 12-ig”</td></tr>
+<tr><td>4</td><td>A díj neve a táblán</td><td>Kép + név + „9 körért” (a saját zászlóidból látod, hol tartasz)</td><td>Csak kép</td></tr>
+<tr><td>5</td><td>Egyszerre hány tábla lehet lent?</td><td><b>Egy.</b> Az új lehajlik, a régi felhajlik</td><td>Ahány, amennyire ráálltál</td></tr>
+<tr><td>6</td><td>A kikötő-koppintás</td><td>A buborék helyett <b>ugyanez a krétatábla</b>, kicsiben (egy feladattípus = egy sablon)</td><td>Marad a buborék</td></tr>
+<tr><td>7</td><td>A lánchíd tornyai</td><td><b>Kőkapu</b>, kis lila tetővel és zászlóval</td><td>Fa-torony, mint a stég cölöpjei</td></tr>
+<tr><td>❓</td><td>„Banknyitó-e” a táblán</td><td colspan="2">Még nyitott: mit jelent? Addig nem kerül a táblára, a helye üres sor marad.</td></tr>
+</table>
+
+<h2>Ezután</h2>
+<p>Jóváhagyás után jön a kódkör (előtte tag): a Posta-kert közelképe jobb fele újra (széles folyó, lánchíd a <code>hid</code> helyett, a lakatok a láncokon, hosszabb stég, a Postafa és a dúc balra) · a <code>dzTutajRajz</code>-ban az árboc, kampó, díj, felhajtott tábla, a krétatábla-felirat le a tetőről · új: <code>dzTabla</code> (lehajlás, egér/érintés kezelése, egyszerre egy) · a díj és a zászlók <code>dzSajat</code>-kapuja le (bárki, dolgozatonként külön 9 kör) · a recept <code>dij</code> mezője kötelező, mind eltérő · díjcsere a mentésben (<code>dolgozatId → dij</code>, felvesz–letesz) · 2 új holmi a <code>sarkany-holmi.js</code>-be (<code>bekacsizma</code>, <code>lampazsak</code>, <code>kulon:true</code>) · Lili Alakzatok receptjébe <code>dij:"bekacsizma"</code>. Nagy kör, két részre bontható: (a) táj + híd + tutaj-tető + tábla, (b) díj-kapu + díjcsere + 2 holmi.</p>
+</main>
+<style>/*__LENY_CSS__*/</style>
+<script>var mentes = {}, KULD_RESZ = 10, SH_RUHA_REND = ["hat", "lab", "nyak", "fej"];</script>
+<script>/*__LENY__*/</script>
+<script>
+/*__SEGED__*/
+/* ═══════════ 2. KÖR: ÚJ RAJZOLÓK ═══════════ */
+
+/* 🐸 Békás gumicsizma (láb): a Pöttyös csizma alakja, sárgászöld, az orrán két békaszem és mosoly */
+function bekaCsizma(x) {
+  var d = shCsizmaOldal(x);
+  return d[0].replace("#6a4f9e", "#3f5a22") +
+    d[1].replace("#8fc8f0", "#b8de6e").replace("#3f6f9e", "#4f7a2e") +
+    d[2].replace('fill="#fff"', 'fill="#f3d872"').replace("#3f6f9e", "#4f7a2e") +
+    [[x + 2.6, -8.6], [x + 7.2, -6.6]].map(function (e) { return '<circle cx="' + e[0] + '" cy="' + e[1] + '" r="2.7" fill="#b8de6e" stroke="#4f7a2e" stroke-width="1.2"/><circle cx="' + e[0] + '" cy="' + (e[1] - .3) + '" r="1.6" fill="#fff"/><circle cx="' + (e[0] + .4) + '" cy="' + (e[1] - .2) + '" r=".8" fill="#2c3a1e"/>'; }).join("") +
+    '<path d="M' + (x + 2) + ' -3.4Q' + (x + 5.5) + ' -1.2 ' + (x + 8.6) + ' -3.6" fill="none" stroke="#4f7a2e" stroke-width="1.2" stroke-linecap="round"/>';
+}
+/* 🏮 Lámpás-hátizsák (hát): kis bőrzsák, a hátulján pislákoló fa lámpás (a tutaj lámpásának párja) */
+function lampasZsak() {
+  return '<path d="M-6 -54Q5 -50 9 -40" stroke="#7a5532" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+    '<rect x="-24" y="-60" width="19" height="23" rx="6" fill="#c98b62" stroke="#7a5532" stroke-width="2"/>' +
+    '<path d="M-24 -52Q-14.5 -62 -5 -52V-56Q-14.5 -66 -24 -56Z" fill="#b07550" stroke="#7a5532" stroke-width="1.6"/><circle cx="-14.5" cy="-52" r="1.6" fill="#f3d872"/>' +
+    '<path d="M-24 -42H-29V-38" stroke="#6b5a40" stroke-width="1.6" fill="none"/>' +
+    '<circle cx="-29" cy="-31" r="9" fill="url(#fenyk)"><animate attributeName="opacity" values=".5;1;.6;1;.5" dur="2.2s" repeatCount="indefinite"/></circle>' +
+    '<path d="M-32.5 -38H-25.5L-24.5 -26H-33.5Z" fill="#ffe38a" stroke="#6b5a40" stroke-width="1.4"/><path d="M-33.5 -39H-24.5" stroke="#6b5a40" stroke-width="2"/>';
+}
+SH_HOLMI_BY.bekacsizma = { id: "bekacsizma", tip: "ruha", hely: "lab", nev: "Békás gumicsizma", kulon: true, r: LENY_HORGONY.oldal.lab.map(function (q) { return ["e", bekaCsizma(q[0]), "egy csizmát"]; }) };
+SH_HOLMI_BY.lampazsak = { id: "lampazsak", tip: "ruha", hely: "hat", nev: "Lámpás-hátizsák", kulon: true, r: [["e", lampasZsak(), "a hátizsákot"]] };
+
+var DIJ_NEV = { revesz: "Révész-sapka", kockamedal: "Kristálykocka-medál", bekacsizma: "Békás gumicsizma", lampazsak: "Lámpás-hátizsák" };
+/* a díj kis képe (közepe 0 0, kb. 26 egység széles) */
+function dijIkon(id) {
+  if (id === "revesz") return '<g transform="translate(-5 31) scale(.5)">' + SH_HOLMI_BY.revesz.r[0][1]({ d: "#5a5470", szarv: "#fff3c4" }) + '</g>';
+  if (id === "kockamedal") return '<path d="M-9 -12Q0 -2 9 -12" fill="none" stroke="#c99a3a" stroke-width="1.8"/>' + shKockaMedal(0, 2, 8);
+  if (id === "bekacsizma") return '<g transform="translate(-5 10) scale(1.4)">' + bekaCsizma(0) + '</g>';
+  if (id === "lampazsak") return '<g transform="translate(17 46) scale(.95)">' + lampasZsak() + '</g>';
+  return '';
+}
+/* arany csillag: a megszerzett díj helye */
+function aranyCsillag() {
+  return '<circle r="16" fill="url(#fenyk)"><animate attributeName="r" values="13;18;13" dur="2.4s" repeatCount="indefinite"/></circle><path d="M0 -12L3.5 -4L12 -3.5L5.5 2L7.5 10.5L0 6L-7.5 10.5L-5.5 2L-12 -3.5L-3.5 -4Z" fill="#ffd24d" stroke="#c79a1a" stroke-width="1.6"/>';
+}
+/* a krétatábla (lehajolva), a keresztrúdról lóg, y = -160 alatt */
+function tabla(t) {
+  var nagy = t.tema.length > 12 ? 12.5 : 15;
+  return '<g class="tb"><path d="M-30 -160V-150M30 -160V-150" stroke="#8a8f96" stroke-width="1.6" stroke-dasharray="2 1.5"/>' +
+    '<rect x="-66" y="-151" width="132" height="96" rx="5" fill="#3f5a4a" stroke="#a8784a" stroke-width="4"/>' +
+    '<path d="M-56 -84Q-20 -88 10 -83" stroke="#f4f1e6" stroke-width=".8" opacity=".25" fill="none"/>' +
+    '<g font-family="Fredoka,sans-serif" fill="#f4f1e6" text-anchor="middle">' +
+    '<text y="-130" font-size="' + nagy + '" font-weight="700">' + t.tema + '</text>' +
+    '<text y="-114" font-size="10">' + t.kie + ' gyakorlója</text>' +
+    (t.zarva ? '<text y="-86" font-size="14" font-weight="700" fill="#f6c3c3">Zárva</text>' :
+      '<g transform="translate(-40 -88) scale(.85)">' + (t.csillag ? aranyCsillag() : dijIkon(t.dij)) + '</g>' +
+      '<text x="12" y="-91" font-size="9.5">' + DIJ_NEV[t.dij] + '</text><text x="12" y="-80" font-size="8.5" opacity=".8">9 körért</text>' +
+      '<text y="-62" font-size="9">' + t.nap + '</text>') +
+    '</g></g>';
+}
+/* ÚJ TUTAJ: a régi tutaj, a tetőről LEVÉVE a névtábla; árboc + kampó + díj + felhajtott tábla (o: dij, csillag, tabla, nyit, ures) */
+function tutaj2(x, y, s, szin, all, faz, sk, kor, o) {
+  o = o || {};
+  var raw = tutaj(x, y, s, szin, all, "", faz, sk, kor)
+    .replace('<rect x="-30" y="-104" width="60" height="17" rx="3" fill="#4f6b58" stroke="#7a5532" stroke-width="2"/>', '')
+    .replace(/<text x="0" y="-91\.5"[^>]*><\/text>/, '');
+  var e = '<rect x="-2.2" y="-232" width="4.4" height="104" rx="2" fill="#a8784a" stroke="#6a4a2e" stroke-width="1.2"/>' +
+    '<path d="M-22 -160H22" stroke="#6a4a2e" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M0 -229H15V-225" fill="none" stroke="#6a4a2e" stroke-width="2.6"/><path d="M15 -225Q19 -220 14 -218" fill="none" stroke="#8a8f96" stroke-width="1.8"/>';
+  if (!o.ures) e += '<g transform="translate(15 -219)"><g><path d="M0 0V7" stroke="#8a8f96" stroke-width="1"/><g transform="translate(0 22) scale(1.4)">' + (o.csillag ? aranyCsillag() : dijIkon(o.dij)) + '</g>' +
+    '<animateTransform attributeName="transform" type="rotate" values="-6 0 0;6 0 0;-6 0 0" dur="' + (2.6 + faz * .2) + 's" repeatCount="indefinite"/></g></g>';
+  e += '<g class="pl"><rect x="-19" y="-167" width="38" height="6" rx="2" fill="#b4855a" stroke="#7a5532" stroke-width="1.2"/><path d="M-14 -164H14" stroke="#a87a4e" stroke-width=".8"/></g>';
+  if (o.tabla) e += tabla(o.tabla);
+  raw = raw.replace('<path d="M-50 -80H-64V-70"', e + '<path d="M-50 -80H-64V-70"');
+  return '<g class="tt' + (o.nyit ? ' nyit' : '') + '"' + (o.id ? ' data-id="' + o.id + '"' : '') + '>' + raw + '</g>';
+}
+/* a lánc-vonal (vastag szürke + szemek) */
+function lancVonal(d, w, hatso) {
+  return '<path d="' + d + '" fill="none" stroke="' + (hatso ? "#9aa0a8" : "#5f646c") + '" stroke-width="' + w + '" stroke-linecap="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="' + (hatso ? "#c4c8ce" : "#a9aeb5") + '" stroke-width="' + w * .45 + '" stroke-dasharray="' + w * 1.1 + ' ' + w * .7 + '"/>';
+}
+/* LÁNCHÍD: két kőkapu-torony, két fő lánc, függesztőrudak, palló; a lakatok a fő láncon */
+function lanchid(x1, y1, x2, y2, s, L) {
+  var g = '', H = 175 * s, mx = (x1 + x2) / 2, deckMid = (y1 + y2) / 2 - 16 * s;
+  function pq(A, C, B, t) { var u = 1 - t; return [u * u * A[0] + 2 * u * t * C[0] + t * t * B[0], u * u * A[1] + 2 * u * t * C[1] + t * t * B[1]]; }
+  var D0 = [x1, y1], DC = [mx, 2 * deckMid - (y1 + y2) / 2], D1 = [x2, y2];
+  function lanc(off, hatso) {
+    var A = [x1 + 6 * s, y1 - H + 22 * s - off], B = [x2 - 6 * s, y2 - H + 22 * s - off], cy = (4 * (deckMid - 22 * s - off) - A[1] - B[1]) / 2;
+    return { A: A, C: [mx, cy], B: B, d: 'M' + A[0] + ' ' + A[1] + 'Q' + mx + ' ' + cy + ' ' + B[0] + ' ' + B[1] };
+  }
+  var hl = lanc(16 * s, true), fl = lanc(0);
+  /* tartó-láncok a partra */
+  g += lancVonal('M' + (x1 - 4 * s) + ' ' + (y1 - H + 22 * s) + 'Q' + (x1 - 70 * s) + ' ' + (y1 - 40 * s) + ' ' + (x1 - 110 * s) + ' ' + (y1 + 20 * s), 6 * s);
+  g += lancVonal('M' + (x2 + 4 * s) + ' ' + (y2 - H + 22 * s) + 'Q' + (x2 + 70 * s) + ' ' + (y2 - 40 * s) + ' ' + (x2 + 110 * s) + ' ' + (y2 + 20 * s), 6 * s);
+  g += lancVonal(hl.d, 5 * s, true);
+  /* függesztőrudak + palló */
+  for (var t = .08; t < .93; t += .06) { var c = pq(fl.A, fl.C, fl.B, t), d = pq(D0, DC, D1, t); g += '<path d="M' + c[0] + ' ' + c[1] + 'V' + (d[1] - 4 * s) + '" stroke="#7d828a" stroke-width="' + 2 * s + '"/>'; }
+  g += '<path d="M' + x1 + ' ' + (y1 + 12 * s) + 'Q' + DC[0] + ' ' + (DC[1] + 12 * s) + ' ' + x2 + ' ' + (y2 + 12 * s) + '" stroke="#8a5e40" stroke-width="' + 22 * s + '" fill="none"/>';
+  g += '<path d="M' + x1 + ' ' + y1 + 'Q' + DC[0] + ' ' + DC[1] + ' ' + x2 + ' ' + y2 + '" stroke="#c99a6a" stroke-width="' + 12 * s + '" fill="none" stroke-linecap="round"/>';
+  for (t = .03; t < .98; t += .035) { d = pq(D0, DC, D1, t); g += '<path d="M' + d[0] + ' ' + (d[1] - 5 * s) + 'v' + 10 * s + '" stroke="#a87a4e" stroke-width="' + 1.2 * s + '"/>'; }
+  /* tornyok */
+  [[x1, y1], [x2, y2]].forEach(function (p, k) {
+    var tx = p[0], ty = p[1], w = 58 * s;
+    g += '<g filter="url(#firka)" stroke="#8a7a6a" stroke-width="' + 2 * s + '">' +
+      '<rect x="' + (tx - w / 2) + '" y="' + (ty - H) + '" width="' + w + '" height="' + (H + 70 * s) + '" fill="#eee3cf"/>' +
+      '<path d="M' + (tx - w / 2 - 6 * s) + ' ' + (ty - H) + 'L' + tx + ' ' + (ty - H - 46 * s) + 'L' + (tx + w / 2 + 6 * s) + ' ' + (ty - H) + 'Z" fill="#9b86c9"/>' +
+      '<path d="M' + (tx - 16 * s) + ' ' + (ty + 10 * s) + 'V' + (ty - 40 * s) + 'Q' + tx + ' ' + (ty - 64 * s) + ' ' + (tx + 16 * s) + ' ' + (ty - 40 * s) + 'V' + (ty + 10 * s) + 'Z" fill="#b8a98f"/>' +
+      '<path d="M' + (tx - w / 2) + ' ' + (ty - H + 40 * s) + 'H' + (tx + w / 2) + 'M' + (tx - w / 2) + ' ' + (ty - H + 90 * s) + 'H' + (tx + w / 2) + '" stroke="#d8ccb4"/>' +
+      '<circle cx="' + tx + '" cy="' + (ty - H + 22 * s) + '" r="' + 6 * s + '" fill="#7d828a"/></g>';
+    g += '<path d="M' + tx + ' ' + (ty - H - 46 * s) + 'V' + (ty - H - 72 * s) + '" stroke="#7a5532" stroke-width="' + 2 * s + '"/>' +
+      '<path d="M' + tx + ' ' + (ty - H - 72 * s) + 'l' + 22 * s + ' ' + 6 * s + 'l-' + 22 * s + ' ' + 6 * s + 'Z" fill="' + (k ? "#f3b23a" : "#e0417a") + '"><animateTransform attributeName="transform" type="skewY" values="0;-4;0" dur="1.8s" repeatCount="indefinite"/></path>';
+  });
+  g += lancVonal(fl.d, 7 * s);
+  (L || []).forEach(function (l, i) {
+    var t = .12 + i * (.76 / Math.max(1, L.length - 1)), c = pq(fl.A, fl.C, fl.B, t);
+    g += lakat(c[0], c[1] + 12 * s, 1.25 * s, l[0], l[1], l[2]);
+  });
+  return g;
+}
+function kez(x, y, k) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + (k || 1) + ')"><circle r="16" fill="none" stroke="#6a3fb8" stroke-width="3" opacity=".7"><animate attributeName="r" values="8;22;8" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0;.8" dur="1.4s" repeatCount="indefinite"/></circle><text x="-6" y="34" font-size="34">👆</text></g>'; }
+function egerNyil(x, y) { return '<path transform="translate(' + x + ' ' + y + ') scale(1.3)" d="M0 0L0 22L6 16L10 26L14 24L10 15L18 15Z" fill="#fff" stroke="#3b2f55" stroke-width="1.6" stroke-linejoin="round"/>'; }
+
+var TB = {
+  fanni: { tema: "Számok 1000-ig", kie: "Fanni", dij: "revesz", nap: "Még 7 napig nyitva" },
+  lili: { tema: "Alakzatok", kie: "Lili", dij: "bekacsizma", nap: "Még 10 napig nyitva" },
+  sjo: { tema: "Alakzatok sjö", kie: "Lili", dij: "kockamedal", nap: "Ma még nyitva", csillag: true },
+  kov: { tema: "Törtek", kie: "Fanni", dij: "lampazsak", nap: "", zarva: true }
+};
+var SAJAT = function () { return sarkany("menta", ["sal", "sapka"]); }, IDEGEN = function () { return sarkany("barack", ["kopeny", "csizma"]); };
+
+/* ══ 1. ÖSSZKÉP ══ */
+(function () {
+  var s = DEFS, C = SZIN;
+  s += '<rect width="1600" height="460" fill="url(#eg)"/><circle cx="170" cy="80" r="44" fill="#fff6cf"/><circle cx="170" cy="80" r="160" fill="url(#fenyk)" opacity=".6"/>';
+  s += felho(560, 70, 1.1) + felho(1180, 50, 1.3) + felho(-20, 120, 1);
+  s += '<g filter="url(#firka)"><path d="M0 380L160 210L380 320L620 230L820 310L1040 190L1260 300L1460 210L1600 290V450H0Z" fill="#ddd6ee" stroke="#bdb2d8" stroke-width="2"/>' +
+    '<path d="M0 430Q300 380 600 410Q900 440 1200 400Q1400 380 1600 410V470H0Z" fill="#cfe8b8" stroke="#a7cf92" stroke-width="2"/></g>';
+  s += '<rect y="440" width="1600" height="460" fill="url(#ret)"/>';
+  s += haz(1440, 500, 56, 38, "#fdf3e2", "#c96f5a") + haz(1520, 488, 48, 42, "#f9d6e2", "#9b86c9");
+  /* FOLYÓ: a kép fele */
+  s += '<path d="M1000 446C980 500 930 560 880 610C800 690 720 780 660 900H1600V560C1480 540 1330 520 1230 496C1150 478 1090 462 1070 446Z" fill="url(#viz)" stroke="#7fb3d6" stroke-width="3" filter="url(#firka)"/>';
+  s += csillam([[1020, 470, 14], [1100, 500, 20], [1200, 560, 26], [1320, 650, 30], [960, 720, 34], [1100, 700, 28], [1450, 640, 40], [900, 850, 38], [1250, 880, 46], [1520, 760, 30], [1060, 600, 24]]);
+  /* KIKÖTŐ hátul */
+  s += haz(1110, 474, 40, 30, "#e9d3b4", "#b5704f") + '<path d="M1130 422V400" stroke="#7a5532" stroke-width="2"/><path d="M1130 400L1146 405L1130 410Z" fill="#e0417a"/>';
+  s += '<path d="M1040 486L1100 500" stroke="#a8784a" stroke-width="6" stroke-linecap="round"/>';
+  [[1052, 484, C.barack], [1072, 489, C.eg], [1092, 494, C.citrom]].forEach(function (k, i) { s += tutaj(k[0], k[1], .16, k[2], "kikoto", "", i * .7); });
+  /* ösvény */
+  s += '<path d="M120 905Q260 860 430 846Q560 840 690 850" fill="none" stroke="#f4e6c4" stroke-width="50" stroke-linecap="round"/>';
+  s += '<path d="M540 846Q700 760 820 640" fill="none" stroke="#f4e6c4" stroke-width="34" stroke-linecap="round"/>';
+  /* LÁNCHÍD */
+  s += lanchid(860, 625, 1500, 548, .95, [[C.citrom, 5, "#f4a3bd"], [C.eg, 3, "#9fd6b4"], [C.korall, 4, "#f4a3bd"], [C.levendula, 2, "#f4a3bd"], [C.turkiz, 1, "#9fd6b4"], [C.barack, 3, "#9fd6b4"], [C.rozsa, 2, "#f4a3bd"], [C.menta, 1, "#9fd6b4"]]);
+  /* STÉG + 4 tutaj */
+  s += tutaj2(1480, 772, .72, C.citrom, "zart", 1.1, null, null, { dij: "lampazsak" });
+  s += tutaj2(830, 805, .78, C.rozsa, "nyitott", 0, SAJAT(), 6, { dij: "revesz" });
+  s += tutaj2(1050, 815, .78, C.menta, "nyitott", 2, IDEGEN(), 2, { dij: "bekacsizma", tabla: TB.lili, nyit: true }) + egerNyil(1075, 755);
+  s += tutaj2(1270, 825, .78, C.levendula, "nyitott", 1.4, IDEGEN(), 9, { csillag: true });
+  s += '<path d="M680 868L1560 900" stroke="#8a5e40" stroke-width="20" stroke-linecap="round"/><path d="M680 862L1560 894" stroke="#c99a6a" stroke-width="12" stroke-linecap="round"/>';
+  for (var k = 700; k <= 1550; k += 30) s += '<path d="M' + k + ' ' + (856 + (k - 680) * .036) + 'v14" stroke="#a87a4e" stroke-width="1.6"/>';
+  s += colop(760, 874, 38) + colop(950, 882, 38) + colop(1150, 888, 40) + colop(1360, 896, 40);
+  s += lanc(790, 806, 760, 836, C.rozsa) + lanc(980, 818, 950, 844, C.menta) + lanc(1200, 828, 1150, 850, C.levendula) + lanc(1415, 778, 1360, 858, C.citrom);
+  /* bal oldal: dúc, Postafa, láda, kapu */
+  s += '<g filter="url(#firka)" stroke="' + INK + '" stroke-width="2.2"><rect x="104" y="560" width="12" height="230" fill="#a8784a"/><rect x="60" y="470" width="100" height="94" rx="6" fill="#f9e6c8"/><path d="M50 474L110 420L170 474Z" fill="#9b86c9"/>' +
+    '<circle cx="88" cy="506" r="11" fill="#6b4a35"/><circle cx="132" cy="506" r="11" fill="#6b4a35"/><rect x="74" y="536" width="72" height="6" fill="#c99a6a"/></g>';
+  s += '<ellipse cx="450" cy="842" rx="140" ry="20" fill="#f4e6c4" stroke="#d9c79c" stroke-width="3"/>';
+  s += '<g filter="url(#firka)" stroke="' + INK + '" stroke-width="2.4"><path d="M420 840Q432 720 410 640Q440 650 450 600Q462 650 492 640Q468 720 482 840Z" fill="#b48460"/>' +
+    '<path d="M450 610Q350 600 230 560M450 610Q550 600 670 560" fill="none" stroke="#8a5e40" stroke-width="10" stroke-linecap="round"/>' +
+    '<path d="M200 560Q150 470 240 420Q240 330 360 340Q420 250 500 290Q600 260 650 340Q760 330 750 430Q800 500 710 560Q560 600 450 580Q330 600 200 560Z" fill="#9fd19a"/></g>';
+  [[230, 560], [330, 545], [440, 575], [560, 575], [670, 545]].forEach(function (p) {
+    s += '<path d="M' + p[0] + ' ' + (p[1] - 60) + 'V' + (p[1] - 20) + '" stroke="#8a7a6a" stroke-width="1.6"/><g transform="translate(' + p[0] + ' ' + p[1] + ')"><rect x="-22" y="-22" width="44" height="30" rx="3" fill="#fff8ea" stroke="' + INK + '" stroke-width="2"/><path d="M-22 -22L0 -6L22 -22" fill="none" stroke="' + INK + '" stroke-width="1.6"/><circle cy="-6" r="5" fill="#e0417a"/></g>';
+  });
+  s += '<g filter="url(#firka)" stroke="' + INK + '" stroke-width="2"><rect x="262" y="700" width="58" height="44" rx="6" fill="#9ec9f0"/><path d="M262 710Q291 686 320 710" fill="#b7d8f5"/><rect x="318" y="670" width="4" height="40" fill="#8a6a52"/><path d="M322 672L344 678L322 686Z" fill="#e0417a"/></g>';
+  s += '<g filter="url(#firka)" stroke="' + INK + '" stroke-width="2"><rect x="40" y="770" width="10" height="110" fill="#a8784a"/><rect x="120" y="770" width="10" height="110" fill="#a8784a"/><path d="M36 780Q85 742 134 780" fill="none" stroke="#a8784a" stroke-width="8"/></g>';
+  s += bokor(620, 700, .9, "#8fc98a") + bokor(230, 900, 1.2) + bokor(560, 920, 1.1, "#a7d99a");
+  s += szamGomb(1, 1330, 720) + szamGomb(2, 1180, 330) + szamGomb(3, 700, 900) + szamGomb(4, 870, 640) + szamGomb(5, 1110, 650) + szamGomb(6, 1110, 380) + szamGomb(7, 110, 400);
+  tolt("ossz", s);
+})();
+
+/* ══ 2. A TUTAJ TETEJE ══ */
+(function () {
+  var s = DEFS + '<rect width="1200" height="430" fill="#fbf4ea"/><rect y="350" width="1200" height="80" fill="url(#viz)"/>' + csillam([[90, 390, 30], [520, 410, 40], [980, 395, 36]]);
+  s += tutaj2(210, 380, 1.4, SZIN.rozsa, "nyitott", 0, SAJAT(), 6, { dij: "revesz" });
+  s += tutaj2(600, 380, 1.4, SZIN.menta, "nyitott", 1.2, IDEGEN(), 2, { dij: "bekacsizma" });
+  s += tutaj2(990, 380, 1.4, SZIN.levendula, "nyitott", 2.1, IDEGEN(), 9, { csillag: true });
+  s += '<g font-family="Fredoka,sans-serif" font-size="17" font-weight="700" fill="#4b2f8a" text-anchor="middle"><text x="210" y="424">A te sárkányod: a te tutajod</text><text x="600" y="424">Idegen sárkány, díj a kampón</text><text x="990" y="424">Megszerezve: arany csillag</text></g>';
+  tolt("teto", s);
+})();
+
+/* ══ 3. PRÓBÁLD KI: lehajló tábla ══ */
+(function () {
+  var s = DEFS + '<rect width="1200" height="440" fill="#fbf4ea"/><rect class="viz" y="340" width="1200" height="100" fill="url(#viz)"/>' + csillam([[90, 380, 30], [520, 420, 40], [980, 390, 36]]);
+  s += tutaj2(210, 372, 1.5, SZIN.rozsa, "nyitott", 0, SAJAT(), 6, { dij: "revesz", tabla: TB.fanni, id: "Fanni tutaja" });
+  s += tutaj2(600, 372, 1.5, SZIN.menta, "nyitott", 1.2, IDEGEN(), 2, { dij: "bekacsizma", tabla: TB.lili, id: "Lili Alakzatok-tutaja" });
+  s += tutaj2(990, 372, 1.5, SZIN.citrom, "zart", 2.1, null, null, { dij: "lampazsak", tabla: TB.kov, id: "zart" });
+  tolt("demo", s);
+  var svg = document.getElementById("demo"), jel = document.getElementById("jelzo"), tipus = "mouse";
+  var tt = [].slice.call(svg.querySelectorAll(".tt"));
+  function csuk() { tt.forEach(function (e) { e.classList.remove("nyit"); }); }
+  function nyit(e) { csuk(); e.classList.add("nyit"); jel.textContent = tipus === "mouse" ? "Kattints, és beszállsz." : "Még egy koppintás, és beszállsz."; }
+  function beszall(e) {
+    csuk();
+    jel.textContent = e.dataset.id === "zart" ? "Zárva: ide nem lehet beszállni." : "⛵ Beszállás: itt nyílna a bódé-belső (" + e.dataset.id + ").";
+  }
+  svg.addEventListener("pointerdown", function (ev) { tipus = ev.pointerType || "mouse"; });
+  tt.forEach(function (e) {
+    e.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "mouse") nyit(e); });
+    e.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") { e.classList.remove("nyit"); jel.textContent = "Állj rá egy tutajra az egérrel (vagy koppints rá)."; } });
+    e.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (tipus === "mouse" || e.classList.contains("nyit")) beszall(e); else nyit(e);
+    });
+  });
+  svg.addEventListener("click", function () { csuk(); });
+})();
+
+/* ══ 4. LÁNCHÍD közelről ══ */
+(function () {
+  var s = DEFS + '<rect width="1200" height="420" fill="url(#eg)"/><rect y="330" width="1200" height="90" fill="url(#viz)"/>' + csillam([[200, 370, 40], [600, 400, 50], [980, 360, 36]]);
+  s += '<path d="M0 340Q60 320 120 330V420H0Z" fill="#b9dc9c"/><path d="M1200 340Q1140 320 1080 330V420H1200Z" fill="#b9dc9c"/>';
+  var C = SZIN, L = [[C.citrom, 5, "#f4a3bd"], [C.eg, 3, "#9fd6b4"], [C.korall, 4, "#f4a3bd"], [C.levendula, 2, "#f4a3bd"], [C.turkiz, 1, "#9fd6b4"], [C.barack, 3, "#9fd6b4"], [C.rozsa, 2, "#f4a3bd"], [C.menta, 1, "#9fd6b4"], [C.citrom, 4, "#9fd6b4"], [C.eg, 5, "#f4a3bd"]];
+  s += lanchid(230, 310, 970, 310, 1.35, L);
+  tolt("hid", s);
+})();
+
+/* ══ 5. A DÍJAK ══ */
+(function () {
+  function kartya(ruhak, cim, szoveg, uj) {
+    return '<div class="kartya"><svg viewBox="0 0 300 220">' + DEFS + '<rect width="300" height="220" fill="' + (uj ? "#fff8e0" : "#fbf4ea") + '"/>' +
+      '<g transform="translate(145 208) scale(1.3)">' + sarkany("menta", ruhak) + '</g></svg><b>' + cim + (uj ? ' <span class="uj">új</span>' : '') + '</b><span>' + szoveg + '</span></div>';
+  }
+  document.getElementById("dijak").innerHTML =
+    kartya(["revesz"], "Révész-sapka", "Fej. Fanni „Számok 1000-ig” dolgozata.") +
+    kartya(["kockamedal"], "Kristálykocka-medál", "Nyak. Lili „Alakzatok sjö” dolgozata.") +
+    kartya(["bekacsizma"], "🐸 Békás gumicsizma", "Láb. Sárgászöld, az orrán két békaszem. Lépéskor kis „csobb”-tócsa. Lili „Alakzatok” dolgozata.", true) +
+    kartya(["lampazsak"], "🏮 Lámpás-hátizsák", "Hát. Kis bőrzsák, hátul pislákoló fa lámpás, a tutaj lámpásának párja. A következő dolgozat díja.", true);
+})();
+
+/* ══ 6. DÍJCSERE képsor ══ */
+(function () {
+  function kocka(belso) { return '<svg viewBox="0 0 400 260">' + DEFS + '<rect width="400" height="260" fill="#fbf4ea"/>' + belso + '</svg>'; }
+  var Y = 330, S = 1.05;
+  function ket(balDij, jobbDij, balUres, jobbUres) {
+    return tutaj2(110, Y, S, SZIN.menta, "nyitott", 0, null, 2, { dij: balDij, ures: balUres }) + tutaj2(295, Y, S, SZIN.citrom, "nyitott", 1, null, 0, { dij: jobbDij, ures: jobbUres });
+  }
+  var hx = function (x) { return x + 15 * S; }, hy = Y - 200 * S;
+  function lebeg(x, y, id) { return '<g transform="translate(' + x + ' ' + y + ') scale(1.6)"><g>' + dijIkon(id) + '<animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.4s" repeatCount="indefinite"/></g></g>' + csillam([[x - 26, y - 10, 8], [x + 20, y - 20, 8], [x + 4, y + 22, 8]]); }
+  var K = [
+    ["① Koppintás a díjra", "A Békás csizma a kampón.", kocka(ket("bekacsizma", "lampazsak") + kez(hx(110) - 4, hy + 4))],
+    ["② Felemelkedik, lebeg", "A kampó üres. A többi tutaj kampója finoman lüktet: ide teheted.", kocka(ket(null, "lampazsak", true) + lebeg(hx(110), 60, "bekacsizma") + '<circle cx="' + hx(295) + '" cy="' + (hy - 6) + '" r="16" fill="none" stroke="#6a3fb8" stroke-width="2.5"><animate attributeName="r" values="12;20;12" dur="1.2s" repeatCount="indefinite"/></circle>')],
+    ["③ Koppintás a másik kampóra", "Ott a Lámpás-hátizsák lóg.", kocka(ket(null, "lampazsak", true) + lebeg(hx(110), 60, "bekacsizma") + kez(hx(295) - 4, hy + 4))],
+    ["④ Helyet cserélnek", "Íves pályán repülnek át. A zászlók maradnak a helyükön.", kocka(ket("lampazsak", "bekacsizma") + '<path d="M' + hx(110) + ' ' + (hy - 30) + 'Q' + 200 + ' 30 ' + hx(295) + ' ' + (hy - 30) + '" fill="none" stroke="#6a3fb8" stroke-width="2.5" stroke-dasharray="6 5" marker-end=""/><path d="M' + hx(295) + ' ' + (hy - 20) + 'Q200 80 ' + hx(110) + ' ' + (hy - 20) + '" fill="none" stroke="#e0417a" stroke-width="2.5" stroke-dasharray="6 5"/>')]
+  ];
+  document.getElementById("csere").innerHTML = K.map(function (k) { return '<div class="kartya">' + k[2] + '<b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join("");
+})();
+</script>
+</body></html>
