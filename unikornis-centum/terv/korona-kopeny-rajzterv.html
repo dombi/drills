@@ -71,15 +71,15 @@
 <div class="wrap">
 <header class="top">
   <h1>👑 Égi koronák, köpenyek és az Öltöző — rajzterv</h1>
-  <div class="sub">Hat új korona és hozzájuk illő köpeny, mindegyik külön megvehető tárgy. Utána az <b>Öltöző</b>, amely a fodrászat elemeiből épül, ugyanazzal az irányítással. Minden rajz a játék <b>valódi</b> unikornisán van.</div>
-  <span class="chip">csak rajz — a játék nem változik</span><span class="chip">6 korona · 6 köpeny · 1 helyszín</span><span class="chip">oldalnézet; a szemből és hátulról nézet a kódkörben készül</span>
+  <div class="sub">Hat új korona, a Hold-korona új rajza, és mindegyikhez illő köpeny, mindegyik külön megvehető tárgy. Utána az <b>Öltöző</b>, amely a fodrászat elemeiből épül, ugyanazzal az irányítással. Minden rajz a játék <b>valódi</b> unikornisán van.</div>
+  <span class="chip">csak rajz — a játék nem változik</span><span class="chip">7 korona · 7 köpeny · 1 helyszín</span><span class="chip">oldalnézet; a szemből és hátulról nézet a kódkörben készül</span>
 </header>
 
-<h2>1. A hat korona</h2>
+<h2>1. A koronák (a Hold-korona új rajza + hat új)</h2>
 <p class="lead">Bal oldalt közelről, jobb oldalt az egész unikornis (Csillámharmat). Az első kártya a mostani Hold-korona, összehasonlításnak.</p>
 <div class="kartyak" id="koronak"></div>
 
-<h2>2. A hat köpeny</h2>
+<h2>2. A köpenyek</h2>
 <p class="lead">Mindegyik köpeny külön tárgy. Bal oldalt csak a köpeny van rajta, jobb oldalt a teljes készlet: a korona és a köpeny együtt.</p>
 <div class="kartyak" id="kopenyek"></div>
 
@@ -132,15 +132,14 @@ Később ugyanez a vásárló-ablak kerülhet a boltba és a Kissárkány-boltba
     <li><b>Hol legyen az Öltöző?</b><br>
       <b>A) Szabóság az utcán, a fodrász mellett</b> <span class="badge j">javasolt</span>: ugyanúgy működik, mint a fodrász, ezért a gyerek már ismeri.<br>
       B) Öltözősarok az odúban, a mostani szekrény helyén.</li>
-    <li><b>Mi lesz a bolt „Holmik” fülével és az odú szekrényével?</b><br>
-      <b>A) A holmikat ezután a Szabóságban veszed, próba után.</b> <span class="badge j">javasolt</span> Az odú szekrénye megmarad otthoni gyors átöltözésnek.<br>
-      B) Mindhárom megmarad.</li>
+    <li><b>A bolt és a Szabóság:</b> ami a Szabóságba költözik (koronák, köpenyek, takarók, nyakdíszek, patkók, szárnyak, farokdíszek), az <b>kiköltözik a boltból</b>. A bolt „Holmik” füle megszűnik, így minden holmit egy helyen, próba után vesz meg a gyerek. Ami a gyereknek már megvan, az megmarad. <span class="badge j">javasolt</span><br>
+      Az odú szekrénye ár nélkül marad: abban csak a már megvett holmik vannak, otthoni gyors átöltözésre.</li>
     <li><b>Hová kerüljön a köpeny?</b><br>
       <b>A) A hátra, mint a Csillagköpeny</b> <span class="badge j">javasolt</span>: a takaró és a köpeny egyszerre nem vehető fel. Ez a kevesebb munka.<br>
       B) Saját köpeny-helyre: a takaró fölé is felvehető, de minden nézetben át kell igazítani.</li>
     <li><b>Árak.</b> Javaslat: korona 150–200 ✨, köpeny 210–260 ✨. A Napfogyatkozás és a Sarki fény a legdrágább (lásd a kártyákon).</li>
     <li><b>Szett-csillogás?</b> Ha valaki a koronát és a hozzá illő köpenyt is felveszi, a korona ékköve lassan csillogni kezd. Ez apró jutalom a gyűjtögetőknek, Fanninak is. <span class="badge j">javasolt</span></li>
-    <li><b>A régi Hold-korona</b> megmarad, aki megvette, megtartja. A Telihold-korona mellette lesz új tárgy.</li>
+    <li><b>A Hold-korona új rajzot kap</b> (ugyanaz a tárgy, ugyanaz az ár). Aki megvette, megtartja, és az új rajzot látja. Kap egy saját <b>Hold-köpenyt</b> is, és a Telihold mellette marad külön tárgy.</li>
   </ol>
 </div>
 </div>
@@ -2197,6 +2196,16 @@ function kkKorona(pant, embl, szikrak) {
 }
 
 var UJ_RUHA = {
+  /* Hold-korona, ÚJ RAJZ (a régi fej-r helyére; aki megvette, ezt látja): recés lila pánt, előtte nagy holdsarló, a sarló öblében csillag */
+  "fej-hold": kkKorona(
+    '<path d="M258 100 Q262 84 270 82 l5 6 l6 -9 l7 7 l7 -7 l6 9 l5 -6 Q316 84 318 100 Q288 93 258 100 Z" fill="#d9c7ec"/>' +
+    '<g stroke="none"><circle cx="281" cy="78" r="1.8" fill="#fff"/><circle cx="295" cy="78" r="1.8" fill="#fff"/></g>' +
+    '<circle cx="268" cy="94.5" r="2.4" fill="#9ec9f0"/><circle cx="288" cy="93.5" r="2.8" fill="#f6a5c0"/><circle cx="308" cy="94.5" r="2.4" fill="#9ec9f0"/>',
+    '<circle cx="290" cy="72" r="15" fill="#f4ecff" opacity=".6" stroke="none"/>' +
+    '<path d="M285 57 a15 15 0 1 0 10.3 25.7 a12 12 0 1 1 -10.3 -25.7 Z" fill="#fff2b0" stroke="#222" stroke-width="1.4"/>' +
+    '<path d="' + kkCs5(295, 69, 5, 2.2) + '" fill="#ffd24d" stroke="#222" stroke-width="1"/>' +
+    '<path d="M279 64 Q277 70 279 77" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+    kkSzikra(325, 47, 2.6, "#f4ecff") + kkSzikra(318, 74, 2, "#ffd24d")),
   "fej-telihold": kkKorona(
     '<path d="M268 86 l4 -8 l4 8 Z M300 86 l4 -8 l4 8 Z" fill="#dfe3f4"/><path d="' + PANT + '" fill="#dfe3f4"/>' +
     '<circle cx="270" cy="94" r="2.4" fill="#9ec9f0"/><circle cx="288" cy="93.5" r="2.6" fill="#c9a8e6"/><circle cx="306" cy="94" r="2.4" fill="#9ec9f0"/>',
@@ -2253,6 +2262,13 @@ function kkKopeny(fo, belso, szegely, redo, minta, csat) {
     '<path d="' + SZEGELY + '" fill="none" stroke="' + szegely + '" stroke-width="2.4" stroke-linecap="round"/>' +
     '<g stroke="#222" stroke-width="1.2">' + csat + '</g>';
 }
+UJ_RUHA["hat-hold"] = kkKopeny("#a68bd8", "#e6dbfa", "#f4ecff", "#8a70c4",
+  '<circle cx="150" cy="150" r="21" fill="#f4ecff" opacity=".35"/>' +
+  '<path d="M146 132 a19 19 0 1 0 13 32.5 a15 15 0 1 1 -13 -32.5 Z" fill="#fdf0d0" stroke="#222" stroke-width="1.3"/>' +
+  '<path d="' + kkCs5(158, 146, 6, 2.6) + '" fill="#ffd24d" stroke="#222" stroke-width="1"/>' +
+  [[112, 190], [134, 196], [156, 194], [178, 186]].map(function (p) { return '<path d="M' + p[0] + ' ' + (p[1] - 5) + ' a5 5 0 1 0 3.4 8.6 a4 4 0 1 1 -3.4 -8.6 Z" fill="#f4ecff" stroke="#6f58b0" stroke-width=".9"/>'; }).join("") +
+  kkSzikra(120, 136, 3, "#fff") + kkSzikra(194, 140, 3, "#ffd24d") + kkSzikra(188, 166, 2.4, "#fff") + kkSzikra(116, 162, 2.2, "#ffd24d"),
+  '<path d="M102 115 a6.5 6.5 0 1 0 4.5 11.2 a5.2 5.2 0 1 1 -4.5 -11.2 Z" fill="#fdf0d0"/><circle cx="106" cy="121" r="1.6" fill="#ffd24d" stroke="none"/>');
 UJ_RUHA["hat-telihold"] = kkKopeny("#3d4a8c", "#9fb0e8", "#e8ecf8", "#2f3a72",
   '<circle cx="152" cy="148" r="20" fill="#fff6d8" opacity=".25"/><circle cx="152" cy="148" r="15" fill="#fff2c0" stroke="#222" stroke-width="1.2"/>' +
   '<g fill="#ead79a"><circle cx="147" cy="144" r="3.4"/><circle cx="158" cy="153" r="2.4"/><circle cx="157" cy="141" r="1.6"/></g>' +
@@ -2297,6 +2313,7 @@ ruhaSVG = function (id) { return UJ_RUHA[id] || ruhaSVG_regi(id); };
 /* ══ vége a prototípusnak ══ */
 
 var SZETT = [
+  ["hold", "Hold", 140, 200, "ÚJ RAJZ a régi Hold-korona helyére: a fej tetején ül, a szarv elé nagy holdsarló kerül, az öblében csillag. Aki már megvette, ezt látja.", "Halványlila, rajta nagy holdsarló csillaggal, a szegélyén kis sarlók."],
   ["telihold", "Telihold", 150, 210, "Ezüst pánt, a közepén ragyogó telihold, apró kráterekkel.", "Éjkék, a szegélyén a hold fázisai, újholdtól teliholdig."],
   ["fogyatkozas", "Napfogyatkozás", 200, 260, "Sötét korong, körülötte arany napkorona, a szélén egy villanó gyémántgyűrű.", "Éjfekete, rajta a fogyatkozás nagy, arany sugárkoszorúja."],
   ["csillag", "Csillag", 150, 210, "Ötágú arany korona, a csúcsán nagy csillag, két kék kiscsillag mellette.", "Világoskék, rajta csillagkép és egy hullócsillag."],
@@ -2310,7 +2327,7 @@ function uni(rajz, oltozet) { return unikornisSVG("u" + (++SZAM), { rajz: rajz }
 var VB_OLDAL = "-100 -142 200 158", VB_FEJ = "14 -142 80 66";
 
 (function () {
-  var h = '<div class="kartya" style="border:2px dashed var(--red)"><h3>Mostani Hold-korona <span class="ar">140 ✨</span></h3><p class="mit">Összehasonlításnak: lapos, halvány, kicsi.</p>' +
+  var h = '<div class="kartya" style="border:2px dashed var(--red)"><h3>Mostani Hold-korona (régi rajz) <span class="ar">140 ✨</span></h3><p class="mit">Összehasonlításnak: lapos, halvány, kicsi. A következő kártyán az új rajza.</p>' +
     '<div class="ket"><figure><svg viewBox="' + VB_FEJ + '">' + uni("kek", { fej: "fej-r" }) + '</svg><figcaption>közelről</figcaption></figure>' +
     '<figure><svg viewBox="' + VB_OLDAL + '">' + uni("kek", { fej: "fej-r" }) + '</svg><figcaption>egész alak</figcaption></figure></div></div>';
   SZETT.forEach(function (s) {
@@ -2353,7 +2370,7 @@ var VB_OLDAL = "-100 -142 200 158", VB_FEJ = "14 -142 80 66";
     s += '<rect x="8" y="48" width="100" height="214" rx="4" fill="#7a1818" stroke="#5c1010" stroke-width="2"/>';
     s += '<text x="58" y="61" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffd9a0" font-style="italic">fejdíszek</text>';
     var vett = all === 3;   /* a 3. képen már megvette */
-    var TETEL = [["fej-a", 1, 0, 288, 82], ["fej-k", 0, 60, 290, 62], ["fej-r", 1, 0, 288, 86], ["fej-telihold", vett, 150, 304, 62],
+    var TETEL = [["fej-a", 1, 0, 288, 82], ["fej-k", 0, 60, 290, 62], ["fej-hold", 1, 0, 304, 62], ["fej-telihold", vett, 150, 304, 62],
                  ["fej-fogyatkozas", 0, 200, 304, 64], ["fej-csillag", 0, 150, 298, 64], ["fej-mars", 0, 170, 304, 64], ["fej-szaturnusz", 0, 170, 304, 64]];
     TETEL.forEach(function (t, j) {
       var tx = 33 + (j % 2) * 50, ty = 82 + Math.floor(j / 2) * 42;
