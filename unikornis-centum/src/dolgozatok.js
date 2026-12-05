@@ -232,12 +232,23 @@ function dzLapat(dolt) {
   return '<path d="M62 -64L108 8" stroke="#8a5e40" stroke-width="3.4" stroke-linecap="round"/><path d="M58 -61L66 -67" stroke="#8a5e40" stroke-width="3" stroke-linecap="round"/>' +
     '<path d="M100 -4Q104 -12 112 -8Q120 6 116 18Q108 20 104 12Z" fill="#d9b081" stroke="#7a5532" stroke-width="1.6"/>';
 }
-function dzFuzer(kor, szin) {   /* 9 zászló a tető két élén: ahány kör kész, annyi lobog a dolgozat színében (szám nincs kiírva) */
-  var g = '<path d="M-62 -84L0 -113L62 -84" fill="none" stroke="#7a5532" stroke-width="1"/>';
+/* 🚩 a zászló-füzér (12-05, a producer: „a kis zászlókat nem is vettem észre”): két zsinór a keresztrúd végeiről a tető sarkaiig,
+   rajta 9 nagy zászló — balra lent az 1., fölfelé a 4.-ig, jobbra fentről lefelé a 9.-ig. A GYEREK SAJÁT köre (P().lakatok) minden tutajon:
+   ahány kör kész, annyi lobog a dolgozat színében; a 9. (a díj helye) üresen is aranyszegélyű. Szám nincs kiírva. */
+var DZ_FUZER = { L: [[-22, -158], [-36, -110], [-63, -85]], J: [[22, -158], [36, -110], [63, -85]], tL: [.88, .64, .4, .16], tJ: [.1, .3, .5, .7, .9] };
+function dzFuzerPont(i) {
+  var F = DZ_FUZER, bal = i < 4, P = bal ? F.L : F.J, t = bal ? F.tL[i] : F.tJ[i - 4];
+  return { p: dzPq(P, t), also: P[2] };
+}
+function dzFuzer(kor, szin) {
+  var F = DZ_FUZER, g = '';
+  [F.L, F.J].forEach(function (P) { g += '<path d="M' + P[0].join(" ") + 'Q' + P[1].join(" ") + ' ' + P[2].join(" ") + '" fill="none" stroke="#7a5532" stroke-width="1.4"/>'; });
   for (var i = 0; i < 9; i++) {
-    var x = -60 + 120 * (i + .5) / 9, y = x < 0 ? -84 - (x + 62) * 29 / 62 : -84 - (62 - x) * 29 / 62, kesz = i < kor;
-    g += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><path class="' + (i === 8 ? "dz-zaszlo9" : "") + '" d="M-4 0H4L0 9Z" fill="' + (kesz ? szin : "#fff8ec") + '" stroke="' + (kesz ? dzSotet(szin, .6) : "#cbbfa8") + '" stroke-width="1"' + (kesz ? '' : ' stroke-dasharray="2 1.5"') + '>' +
-      (kesz ? '<animateTransform attributeName="transform" type="rotate" values="-8;8;-8" dur="' + (1.4 + (i % 3) * .3) + 's" repeatCount="indefinite"/>' : '') + '</path></g>';
+    var q = dzFuzerPont(i), x = q.p[0], y = q.p[1], kesz = i < kor, arany = i === 8;
+    var fill = kesz ? (arany ? "#ffd24d" : szin) : (arany ? "#fff3c4" : "#fff8ec"), str = arany ? "#c79a1a" : (kesz ? dzSotet(szin, .6) : "#cbbfa8");
+    g += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><g class="dz-zf" data-i="' + i + '" style="--dx:' + (q.also[0] - x).toFixed(1) + 'px;--dy:' + (q.also[1] - y).toFixed(1) + 'px">' +
+      '<path class="' + (arany ? "dz-zaszlo9" : "") + '" d="M-7 -1H7L0 15Z" fill="' + fill + '" stroke="' + str + '" stroke-width="' + (arany ? 2.2 : 1.5) + '" stroke-linejoin="round"' + (kesz || arany ? '' : ' stroke-dasharray="3 2"') + '>' +
+      (kesz ? '<animateTransform attributeName="transform" type="rotate" values="-9 0 0;9 0 0;-9 0 0" dur="' + (1.4 + (i % 3) * .3) + 's" repeatCount="indefinite"/>' : '') + '</path>' + '</g></g>';
   }
   return g;
 }
@@ -559,6 +570,9 @@ function dzPostaKertUtan(M) {
   DOLGOZATOK.forEach(function (pa) {
     var dz = pa.dolgozat; if (palyaRejtve(pa)) return;
     var r = dzLakatAdat(dz.id), kk = P().dzKikoto || {}, nyit = dolgozatNyitva(pa);
+    var lat = P().dzZaszloLatott || (P().dzZaszloLatott = {}), kor = Math.min(9, r && r.kor || 0), volt = lat[dz.id] != null ? lat[dz.id] : kor - 1;
+    if (kor > volt && dzHol(pa) !== "kikoto") { var zf = dzZaszloEl(M, pa, kor); if (zf) { zf.classList.add("dz-zf-var"); sor.push(function (tov) { dzZaszloFel(zf, tov); }); } }
+    if (lat[dz.id] !== kor) { lat[dz.id] = kor; ment(); }
     if (r && r.dij === "var") sor.push(function (tov) { dzDijAtad(M, pa, tov); });   /* a díj bárkié, aki 9 kört megcsinált */
     if (!dzSajat(dz)) return;   /* a kikötőbe evezés csak a gazdánál */
     if (!nyit && !kk[dz.id]) sor.push(function (tov) { dzEvez(M, pa, true, tov); });
@@ -567,6 +581,14 @@ function dzPostaKertUtan(M) {
   if (!sor.length) return;
   var i = 0;
   (function kov() { if (i < sor.length && M.svg.isConnected) setTimeout(function () { sor[i++](kov); }, 500); })();
+}
+/* 🚩 az új zászló felszalad a zsinóron (egy kör után, a Posta-kertbe visszaérve; az utolsó kört mutatja, ha több is volt) */
+function dzZaszloEl(M, pa, kor) { var x = dzHelyEl(M, pa.id); return x && x.el && x.el.querySelector('.dz-zf[data-i="' + (kor - 1) + '"]'); }
+function dzZaszloFel(zf, kesz) {
+  if (nyugiMod() || lkCsokkent() || window.__UC_GYORS || !zf.isConnected) { zf.classList.remove("dz-zf-var"); kesz(); return; }
+  zf.classList.remove("dz-zf-var"); zf.classList.add("dz-zf-fel");
+  setTimeout(function () { hangCsilla(); }, 1000);
+  setTimeout(function () { zf.classList.remove("dz-zf-fel"); kesz(); }, 1500);
 }
 function dzHelyEl(M, paId) {
   var h = HELYEK.postafa.helyek.filter(function (x) { return x.dz && x.cel.palyak[0] === paId; })[0];
