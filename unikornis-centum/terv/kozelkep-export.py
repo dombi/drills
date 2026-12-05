@@ -3280,8 +3280,8 @@ P_UT3 = [(560, 800), (630, 750), (690, 680), (746, 632)]                        
 P_UT4 = [(1100, 880), (180, 900), (150, 880)]                                          # (nem használt)
 # 🛶 12-05 a FOLYÓ (terv/dolgozat-posta-kert-rajzterv.html, 1. kép): bal part (fentről le) és jobb part (lentről fel)
 P_FOLYO_BAL = [(1000, 446), (986, 500), (936, 560), (884, 610), (806, 690), (730, 780), (684, 866), (652, 960), (640, BY1 + 10)]   # 12-05, kinézet-kör 2.: a kép fele
-P_FOLYO_JOBB = [(BX1 + 10, BY1 + 10), (BX1 + 10, 640), (1900, 608), (1600, 566), (1480, 544), (1330, 520), (1230, 496), (1150, 478), (1090, 460), (1066, 446)]
-P_HID = ((850, 612), (1535, 572), .95)          # 🔒⛓️ 12-05 a Lakat-híd = LÁNCHÍD: a két torony talppontja, nagyság (a dolgozatok.js DZ_HID ugyanez)
+P_FOLYO_JOBB = [(BX1 + 10, BY1 + 10), (BX1 + 10, 640), (1900, 612), (1600, 592), (1470, 568), (1330, 524), (1230, 496), (1150, 478), (1090, 460), (1066, 446)]
+P_HID = ((850, 612), (1480, 546), .95)   # 12-05: balról jobbra felfelé, a jobb vége a túlsó parton          # 🔒⛓️ 12-05 a Lakat-híd = LÁNCHÍD: a két torony talppontja, nagyság (a dolgozatok.js DZ_HID ugyanez)
 P_KIKOTO = (1080, 528)                           # a kikötő talppontja (dolgozatok.js DZ_KIKOTO_PONT)
 P_STEG = ((684, 868), (1560, 900))
 PIROS, PIROS_S = "#e8505b", "#b5303e"
@@ -3470,8 +3470,8 @@ def p_hid():
         return A, (mx, cy), B, "M%s,%s Q%s,%s %s,%s" % (f(A[0]), f(A[1]), f(mx), f(cy), f(B[0]), f(B[1]))
     hl, fl = lanc(16 * k), lanc(0)
     s = ''
-    for px, py, o in ((x1, y1, -1), (x2, y2, 1)):   # a palló kifut a partra
-        ex, ey = px + o * 110 * k, py + 10 * k
+    for px, py, o in ((x1, y1, -1), (x2, y2, 1)):   # a palló kifut a partra (jobbra kissé felfelé, a túlsó part fölé)
+        ex, ey = px + o * 110 * k, py + (10 if o < 0 else -6) * k
         s += '<path d="M%s,%s L%s,%s" stroke="#8a5e40" stroke-width="%s" stroke-linecap="round"/><path d="M%s,%s L%s,%s" stroke="#c99a6a" stroke-width="%s" stroke-linecap="round"/>' % (
             f(px), f(py + 12 * k), f(ex), f(ey + 10 * k), f(20 * k), f(px), f(py), f(ex), f(ey), f(12 * k))
     for px, py, o in ((x1, y1, -1), (x2, y2, 1)):   # tartó-láncok a partra
@@ -3562,7 +3562,7 @@ def postafa():
         koz += lomb(x, y, rr, ["#8fc98a", "#9fd19a", "#7fbf86", "#a7d99a"][int(r() * 4)])
     koz += '</g>'
     koz += p_patak() + p_kikoto() + p_hid() + p_steg()
-    koz += ut(P_UT, 60) + ut(P_UT2, 44) + ut(P_UT3, 34) + ut([(1640, 548), (1720, 552), (1800, 540)], 20)
+    koz += ut(P_UT, 60) + ut(P_UT2, 44) + ut(P_UT3, 34) + ut([(1584, 541), (1680, 548), (1800, 540)], 20)
     koz += '<ellipse cx="%d" cy="%d" rx="150" ry="22" fill="#f4e6c4" stroke="#d9c79c" stroke-width="3"/>' % (fx, fy + 74)
     koz += p_fa(r)
     koz += '<g transform="translate(%d %d)">%s</g>' % (P_LADA[0], P_LADA[1], p_lada_zart())
