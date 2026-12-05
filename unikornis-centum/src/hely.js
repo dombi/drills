@@ -610,8 +610,9 @@ function helyRajzol(host, o) {
   if (fajl && H.mozgo) helyMozgoBetolt(M);
   /* koppintás: hely → o.koppint; díszlet → él; föld → szabad séta */
   M.svg.addEventListener("click", function (e) {
+    var kk = e.target.closest("[data-kopp]"); if (kk && typeof helyKulonKopp === "function" && helyKulonKopp(M, kk)) return;   /* 🛶 az idegen tutajos „új” csillaga (dolgozatok.js) */
     var g = e.target.closest(".terkep-hely"); if (g) { o.koppint(g.getAttribute("data-id")); return; }
-    var d = e.target.closest(".hely-diszlet"); if (d) { helyDiszletKoppint(M, d); return; }
+    var d = e.target.closest(".hely-diszlet"); if (d) { helyDiszletKoppint(M, d, e.target); return; }
     var m = M.svg.getScreenCTM(); if (!m) return;
     var pt = M.svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; pt = pt.matrixTransform(m.inverse());
     helySzabadSeta(M, [pt.x, pt.y]);
@@ -624,13 +625,15 @@ function helyRajzol(host, o) {
     e.preventDefault(); o.koppint(g.getAttribute("data-id"));
   });
   host.addEventListener("wheel", function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });   /* nincs szabad nagyítás */
+  if (o.tabla === "postafa" && typeof dzPostaKertUtan === "function") dzPostaKertUtan(M);   /* 🛶 díj · átevezés · visszaúszás a gazdánál (dolgozatok.js) */
   return M;
 }
-function helyDiszletKoppint(M, d) {
+function helyDiszletKoppint(M, d, cel) {
   var dd = (M.H.diszlet || []).filter(function (x) { return x.id === d.getAttribute("data-id"); })[0]; if (!dd) return;
   hangGomb();
   d.classList.remove("el"); void d.getBoundingClientRect(); d.classList.add("el");
   setTimeout(function () { d.classList.remove("el"); }, 900);
+  if (dd.koppint && dd.koppint(M, d, cel)) return;   /* 🛶 a díszlet saját koppintása (a Lakat-híd lakatja, a kikötő tutajai — dolgozatok.js) */
   var m = typeof dd.mondat === "function" ? dd.mondat() : dd.mondat;
   if (m) mondd(m);
 }
@@ -1072,14 +1075,15 @@ function postafaKioszt() {
     else if (h.posta === "duc") { h.cel.palyak = teny ? [teny.id] : []; h.nincs = false; }
     else if (h.posta === "lada") { h.cel.palyak = lada.map(function (pa) { return pa.id; }); h.nincs = !lada.length; }
   });
+  if (typeof dzStegKioszt === "function") dzStegKioszt();   /* 🛶 a stég tutajai (dolgozatok.js) */
   var vh = helyKeres(HELYEK.vilag, "postafa");
   if (vh) vh.palyak = [].concat.apply([], H.helyek.map(function (h) { return h.cel.palyak; }));
   PC_TARGY.lada.lista = lada;
 }
 function postaNev(id) {
-  if (!HELYEK.postafa || !/^(level-\d|duc)$/.test(id)) return null;
+  if (!HELYEK.postafa || !/^(level-\d|duc|tutaj-\d)$/.test(id)) return null;
   var h = helyKeres(HELYEK.postafa, id), pa = h && h.cel.palyak[0] && palyaKeres(h.cel.palyak[0]);
-  return pa ? pa.nev : null;
+  return pa ? (pa.dolgozat ? pa.dolgozat.tema : pa.nev) : null;   /* 🛶 a tutaj neve = a dolgozat témája */
 }
 /* a posta-hely képe: levél (lepecsételt → megkezdett (⭐ megvan) → virágos (arany: minden csillag)) · dúc (galamb levéllel / anélkül) · láda */
 function postaAllapot(h) {

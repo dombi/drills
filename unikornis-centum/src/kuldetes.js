@@ -278,7 +278,7 @@ function kuldKeresOpciok() {
   if (k.keres && k.keres.v === KULD_TIPUS.length && k.keres.op.length && k.keres.op.every(nincs)) return k.keres.op;
   var op = [], tobbi = [];
   KULD_TIPUS.forEach(function (t) {
-    var l = shKever(SH_HOLMI.filter(function (h) { return h.tip === t && nincs(h.id); }));
+    var l = shKever(SH_HOLMI.filter(function (h) { return h.tip === t && !h.kulon && nincs(h.id); }));   /* 🏅 a különdíj (Révész-sapka) nem kérhető */
     if (l.length) op.push(l[0].id);
     tobbi = tobbi.concat(l.slice(1));
   });

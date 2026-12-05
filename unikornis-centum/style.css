@@ -3567,4 +3567,8 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 @keyframes szz-hiv{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.07); } }
 .jl-panel .szz-kbe{ animation:szz-kbe .45s ease-out both; }   /* 🃏 a számkártyák a tárcsák fölé szállnak */
 @keyframes szz-kbe{ from{ transform:translate(-120px,-110px); opacity:0; } to{ transform:none; opacity:1; } }
+/* 🕹️ kinézet-kör: a kis kar (a régi Kész-gomb helyén) húzásra lemegy és visszarugózik */
+.jl-panel .szz-kar-kar{ transform-box:view-box; transform-origin:0 32px; }
+.jl-panel .szz-kar-le .szz-kar-kar{ animation:szz-karle .55s ease-out; }
+@keyframes szz-karle{ 0%{ transform:rotate(0); } 30%,55%{ transform:rotate(72deg); } 100%{ transform:rotate(0); } }
 @media (prefers-reduced-motion: reduce){ .jl-panel .szz-razkod, .jl-panel .szz-gfel, .jl-panel .szz-gle, .jl-panel .szz-hiv{ animation:none; } }

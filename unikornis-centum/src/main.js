@@ -94,6 +94,7 @@ window.UC = {
   OSV: OSV, OSV_KERULO: OSV_KERULO, osvenyAllomasra: osvenyAllomasra, osvenyKerulo: osvenyKerulo, osvenyOduba: osvenyOduba, osvenyOrom: osvenyOrom, keruloUt: keruloUt,
   uniPorog: uniPorog, uniFordul: uniFordul, uniNezoAdat: uniNezoAdat, UNI_FORDUL: UNI_FORDUL, forgatoSzinek: forgatoSzinek, unikornisNezetArt: unikornisNezetArt, UNI_SZIN: UNI_SZIN,
   kertAgyKoppint: kertAgyKoppint,
+  dz: { DOLGOZATOK: DOLGOZATOK, hol: dzHol, steg: dzStegKioszt, kor: dzLakatKor, utan: dzPostaKertUtan, kozel: renderKozelkep, L: fomenuLigetek, HELYEK: HELYEK, kikoto: function () { return DZ_KIKOTO; } },   /* 🛶 Posta-kert (dolgozatok.js) — próbához */
   VISSZA: VISSZA, visszaUgrik: visszaUgrik, terkepNyit: terkepNyit, terkepHol: function () { return TERKEP_HOL; }, terkepAll: function () { return LIGET_M && LIGET_M.all; }, vilagM: function () { return VILAG_M; }, helySetalPont: helySetalPont, helyUtvonal: helyUtvonal, vilagKoppint: vilagKoppint, BEMUTATAS: BEMUTATAS, bemutat: bemutat,   /* TÉRKÉP MINT KÖZPONT */
   renderSzekreny: renderSzekreny, utcaBoltNyit: utcaBoltNyit, renderUtca: renderUtca,   /* 3. kör: Szekrény + Bolt az utcán */
   utcaNyit: utcaNyit, szalonNyit: szalonNyit, szalonKefe: szalonKefe, szalonTegely: szalonTegely, szalonFestekVesz: szalonFestekVesz, szalonFest: szalonFest, FESTEKEK: FESTEKEK, szalonLakk: szalonLakk, szalonLakkoz: szalonLakkoz, LAKKOK: LAKKOK, szalonSzor: szalonSzor, szalonSzorFest: szalonSzorFest, SZORFESTEKEK: SZORFESTEKEK, jelKozel: jelKozel,           /* FODRÁSZAT */
