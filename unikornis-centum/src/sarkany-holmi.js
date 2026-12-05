@@ -258,6 +258,29 @@ function shKockaMedal(cx, cy, s) {
 function shMedalLanc(d) { return '<path d="' + d + '" fill="none" stroke="#a8781f" stroke-width="3.2" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#f2c94c" stroke-width="1.8" stroke-dasharray="2.6 1.8" stroke-linecap="round"/>'; }
 SH_HOLMI.push({ id: "kockamedal", tip: "ruha", hely: "nyak", nev: "Kristálykocka-medál", kulon: true,
   r: [["e", shMedalLanc("M-2 -35Q9 -24 19 -27") + shKockaMedal(10, -17, 6.5), "a medált"]] });   /* 12-05 (Gabi: „nem illeszkedik a nyakra”): a fej alsó vonala ALATT, a nyak tövén; a jobb vége a mancs előtt eltűnik */
+/* 🏅 KÜLÖNDÍJ 3–4 (12-05, kinézet-kör 2. (b); terv/dolgozat-posta-kert-2-rajzterv.html 5.): kulon: true, csak dolgozat-díjként */
+/* 🐸 Békás gumicsizma (láb): a Pöttyös csizma alakja, sárgászöld, az orrán két békaszem és mosoly */
+function shBekaSzin(d) { return d.replace("#6a4f9e", "#3f5a22").replace("#8fc8f0", "#b8de6e").replace(/#3f6f9e/g, "#4f7a2e").replace('fill="#fff"', 'fill="#f3d872"'); }
+function shBekaCsizma(x) {
+  var d = shCsizmaOldal(x);
+  return shBekaSzin(d[0]) + shBekaSzin(d[1]) + shBekaSzin(d[2]) +
+    [[x + 2.6, -8.6], [x + 7.2, -6.6]].map(function (e) { return '<circle cx="' + shF(e[0]) + '" cy="' + e[1] + '" r="2.7" fill="#b8de6e" stroke="#4f7a2e" stroke-width="1.2"/><circle cx="' + shF(e[0]) + '" cy="' + (e[1] - .3) + '" r="1.6" fill="#fff"/><circle cx="' + shF(e[0] + .4) + '" cy="' + (e[1] - .2) + '" r=".8" fill="#2c3a1e"/>'; }).join("") +
+    '<path d="M' + shF(x + 2) + ' -3.4Q' + shF(x + 5.5) + ' -1.2 ' + shF(x + 8.6) + ' -3.6" fill="none" stroke="#4f7a2e" stroke-width="1.2" stroke-linecap="round"/>';
+}
+/* 🏮 Lámpás-hátizsák (hát): kis bőrzsák, a hátulján pislákoló fa lámpás (a tutaj lámpásának párja) */
+function shLampasLampa(x, y) {
+  return '<circle cx="' + x + '" cy="' + (y + 7) + '" r="9" fill="#fff6c0" opacity=".7"><animate attributeName="opacity" values=".4;.85;.5;.85;.4" dur="2.2s" repeatCount="indefinite"/></circle>' +
+    '<path d="M' + (x - 3.5) + ' ' + y + 'H' + (x + 3.5) + 'L' + (x + 4.5) + ' ' + (y + 12) + 'H' + (x - 4.5) + 'Z" fill="#ffe38a" stroke="#6b5a40" stroke-width="1.4"/><path d="M' + (x - 4.5) + ' ' + (y - 1) + 'H' + (x + 4.5) + '" stroke="#6b5a40" stroke-width="2"/>';
+}
+function shLampasZsak() {
+  return '<path d="M-6 -54Q5 -50 9 -40" stroke="#7a5532" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+    '<rect x="-24" y="-60" width="19" height="23" rx="6" fill="#c98b62" stroke="#7a5532" stroke-width="2"/>' +
+    '<path d="M-24 -52Q-14.5 -62 -5 -52V-56Q-14.5 -66 -24 -56Z" fill="#b07550" stroke="#7a5532" stroke-width="1.6"/><circle cx="-14.5" cy="-52" r="1.6" fill="#f3d872"/>' +
+    '<path d="M-24 -42H-29V-38" stroke="#6b5a40" stroke-width="1.6" fill="none"/>' + shLampasLampa(-29, -38);
+}
+SH_HOLMI.push({ id: "bekacsizma", tip: "ruha", hely: "lab", nev: "Békás gumicsizma", kulon: true,
+  r: LENY_HORGONY.oldal.lab.map(function (q, k) { return ["e", shBekaCsizma(q[0]), k ? "a másik csizmát" : "egy csizmát"]; }) });
+SH_HOLMI.push({ id: "lampazsak", tip: "ruha", hely: "hat", nev: "Lámpás-hátizsák", kulon: true, r: [["e", shLampasZsak(), "a hátizsákot"]] });
 var SH_HOLMI_BY = {}; SH_HOLMI.forEach(function (h) { SH_HOLMI_BY[h.id] = h; });
 
 /* ════════════ A RUHÁK SZEMBŐL ÉS HÁTULRÓL (terv/sarkany-test-rajzterv.html, jóváhagyva 2026-10-24) ════════════
@@ -346,6 +369,16 @@ var SH_NEZET = {
     hatul: [[0, "nyak", shMedalLanc("M-19 -39Q0 -45 19 -39")]]
   },
   csizma: { elol: shCsizmaNezet("elol"), hatul: shCsizmaNezet("hatul") },
+  bekacsizma: {   /* 🏅 szemből / hátulról: a Pöttyös csizma alakja békaszínben; szemből a két békaszem a csizmaorron */
+    elol: shCsizmaNezet("elol").map(function (e) { return [e[0], e[1], shBekaSzin(e[2].replace(/<circle[^>]*fill="#fff"\/>/g, ""))]; }).concat(LENY_HORGONY.elol.lab.map(function (q, k) {
+      return [k * 5 + 1, "elol", [-3, 3].map(function (dx) { return '<circle cx="' + shF(q[0] + dx) + '" cy="-11" r="2.4" fill="#b8de6e" stroke="#4f7a2e" stroke-width="1.1"/><circle cx="' + shF(q[0] + dx) + '" cy="-11.3" r="1.1" fill="#2c3a1e"/>'; }).join("")];
+    })).filter(function (e) { return e[0] % 5 !== 4; }),
+    hatul: shCsizmaNezet("hatul").map(function (e) { return [e[0], e[1], shBekaSzin(e[2].replace(/<circle[^>]*fill="#fff"\/>/g, ""))]; })
+  },
+  lampazsak: {   /* 🏅 hátulról: a zsák a hát közepén, alatta lóg a lámpás; szemből csak a két szíj */
+    elol: [[0, "test", '<path d="M-14 -46Q-12 -34 -14 -24M14 -46Q12 -34 14 -24" fill="none" stroke="#7a5532" stroke-width="2.6" stroke-linecap="round"/>']],
+    hatul: [[0, "test", '<rect x="-11" y="-48" width="22" height="25" rx="6" fill="#c98b62" stroke="#7a5532" stroke-width="2"/><path d="M-11 -40Q0 -50 11 -40V-44Q0 -54 -11 -44Z" fill="#b07550" stroke="#7a5532" stroke-width="1.6"/><circle cy="-40" r="1.6" fill="#f3d872"/><path d="M-11 -30H-17V-27" stroke="#6b5a40" stroke-width="1.6" fill="none"/>' + shLampasLampa(-17, -27)]]
+  },
   kopeny: { elol: shKopenyElol(), hatul: shKopenyHatul() }
 };
 /* a nézet-rajzoló (leny.js lenyNezetRajz) hívja: a ruhák rajza egy rés számára. ruhak: [{ id, kesz: {r: 1}, uj }] (shNezetRuhak) vagy csak id (= kész) */
@@ -533,7 +566,7 @@ function shLadaSVG(k) {
     '<rect x="-60" y="-72" width="120" height="78" fill="transparent"/></g>';
 }
 /* egy ruhadarab önmagában (a kölyök nélkül), a ládából kivett képhez — viewBox -20 -20 40 40 */
-var SH_RUHA_KEP = { sal: "translate(-1 19) scale(.5)", sapka: "translate(-10 41) scale(.53)", csizma: "translate(-1 7) scale(.72)", kopeny: "translate(10 14) scale(.38)", kockamedal: "translate(-13 -11) scale(1.5)" };
+var SH_RUHA_KEP = { sal: "translate(-1 19) scale(.5)", sapka: "translate(-10 41) scale(.53)", csizma: "translate(-1 7) scale(.72)", kopeny: "translate(10 14) scale(.38)", kockamedal: "translate(-13 -11) scale(1.5)", bekacsizma: "translate(-1 7) scale(.72)", lampazsak: "translate(10 33) scale(.8)" };
 function shRuhaKep(h, p) {
   var R = shReszek(h, KULD_RESZ, null, p);
   var fej = R.f ? '<g transform="translate(' + LENY_RAJZ.fioka.fej[0] + " " + LENY_RAJZ.fioka.fej[1] + ')">' + R.f + "</g>" : "";
