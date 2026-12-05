@@ -245,6 +245,19 @@ SH_HOLMI.push({ id: "revesz", tip: "ruha", hely: "fej", nev: "Révész-sapka", k
     '<path d="M15 -20Q30 -18 36 -11Q24 -10 12 -15Z" fill="#2f3a52"' + shSk("#1f2638", 1.8) + "/>" +
     '<g transform="translate(0 -6)"><path d="M-8 -40C-11 -50 -6 -55 -2 -57C-1 -51 0 -45 0 -40Z" fill="' + p.szarv + '"' + kv + '/><path d="M8 -42C7 -52 12 -56 17 -57C17 -51 15 -45 14 -40Z" fill="' + p.szarv + '"' + kv + "/></g>";
 }, "a sapkát"]] });
+/* 🏅 KÜLÖNDÍJ 2 (12-05, Gabi): a KRISTÁLYKOCKA-MEDÁL — 9× Lili „Alakzatok sjö” dolgozata (dolgozatok.js, recept `dij`).
+   Aranylánc a nyakon, rajta egy kis lila kristálykocka (három látszó lapja: világos teteje, két sötétebb oldala). kulon: true. */
+function shKockaMedal(cx, cy, s) {
+  var w = s * .87, P = function (q) { return q.map(function (v) { return shF(v[0]) + " " + shF(v[1]); }).join("L"); }, k = ' stroke="#5a4a8a" stroke-width="1.4" stroke-linejoin="round"';
+  return '<path d="M' + shF(cx) + " " + shF(cy - s - 5) + "V" + shF(cy - s) + '" fill="none" stroke="#c99a3a" stroke-width="1.8"/>' +
+    '<path d="M' + P([[cx, cy - s], [cx + w, cy - s / 2], [cx, cy], [cx - w, cy - s / 2]]) + 'Z" fill="#efe6ff"' + k + "/>" +
+    '<path d="M' + P([[cx - w, cy - s / 2], [cx, cy], [cx, cy + s], [cx - w, cy + s / 2]]) + 'Z" fill="#bba5ec"' + k + "/>" +
+    '<path d="M' + P([[cx, cy], [cx + w, cy - s / 2], [cx + w, cy + s / 2], [cx, cy + s]]) + 'Z" fill="#9580d6"' + k + "/>" +
+    '<path d="M' + shF(cx - w * .55) + " " + shF(cy - s * .2) + "l" + shF(w * .25) + " " + shF(s * .14) + '" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>';
+}
+function shMedalLanc(d) { return '<path d="' + d + '" fill="none" stroke="#a8781f" stroke-width="3.2" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#f2c94c" stroke-width="1.8" stroke-dasharray="2.6 1.8" stroke-linecap="round"/>'; }
+SH_HOLMI.push({ id: "kockamedal", tip: "ruha", hely: "nyak", nev: "Kristálykocka-medál", kulon: true,
+  r: [["e", shMedalLanc("M-5 -37Q9 -25 27 -39") + shKockaMedal(9, -19, 7.5), "a medált"]] });
 var SH_HOLMI_BY = {}; SH_HOLMI.forEach(function (h) { SH_HOLMI_BY[h.id] = h; });
 
 /* ════════════ A RUHÁK SZEMBŐL ÉS HÁTULRÓL (terv/sarkany-test-rajzterv.html, jóváhagyva 2026-10-24) ════════════
@@ -327,6 +340,10 @@ var SH_NEZET = {
       [0, "fej", function (p, R) { return lnNzSzarvak(p, R, -9); }]],
     hatul: [[0, "fej", '<path d="M-24 -15Q-25 -39 0 -41Q25 -39 24 -15Q0 -9 -24 -15Z" fill="#fbf7ee"' + shSk("#5a5470", 2.2) + '/><path d="M-25 -13Q0 -6 25 -13L24 -20Q0 -13 -24 -20Z" fill="#3f5a8a"' + shSk("#2c3e63", 2) + "/>", 1],
       [0, "fej", function (p, R) { return lnNzSzarvak(p, R, -9); }]]
+  },
+  kockamedal: {   /* 🏅 szemből: lánc + középen a kristálykocka; hátulról csak a lánc */
+    elol: [[0, "nyak", shMedalLanc("M-18 -41Q0 -28 18 -41") + shKockaMedal(0, -22, 7.5)]],
+    hatul: [[0, "nyak", shMedalLanc("M-19 -39Q0 -45 19 -39")]]
   },
   csizma: { elol: shCsizmaNezet("elol"), hatul: shCsizmaNezet("hatul") },
   kopeny: { elol: shKopenyElol(), hatul: shKopenyHatul() }
@@ -516,7 +533,7 @@ function shLadaSVG(k) {
     '<rect x="-60" y="-72" width="120" height="78" fill="transparent"/></g>';
 }
 /* egy ruhadarab önmagában (a kölyök nélkül), a ládából kivett képhez — viewBox -20 -20 40 40 */
-var SH_RUHA_KEP = { sal: "translate(-1 19) scale(.5)", sapka: "translate(-10 41) scale(.53)", csizma: "translate(-1 7) scale(.72)", kopeny: "translate(10 14) scale(.38)" };
+var SH_RUHA_KEP = { sal: "translate(-1 19) scale(.5)", sapka: "translate(-10 41) scale(.53)", csizma: "translate(-1 7) scale(.72)", kopeny: "translate(10 14) scale(.38)", kockamedal: "translate(-16 -8) scale(1.5)" };
 function shRuhaKep(h, p) {
   var R = shReszek(h, KULD_RESZ, null, p);
   var fej = R.f ? '<g transform="translate(' + LENY_RAJZ.fioka.fej[0] + " " + LENY_RAJZ.fioka.fej[1] + ')">' + R.f + "</g>" : "";

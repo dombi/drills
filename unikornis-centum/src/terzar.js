@@ -123,7 +123,9 @@ SZZ_GYART.lec = function (dz, n, i) {
     naplo: t.nev + " " + mit + " " + db };
 };
 SZZ_GYART.elpar = function (dz, n, i) {
-  var g = tzGeo(tzTestek()[1]), E = g.E, fajta = ["metsz", "par", "kiter"][(i + veletlen(0, 2)) % 3], a, b, t;
+  /* 12-05: a fajták körbejárnak a pályán (véletlen kezdéssel) — 3 élpárban mind a három előjön */
+  if (J.tzElpar == null) J.tzElpar = veletlen(0, 2);
+  var g = tzGeo(tzTestek()[1]), E = g.E, fajta = ["metsz", "par", "kiter"][J.tzElpar++ % 3], a, b, t;
   for (t = 0; t < 200; t++) {
     a = E[veletlen(0, E.length - 1)]; b = E[veletlen(0, E.length - 1)];
     if (a === b) continue;
@@ -942,7 +944,8 @@ function tzSzakaszPar(fajta) {
     metsz: { A: [1, 4], B: [6, 4], C: [2, 2], D: [5, 5], K: [4, 4] }, nincs: { A: [1, 1], B: [4, 2], C: [5, 4], D: [6, 7], K: null } }[fajta];
 }
 SZZ_GYART.szakasz = function (dz, n, i) {
-  var fajta = ["par", "mero", "metsz", "nincs"][(i + veletlen(0, 3)) % 4], S = tzSzakaszPar(fajta);
+  if (J.tzSzak == null) J.tzSzak = veletlen(0, 3);   /* 12-05: körbejár (véletlen kezdéssel): 4 szakaszpárban mind a négy */
+  var fajta = ["par", "mero", "metsz", "nincs"][J.tzSzak++ % 4], S = tzSzakaszPar(fajta);
   var jo = { nincs: fajta === "par" || fajta === "nincs", egy: fajta === "mero" || fajta === "metsz", par: fajta === "par", metsz: fajta === "mero" || fajta === "metsz", mero: fajta === "mero" };
   return { ter: true, forma: "szakasz", S: S, helyes: fajta, cel: "szakasz",
     szavak: TZ_ELPAR_SZO.slice(0, 5).map(function (w) { return { id: w[0], sz: w[1], jo: jo[w[0]], nyit: false }; }),
@@ -1099,7 +1102,9 @@ function tzAllMutat(x, w) {
 var TZ_RR = { n: 12, m: 8, o: { x: 40, y: 96, g: 42 } };
 SZZ_GYART.racsrajz = function (dz, n, i) {
   J.tzRacs = (J.tzRacs || 0) + 1;
-  var fajta = J.tzRacs === 1 ? "teglalap" : ["teglalap", "par", "mero"][veletlen(0, 2)], x = { ter: true, forma: "racsrajz", fajta: fajta, pontok: [], cel: "racsrajz" };
+  /* 12-05: az első három sorban téglalap → párhuzamos / merőleges (véletlen sorrendben), utána véletlen */
+  if (J.tzRacs === 2) J.tzRacsSor = Math.random() < .5 ? ["par", "mero"] : ["mero", "par"];
+  var fajta = J.tzRacs === 1 ? "teglalap" : J.tzRacs <= 3 ? J.tzRacsSor[J.tzRacs - 2] : ["teglalap", "par", "mero"][veletlen(0, 2)], x = { ter: true, forma: "racsrajz", fajta: fajta, pontok: [], cel: "racsrajz" };
   if (fajta === "teglalap") {
     do { x.a = veletlen(2, 7); x.b = veletlen(1, 5); } while (x.a === x.b);
     x.kerdes = "Rajzolj egy téglalapot: az egyik oldala " + x.a + " cm, a másik " + x.b + " cm! Egy négyzet oldala 1 cm. Koppints a négy sarkára, aztán a Kész lakatra.";
