@@ -18,6 +18,13 @@ var DZ_FORMA = {
   szomszed: { nev: "Szomszédok", darab: 3 },
   kerekit:  { nev: "Kerekítés", darab: 3 },
   muvelet:  { nev: "Tekerd oda!", darab: 5 },
+  /* Fanni 7 új formája (12-04, terv/dolgozat-fanni-7-forma-tervlap.html) */
+  szamegyenes: { nev: "Számegyenes" },
+  relacio:     { nev: "Melyik nagyobb?" },
+  visszakerek: { nev: "Kerekítés visszafelé" },
+  kartya:      { nev: "Számkártyák" },
+  helyiertek:  { nev: "Hol áll?" },
+  valtas:      { nev: "Váltás" },
   /* 📐 térgeometria (src/terzar.js, Lili Alakzatok, 12-04) */
   alaprajz:  { nev: "Alaprajz" },
   kockaszam: { nev: "Hány kocka?" },
@@ -79,14 +86,23 @@ var DZ_ZARVA_MONDAT = "A bódé most zárva. Ez a gyakorló véget ért.";
 /* ══════════ A DOLGOZATOK ══════════ */
 
 /* Fanni dolgozata (3. o., felmérő A2/B2 — Matekos\Spéci pályák anyagai\rendkívüligyakorló.pdf, a 🏠/♡ feladatok) */
+/* 12-04: + a könyv-összevetés 7 új formája (terv/dolgozat-fanni-7-forma-tervlap.html, ✅ mind A): 4 lakat = a röpdolgozat 4 témája,
+   zsákból húzva; az ismétlés = súly (ami alap és csapdás, az jön többször); a láda = a négy csapda (0 a kártyán, kerekítés-határ, jel, váltás).
+   (a szomszed minden 3. feladata kerek szám — szamzar.js) */
 DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio: "piac", kinek: "Fanni", tema: "Számok 1000-ig",
-  nyitva: "2026-12-03", napok: 10, szamkor: 1000,
-  formak: ["alak", "talany", "sorba", "valogat", "szomszed", "kerekit"] });
+  nyitva: "2026-12-03", napok: 10, szamkor: 1000, zsak: true,
+  formak: ["alak", "valtas", "talany", "kartya", "helyiertek", "relacio", "sorba", "szamegyenes", "valogat", "szomszed", "kerekit", "visszakerek"],
+  lakatNev: ["Helyi érték", "Melyik nagyobb?", "Szomszédok", "Kerekítés"],
+  lakatok: [["alak", "valtas", "talany", "kartya", "helyiertek"], ["relacio", "relacio", "sorba", "szamegyenes", "valogat"],
+    ["szomszed", "szomszed", "szamegyenes", "kartya"], ["kerekit", "kerekit", "visszakerek", "visszakerek"]],
+  lada: ["kartya", "visszakerek", "relacio", "valtas"] });
 
 /* 🧪 próba-recept (tervlap 11/4.): bizonyítja, hogy egy másik dolgozat kódváltozás nélkül megy. Csak a pultról nyitható (Látszik = igen). */
 DOLGOZAT({ id: "dolg-proba-100", nev: "Próba: 100-ig", ikon: "🔐", regio: "piac", kinek: "", tema: "Összeadás, kivonás 100-ig",
   nyitva: "2026-12-03", napok: 3650, szamkor: 100, muv: "vegyes", rejtett: true,
-  formak: ["muvelet", "alak", "szomszed"] });
+  formak: ["muvelet", "alak", "szomszed"],
+  /* 12-04: a próba-recept minden új formát egyszer megkap (tervlap 6. pont) — 100-as körben, két tárcsán */
+  lakatok: [["muvelet", "alak"], ["szomszed", "szamegyenes"], ["relacio", "kartya"], ["visszakerek", "valtas", "helyiertek"]], sorban: true });
 
 /* Lili dolgozata (5. o., Alakzatok, témazáró 12-15 — OH-MAT05TB 48–82. o., Tudáspróba 82. o.; tervlap: terv/dolgozat-lili-alakzatok-tervlap.html)
    Az első térgeometriás recept (src/terzar.js). 2. kódkör (12-04, terv/dolgozat-lili-alakzatok-2kor.md): + szakasz, sokszog, racsrajz, halo-hajt.
