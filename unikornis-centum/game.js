@@ -1063,7 +1063,7 @@ HELYEK["dallam-ter"] = {
    Rajz: kepek/postafa/ (terv/kozelkep-export.py postafa(); a tábla-számok onnan: postafa_tabla()). */
 HELYEK.postafa = {
   nev: "Postafa", vissza: "vilag", sorrend: "tabla",
-  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "postafa", mappa: "kepek/postafa/", v: "20261205-4", kifestve: [-560, -160, 2720, 1220] },
+  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "postafa", mappa: "kepek/postafa/", v: "20261205-6", kifestve: [-560, -160, 2720, 1220] },
   retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",
   uni: 0.95, jk: 1.6,
   pontok: { kapu: [0.119, 0.978], fa: [0.30, 0.85] },
@@ -1085,7 +1085,7 @@ HELYEK.postafa = {
              [0.47, 0.84], [0.435, 0.93], [0.43, 0.955], [0.975, 0.985], [0.975, 1.10], [-0.20, 1.10]]],   /* 🛶 a part a folyóig + a híd lába + a stég */
   diszlet: [
     { id: "zaszlo", x: 0.2325, y: 0.775, w: 0.03, h: 0.08, elol: true, kep: "lada-zaszlo", doboz: [0.2200, 0.6967, 0.0250, 0.0778] },   /* a láda zászlaja: csak meglebben */
-    { id: "hid", x: 0.7453, y: 0.7111, w: 0.44, h: 0.26, mondat: "A híd. Arra van a falu!" }   /* 🔒⛓️ a Lakat-híd (lánchíd) — a talppont a két torony talppontjának közepe alatt (kozelkep-export.py p_hid) */
+    { id: "hid", x: 0.7281, y: 0.7111, w: 0.42, h: 0.26, mondat: "A híd. Arra van a falu!" }   /* 🔒⛓️ a Lakat-híd (lánchíd) — a talppont a két torony talppontjának közepe alatt (kozelkep-export.py p_hid) */
   ]
 };
 /* a helyek neve (átnevezés = egy sor; a mai LIGET_NEV mintájára) · felveteli: „Doromboló-hegy” (producer, 2026-11-25: lakója majd a pékség macskája) */
@@ -1452,7 +1452,7 @@ function dzTutajHely(hh) {
 }
 /* ── 🔒⛓️ a Lakat-híd = LÁNCHÍD (12-05, kinézet-kör 2.): a lakatok ÖSSZE-VISSZA lógnak a függesztőoszlopokon — csomókban, különböző
    magasságban, ferdén, néhány a fő láncon. A mértan a kozelkep-export.py p_hid-jé (P_HID); a diszlet talppontja (DZ_HID.o) ehhez mérve. ── */
-var DZ_HID = { x1: 850, y1: 612, x2: 1535, y2: 572, k: .95, o: [1192.5, 640] };   /* 12-05: laposabb (a producer: ne dőljön ennyire „felém”) */
+var DZ_HID = { x1: 850, y1: 612, x2: 1480, y2: 546, k: .95, o: [1165, 640] };   /* 12-05: laposabb (a producer: ne dőljön ennyire „felém”) */
 function dzHidGeo() {
   var H = DZ_HID, k = H.k, Hm = 175 * k, mx = (H.x1 + H.x2) / 2, dmid = (H.y1 + H.y2) / 2 - 16 * k;
   var A = [H.x1 + 6 * k, H.y1 - Hm + 22 * k], B = [H.x2 - 6 * k, H.y2 - Hm + 22 * k], cy = (4 * (dmid - 22 * k) - A[1] - B[1]) / 2;
@@ -1504,22 +1504,22 @@ function dzNyitvaMeg(pa) {   /* { nap: „Még 3 nap” | „Ma még”, datum: 
   var n = Math.round((utolso.getTime() - ma.getTime()) / 864e5) + 1;
   return { nap: n <= 1 ? "Ma még" : "Még " + n + " nap", datum: dzRovidHo(utolso) + " " + utolso.getDate() + "-ig nyitva" };
 }
-/* a tábla rajza (0,0 = a keresztrúd közepe; a tábla 132 × 106, alatta lóg) */
+/* a tábla rajza (0,0 = a felfüggesztés közepe; a tábla HOSSZÚKÁS, 270 × 104, alatta lóg — 12-05, a producer: „hogy látszódjon a felirat”) */
 function dzTablaRajz(pa, kikoto) {
   var dz = pa.dolgozat, zarva = kikoto || dzHol(pa) !== "nyitott", r = dzLakatAdat(dz.id), tema = dz.tema || pa.nev || "", dij = dzDij(dz), h = SH_HOLMI_BY[dij];
-  var fs = Math.min(15, 122 / Math.max(1, tema.length * .56));
+  var fs = Math.min(24, 240 / Math.max(1, tema.length * .56));
   var s =
-    '<rect x="-66" y="9" width="132" height="106" rx="5" fill="#3f5a4a" stroke="#a8784a" stroke-width="4"/>' +
-    '<path d="M-56 84Q-20 80 10 85" stroke="#f4f1e6" stroke-width=".8" opacity=".25" fill="none"/>' +
+    '<rect x="-135" y="9" width="270" height="104" rx="6" fill="#3f5a4a" stroke="#a8784a" stroke-width="4"/>' +
+    '<path d="M-120 104Q-60 99 0 104" stroke="#f4f1e6" stroke-width=".8" opacity=".25" fill="none"/>' +
     '<g font-family="Fredoka,sans-serif" fill="#f4f1e6" text-anchor="middle">' +
-    '<text y="31" font-size="' + fs.toFixed(1) + '" font-weight="700">' + kiiras(tema) + '</text>' +
-    (dz.kinek ? '<text y="47" font-size="10.5">' + kiiras(dz.kinek) + ' gyakorlója</text>' : '');
-  if (zarva) s += '<text y="86" font-size="16" font-weight="700" fill="#f6c3c3">Zárva</text>';
+    '<text y="37" font-size="' + fs.toFixed(1) + '" font-weight="700">' + kiiras(tema) + '</text>' +
+    (dz.kinek ? '<text y="57" font-size="15">' + kiiras(dz.kinek) + ' gyakorlója</text>' : '');
+  if (zarva) s += '<text y="94" font-size="20" font-weight="700" fill="#f6c3c3">Zárva</text>';
   else {
     var ny = dzNyitvaMeg(pa);
-    s += '<g transform="translate(-42 72) scale(.85)">' + (r && r.dij === "kesz" ? dzAranyCsillag() : dzDijIkon(dij)) + '</g>' +
-      '<text x="12" y="68" font-size="10">' + kiiras(h ? h.nev : "") + '</text><text x="12" y="80" font-size="9" opacity=".85">9 körért</text>' +
-      '<text y="98" font-size="13" font-weight="700">' + ny.nap + '</text><text y="109" font-size="8.5" opacity=".85">' + ny.datum + '</text>';
+    s += '<g transform="translate(-110 86)">' + (r && r.dij === "kesz" ? dzAranyCsillag() : dzDijIkon(dij)) + '</g>' +
+      '<g text-anchor="start"><text x="-88" y="84" font-size="12">' + kiiras(h ? h.nev : "") + '</text><text x="-88" y="100" font-size="12" opacity=".85">9 körért</text></g>' +
+      '<g text-anchor="end"><text x="125" y="85" font-size="15" font-weight="700">' + ny.nap + '</text><text x="125" y="101" font-size="12" opacity=".85">' + ny.datum + '</text></g>';
   }
   return '<g class="dz-tb">' + s + '</g></g>';
 }
@@ -1541,7 +1541,7 @@ function dzTablaRakd(M, id, pa, x, y, k, kikoto) {
 }
 function dzTablaNyit(M, id) {
   var h = helyKeres(M.H, id), pa = h && h.cel.palyak[0] && palyaKeres(h.cel.palyak[0]); if (!pa) return;
-  dzTablaRakd(M, id, pa, h.x * M.H.kep.w, h.y * M.H.kep.h - 351 * h.rk, h.rk * DZ_TB_K);   /* a díj FÖLÖTT jelenik meg (12-05, a producer): az alja az árboc csúcsa fölött */
+  dzTablaRakd(M, id, pa, h.x * M.H.kep.w, h.y * M.H.kep.h - 350 * h.rk, h.rk * DZ_TB_K);   /* a díj FÖLÖTT jelenik meg (12-05, a producer): az alja az árboc csúcsa fölött */
   var el = M.svg.querySelector('.terkep-hely[data-id="' + id + '"]'); if (el) el.classList.add("dz-nyit");
 }
 /* hely.js kozelKoppint: true = ez a koppintás a táblát nyitotta (érintés, 1. koppintás) — nincs beszállás */
@@ -1585,7 +1585,7 @@ function dzKikotoKoppint(M, d, cel) {
   var pa = e ? palyaKeres(e.getAttribute("data-dz")) : DZ_KIKOTO[DZ_KIKOTO.length - 1];
   if (!pa) { mondd("A kikötő. Ide jönnek a régi tutajok."); return true; }
   var i = DZ_KIKOTO.indexOf(pa), q = dzKikotoHely(Math.max(0, Math.min(17, i))), x = DZ_KIKOTO_PONT[0] + q.x, y = DZ_KIKOTO_PONT[1] + q.y - 140 * q.s - 112;
-  dzTablaRakd(M, "kikoto-" + pa.id, pa, x, y, 1, true); mondd(pa.dolgozat.tema || pa.nev); dzHidCsillan(pa.id);
+  dzTablaRakd(M, "kikoto-" + pa.id, pa, x, y, .8, true); mondd(pa.dolgozat.tema || pa.nev); dzHidCsillan(pa.id);
   return true;
 }
 /* ── az idegen tutajos „új” csillaga (hely.js helyKulonKopp) ── */
