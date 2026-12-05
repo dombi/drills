@@ -1,7 +1,11 @@
 /* ============ 10e0) PRÓBAFÜLKE — a fodrászat és a Szabóság közös elemei ============
    Terv: terv/korona-kopeny-rajzterv.html 4. rész (jóváhagyva 2026-12-05, Gergő szabálya: egy mozdulat = egy sablon).
    Ugyanaz a hely, ugyanaz a kinézet, ugyanaz a működés mindkét helyen (a szalonSVG 400×300-as keretében):
-     • szekrény (balra, x8 y48 100×214): 2 oszlop × 4 sor, ✓ vagy fehér-kék árcímke, ◀ 1/3 ▶ lapozó, opcionális fülek a tetején
+     • szekrény (balra, x8 y48 100×214): 2 oszlop × 4 sor, ✓ vagy fehér-kék árcímke, ◀ 1/3 ▶ lapozó
+     • polcok a falon (pfPolc): a falipolc fent középen (lapozós) és a kis polc jobbra fent; a pult jobbra (3 hely)
+     ⚠️ Az ELRENDEZÉS is közös (a producer, 2026-12-05): minden fajta tárgynak saját bútora van, mindig ugyanott —
+        fodrászat: festék = szekrény · lakk = falipolc · szőrfesték = kis polc · kefe = pult;
+        Szabóság: hátra valók = szekrény · fejdísz = falipolc · nyak- és farokdísz = kis polc · lábdísz = pult.
      • levevő eszköz (a szekrény előtt a padlón): 🧽 lemosó szivacs vagy 🪝 levevő akasztó — előbb az eszköz, aztán a hely
      • beszédbuborék (jobbra, a fej magasságában), rózsaszín
      • vásárló-ablak (szalon-dlg; „also” = lent, hogy a próba látsszon): kép, név, ár, pénznem; kevés pénznél kedves mondat
@@ -20,6 +24,39 @@ function pfPipa(x, y, r) {
   return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#3fae6a" stroke="#fff" stroke-width="1.5"/>' +
     '<text x="' + x + '" y="' + (y + r * 0.46) + '" text-anchor="middle" font-size="' + (r * 1.25) + '" font-weight="900" fill="#fff">✓</text>';
 }
+/* kis fehér-kék árcímke a polcokra (ugyanaz, mint a nagy, kisebben); x, y = a bal felső sarka */
+function pfArCimkeKicsi(x, y, ar, penz) {
+  var w = String(ar).length > 2 ? 20 : 17;
+  return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="9" rx="4.5" fill="#fff" stroke="#39b7d6" stroke-width="1"/>' +
+    '<text x="' + (x + w / 2) + '" y="' + (y + 6.6) + '" text-anchor="middle" font-size="5.6" font-weight="800" fill="#1587b3">' + ar + ' ' + pfPenzJel(penz) + '</text>';
+}
+/* POLC a falon: háttér, (felvillanás), polcdeszkák, lapozó. o = { x, y, w, h, hatter, deszkak: [[x, y, w, vastag]], villan,
+   lap, lapok, lapCls, lapozo: { bal: [x, y], jobb: [x, y], szam: [x, y] } } — a tételeket a hely rajzolja rá */
+function pfPolc(o) {
+  var s = '<rect x="' + o.x + '" y="' + o.y + '" width="' + o.w + '" height="' + o.h + '" rx="6" fill="' + o.hatter + '" opacity="' + (o.attetszo || .7) + '"/>';
+  if (o.villan) s += '<rect class="szalon-villan" x="' + o.x + '" y="' + o.y + '" width="' + o.w + '" height="' + o.h + '" rx="6" fill="none" stroke="#f0a800" stroke-width="3"/>';
+  o.deszkak.forEach(function (d) { s += '<rect x="' + d[0] + '" y="' + d[1] + '" width="' + d[2] + '" height="' + d[3] + '" rx="1.5" fill="#b0733f"/>'; });
+  if (o.lapok > 1 && o.lapozo) {
+    var L = o.lapozo;
+    s += '<g class="' + o.lapCls + '" data-d="-1" opacity="' + (o.lap > 0 ? 1 : 0.3) + '"><circle cx="' + L.bal[0] + '" cy="' + L.bal[1] + '" r="11" fill="transparent"/><circle cx="' + L.bal[0] + '" cy="' + L.bal[1] + '" r="7" fill="#ffd9a0"/><text x="' + L.bal[0] + '" y="' + (L.bal[1] + 3) + '" text-anchor="middle" font-size="8" font-weight="900" fill="#7a1818">◀</text></g>';
+    s += '<g class="' + o.lapCls + '" data-d="1" opacity="' + (o.lap < o.lapok - 1 ? 1 : 0.3) + '"><circle cx="' + L.jobb[0] + '" cy="' + L.jobb[1] + '" r="11" fill="transparent"/><circle cx="' + L.jobb[0] + '" cy="' + L.jobb[1] + '" r="7" fill="#ffd9a0"/><text x="' + L.jobb[0] + '" y="' + (L.jobb[1] + 3) + '" text-anchor="middle" font-size="8" font-weight="900" fill="#7a1818">▶</text></g>';
+    s += '<text x="' + L.szam[0] + '" y="' + L.szam[1] + '" text-anchor="middle" font-size="7.5" font-weight="800" fill="#7a1818">' + (o.lap + 1) + '/' + o.lapok + '</text>';
+  }
+  return s;
+}
+/* a fodrászat két falipolca: a nagy fent középen (lapozós) és a kis polc jobbra fent */
+function pfFalipolc(villan, lap, lapok, lapCls) {
+  return pfPolc({ x: 114, y: 2, w: 184, h: 58, hatter: "#eaf6fb", deszkak: [[132, 31, 148, 4], [132, 56, 148, 4]], villan: villan,
+    lap: lap, lapok: lapok, lapCls: lapCls, lapozo: { bal: [122, 31], jobb: [290, 31], szam: [122, 52] } });
+}
+function pfKisPolc(villan) {
+  return pfPolc({ x: 301, y: 2, w: 97, h: 58, hatter: "#fdf0fa", attetszo: .8, deszkak: [[303, 29, 93, 3.5], [303, 56, 93, 3.5]], villan: villan });
+}
+/* a pult jobbra (a kefék helye): deszka + felirat alatta */
+function pfPult(felirat) {
+  return '<rect x="292" y="108" width="104" height="7" rx="2" fill="#b06fd0"/>' +
+    '<text x="345" y="127" text-anchor="middle" font-size="8.5" font-weight="700" fill="#8a4fd0" font-style="italic">' + felirat + '</text>';
+}
 /* fehér-kék árcímke (x = közép, y = a címke teteje); szoveg: ha van, az ár helyett ez áll (pl. 🎁) */
 function pfArCimke(x, y, ar, penz, szoveg) {
   return '<rect x="' + (x - 15) + '" y="' + y + '" width="30" height="11" rx="5.5" fill="#fff" stroke="#39b7d6" stroke-width="1.2"/>' +
@@ -27,17 +64,10 @@ function pfArCimke(x, y, ar, penz, szoveg) {
 }
 
 /* SZEKRÉNY. o = { cim, tetelek: [{ id, megvan, kezben, ar, penz, kep: function (tx, ty) → svg, cls, attr }],
-                    lap, lapok, villan (bool), fulek: [{ id, jel, aktiv }] | null, cls: a tételek osztálya, lapCls: a lapozóé }
+                    lap, lapok, villan (bool), cls: a tételek osztálya, lapCls: a lapozóé }
    A tétel-közép: tx = 33 + (j % 2) * 50, ty = 82 + ⌊j / 2⌋ * 42 (a festékszekrény rácsa). */
 function pfSzekreny(o) {
-  var s = "";
-  if (o.fulek) o.fulek.forEach(function (f, i) {   /* fülek a szekrény tetején (az Öltöző új eleme) */
-    var x = 9 + i * 16.5;
-    s += '<g class="pf-ful" data-ful="' + f.id + '"><rect x="' + (x - 1) + '" y="22" width="17.5" height="30" fill="transparent"/>' +
-      '<rect x="' + x + '" y="' + (f.aktiv ? 28 : 31) + '" width="15.5" height="' + (f.aktiv ? 22 : 19) + '" rx="4" fill="' + (f.aktiv ? "#7a1818" : "#a55a5a") + '" stroke="#5c1010" stroke-width="1"/>' +
-      '<text x="' + (x + 7.7) + '" y="' + (f.aktiv ? 43 : 45) + '" text-anchor="middle" font-size="9.5">' + f.jel + '</text></g>';
-  });
-  s += '<rect x="8" y="48" width="100" height="214" rx="4" fill="#7a1818" stroke="#5c1010" stroke-width="2"/>';
+  var s = '<rect x="8" y="48" width="100" height="214" rx="4" fill="#7a1818" stroke="#5c1010" stroke-width="2"/>';
   s += '<text x="58" y="61" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffd9a0" font-style="italic">' + o.cim + '</text>';
   if (o.villan) s += '<rect class="szalon-villan" x="8" y="48" width="100" height="214" rx="4" fill="none" stroke="#f0a800" stroke-width="3.5"/>';
   o.tetelek.forEach(function (t, j) {

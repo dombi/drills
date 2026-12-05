@@ -498,9 +498,7 @@ function szalonSzorUveg(f, x, y, megvan, kezben) {
     '<ellipse cx="' + x + '" cy="' + (y - 8.5) + '" rx="10" ry="8.5" fill="#f4f0f8" stroke="#4a3a5a" stroke-width="1"/>' +
     '<ellipse cx="' + x + '" cy="' + (y - 7.5) + '" rx="8.2" ry="6.6" fill="' + szorKitoltes(f, "szalon-szm-" + f.id) + '"/>' +
     '<path d="M' + (x - 6) + ' ' + (y - 12) + ' Q' + (x - 5) + ' ' + (y - 14.5) + ' ' + (x - 2) + ' ' + (y - 15) + '" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>';
-  if (megvan) s += '<circle cx="' + (x + 8) + '" cy="' + (y - 18) + '" r="4.4" fill="#3fae6a" stroke="#fff" stroke-width="1"/><text x="' + (x + 8) + '" y="' + (y - 15.9) + '" text-anchor="middle" font-size="5.8" font-weight="900" fill="#fff">✓</text>';
-  else s += '<circle cx="' + (x + 8) + '" cy="' + (y - 18) + '" r="5" fill="#fff" stroke="#39b7d6" stroke-width=".9"/><text x="' + (x + 8) + '" y="' + (y - 16.1) + '" text-anchor="middle" font-size="5.4" font-weight="900" fill="#1587b3">' + f.ar + '</text>' +
-    '<path d="M' + (x + 12.5) + ' ' + (y - 24) + ' q2 2.6 0 3.6 q-2 -1 0 -3.6 Z" fill="#39b7d6"/>';
+  s += megvan ? pfPipa(x + 8, y - 18, 4.4) : pfArCimkeKicsi(x - 1, y - 26, f.ar, "tunderharmat");   /* egységes kis árcímke (Próbafülke) */
   return s + '</g>';
 }
 /* egy üvegcse a falipolcon (x = közép, y = az üvegcse alja) */
@@ -513,8 +511,7 @@ function szalonUvegcse(l, x, y, pid, megvan, kezben) {
   s += '<defs>' + f.defs + '</defs>' + f.svg +
     '<rect x="' + (x - 2.5) + '" y="' + (y - 19) + '" width="5" height="4" fill="#ddd" stroke="#4a3a5a" stroke-width=".8"/>' +
     '<rect x="' + (x - 3.5) + '" y="' + (y - 25) + '" width="7" height="6.5" rx="1.5" fill="#2b2233"/>';
-  if (megvan) s += '<circle cx="' + (x + 12) + '" cy="' + (y - 9) + '" r="4.6" fill="#3fae6a" stroke="#fff" stroke-width="1.1"/><text x="' + (x + 12) + '" y="' + (y - 6.8) + '" text-anchor="middle" font-size="6" font-weight="900" fill="#fff">✓</text>';
-  else s += '<rect x="' + (x + 8) + '" y="' + (y - 13) + '" width="16" height="9" rx="4.5" fill="#fff" stroke="#39b7d6" stroke-width="1"/><text x="' + (x + 16) + '" y="' + (y - 6.6) + '" text-anchor="middle" font-size="5.6" font-weight="800" fill="#1587b3">' + l.ar + '💧</text>';
+  s += megvan ? pfPipa(x + 12, y - 9, 4.6) : pfArCimkeKicsi(x + 8, y - 13, l.ar, "tunderharmat");   /* egységes kis árcímke (Próbafülke) */
   return s + '</g>';
 }
 function szalonGomb(cls, data, x, y, w, h, belso, kiemel) {
@@ -572,25 +569,15 @@ function szalonSVG() {
   s += '<rect x="0" y="0" width="400" height="300" fill="#c6e6f2"/><rect x="0" y="262" width="400" height="38" fill="#b9d9ec"/>';   /* fal + padló */
 
   /* ÉLŐ FALIPOLC: 2 sor × 4 üvegcse, több lakknál ◀ ▶ (alatta az oldalszám) */
-  var lapok = Math.max(1, Math.ceil(LAKKOK.length / LAKK_OLDAL));
-  if (SZALON_LAKK_LAP >= lapok) SZALON_LAKK_LAP = lapok - 1;
-  if (SZALON_LAKK_LAP < 0) SZALON_LAKK_LAP = 0;
-  s += '<rect x="114" y="2" width="184" height="58" rx="6" fill="#eaf6fb" opacity=".7"/>';
-  if (SZALON_VILLAN === "polc") s += '<rect class="szalon-villan" x="114" y="2" width="184" height="58" rx="6" fill="none" stroke="#f0a800" stroke-width="3"/>';
-  s += '<rect x="132" y="31" width="148" height="4" rx="1.5" fill="#b0733f"/><rect x="132" y="56" width="148" height="4" rx="1.5" fill="#b0733f"/>';
+  var lapok = pfLapok(LAKKOK.length, LAKK_OLDAL);
+  SZALON_LAKK_LAP = pfLapSzorit(SZALON_LAKK_LAP, lapok);
+  s += pfFalipolc(SZALON_VILLAN === "polc", SZALON_LAKK_LAP, lapok, "szalon-llapoz");   /* közös falipolc (Próbafülke) */
   LAKKOK.slice(SZALON_LAKK_LAP * LAKK_OLDAL, SZALON_LAKK_LAP * LAKK_OLDAL + LAKK_OLDAL).forEach(function (l, j) {
     s += szalonUvegcse(l, 147 + (j % 4) * 38, 31 + Math.floor(j / 4) * 25, "szalon-uv" + j, !!vanL[l.id], SZALON_LAKK === l.id);
   });
-  if (lapok > 1) {
-    s += '<g class="szalon-llapoz" data-d="-1" opacity="' + (SZALON_LAKK_LAP > 0 ? 1 : 0.3) + '"><circle cx="122" cy="31" r="11" fill="transparent"/><circle cx="122" cy="31" r="7" fill="#ffd9a0"/><text x="122" y="34" text-anchor="middle" font-size="8" font-weight="900" fill="#7a1818">◀</text></g>';
-    s += '<g class="szalon-llapoz" data-d="1" opacity="' + (SZALON_LAKK_LAP < lapok - 1 ? 1 : 0.3) + '"><circle cx="290" cy="31" r="11" fill="transparent"/><circle cx="290" cy="31" r="7" fill="#ffd9a0"/><text x="290" y="34" text-anchor="middle" font-size="8" font-weight="900" fill="#7a1818">▶</text></g>';
-    s += '<text x="122" y="52" text-anchor="middle" font-size="7.5" font-weight="800" fill="#7a1818">' + (SZALON_LAKK_LAP + 1) + '/' + lapok + '</text>';
-  }
   /* ÉLŐ SZŐRFESTÉK-POLC: 2 sor × 4 öblös üveg (a régi „szőrfesték · hamarosan” díszlet helyén) */
   var vanSz = P().szalon.szorfestekek || {};
-  s += '<rect x="301" y="2" width="97" height="58" rx="6" fill="#fdf0fa" opacity=".8"/>';
-  if (SZALON_VILLAN === "szorpolc") s += '<rect class="szalon-villan" x="301" y="2" width="97" height="58" rx="6" fill="none" stroke="#f0a800" stroke-width="3"/>';
-  s += '<rect x="303" y="29" width="93" height="3.5" rx="1.5" fill="#b0733f"/><rect x="303" y="56" width="93" height="3.5" rx="1.5" fill="#b0733f"/>';
+  s += pfKisPolc(SZALON_VILLAN === "szorpolc");   /* közös kis polc (Próbafülke) */
   SZORFESTEKEK.slice(0, SZOR_OLDAL).forEach(function (f, j) {   /* ► 8-nál több szőrfestéknél ide jön a lapozó, mint a lakk-polcon */
     s += szalonSzorUveg(f, 313 + (j % 4) * 24, 29 + Math.floor(j / 4) * 27, !!vanSz[f.id], SZALON_SZOR === f.id);
   });
@@ -616,11 +603,10 @@ function szalonSVG() {
   if (nyitasHely("frissites") === "alszik") s += szalonAlvo(114, 2, 184, 58, 1) + szalonAlvo(301, 2, 97, 58, 1);
 
   /* kefék a pulton (1. fázis) */
-  s += '<rect x="292" y="108" width="104" height="7" rx="2" fill="#b06fd0"/>';
+  s += pfPult("kefék");   /* közös pult (Próbafülke) */
   s += szalonKefeSVG("szalon-kefe-gondor", 311, "🌀", szalonKefeVan("gondor"), most === "gondor");
   s += szalonKefeSVG("szalon-kefe-egyenes", 344, "〰️", szalonKefeVan("egyenes"), most === "egyenes");
   s += szalonKefeSVG("szalon-kefe-tarej", 377, szalonTarejJel(377), szalonKefeVan("tarej"), most === "tarej");
-  s += '<text x="345" y="127" text-anchor="middle" font-size="8.5" font-weight="700" fill="#8a4fd0" font-style="italic">kefék</text>';
 
   /* lila csillag-folt + a NAGY unikornis (a közös unikornisSVG — frizura, bolti szín, festék, lakk mind rajta) */
   s += '<ellipse cx="208" cy="214" rx="92" ry="22" fill="#b98fd8"/>' + csillagSVG(208, 210, 26, "#ecdafb");
