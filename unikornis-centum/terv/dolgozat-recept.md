@@ -36,6 +36,7 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 | `zsak: true` | ⭐ minden lakat (és a láda) a saját formakészletéből húz, mint egy zsákból: minden végigjátszás más keverék, ugyanannyi feladat; egy lakaton belül nincs ismétlés, amíg van új. Ha a készlet nagyobb 4-nél, nem kerül sorra mind — így nem mindig ugyanazt és ugyanannyit kérdez (Gabi, 12-04) |
 | `lakatNev: [..]` | a 4 lakat neve, ha a formák listája túl hosszú a felirathoz |
 | `dij` | (nem kötelező) a kilences díj holmija (`sarkany-holmi.js`, `kulon: true`); ha nincs: Révész-sapka. Lili Alakzatok sjö: `kockamedal` |
+| `racsFajtak` | (nem kötelező) a `racsrajz` fajtái: `teglalap` · `par` · `mero` (alap: mind); Lili Alakzatok sjö: `["par", "mero"]` |
 | `forgat` | (térgeometria) lakatonként hányszor fordítható az építmény: `[9, 2, 1, 0]` (9 = szabadon, 0 = álló kép); a láda mindig álló |
 
 ## A formák (a készlet)
