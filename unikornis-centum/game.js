@@ -4827,7 +4827,7 @@ function nyitasPultAllapot(profilok, beall) {
 
 var MEGF = { napok: 60, utanPerc: 15 };
 /* a pálya-vég utáni első cél: a pálya-vég képernyő, a térkép és a ligetválasztó még nem cél — a következő hely vagy pálya az */
-var MEGF_KEPERNYO = { "kepernyo-odu": "odu", "kepernyo-kert": "kert", "kepernyo-utca": "utca", "kepernyo-szalon": "szalon",
+var MEGF_KEPERNYO = { "kepernyo-odu": "odu", "kepernyo-kert": "kert", "kepernyo-utca": "utca", "kepernyo-szalon": "szalon", "kepernyo-szabosag": "szabosag",
   "kepernyo-bank": "bank", "kepernyo-tunemenykert": "tunemenykert" };
 var _megfUtan = null;   /* { pid, ms } — a legutóbbi pálya-vég, amíg ki nem derül, hová ment utána (csak a memóriában) */
 
@@ -7466,6 +7466,7 @@ function unikornisSVG(id, c, meret, oltozet, kinezet) {
     /* a hát-takaróra a sörény omlik: a sörény-csoportot a takaró után még egyszer kirajzoljuk (a nyak keretében) */
     if (h === "hat") { var sor = art.match(/<g class="ucg uni-soreny">[\s\S]*?<\/g>/); if (sor) ruha += uniIzKeret("nyak", sor[0]); }
   });
+  if (oltozet && typeof egiSzettCsillog === "function") { var szc = egiSzettCsillog(oltozet); if (szc) ruha += uniIzKeret("fej", szc); }   /* korona + illő köpeny: csillog (egi-ruhak.js) */
   art = nyakAlattBe(art, oltozet && NYAK_ALATT[oltozet.nyak], "oldal");   /* a sál a fej ALÁ (sal-rajzterv) */
   UNI_RAJZ_ADAT[id] = { rajz: rajz, kinezet: kinezet || null, oltozet: oltozet || null };   /* a fordulás szemből-képéhez (uniNezetMutat) */
   return '<g id="' + id + '" transform="scale(' + s + ')">' +
@@ -7944,6 +7945,7 @@ function nyakAlattBe(art, d, nezet) {
 }
 function ruhaSVG(itemId) {
   var s;
+  if (typeof EGI_RUHA !== "undefined" && EGI_RUHA[itemId]) return EGI_RUHA[itemId];   /* égi koronák + köpenyek, a Hold-korona új rajza (egi-ruhak.js) */
   switch (itemId) {
     case "fej-a": /* Virágkoszorú – a fej TETEJÉN ívelve (zóna: fej-korona, y≤96); egységes bélyegkép-spec: élénk, elütő színű szirmok */
       return '<g stroke="#222" stroke-width="1.4" stroke-linejoin="round">' +
@@ -35769,6 +35771,7 @@ var VISSZA = {
   utca:    { szulo: "terkep", felirat: "← " + VILAG_NEV, gomb: "utca-vissza" },
   szalon:  { szulo: "utca",   felirat: "← Utca",   gomb: "szalon-vissza" },
   bank:    { szulo: "utca",   felirat: "← Utca",   gomb: "bank-vissza" },
+  szabosag: { szulo: "utca",  felirat: "← Utca",   gomb: "szabosag-vissza" },
   tunemenykert: { szulo: "utca", felirat: "← Utca", gomb: "tk-vissza" }
 };
 function visszaFeliratok() {   /* indításkor: minden vissza-gomb a táblából kapja a feliratát */
@@ -35793,8 +35796,8 @@ var BEMUTATAS = {
   /* 🚪 újonc (tervlap 4.③): az első végigjátszott pálya után az utca felragyog, az utcán a Bolt — a ✨ így kap értelmet */
   ujoncBolt: { kepernyo: "kepernyo-fomenu", ragyog: ['.terkep-hely[data-id="utca"] .hb'], feltetel: ujoncElsoBolt,
                mondat: "Gyere, vegyünk valamit a csillámporodból!" },
-  ujoncBoltUtca: { kepernyo: "kepernyo-utca", ragyog: ["#utca-bolt"], feltetel: ujoncElsoBolt,
-                   mondat: "Itt a Csillagbolt! Koppints rá!" },
+  ujoncBoltUtca: { kepernyo: "kepernyo-utca", ragyog: ["#utca-szabo"], feltetel: ujoncElsoBolt,   /* a holmik a Szabóságban (2026-12-05) */
+                   mondat: "Itt a Szabóság! Itt fel is próbálhatod a holmikat. Koppints rá!" },
   /* 🧺 2026-10-24: a Tündérvásár a Piactérre költözött (piac.js) — annak szól, aki eddig a térképen látta (újoncnak nem) */
   vasarKoltozott: { kepernyo: "kepernyo-fomenu", ragyog: ['.terkep-hely[data-id="ter"] .hb'],
                     feltetel: function () { return !nyitasMenet() && !!fomenuLigetek().regiok.vasar; },
@@ -37971,6 +37974,7 @@ function esemenyek() {
   $("tk-vissza").addEventListener("click", function () { hangGomb(); tkKilep(true); });
   $("szalon-vissza").addEventListener("click", function () { hangGomb(); mondd("Kész! Szuper lettél."); visszaUgrik("szalon"); });
   $("bank-vissza").addEventListener("click", function () { hangGomb(); visszaUgrik("bank"); });
+  $("szabosag-vissza").addEventListener("click", function () { hangGomb(); szabProbaVege(); mondd("Kész! Szuper lettél."); visszaUgrik("szabosag"); });
 }
 
 /* ============ 10b) ODÚ — v0: hazamehető szoba · v1: időjárás-vásárlás ============ */
@@ -42864,12 +42868,13 @@ var BOLT_FULEK = [
 /* 🚪 az újoncnál a bolt kevesebb füllel nyit (nyitas.js nyitasBoltFulek): az első napokban csak a ruhák polca */
 function boltFulek() {
   var l = nyitasBoltFulek();
-  return BOLT_FULEK.filter(function (f) { return (!l || l.indexOf(f.id) >= 0) && (f.id !== "foto" || fotoNyitva()); });   /* 📷 a gép a 12. naptól (foto.js) */
+  return BOLT_FULEK.filter(function (f) { return f.id !== "holmik" && (!l || l.indexOf(f.id) >= 0) && (f.id !== "foto" || fotoNyitva()); });   /* 🧵 a holmik a Szabóságban (szabosag.js) */   /* 📷 a gép a 12. naptól (foto.js) */
 }
 function renderOduPanel() {
   var host = $("odu-bolt-szinter");
   if (!host) return;
   var fl = boltFulek();
+  if (!fl.length) { oduPanelZar(); return; }   /* 🚪 újonc: a bolt polca még üres (a holmik a Szabóságban) */
   if (!fl.some(function (f) { return f.id === ODU_FUL; })) ODU_FUL = fl[0].id;
   host.innerHTML = boltSzinterSVG();
   var svg = host.querySelector("svg");
@@ -43213,6 +43218,134 @@ function oduBeallit(kat, id) {
   renderOdu(); renderOduPanel();
 }
 
+/* ============ 10e0) PRÓBAFÜLKE — a fodrászat és a Szabóság közös elemei ============
+   Terv: terv/korona-kopeny-rajzterv.html 4. rész (jóváhagyva 2026-12-05, Gergő szabálya: egy mozdulat = egy sablon).
+   Ugyanaz a hely, ugyanaz a kinézet, ugyanaz a működés mindkét helyen (a szalonSVG 400×300-as keretében):
+     • szekrény (balra, x8 y48 100×214): 2 oszlop × 4 sor, ✓ vagy fehér-kék árcímke, ◀ 1/3 ▶ lapozó, opcionális fülek a tetején
+     • levevő eszköz (a szekrény előtt a padlón): 🧽 lemosó szivacs vagy 🪝 levevő akasztó — előbb az eszköz, aztán a hely
+     • beszédbuborék (jobbra, a fej magasságában), rózsaszín
+     • vásárló-ablak (szalon-dlg; „also” = lent, hogy a próba látsszon): kép, név, ár, pénznem; kevés pénznél kedves mondat
+     • próba-időzítő: 2 mp „Így néznél ki!”, utána a vásárló-ablak
+   Új hely = ezekből épül; a hely saját dolga csak a tételek képe és az, hogy mi történik a koppintásra. */
+var PF_PROBA_MS = 2000;
+var _pfProbaT = null;
+
+function pfPenzJel(penz) { return penz === "csillampor" ? "✨" : "💧"; }
+function pfPenzNev(penz) { return penz === "csillampor" ? "csillámpor" : "tündérharmat"; }
+function pfPenzVan(penz) { return penz === "csillampor" ? (P().csillampor || 0) : (P().tunderharmat || 0); }
+
+/* zöld ✓ (megvan) — a tétel jobb felső sarkában */
+function pfPipa(x, y, r) {
+  r = r || 6;
+  return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#3fae6a" stroke="#fff" stroke-width="1.5"/>' +
+    '<text x="' + x + '" y="' + (y + r * 0.46) + '" text-anchor="middle" font-size="' + (r * 1.25) + '" font-weight="900" fill="#fff">✓</text>';
+}
+/* fehér-kék árcímke (x = közép, y = a címke teteje); szoveg: ha van, az ár helyett ez áll (pl. 🎁) */
+function pfArCimke(x, y, ar, penz, szoveg) {
+  return '<rect x="' + (x - 15) + '" y="' + y + '" width="30" height="11" rx="5.5" fill="#fff" stroke="#39b7d6" stroke-width="1.2"/>' +
+    '<text x="' + x + '" y="' + (y + 8.5) + '" text-anchor="middle" font-size="7.5" font-weight="800" fill="#1587b3">' + (szoveg || (ar + ' ' + pfPenzJel(penz))) + '</text>';
+}
+
+/* SZEKRÉNY. o = { cim, tetelek: [{ id, megvan, kezben, ar, penz, kep: function (tx, ty) → svg, cls, attr }],
+                    lap, lapok, villan (bool), fulek: [{ id, jel, aktiv }] | null, cls: a tételek osztálya, lapCls: a lapozóé }
+   A tétel-közép: tx = 33 + (j % 2) * 50, ty = 82 + ⌊j / 2⌋ * 42 (a festékszekrény rácsa). */
+function pfSzekreny(o) {
+  var s = "";
+  if (o.fulek) o.fulek.forEach(function (f, i) {   /* fülek a szekrény tetején (az Öltöző új eleme) */
+    var x = 9 + i * 16.5;
+    s += '<g class="pf-ful" data-ful="' + f.id + '"><rect x="' + (x - 1) + '" y="22" width="17.5" height="30" fill="transparent"/>' +
+      '<rect x="' + x + '" y="' + (f.aktiv ? 28 : 31) + '" width="15.5" height="' + (f.aktiv ? 22 : 19) + '" rx="4" fill="' + (f.aktiv ? "#7a1818" : "#a55a5a") + '" stroke="#5c1010" stroke-width="1"/>' +
+      '<text x="' + (x + 7.7) + '" y="' + (f.aktiv ? 43 : 45) + '" text-anchor="middle" font-size="9.5">' + f.jel + '</text></g>';
+  });
+  s += '<rect x="8" y="48" width="100" height="214" rx="4" fill="#7a1818" stroke="#5c1010" stroke-width="2"/>';
+  s += '<text x="58" y="61" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffd9a0" font-style="italic">' + o.cim + '</text>';
+  if (o.villan) s += '<rect class="szalon-villan" x="8" y="48" width="100" height="214" rx="4" fill="none" stroke="#f0a800" stroke-width="3.5"/>';
+  o.tetelek.forEach(function (t, j) {
+    var tx = 33 + (j % 2) * 50, ty = 82 + Math.floor(j / 2) * 42;
+    s += '<g class="' + o.cls + '" ' + t.attr + '>';
+    s += '<rect x="' + (tx - 24) + '" y="' + (ty - 18) + '" width="48" height="42" fill="transparent"/>';   /* koppintó-felület */
+    if (t.kezben) s += '<circle cx="' + tx + '" cy="' + ty + '" r="23" fill="url(#szalon-ecset-feny)"/>';
+    s += t.kep(tx, ty);
+    s += t.megvan ? pfPipa(tx + 14, ty - 12) : pfArCimke(tx, ty + 15, t.ar, t.penz);
+    s += '</g>';
+  });
+  if (o.lapok > 1) {
+    s += '<g class="' + o.lapCls + '" data-d="-1" opacity="' + (o.lap > 0 ? 1 : 0.35) + '"><circle cx="24" cy="250" r="12" fill="transparent"/><circle cx="24" cy="250" r="9" fill="#ffd9a0"/><text x="24" y="254" text-anchor="middle" font-size="10" font-weight="900" fill="#7a1818">◀</text></g>';
+    s += '<text x="58" y="254" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffd9a0">' + (o.lap + 1) + ' / ' + o.lapok + '</text>';
+    s += '<g class="' + o.lapCls + '" data-d="1" opacity="' + (o.lap < o.lapok - 1 ? 1 : 0.35) + '"><circle cx="92" cy="250" r="12" fill="transparent"/><circle cx="92" cy="250" r="9" fill="#ffd9a0"/><text x="92" y="254" text-anchor="middle" font-size="10" font-weight="900" fill="#7a1818">▶</text></g>';
+  }
+  return s;
+}
+/* lapozás-segéd: a lap a [0, lapok-1] sávba */
+function pfLapok(db, oldal) { return Math.max(1, Math.ceil(db / oldal)); }
+function pfLapSzorit(lap, lapok) { return Math.max(0, Math.min(lap, lapok - 1)); }
+
+/* LEVEVŐ ESZKÖZ a szekrény előtt a padlón: fajta "szivacs" (🧽 lemosó) | "akaszto" (🪝 levevő); attr: a koppintás adatai */
+function pfLevevo(fajta, kezben, cls, attr) {
+  var s = '<g class="' + cls + '" ' + attr + '><rect x="14" y="266" width="74" height="30" fill="transparent"/>' +
+    (kezben ? '<circle cx="40" cy="280" r="22" fill="url(#szalon-ecset-feny)"/>' : '');
+  if (fajta === "akaszto") s +=
+    '<path d="M40 268 q0 -5 4 -5 q4 0 4 4 q0 3 -4 4 l-4 2" fill="none" stroke="#8a6a4a" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M40 273 L24 287 Q22 290 26 290 L54 290 Q58 290 56 287 Z" fill="none" stroke="#b0733f" stroke-width="3" stroke-linejoin="round"/>' +
+    '<text x="62" y="284" font-size="8.5" font-weight="800" fill="#5a3a90">levevő</text>';
+  else s +=
+    '<rect x="23" y="270" width="34" height="20" rx="7" fill="#ffe36b" stroke="#c9a21a" stroke-width="1.5"/>' +
+    '<circle cx="33" cy="277" r="2" fill="#e6c23a"/><circle cx="45" cy="283" r="2.4" fill="#e6c23a"/><circle cx="48" cy="275" r="1.5" fill="#e6c23a"/>' +
+    '<text x="62" y="284" font-size="8.5" font-weight="800" fill="#5a3a90">lemosó</text>';
+  return s + '</g>';
+}
+
+/* sortördelés a beszédbuborékhoz (n = kb. ennyi betű fér egy sorba) */
+function pfTordel(t, n) {
+  var sor = [], most = "";
+  String(t).split(" ").forEach(function (w) { if ((most + " " + w).trim().length > n && most) { sor.push(most); most = w; } else most = (most + " " + w).trim(); });
+  if (most) sor.push(most);
+  return sor;
+}
+/* BESZÉDBUBORÉK: jobbra, a fejjel egy magasságban (y 136-tól), a csőre balra mutat */
+function pfBuborek(szoveg) {
+  var sorok = pfTordel(szoveg, 19), bh = Math.max(34, 14 + sorok.length * 12), ty = 136 + (bh - sorok.length * 12) / 2 + 9;
+  var s = '<path d="M302 136 h88 a8 8 0 0 1 8 8 v' + (bh - 16) + ' a8 8 0 0 1 -8 8 h-88 a8 8 0 0 1 -8 -8 v-' + (bh - 26) + ' l-8 -4 l8 -4 v-2 a8 8 0 0 1 8 -8 Z" fill="#fff" stroke="#e0417a" stroke-width="1.6"/>';
+  sorok.forEach(function (t, k) { s += '<text x="346" y="' + (ty + k * 12) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#e0417a">' + t + '</text>'; });
+  return s;
+}
+
+/* VÁSÁRLÓ-ABLAK. o = { kep: svg-html, nev, ar, penz: "tunderharmat" | "csillampor", also: bool }
+   Gombok: #pf-dlg-igen (csak ha van elég) és #pf-dlg-nem — a hely köti be őket (pfDlgKot). */
+function pfDlgHTML(o) {
+  if (!o) return "";
+  var eleg = pfPenzVan(o.penz) >= o.ar;
+  var h = '<div class="szalon-dlg' + (o.also ? ' also' : '') + '"><div class="szalon-dlg-kartya">' + o.kep;
+  if (eleg) {
+    h += '<p>' + o.nev + '<br>Megveszed ' + o.ar + ' ' + pfPenzJel(o.penz) + '-ért?</p>';
+    h += '<div class="szalon-dlg-gombok"><button class="kis-gomb" id="pf-dlg-igen">Igen ✓</button> <button class="kis-gomb" id="pf-dlg-nem">Mégse</button></div>';
+  } else {
+    h += '<p>' + o.nev + '<br>' + pfKevesMondat(o.penz) + '</p>';
+    h += '<div class="szalon-dlg-gombok"><button class="kis-gomb" id="pf-dlg-nem">Rendben</button></div>';
+  }
+  return h + '</div></div>';
+}
+function pfKevesMondat(penz) {
+  return penz === "csillampor" ? "Ehhez még kell egy kis csillámpor. Matekozással gyűjthetsz! ✨"
+                               : "Ehhez még kell egy kis tündérharmat. Ügyes kitartással gyűjthetsz! 💧";
+}
+/* a kimondott kérdés a vásárló-ablakhoz (a felirat ugyanezt mondja) */
+function pfDlgMondd(nev, ar, penz) {
+  if (pfPenzVan(penz) >= ar) mondd(nev + ". Megveszed " + ar + " " + pfPenzNev(penz) + "ért?");
+  else mondd(pfKevesMondat(penz).replace(/ [✨💧]$/, ""));
+}
+function pfDlgKot(igen, nem) {
+  var a = document.getElementById("pf-dlg-igen"); if (a) a.addEventListener("click", igen);
+  var b = document.getElementById("pf-dlg-nem"); if (b) b.addEventListener("click", nem);
+}
+
+/* PRÓBA-IDŐZÍTŐ: 2 mp múlva fn (ha közben nem állították le) */
+function pfProbaIndit(fn) {
+  pfProbaVege();
+  _pfProbaT = setTimeout(function () { _pfProbaT = null; fn(); }, PF_PROBA_MS);
+}
+function pfProbaVege() { clearTimeout(_pfProbaT); _pfProbaT = null; }
+function pfProbaFelirat() { return '<text x="208" y="238" text-anchor="middle" font-size="9" font-weight="800" fill="#8a4fd0">✨ próba ✨</text>'; }
 /* ============ 10e) FODRÁSZAT / SZÉPSÉGSZALON (1. fázis: forma göndör↔egyenes · 2. fázis: sörény/farok/tincs festés) ============
    Additív helyszín + utca-hub + égi matek-portál (terv: terv/fodraszat-rendszerterv.html,
    terv/fodraszat-rajzterv.html, jóváhagyva 2026-09-18).
@@ -43234,12 +43367,12 @@ var KEFE_AR = 12;             /* 💧 tündérharmat / kefe, egyszeri képesség
    indul a szivárványhíd; a szivárvány alatt „🗺️ Térkép” tábla; a csillagbolt az utca fölött nyílik (utcaBoltNyit). */
 var UTCA_ELR = {
   szeles: { w: 800, h: 460, fold: 290, hold: [86, 62], portal: [400, 138], tk: [400, -34],
-    hazak: { fodrasz: [88, 430, 1.32], bolt: [244, 430, 1.32], kut: [392, 430, 1.25], pad: [556, 430, 1.25], bank: [712, 430, 1.32] },
-    uni: [468, 432, 0.42], jardak: [430], lampak: [[166, 430], [322, 430], [634, 430]],
+    hazak: { fodrasz: [70, 430, 1.2], szabo: [190, 430, 1.2], bolt: [310, 430, 1.2], kut: [440, 430, 1.12], pad: [586, 430, 1.12], bank: [722, 430, 1.22] },
+    uni: [508, 432, 0.42], jardak: [430], lampak: [[372, 430], [650, 430]],
     csillagok: [[150, 30], [250, 80], [300, 24], [520, 40], [560, 96], [640, 30], [40, 140], [180, 170], [620, 170], [700, 110], [500, 200], [270, 210]] },
   allo: { w: 400, h: 760, fold: 268, hold: [46, 50], portal: [200, 150], tk: [0, -6],
-    hazak: { fodrasz: [70, 470, 1], bolt: [200, 470, 1], bank: [330, 470, 1], kut: [112, 728, 1.15], pad: [318, 728, 1.05] },
-    uni: [222, 730, 0.44], jardak: [470, 728], lampak: [[135, 470], [265, 470]],
+    hazak: { fodrasz: [52, 470, .86], szabo: [148, 470, .86], bolt: [246, 470, .86], bank: [346, 470, .86], kut: [112, 728, 1.15], pad: [318, 728, 1.05] },
+    uni: [222, 730, 0.44], jardak: [470, 728], lampak: [],
     csillagok: [[130, 34], [270, 30], [330, 66], [96, 92], [190, 60], [70, 160], [300, 200], [30, 230], [120, 240]] }
 };
 function utcaMod(w, h) {
@@ -43295,6 +43428,28 @@ function utcaFodraszRajz(zarva, uniSVG) {
     '<rect x="28" y="330" width="52" height="58" rx="5" fill="#bfe6f2" stroke="#20267f" stroke-width="2"/>' +
     uniSVG +
     (zarva ? utcaZarCimke(54, "🔒 " + SZALON_BELEPO_AR + " ✨") : "");
+}
+/* 🧵 a Szabóság (a fodrász mellett; ugyanabban a régi keretben, középvonal x54): lila ház, a kirakatban próbababa
+   köpenyben és koronában, az ajtó fölött cérnaorsó-cégér. Mindig nyitva (nincs belépő). */
+function utcaSzaboRajz() {
+  return '<rect x="6" y="276" width="96" height="182" fill="transparent"/>' +
+    '<path d="M10 302 L54 278 L98 302 Z" fill="#5a3a90"/>' +
+    '<rect x="14" y="302" width="80" height="130" rx="6" fill="#9a6fd0"/>' +
+    '<text x="54" y="298" text-anchor="middle" font-size="13" font-weight="800" fill="#ffd9f2" font-style="italic">szabó</text>' +
+    uCsillam(20, 286, 3.6, "#fff2a0", 1.1) +
+    '<circle class="u-feny" style="animation-delay:.6s" cx="54" cy="359" r="38" fill="url(#u-izz)"/>' +
+    '<rect x="28" y="330" width="52" height="58" rx="5" fill="#f6e6fb" stroke="#4a2a80" stroke-width="2"/>' +
+    /* próbababa: talp, rúd, köpeny, korona */
+    '<path d="M46 386 h16 M54 386 v-8" stroke="#8a6a4a" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M44 350 Q54 344 64 350 L68 378 Q54 382 40 378 Z" fill="#4a63b8" stroke="#222" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M42 376 Q54 380 66 376" fill="none" stroke="#fff2a0" stroke-width="1.6"/>' +
+    '<g fill="#fff2a0" stroke="none"><circle cx="50" cy="362" r="1.2"/><circle cx="58" cy="358" r="1.2"/><circle cx="56" cy="368" r="1.2"/></g>' +
+    '<ellipse cx="54" cy="346" rx="7" ry="5" fill="#e8d6f2" stroke="#222" stroke-width="1"/>' +
+    '<path d="M47 343 L48 335 L51 339 L54 333 L57 339 L60 335 L61 343 Z" fill="#ffd24d" stroke="#222" stroke-width="1" stroke-linejoin="round"/>' +
+    '<g class="u-pisl" style="animation-duration:2.6s">' + csillagSVG(54, 331, 2.6, "#fff") + '</g>' +
+    /* cérnaorsó-cégér a ház sarkán */
+    '<path d="M94 318 h6" stroke="#2a2a5e" stroke-width="2"/><g transform="translate(100 326)"><rect x="-5" y="-8" width="10" height="3" rx="1" fill="#c99f72"/>' +
+    '<rect x="-4" y="-5" width="8" height="10" fill="#f6a5c0"/><path d="M-4 -2 h8 M-4 1 h8" stroke="#e0417a" stroke-width=".8"/><rect x="-5" y="5" width="10" height="3" rx="1" fill="#c99f72"/></g>';
 }
 function utcaBoltRajz() {
   var s = '<rect x="102" y="276" width="96" height="182" fill="transparent"/>' +
@@ -43415,6 +43570,7 @@ function utcaSVG(mod) {
   /* a házak hátulról előre (az álló elrendezésben az első sor takarja a hátsót) */
   var H = L.hazak, sor = [
     [H.fodrasz, utcaHely("utca-fodrasz", H.fodrasz, 54, utcaFodraszRajz(!P().szalon.nyitva && nyitasHely("fodrasz") !== "alszik", uni), "fodrász")],
+    [H.szabo, utcaHely("utca-szabo", H.szabo, 54, utcaSzaboRajz(), "szabóság")],
     [H.bolt, utcaHely("utca-bolt", H.bolt, 150, utcaBoltRajz(), "csillagbolt")],
     [H.kut, utcaKutRajz(H.kut[0], H.kut[1], H.kut[2])],
     [H.pad, utcaPadRajz(H.pad[0], H.pad[1], H.pad[2])],
@@ -43523,6 +43679,7 @@ function renderUtca() {
   Object.keys(UTCA_ALVO).forEach(function (id) { if (nyitasHely(id)) utcaAlszik(usvg, id); });
   utcaKot("utca-fodrasz", utcaFodraszKoppint);
   utcaKot("utca-bolt", function () { hangGomb(); utcaBoltNyit(); });
+  utcaKot("utca-szabo", function () { hangGomb(); mondd("Szabóság!"); szabosagNyit(); });
   utcaKot("utca-kut", function () {   /* ⛲ csak egy kedves apróság: magasabbra szökik a víz */
     hangCsilla(); mondd("Csobb!");
     var sug = $("utca-kut-sugar"); if (!sug) return;
@@ -43587,8 +43744,9 @@ function utcaTavozasVege() {
 /* 🛍️ a Csillagbolt az utca fölött nyílik (Térkép mint központ, 3. kör): vásárlás az utcán, a megvett holmi rögtön a helyére
    kerül (a bútor az odúban, a ruha rajtad); rakosgatni otthon, a 🧺 Szekrényben lehet. Bezárva az utcán maradsz (oduPanelZar). */
 function utcaBoltNyit() {
+  if (!boltFulek().length) { mondd("A holmikat a Szabóságban találod, ott fel is próbálhatod!"); szabosagNyit(); return; }   /* 🚪 újonc: még nincs más polc */
   mondd("Csillagbolt!");
-  oduPanelNyit("holmik");
+  oduPanelNyit(boltFulek()[0].id);
 }
 function utcaFodraszKoppint() {
   hangGomb();
@@ -44074,6 +44232,445 @@ function szalonKefe(cel) {
   mondd(sz[2]);
   renderSzalon();
 }
+/* ============ 10e1) ÉGI KORONÁK + KÖPENYEK (terv/korona-kopeny-rajzterv.html, jóváhagyva 2026-12-05) ============
+   7 korona (a Hold-korona ÚJ RAJZA a régi fej-r helyén + 6 új) és 7 hozzáillő köpeny (a hát-helyre, mint a Csillagköpeny:
+   a takaróval együtt nem vehető fel). A rajz a renderer ruhaSVG-jébe kerül (ruhaSVG előbb itt néz), szemből és hátulról a
+   NEZET_DISZ-be, a polcon (odú-szekrény) a POLC_POZ-ba. A tételek a RUHAK fej/hat sorának végére (a Szabóságban vehetők).
+   SZETT-CSILLOGÁS: ha a korona és a hozzá illő köpeny is rajtad van, a korona ékköve lassan csillog (egiSzettCsillog). */
+var KK_KOPENY = {};   /* köpeny-id → { fo, belso, szegely, redo, minta } (kkKopenyId tölti) */
+function kkF1(v) { return (+v).toFixed(1); }
+function kkCs5(cx, cy, R, r) { var s = ""; for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; s += (i ? "L" : "M") + kkF1(cx + q * Math.cos(a)) + " " + kkF1(cy + q * Math.sin(a)) + " "; } return s + "Z"; }
+function kkSugar(cx, cy, R, r, n) { var s = ""; for (var i = 0; i < 2 * n; i++) { var a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; s += (i ? "L" : "M") + kkF1(cx + q * Math.cos(a)) + " " + kkF1(cy + q * Math.sin(a)) + " "; } return s + "Z"; }
+function kkSzikra(x, y, r, c) { return '<path d="M' + x + ' ' + (y - r) + ' Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + ' Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + ' Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + ' Z" fill="' + c + '" stroke="none"/>'; }
+function kkHoldfazis(x, y, r, f) {   /* f: 0 újhold … 1 telihold; jobbról világos */
+  var s = '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#2a3366" stroke="#e8ecf8" stroke-width="1"/>';
+  if (f <= 0) return s;
+  if (f >= 1) return s + '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff2c0" stroke="#222" stroke-width="1"/>';
+  var rx = kkF1(r * Math.abs(1 - 2 * f));
+  return s + '<path d="M' + x + ' ' + (y - r) + ' A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + r) + ' A' + rx + ' ' + r + ' 0 0 ' + (f < 0.5 ? 0 : 1) + ' ' + x + ' ' + (y - r) + ' Z" fill="#fff2c0" stroke="none"/>';
+}
+/* A korona a fej TETEJÉN ül (fej-körvonal: x262→y78, x292→y72, x322→y80), a szarv (tő 268–285, csúcs 306,24) a pántból nő ki.
+   A rajz a régi Hold-korona keretében készült: a pánt-rész eltolása (5,-20), a dísz (embléma) a szarv ELÉ kerül: (23,-17). */
+var KK_PANT = "M258 100 Q261 88 268 86 L308 86 Q315 88 318 100 Q288 93 258 100 Z";   /* alja a fej ívét követi */
+function kkKorona(pant, embl, szikrak) {
+  return '<g stroke="#222" stroke-width="1.3" stroke-linejoin="round"><g transform="translate(5 -20)">' + pant + '</g>' +
+    (embl ? '<g transform="translate(23 -17)">' + embl + '</g>' : '') + '</g>' + (szikrak || "");
+}
+
+var EGI_RUHA = {
+  /* Hold-korona, ÚJ RAJZ (a régi fej-r helyére; aki megvette, ezt látja): recés lila pánt, előtte nagy holdsarló, a sarló öblében csillag */
+  "fej-r": kkKorona(
+    '<path d="M258 100 Q262 84 270 82 l5 6 l6 -9 l7 7 l7 -7 l6 9 l5 -6 Q316 84 318 100 Q288 93 258 100 Z" fill="#d9c7ec"/>' +
+    '<g stroke="none"><circle cx="281" cy="78" r="1.8" fill="#fff"/><circle cx="295" cy="78" r="1.8" fill="#fff"/></g>' +
+    '<circle cx="268" cy="94.5" r="2.4" fill="#9ec9f0"/><circle cx="288" cy="93.5" r="2.8" fill="#f6a5c0"/><circle cx="308" cy="94.5" r="2.4" fill="#9ec9f0"/>',
+    '<circle cx="290" cy="72" r="15" fill="#f4ecff" opacity=".6" stroke="none"/>' +
+    '<path d="M285 57 a15 15 0 1 0 10.3 25.7 a12 12 0 1 1 -10.3 -25.7 Z" fill="#fff2b0" stroke="#222" stroke-width="1.4"/>' +
+    '<path d="' + kkCs5(295, 69, 5, 2.2) + '" fill="#ffd24d" stroke="#222" stroke-width="1"/>' +
+    '<path d="M279 64 Q277 70 279 77" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+    kkSzikra(325, 47, 2.6, "#f4ecff") + kkSzikra(318, 74, 2, "#ffd24d")),
+  "fej-telihold": kkKorona(
+    '<path d="M268 86 l4 -8 l4 8 Z M300 86 l4 -8 l4 8 Z" fill="#dfe3f4"/><path d="' + KK_PANT + '" fill="#dfe3f4"/>' +
+    '<circle cx="270" cy="94" r="2.4" fill="#9ec9f0"/><circle cx="288" cy="93.5" r="2.6" fill="#c9a8e6"/><circle cx="306" cy="94" r="2.4" fill="#9ec9f0"/>',
+    '<circle cx="288" cy="73" r="15" fill="#fff6d8" opacity=".55" stroke="none"/><circle cx="288" cy="74" r="11" fill="#fff2c0"/>' +
+    '<g stroke="none" fill="#ead79a"><circle cx="284" cy="71" r="2.8"/><circle cx="292.5" cy="78" r="2"/><circle cx="292" cy="68.5" r="1.4"/></g>' +
+    '<path d="M281 68 Q283 65 287 64.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+    kkSzikra(326, 46, 2.8, "#fff6d8")),
+  "fej-fogyatkozas": kkKorona(
+    '<path d="' + KK_PANT + '" fill="#3a3070"/><path d="M262 92 Q288 87 314 92" fill="none" stroke="#ffd24d" stroke-width="2.4"/>' +
+    '<circle cx="272" cy="95.5" r="2.2" fill="#ffb347"/><circle cx="304" cy="95.5" r="2.2" fill="#ffb347"/>',
+    '<path d="' + kkSugar(288, 73, 16, 10.5, 12) + '" fill="#ffd24d"/>' +
+    '<circle cx="288" cy="73" r="9.5" fill="#241d48"/><circle cx="288" cy="73" r="9.5" fill="none" stroke="#fff3b0" stroke-width="1.4"/>',
+    kkSzikra(318, 48, 4, "#ffffff")),
+  "fej-csillag": kkKorona(
+    '<path d="M258 100 L259 84 L267 92 L273 79 L281 90 L288 80 L295 90 L303 79 L309 92 L317 84 L318 100 Q288 93 258 100 Z" fill="#ffd24d"/>' +
+    '<path d="' + kkCs5(273, 74, 4.4, 1.9) + '" fill="#9ec9f0"/><path d="' + kkCs5(303, 74, 4.4, 1.9) + '" fill="#9ec9f0"/>' +
+    '<circle cx="268" cy="95" r="2.4" fill="#5b8de0"/><circle cx="288" cy="94" r="2.8" fill="#e0417a"/><circle cx="308" cy="95" r="2.4" fill="#5b8de0"/>',
+    '<path d="' + kkCs5(288, 74, 9, 4) + '" fill="#fff2a0"/>',
+    kkSzikra(309, 53, 1.8, "#fff")),
+  "fej-mars": kkKorona(
+    '<path d="' + KK_PANT + '" fill="#d98a5a"/><path d="M266 90 l3 4 M278 89 l3 4 M296 89 l3 4 M308 90 l3 4" stroke="#a5532c" stroke-width="1.2"/>',
+    '<ellipse cx="288" cy="74" rx="16" ry="4.5" fill="none" stroke="#8a8aa0" stroke-width="1" stroke-dasharray="2 2"/>' +
+    '<circle cx="288" cy="73" r="10" fill="#d9643a"/>' +
+    '<path d="M281 74 q4 -3 8 0 q3 3 7 1 M283 79 q3 2 7 0" fill="none" stroke="#a8432c" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<ellipse cx="288" cy="64.5" rx="4.6" ry="2" fill="#fff" stroke-width="1"/>' +
+    '<path d="M272 74 Q288 81 304 74" fill="none" stroke="#8a8aa0" stroke-width="1" stroke-dasharray="2 2"/>' +
+    '<circle cx="303" cy="77" r="2.3" fill="#b9b2a8"/><circle cx="300" cy="67" r="1.6" fill="#cfc8be"/>'),
+  "fej-szaturnusz": kkKorona(
+    '<path d="' + KK_PANT + '" fill="#f2d38a"/><path d="M262 92 Q288 88 314 92" fill="none" stroke="#c9883e" stroke-width="1.6"/>' +
+    '<circle cx="270" cy="95" r="2.3" fill="#e0417a"/><circle cx="306" cy="95" r="2.3" fill="#e0417a"/>',
+    '<g transform="rotate(-14 288 74)"><ellipse cx="288" cy="74" rx="17" ry="4.6" fill="none" stroke="#c9a86a" stroke-width="3"/>' +
+    '<circle cx="288" cy="74" r="9.5" fill="#f2c46b"/><path d="M279.5 71 L296.5 71 M279 76 L297 76" stroke="#d9a24a" stroke-width="1.6"/>' +
+    '<path d="M271 74 A17 4.6 0 0 0 305 74" fill="none" stroke="#e8d6a8" stroke-width="3"/></g>'),
+  /* sarki fény: a függönyök a szarv KÉT OLDALÁN lobognak (közvetlenül a végső helyen rajzolva), a szarv szabad marad */
+  "fej-sarkifeny": '<g stroke="#222" stroke-width="1.3" stroke-linejoin="round">' +
+    '<path d="M266 72 C260 62 270 56 264 44 C274 52 280 62 279 72 Z" fill="#7fe0b0" opacity=".92"/>' +
+    '<path d="M299 70 C295 60 305 54 303 40 C313 50 313 62 310 70 Z" fill="#b89cf0" opacity=".92"/>' +
+    '<path d="M311 72 C309 63 319 59 317 48 C326 56 327 66 323 74 Z" fill="#f6a5c0" opacity=".92"/>' +
+    '<g transform="translate(5 -20)"><path d="' + KK_PANT + '" fill="#2f6f7a"/><path d="M262 92 Q288 88 314 92" fill="none" stroke="#e8f7ff" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/>' +
+    '<circle cx="288" cy="94" r="2.8" fill="#7fe0b0"/></g></g>' +
+    kkSzikra(262, 40, 2.4, "#fff") + kkSzikra(322, 42, 2, "#fff")
+};
+
+/* köpeny: a Csillagköpeny formája (hát-hely), saját színnel és mintával */
+var KK_KF = "M100 121 C112 110 140 103.5 172 103.5 C196 103.5 214 106.5 231 114 L218 160 L204 202 Q194 214 182 208 Q170 220 156 212 Q142 224 128 214 Q114 224 102 214 Q90 222 80 212 C78 180 82 142 100 121 Z";
+var KK_KB = "M100 121 C84 142 80 180 80 212 Q86 216 91 216 C88 184 92 146 106 124 Z";
+var KK_GALLER = "M104 121 C116 112 142 107 172 107 C196 107 212 110 228 116.5";
+var KK_SZEGELY = "M84 206 Q92 214 102 208 Q114 218 128 208 Q142 218 156 206 Q170 214 182 202 Q194 208 204 198";
+function kkKopeny(fo, belso, szegely, redo, minta, csat) {
+  return '<g stroke="#222" stroke-width="1.6" stroke-linejoin="round"><path d="' + KK_KF + '" fill="' + fo + '"/><path d="' + KK_KB + '" fill="' + belso + '"/></g>' +
+    '<g fill="none" stroke="' + redo + '" stroke-width="2" stroke-linecap="round"><path d="M122 150 Q118 180 116 210 M190 150 Q188 176 184 204"/></g>' +
+    minta +
+    '<path d="' + KK_GALLER + '" fill="none" stroke="' + szegely + '" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="' + KK_SZEGELY + '" fill="none" stroke="' + szegely + '" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<g stroke="#222" stroke-width="1.2">' + csat + '</g>';
+}
+EGI_RUHA["hat-hold"] = kkKopenyId("hat-hold", "#a68bd8", "#e6dbfa", "#f4ecff", "#8a70c4",
+  '<circle cx="150" cy="150" r="21" fill="#f4ecff" opacity=".35"/>' +
+  '<path d="M146 132 a19 19 0 1 0 13 32.5 a15 15 0 1 1 -13 -32.5 Z" fill="#fdf0d0" stroke="#222" stroke-width="1.3"/>' +
+  '<path d="' + kkCs5(158, 146, 6, 2.6) + '" fill="#ffd24d" stroke="#222" stroke-width="1"/>' +
+  [[112, 190], [134, 196], [156, 194], [178, 186]].map(function (p) { return '<path d="M' + p[0] + ' ' + (p[1] - 5) + ' a5 5 0 1 0 3.4 8.6 a4 4 0 1 1 -3.4 -8.6 Z" fill="#f4ecff" stroke="#6f58b0" stroke-width=".9"/>'; }).join("") +
+  kkSzikra(120, 136, 3, "#fff") + kkSzikra(194, 140, 3, "#ffd24d") + kkSzikra(188, 166, 2.4, "#fff") + kkSzikra(116, 162, 2.2, "#ffd24d"),
+  '<path d="M102 115 a6.5 6.5 0 1 0 4.5 11.2 a5.2 5.2 0 1 1 -4.5 -11.2 Z" fill="#fdf0d0"/><circle cx="106" cy="121" r="1.6" fill="#ffd24d" stroke="none"/>');
+EGI_RUHA["hat-telihold"] = kkKopenyId("hat-telihold", "#3d4a8c", "#9fb0e8", "#e8ecf8", "#2f3a72",
+  '<circle cx="152" cy="148" r="20" fill="#fff6d8" opacity=".25"/><circle cx="152" cy="148" r="15" fill="#fff2c0" stroke="#222" stroke-width="1.2"/>' +
+  '<g fill="#ead79a"><circle cx="147" cy="144" r="3.4"/><circle cx="158" cy="153" r="2.4"/><circle cx="157" cy="141" r="1.6"/></g>' +
+  '<g>' + [0, 0.25, 0.5, 0.75, 1].map(function (f, i) { return kkHoldfazis(110 + i * 19, 186 - i * 1.5, 5.2, f); }).join("") + '</g>' +
+  kkSzikra(124, 130, 3, "#fff6d8") + kkSzikra(192, 140, 3, "#fff6d8") + kkSzikra(186, 172, 2.4, "#fff6d8"),
+  '<circle cx="104" cy="121" r="6" fill="#fff2c0"/><circle cx="104" cy="121" r="2.4" fill="#c9a8e6" stroke="none"/>');
+EGI_RUHA["hat-fogyatkozas"] = kkKopenyId("hat-fogyatkozas", "#2b2450", "#f0b84a", "#ffd24d", "#1d1838",
+  '<path d="' + kkSugar(152, 154, 28, 17, 14) + '" fill="#ffd24d" stroke="#222" stroke-width="1"/>' +
+  '<circle cx="152" cy="154" r="15" fill="#1c1838" stroke="#fff3b0" stroke-width="1.6"/>' + kkSzikra(162, 143, 5.5, "#fff") +
+  '<g fill="#ffd24d"><circle cx="112" cy="140" r="1.6"/><circle cx="196" cy="136" r="1.6"/><circle cx="190" cy="182" r="1.4"/><circle cx="114" cy="190" r="1.4"/></g>',
+  '<circle cx="104" cy="121" r="6" fill="#ffd24d"/><circle cx="104" cy="121" r="3" fill="#241d48" stroke="none"/>');
+EGI_RUHA["hat-csillag"] = kkKopenyId("hat-csillag", "#4a63b8", "#bcd0f5", "#fff2a0", "#3a4f98",
+  '<path d="M110 142 L130 132 L150 138 L168 128 L178 150 L198 146 L192 172" fill="none" stroke="#dfe8ff" stroke-width="1.3" stroke-dasharray="3 2.5"/>' +
+  '<g fill="#fff2a0" stroke="#222" stroke-width="1">' +
+  [[110, 142, 4.5], [130, 132, 5], [150, 138, 4], [168, 128, 5.5], [178, 150, 5], [198, 146, 4], [192, 172, 6.5]].map(function (p) { return '<path d="' + kkCs5(p[0], p[1], p[2], p[2] * 0.44) + '"/>'; }).join("") + '</g>' +
+  '<path d="M112 190 L140 174" stroke="#fff2a0" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>' + kkSzikra(142, 173, 4, "#fff"),
+  '<path d="' + kkCs5(104, 121, 7.5, 3.3) + '" fill="#fff2a0"/>');
+EGI_RUHA["hat-mars"] = kkKopenyId("hat-mars", "#c8553a", "#f0a07a", "#f7d2a8", "#a8432c",
+  '<g fill="none" stroke="#a8432c" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M98 160 Q120 152 142 160 Q164 168 186 158 Q200 152 212 156"/><path d="M92 184 Q114 176 136 184 Q158 192 180 182 Q192 177 202 180"/></g>' +
+  '<g fill="#e07650" stroke="#a8432c" stroke-width="1"><circle cx="128" cy="140" r="4"/><circle cx="176" cy="172" r="3"/><circle cx="150" cy="196" r="2.6"/></g>' +
+  '<g stroke="#222" stroke-width="1"><circle cx="188" cy="128" r="5" fill="#b9b2a8"/><circle cx="204" cy="140" r="3.4" fill="#cfc8be"/></g>',
+  '<circle cx="104" cy="121" r="6" fill="#d9643a"/><ellipse cx="104" cy="117.5" rx="3" ry="1.4" fill="#fff" stroke="none"/>');
+EGI_RUHA["hat-szaturnusz"] = kkKopenyId("hat-szaturnusz", "#e3a95a", "#f7e2b0", "#fff2c8", "#c9883e",
+  '<g transform="rotate(-14 152 154)"><ellipse cx="152" cy="154" rx="32" ry="8" fill="none" stroke="#c9a86a" stroke-width="5"/>' +
+  '<circle cx="152" cy="154" r="15" fill="#f2c46b" stroke="#222" stroke-width="1.2"/><path d="M139 150 L165 150 M138.5 158 L165.5 158" stroke="#d9a24a" stroke-width="2.2"/>' +
+  '<path d="M120 154 A32 8 0 0 0 184 154" fill="none" stroke="#fff2c8" stroke-width="5"/></g>' +
+  '<g fill="#fff2c8"><circle cx="112" cy="134" r="2"/><circle cx="198" cy="132" r="2"/><circle cx="114" cy="192" r="1.6"/><circle cx="192" cy="184" r="1.6"/></g>',
+  '<circle cx="104" cy="121" r="6" fill="#f2c46b"/><ellipse cx="104" cy="121" rx="8.5" ry="2.4" fill="none" stroke="#c9883e" stroke-width="1.4"/>');
+EGI_RUHA["hat-sarkifeny"] = kkKopenyId("hat-sarkifeny", "#1f3d55", "#7fe0b0", "#e8f7ff", "#16304a",
+  '<g fill="none" stroke-linecap="round" opacity=".85">' +
+  '<path d="M110 126 Q104 144 112 160 Q118 172 112 182" stroke="#7fe0b0" stroke-width="7"/>' +
+  '<path d="M134 118 Q128 138 136 154 Q142 168 136 180" stroke="#b89cf0" stroke-width="7"/>' +
+  '<path d="M158 116 Q152 136 160 152 Q166 166 160 178" stroke="#7fe0b0" stroke-width="7"/>' +
+  '<path d="M182 118 Q176 136 184 150 Q190 162 184 172" stroke="#f6a5c0" stroke-width="7"/></g>' +
+  '<path d="M90 198 Q110 184 130 196 Q150 184 172 196 Q188 186 204 194 L202 204 L88 210 Z" fill="#f4fbff" stroke="#222" stroke-width="1.2"/>' +
+  kkSzikra(122, 186, 2.4, "#fff") + kkSzikra(198, 132, 2.8, "#fff"),
+  '<circle cx="104" cy="121" r="6" fill="#7fe0b0"/><circle cx="104" cy="121" r="2.6" fill="#f6a5c0" stroke="none"/>');
+/* ── a köpenyek részei (a szemből/hátulról nézethez; a KK_KOPENY a fájl elején) ── */
+function kkKopenyId(id, fo, belso, szegely, redo, minta, csat) {
+  KK_KOPENY[id] = { fo: fo, belso: belso, szegely: szegely, redo: redo, minta: minta };
+  return kkKopeny(fo, belso, szegely, redo, minta, csat);
+}
+
+/* ── a tételek: a RUHAK fej/hat sorának végére (a régi „alap/különleges/ritka” hármas után; a talált tárgyak közé nem esnek) ── */
+var EGI_SZETT = [   /* [id, név, korona-ár, köpeny-ár] — a Hold-korona a régi fej-r (ára marad) */
+  ["hold", "Hold", 140, 200], ["telihold", "Telihold", 150, 210], ["fogyatkozas", "Napfogyatkozás", 200, 260], ["csillag", "Csillag", 150, 210],
+  ["mars", "Mars", 170, 230], ["szaturnusz", "Szaturnusz", 170, 230], ["sarkifeny", "Sarki fény", 200, 260]
+];
+function egiKoronaId(k) { return k === "hold" ? "fej-r" : "fej-" + k; }
+var EGI_PAR = {};   /* korona-id → köpeny-id (szett) */
+EGI_SZETT.forEach(function (z) {
+  var kid = egiKoronaId(z[0]);
+  EGI_PAR[kid] = "hat-" + z[0];
+  if (z[0] !== "hold") RUHAK.fej.push({ id: kid, nev: z[1] + "-korona", ar: z[2], nincsDrop: true });
+  RUHAK.hat.push({ id: "hat-" + z[0], nev: z[1] + "-köpeny", ar: z[3], nincsDrop: true });
+});
+(function () {
+  var T = {
+    "fej-r": "Holdsarló-korona, az öblében csillag.", "fej-telihold": "Ezüst pánt, közepén ragyogó telihold.", "fej-fogyatkozas": "Sötét korong arany napkoronával.",
+    "fej-csillag": "Ötágú arany csillagkorona.", "fej-mars": "Rozsdavörös bolygó két kis holddal.", "fej-szaturnusz": "Gyűrűs, aranysárga bolygó.",
+    "fej-sarkifeny": "Lobogó, színes fény-függönyök.", "hat-hold": "Halványlila köpeny holdsarlókkal.", "hat-telihold": "Éjkék köpeny a hold fázisaival.",
+    "hat-fogyatkozas": "Éjfekete köpeny arany sugárkoszorúval.", "hat-csillag": "Világoskék köpeny csillagképpel.", "hat-mars": "Vörös dűnék, kráterek, két hold.",
+    "hat-szaturnusz": "Homokarany köpeny gyűrűs bolygóval.", "hat-sarkifeny": "Éjkék köpeny hullámzó fényekkel."
+  };
+  for (var k in T) BOLT_TIPP[k] = T[k];
+})();
+
+/* ── SZEMBŐL ÉS HÁTULRÓL (a NEZET_DISZ rétegeibe: a korona a „veg”, a köpeny a „test” rétegbe) ──
+   A korona oldalnézeti rajzából a pántot és a díszt külön kivesszük: szemből a pánt a fej tetején, előtte a dísz;
+   hátulról csak a pánt látszik. A köpeny szemből két lelógó szárny (mint a Csillagköpeny), hátulról a hát, rajta a minta. */
+(function () {
+  var TUKOR = "matrix(-1 0 0 1 380 0)";
+  function ketoldal(bal) { return bal + '<g transform="' + TUKOR + '">' + bal + '</g>'; }
+  function resz(s, ele, veg) { var a = s.indexOf(ele); if (a < 0) return ""; a += ele.length; var b = s.indexOf(veg, a); return b < 0 ? "" : s.slice(a, b); }
+  var PANT_E = 'transform="translate(190 68) scale(1.1) translate(-288 -93)"', DISZ_E = 'transform="translate(190 50) scale(.9) translate(-288 -73)"';
+  var OLDAL_HOSSZU = "M146 122 C120 124 100 142 96 172 L92 216 Q100 222 108 216 Q118 222 128 214 L134 200 C126 172 130 144 152 128 Z";
+  var BELSO = "M146 122 C120 124 100 142 96 172 L92 216 Q96 219 100 219 C100 186 108 150 138 127 Z";
+  var HAT_HOSSZU = "M116 150 C120 130 150 121 190 121 C230 121 260 130 264 150 L272 222 Q260 232 248 224 Q236 234 222 226 Q206 236 190 228 Q174 236 158 226 Q144 234 132 224 Q120 232 108 222 Z";
+  EGI_SZETT.forEach(function (z) {
+    var kid = egiKoronaId(z[0]), side = EGI_RUHA[kid], elol, hatul;
+    if (z[0] === "sarkifeny") {   /* a fény-függönyök a szarv két oldalán: szemből mindkét oldalon */
+      var fugg = resz(side, '<g stroke="#222" stroke-width="1.3" stroke-linejoin="round">', '<g transform="translate(5 -20)">');
+      var pant = resz(side, '<g transform="translate(5 -20)">', '</g></g>');
+      elol = '<g stroke="#222" stroke-width="1.3" stroke-linejoin="round"><g ' + PANT_E + '>' + pant + '</g>' +
+        ketoldal('<g transform="translate(140 18) scale(.8) translate(-266 -44)">' + fugg + '</g>') + '</g>';
+      hatul = '<g stroke="#222" stroke-width="1.3" stroke-linejoin="round"><g ' + PANT_E + '>' + pant + '</g>' +
+        ketoldal('<g transform="translate(140 18) scale(.8) translate(-266 -44)">' + fugg + '</g>') + '</g>';
+    } else {
+      var p = resz(side, '<g transform="translate(5 -20)">', '</g><g transform="translate(23 -17)">');
+      var a = side.indexOf('<g transform="translate(23 -17)">') + 33, b = side.lastIndexOf('</g></g>');
+      var d = a > 32 && b > a ? side.slice(a, b) : "";
+      elol = '<g stroke="#222" stroke-width="1.3" stroke-linejoin="round"><g ' + PANT_E + '>' + p + '</g><g ' + DISZ_E + '>' + d + '</g></g>';
+      hatul = '<g stroke="#222" stroke-width="1.3" stroke-linejoin="round"><g ' + PANT_E + '>' + p + '</g></g>';
+    }
+    NEZET_DISZ.elol[kid] = { veg: elol };
+    NEZET_DISZ.hatul[kid] = { veg: hatul };
+    var k = KK_KOPENY["hat-" + z[0]]; if (!k) return;
+    NEZET_DISZ.elol["hat-" + z[0]] = { test: ketoldal('<g stroke="#222" stroke-width="1.6" stroke-linejoin="round"><path d="' + OLDAL_HOSSZU + '" fill="' + k.fo + '"/>' +
+        '<path d="' + BELSO + '" fill="' + k.belso + '"/></g>' +
+        '<path d="M94 212 Q100 220 108 214 Q118 220 128 212" fill="none" stroke="' + k.szegely + '" stroke-width="2.4" stroke-linecap="round"/>' +
+        kkSzikra(114, 166, 4, k.szegely) + kkSzikra(108, 192, 2.6, "#fff")) };
+    NEZET_DISZ.hatul["hat-" + z[0]] = { test: '<g stroke="#222" stroke-width="1.6" stroke-linejoin="round"><path d="' + HAT_HOSSZU + '" fill="' + k.fo + '"/></g>' +
+        '<g fill="none" stroke="' + k.redo + '" stroke-width="2" stroke-linecap="round"><path d="M134 160 Q130 190 128 218 M246 160 Q250 190 252 218"/></g>' +
+        '<defs><clipPath id="kk-hat-' + z[0] + '"><path d="' + HAT_HOSSZU + '"/></clipPath></defs>' +
+        '<g clip-path="url(#kk-hat-' + z[0] + ')"><g transform="translate(38 21)">' + k.minta + '</g></g>' +
+        '<path d="M120 146 C126 132 152 125 190 125 C228 125 254 132 260 146" fill="none" stroke="' + k.szegely + '" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<path d="M110 218 Q120 228 132 220 Q144 230 158 222 Q174 232 190 224 Q206 232 222 222 Q236 230 248 220 Q260 228 270 218" fill="none" stroke="' + k.szegely + '" stroke-width="2.4" stroke-linecap="round"/>' };
+  });
+})();
+
+/* ── a polcon (odú-szekrény bélyegképe): a korona a fej-tartón, a köpeny a rúdon — mint a régiek (POLC_POZ, kert.js) ── */
+(function () {
+  var TARTO = '<path d="M84 172 Q74 172 74 148 Q74 106 105 96 Q136 106 136 148 Q136 172 126 172 Z" fill="#d7c4ee" stroke="#222" stroke-width="1.3"/>';
+  var RUD = '<rect x="14" y="30" width="182" height="8" rx="4" fill="#d9b48a" stroke="#222" stroke-width="1.4"/><circle cx="18" cy="34" r="6" fill="#c9a07a" stroke="#222" stroke-width="1.2"/><circle cx="192" cy="34" r="6" fill="#c9a07a" stroke="#222" stroke-width="1.2"/>';
+  EGI_SZETT.forEach(function (z) {
+    var kid = egiKoronaId(z[0]);
+    POLC_POZ[kid] = TARTO + '<g transform="translate(105 86) scale(1.2) translate(-296 -62)">' + EGI_RUHA[kid] + '</g>';
+    POLC_POZ["hat-" + z[0]] = RUD + '<g transform="translate(105 36) scale(1.2) translate(-155 -103)">' + EGI_RUHA["hat-" + z[0]] + '</g>';
+  });
+})();
+
+/* ── SZETT-CSILLOGÁS: korona + a hozzá illő köpeny → a korona dísze lassan csillog (a fej keretében, oldalnézet) ── */
+function egiSzett(oltozet) { return !!(oltozet && oltozet.fej && EGI_PAR[oltozet.fej] && oltozet.hat === EGI_PAR[oltozet.fej]); }
+function egiSzettCsillog(oltozet) {
+  if (!egiSzett(oltozet)) return "";
+  return '<g class="uni-szett" pointer-events="none">' +
+    '<circle cx="311" cy="56" r="15" fill="#fff6c8" opacity="0"><animate attributeName="opacity" values="0;.55;0" dur="2.6s" repeatCount="indefinite"/></circle>' +
+    '<g opacity="0">' + kkSzikra(322, 44, 6, "#ffffff") + '<animate attributeName="opacity" values="0;1;0" dur="2.6s" begin=".5s" repeatCount="indefinite"/></g>' +
+    '<g opacity="0">' + kkSzikra(300, 48, 3.6, "#ffd24d") + '<animate attributeName="opacity" values="0;1;0" dur="2.6s" begin="1.4s" repeatCount="indefinite"/></g></g>';
+}
+/* ============ 10e2) 🧵 SZABÓSÁG — a holmik próbája és vétele (terv/korona-kopeny-rajzterv.html 4–5. rész, jóváhagyva 2026-12-05) ============
+   Az utcán a fodrász mellett, belépő nélkül. A fodrászat elemeiből épül (Próbafülke, probafulke.js), ugyanott és ugyanúgy:
+     • balra a szekrény 2×4 holmival, ✓ vagy ✨-árcímke, lapozó; a tetején FÜLEK (fej, nyak, hát, láb, szárny, farok)
+     • koppintás egy még meg nem vett holmira: 2 mp-re felveszi („Így néznél ki!”), aztán a vásárló-ablak (lent)
+     • a megvett holmi RÖGTÖN rákerül (egy helye van, nincs ecset-lépés); a már megvettre koppintva felveszi
+     • 🪝 levevő a lemosó helyén: előbb az akasztó, aztán a holmi (a gombsoron vagy a szekrényben)
+     • jobbra fönt a tükör (benne a tükörkép) + 📷; a buborék a fej magasságában
+   A holmik a RUHAK táblából jönnek (odu.js + egi-ruhak.js); a bolt „Holmik” fülét ez váltja ki (boltFulek, kert.js).
+   Az odú szekrénye marad: abban csak a már megvett holmik vannak, ár nélkül. */
+var SZAB_FULEK = [
+  { id: "fej", jel: "👑", cim: "fejdíszek", nev: "fejdísz" }, { id: "nyak", jel: "📿", cim: "nyakdíszek", nev: "nyakdísz" },
+  { id: "hat", jel: "🧥", cim: "takarók, köpenyek", nev: "takaró" }, { id: "lab", jel: "🧦", cim: "lábdíszek", nev: "lábdísz" },
+  { id: "oldal", jel: "🕊️", cim: "szárnyak", nev: "szárny" }, { id: "farok", jel: "🎀", cim: "farokdíszek", nev: "farokdísz" }
+];
+var SZAB_OLDAL = 8;
+var SZAB_FUL = "fej";
+var SZAB_LAP = {};             /* fülenként a lap */
+var SZAB_PROBA = null;         /* a 2 mp-es próba alatt (és a „Megveszed?” alatt) ezt a holmit viseli */
+var SZAB_DLG = null;           /* a megvételre kérdezett holmi id-je */
+var SZAB_LEVEVO = false;       /* 🪝 a kézben */
+var SZAB_VILLAN = false;       /* a szekrény egyszer felvillan */
+var SZAB_SZOVEG = "Válassz egy holmit!";
+
+/* az újoncnál (a frissítések napjáig) csak a fej és a nyak, mindkettőből a két legolcsóbb — mint régen a bolt polca */
+function szabFulek() {
+  if (typeof nyitasBoltFulek === "function" && nyitasBoltFulek()) return SZAB_FULEK.filter(function (f) { return f.id === "fej" || f.id === "nyak"; });
+  return SZAB_FULEK;
+}
+function szabTetelek(ful) {
+  var l = RUHAK[ful] || [];
+  if (typeof nyitasBoltFulek === "function" && nyitasBoltFulek()) l = l.filter(function (t) { return !t.emlek; }).slice(0, 2);
+  return l;
+}
+function szabTetel(id) {
+  var r = null;
+  SZAB_FULEK.forEach(function (f) { (RUHAK[f.id] || []).forEach(function (t) { if (t.id === id) r = { t: t, ful: f.id }; }); });
+  return r;
+}
+function szabVan(id) { return !!P().oltozet.van[id]; }
+
+/* a holmi képe a szekrényben: a rajza (ruhaSVG), a dobozba illesztve (szabIgazit a rajzolás után); a lábdísz és a sál a polc-képpel */
+function szabKep(t, ful, tx, ty, kiemel) {
+  var rajz = (ful === "lab" || !ruhaSVG(t.id)) && POLC_POZ[t.id] ? '<g data-polc="1">' + POLC_POZ[t.id] + '</g>' : ruhaSVG(t.id);
+  return '<rect x="' + (tx - 18) + '" y="' + (ty - 14) + '" width="36" height="28" rx="6" fill="' + (kiemel ? "#fff6a8" : "#f4f0f8") + '" stroke="' + (kiemel ? "#f0a800" : "#5c1010") + '" stroke-width="' + (kiemel ? 2.6 : 1.5) + '"/>' +
+    '<g class="szab-kep" data-x="' + tx + '" data-y="' + ty + '" transform="translate(' + tx + ' ' + ty + ') scale(.3) translate(-290 -70)">' + rajz + '</g>';
+}
+/* a képek a dobozukba: a rajz befoglaló téglalapja a 32×24-es belső részre (csak látható képernyőn mérhető) */
+function szabIgazit(host) {
+  host.querySelectorAll(".szab-kep").forEach(function (g) {
+    var b; try { g.setAttribute("transform", ""); b = g.getBBox(); } catch (e) { b = null; }
+    var x = +g.getAttribute("data-x"), y = +g.getAttribute("data-y");
+    if (!b || !b.width || !b.height) { g.setAttribute("transform", "translate(" + x + " " + y + ") scale(.3) translate(-290 -70)"); return; }
+    var k = Math.min(32 / b.width, 24 / b.height, 0.6);
+    g.setAttribute("transform", "translate(" + x + " " + y + ") scale(" + k.toFixed(3) + ") translate(" + (-(b.x + b.width / 2)).toFixed(1) + " " + (-(b.y + b.height / 2)).toFixed(1) + ")");
+  });
+}
+
+/* a nagy unikornis ruhája: a próbált holmi a helyén */
+function szabOltozet() {
+  var o = P().oltozet, uj = {}, k; for (k in o) uj[k] = o[k];
+  if (SZAB_PROBA) { var e = szabTetel(SZAB_PROBA); if (e) uj[e.ful] = SZAB_PROBA; }
+  return uj;
+}
+
+function szabosagSVG() {
+  var c = LENYEK[mentes.leny], olt = szabOltozet(), fl = szabFulek();
+  if (!fl.some(function (f) { return f.id === SZAB_FUL; })) SZAB_FUL = fl[0].id;
+  var ful = SZAB_FUL, fd = SZAB_FULEK.filter(function (f) { return f.id === ful; })[0];
+  var s = '<svg class="szalon-svg szab-svg' + (SZAB_LEVEVO ? " levevo" : "") + '" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">';
+  s += '<defs><radialGradient id="szalon-ecset-feny" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff6a8" stop-opacity="0.95"/><stop offset="1" stop-color="#fff6a8" stop-opacity="0"/></radialGradient>' +
+    '<clipPath id="szab-tukor-clip"><ellipse cx="348" cy="64" rx="32" ry="54"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="400" height="300" fill="#f3e3f0"/><rect x="0" y="262" width="400" height="38" fill="#e8cfe0"/>';   /* fal + padló */
+  s += '<g fill="#e6cfe2"><path d="' + kkCs5(160, 24, 6, 2.6) + '"/><path d="' + kkCs5(250, 40, 4.5, 2) + '"/><path d="' + kkCs5(208, 14, 3.5, 1.5) + '"/></g>';
+
+  /* SZEKRÉNY (közös Próbafülke-szekrény) a fülekkel */
+  var lista = szabTetelek(ful), lapok = pfLapok(lista.length, SZAB_OLDAL), lap = SZAB_LAP[ful] = pfLapSzorit(SZAB_LAP[ful] || 0, lapok);
+  s += pfSzekreny({ cim: fd.cim, villan: SZAB_VILLAN, cls: "szab-tetel", lapCls: "szab-lapoz", lap: lap, lapok: lapok,
+    fulek: fl.map(function (f) { return { id: f.id, jel: f.jel, aktiv: f.id === ful }; }),
+    tetelek: lista.slice(lap * SZAB_OLDAL, lap * SZAB_OLDAL + SZAB_OLDAL).map(function (t) {
+      var jelolt = SZAB_PROBA === t.id || (SZAB_LEVEVO && P().oltozet[ful] === t.id);
+      return { id: t.id, attr: 'data-r="' + t.id + '"', megvan: szabVan(t.id), kezben: jelolt, ar: t.ar, penz: "csillampor",
+        kep: function (tx, ty) { return szabKep(t, ful, tx, ty, jelolt); } };
+    }) });
+  /* 🪝 levevő a lemosó helyén */
+  s += pfLevevo("akaszto", SZAB_LEVEVO, "szab-levevo", 'data-l="1"');
+
+  /* TÜKÖR a falon, jobbra fönt (benne a tükörkép) */
+  s += '<ellipse cx="348" cy="64" rx="36" ry="58" fill="#e0b24a" stroke="#a07a20" stroke-width="2"/><ellipse cx="348" cy="64" rx="32" ry="54" fill="#e3f3fa"/>';
+  s += '<g clip-path="url(#szab-tukor-clip)"><g transform="translate(350,100) scale(-1,1)">' + unikornisSVG("szab-tukor-uni", c, 0.36, olt) + '</g>' +
+    '<path d="M326 30 L338 18 M326 46 L346 26" stroke="#fff" stroke-width="3.5" opacity=".6" stroke-linecap="round"/></g>';
+
+  /* csillag-szőnyeg + a NAGY unikornis (ugyanott és akkora, mint a fodrásznál) */
+  s += '<ellipse cx="208" cy="214" rx="92" ry="22" fill="#b98fd8"/>' + csillagSVG(208, 210, 26, "#ecdafb");
+  s += '<g transform="translate(208,207)"><g id="szab-uni-forg" style="transform:scale(var(--dir,1),1)">' + unikornisSVG("szab-uni", c, 1.12, olt) + '</g></g>';
+  if (SZAB_PROBA && !SZAB_DLG) s += pfProbaFelirat();
+
+  s += pfBuborek(SZAB_SZOVEG);
+
+  /* a gombsor: a levevővel a kézben a rajtad lévő holmik (koppints arra, amit levennél) */
+  if (SZAB_LEVEVO) {
+    var rajta = SZAB_FULEK.filter(function (f) { return P().oltozet[f.id]; });
+    if (rajta.length) {
+      var w = Math.min(64, (270 - (rajta.length - 1) * 5) / rajta.length);
+      rajta.forEach(function (f, i) {
+        var x = 122 + i * (w + 5), t = szabTetel(P().oltozet[f.id]);
+        s += szalonGomb("szab-lgomb", 'data-ful="' + f.id + '"', x, 242, w, 46,
+          '<text x="' + (x + w / 2) + '" y="' + 263 + '" text-anchor="middle" font-size="15">' + f.jel + '</text>' +
+          '<text x="' + (x + w / 2) + '" y="' + 283 + '" text-anchor="middle" font-size="' + (w < 50 ? 8 : 9.5) + '" font-weight="800" fill="#5a3a90">' + (t ? f.nev : "") + '</text>', true);
+      });
+    }
+  }
+  return s + '</svg>';
+}
+/* a vásárló-ablak (Próbafülke), lent, hogy a próba látsszon */
+function szabDlgHTML() {
+  var e = SZAB_DLG && szabTetel(SZAB_DLG); if (!e) return "";
+  var rajz = (e.ful === "lab" || !ruhaSVG(e.t.id)) && POLC_POZ[e.t.id] ? POLC_POZ[e.t.id] : ruhaSVG(e.t.id);
+  var kep = '<svg width="96" height="81" class="szab-dlg-kep"><g>' + rajz + '</g></svg>';
+  var fd = SZAB_FULEK.filter(function (f) { return f.id === e.ful; })[0];
+  return pfDlgHTML({ kep: kep, nev: fd.jel + ' ' + e.t.nev, ar: e.t.ar, penz: "csillampor", also: true });
+}
+function renderSzabosag() {
+  var cp = $("szabosag-csillampor"); if (cp) cp.textContent = P().csillampor;
+  var hp = $("szabosag-harmat"); if (hp) hp.textContent = (P().tunderharmat || 0);
+  var host = $("szabosag-szinter"); if (!host) return;
+  host.innerHTML = szabosagSVG() + szabDlgHTML();
+  szabIgazit(host);
+  var dk = host.querySelector(".szab-dlg-kep");   /* a vásárló-ablak képe: a rajz köré igazított nézet */
+  if (dk) { try { var b = dk.firstChild.getBBox(); if (b.width) dk.setAttribute("viewBox", (b.x - 6) + " " + (b.y - 6) + " " + (b.width + 12) + " " + (b.height + 12)); } catch (e) {} }
+  fotoGombTesz("szabosag");   /* 📷 a tükörnél (foto.js) */
+  host.querySelectorAll(".pf-ful").forEach(function (el) { szalonKot(el, function () { szabFul(el.getAttribute("data-ful")); }); });
+  host.querySelectorAll(".szab-tetel").forEach(function (el) { szalonKot(el, function () { szabKoppint(el.getAttribute("data-r")); }); });
+  host.querySelectorAll(".szab-lapoz").forEach(function (el) { szalonKot(el, function () { hangGomb(); SZAB_LAP[SZAB_FUL] = (SZAB_LAP[SZAB_FUL] || 0) + (+el.getAttribute("data-d")); renderSzabosag(); }); });
+  host.querySelectorAll(".szab-levevo").forEach(function (el) { szalonKot(el, szabLevevo); });
+  host.querySelectorAll(".szab-lgomb").forEach(function (el) { szalonKot(el, function () { szabLevesz(el.getAttribute("data-ful")); }); });
+  pfDlgKot(szabVesz, function () { hangGomb(); SZAB_DLG = null; szabProbaVege(); SZAB_SZOVEG = "Válassz egy holmit!"; renderSzabosag(); });
+  SZAB_VILLAN = false;
+  var sugo = $("szabosag-sugo");
+  if (sugo) sugo.textContent = SZAB_LEVEVO ? "Koppints arra, amit levennél! 🪝" : "Koppints egy holmira! 👗";
+}
+function szabMond(t) { SZAB_SZOVEG = t; mondd(t); }
+function szabosagNyit() {
+  try { speechSynthesis.cancel(); } catch (e) {}
+  figyelStop();
+  szabProbaVege(); SZAB_DLG = null; SZAB_LEVEVO = false;
+  SZAB_SZOVEG = "Válassz egy holmit!";
+  mutat("kepernyo-szabosag");   /* előbb látszik: a képek mérete csak a látható képernyőn mérhető */
+  renderSzabosag();
+}
+function szabProbaVege() { pfProbaVege(); SZAB_PROBA = null; }
+function szabFul(id) {
+  hangGomb();
+  if (id === SZAB_FUL) return;
+  szabProbaVege(); SZAB_DLG = null;
+  SZAB_FUL = id;
+  renderSzabosag();
+}
+/* koppintás egy holmira a szekrényben */
+function szabKoppint(id) {
+  hangGomb();
+  var e = szabTetel(id); if (!e) return;
+  var t = e.t, olt = P().oltozet;
+  szabProbaVege(); SZAB_DLG = null;
+  if (SZAB_LEVEVO) {   /* az akasztóval a kézben: a rajtad lévőt leveszi */
+    if (olt[e.ful] === id) { szabLevesz(e.ful); return; }
+    szabMond("Ez nincs rajtad. Mit vegyek le?"); renderSzabosag(); return;
+  }
+  if (szabVan(id)) {
+    if (olt[e.ful] === id) { szabMond("Ez már rajtam van!"); renderSzabosag(); return; }
+    olt[e.ful] = id; ment(); hangCsilla();
+    szabMond(egiSzett(olt) ? "Hű, összeillenek! Nézd, csillog!" : "Felvettem!");
+    renderSzabosag(); return;
+  }
+  /* még nincs meg: 2 mp próba, aztán a vásárló-ablak */
+  SZAB_PROBA = id; szabMond("Így néznél ki!"); hangCsilla(); renderSzabosag();
+  pfProbaIndit(function () {
+    if (SZAB_PROBA !== id) return;
+    SZAB_DLG = id;
+    pfDlgMondd(t.nev, t.ar, "csillampor");
+    renderSzabosag();
+  });
+}
+function szabVesz() {
+  var e = SZAB_DLG && szabTetel(SZAB_DLG); SZAB_DLG = null;
+  if (!e || P().csillampor < e.t.ar) { hangGomb(); szabProbaVege(); renderSzabosag(); return; }
+  P().csillampor -= e.t.ar; vasarlasNaplo(e.t.id, e.t.ar, "csillampor");
+  P().oltozet.van[e.t.id] = 1;
+  P().oltozet[e.ful] = e.t.id;   /* a megvett holmi rögtön rákerül */
+  szabProbaVege();
+  hangCsilla(); hangJo(); ment();
+  szabMond(egiSzett(P().oltozet) ? "Megvan! És összeillenek, nézd, csillog!" : "Megvan! Már rajtad is van.");
+  renderSzabosag();
+}
+/* 🪝 a levevő: előbb az akasztó, aztán a holmi */
+function szabLevevo() {
+  hangGomb();
+  szabProbaVege(); SZAB_DLG = null;
+  if (SZAB_LEVEVO) { SZAB_LEVEVO = false; szabMond("Válassz egy holmit!"); renderSzabosag(); return; }
+  if (!SZAB_FULEK.some(function (f) { return P().oltozet[f.id]; })) { szabMond("Most nincs rajtam semmi!"); renderSzabosag(); return; }
+  SZAB_LEVEVO = true; szabMond("Mit vegyek le?"); renderSzabosag();
+}
+function szabLevesz(ful) {
+  var olt = P().oltozet;
+  if (!olt[ful]) { hangGomb(); szabMond("Ez már nincs rajtam!"); renderSzabosag(); return; }
+  olt[ful] = null; ment(); hangGomb();
+  var marad = SZAB_FULEK.some(function (f) { return olt[f.id]; });
+  if (!marad) SZAB_LEVEVO = false;
+  szabMond(marad ? "Levettem! Mást is?" : "Levettem!");
+  renderSzabosag();
+}
 /* ============ 10g) 📸 FOTÓGÉP: gép a Boltban, 📷 gomb a fotózható helyeken, kereső, pillanatkép, film, képtár ============
    Tervlap: Matekos/fotogep-album-terv.html (✅ 2026-10-25), rajzterv: fotogep-album-rajzterv.html (✅). Az album: album.js.
    • A gép a Bolt „Fotó” fülén, 💧-ért (FOTO_AR). Vele jár az induló film (FOTO_INDULO kocka) és egy üres album (borító + 1 lap).
@@ -44097,9 +44694,10 @@ var FOTO_HELYEK = {
   odu:    { host: "odu-szoba",      matrica: { uni: "#odu-uni-flip", sarkany: "#ln-fioka-flip" } },
   kert:   { host: "kert-szinter",   matrica: { uni: ".kert-uni-svg", sarkany: "#ln-kert-tanc" } },
   kaland: { host: "kt-terkep",      matrica: {} },
-  szalon: { host: "szalon-szinter", matrica: { uni: "#szalon-uni-forg" }, fokusz: "#szalon-uni-forg" }
+  szalon: { host: "szalon-szinter", matrica: { uni: "#szalon-uni-forg" }, fokusz: "#szalon-uni-forg" },
+  szabosag: { host: "szabosag-szinter", matrica: { uni: "#szab-uni-forg" }, fokusz: "#szab-uni-forg" }
 };
-var FOTO_HELY_NEV = { odu: "az odú", kert: "a kert", kaland: "a kalandtérkép", szalon: "a fodrász" };
+var FOTO_HELY_NEV = { odu: "az odú", kert: "a kert", kaland: "a kalandtérkép", szalon: "a fodrász", szabosag: "a Szabóság" };
 
 function fotoTar(p) {
   p = p || P();
@@ -45331,7 +45929,7 @@ function dropProbal(esely) {
   var lehet = [];
   RUHA_HELY.forEach(function (h) {
     (RUHAK[h.kulcs] || []).forEach(function (t, rang) {
-      if (!p.oltozet.van[t.id] && !t.emlek) { var suly = [3, 2, 1][rang] || 1; for (var s = 0; s < suly; s++) lehet.push({ t: t, rang: rang, kulcs: h.kulcs }); }
+      if (!p.oltozet.van[t.id] && !t.emlek && !t.nincsDrop) { var suly = [3, 2, 1][rang] || 1; for (var s = 0; s < suly; s++) lehet.push({ t: t, rang: rang, kulcs: h.kulcs }); }
     });
   });
   if (!lehet.length) { p.csillampor += 5; p.dropUres = 0; ment(); return { vigasz: true }; }
@@ -45563,8 +46161,9 @@ function renderSzekreny() {
     blk.appendChild(el("div", "gyujt-szakasz-cim", SZEKRENY_SZAK[f.id]));
     if (db) blk.appendChild(racs);
     else {
-      var ures = el("div", "szekreny-ures kattint", "Még üres. Ezt a Boltban veheted meg, az utcán!");
-      ures.addEventListener("click", function () { hangGomb(); mondd("Ezt a Boltban veheted meg, az utcán!"); });
+      var hol = f.id === "holmik" ? "a Szabóságban" : "a Boltban";   /* 🧵 a holmik a Szabóságban (2026-12-05) */
+      var ures = el("div", "szekreny-ures kattint", "Még üres. Ezt " + hol + " veheted meg, az utcán!");
+      ures.addEventListener("click", function () { hangGomb(); mondd("Ezt " + hol + " veheted meg, az utcán!"); });
       blk.appendChild(ures);
     }
     host.appendChild(blk);
@@ -48272,6 +48871,7 @@ window.UC = {
   dz: { DOLGOZATOK: DOLGOZATOK, hol: dzHol, steg: dzStegKioszt, kor: dzLakatKor, utan: dzPostaKertUtan, kozel: renderKozelkep, L: fomenuLigetek, HELYEK: HELYEK, kikoto: function () { return DZ_KIKOTO; } },   /* 🛶 Posta-kert (dolgozatok.js) — próbához */
   VISSZA: VISSZA, visszaUgrik: visszaUgrik, terkepNyit: terkepNyit, terkepHol: function () { return TERKEP_HOL; }, terkepAll: function () { return LIGET_M && LIGET_M.all; }, vilagM: function () { return VILAG_M; }, helySetalPont: helySetalPont, helyUtvonal: helyUtvonal, vilagKoppint: vilagKoppint, BEMUTATAS: BEMUTATAS, bemutat: bemutat,   /* TÉRKÉP MINT KÖZPONT */
   renderSzekreny: renderSzekreny, utcaBoltNyit: utcaBoltNyit, renderUtca: renderUtca,   /* 3. kör: Szekrény + Bolt az utcán */
+  szabosagNyit: szabosagNyit, egiSzett: egiSzett, NEZET_DISZ: NEZET_DISZ, EGI_RUHA: EGI_RUHA, szalonSVG: szalonSVG,           /* 🧵 SZABÓSÁG */
   utcaNyit: utcaNyit, szalonNyit: szalonNyit, szalonKefe: szalonKefe, szalonTegely: szalonTegely, szalonFestekVesz: szalonFestekVesz, szalonFest: szalonFest, FESTEKEK: FESTEKEK, szalonLakk: szalonLakk, szalonLakkoz: szalonLakkoz, LAKKOK: LAKKOK, szalonSzor: szalonSzor, szalonSzorFest: szalonSzorFest, SZORFESTEKEK: SZORFESTEKEK, jelKozel: jelKozel,           /* FODRÁSZAT */
   bankNyit: bankNyit, bankValtoKoppint: bankValtoKoppint, bankValt: bankValt, bankAllapot: bankAllapot, bankZarva: bankZarva, bankPalyaKesz: bankPalyaKesz, bankPalyaNyit: bankPalyaNyit,
   bankOsszevon: bankOsszevon, VALTASOK: VALTASOK, VALUTAK: VALUTAK, FELULIR: FELULIR, utcaMod: utcaMod,   /* 🏦 TÜNDÉRBANK */
