@@ -153,9 +153,21 @@ function ufAlso(c, ky, sz, hatso) {
     '<path d="' + b + " " + j + '" fill="none" stroke="' + UF_K + '" stroke-width="2.6"/>' +
     '<path d="M' + ufPt(c - 1.5, ky + 8) + " L" + ufPt(c - 2, 252) + '" stroke="' + UF_K + '" stroke-width="1.3" opacity=".2"/>' +
     ufPata("M" + ufPt(c - 3, 277) + " L" + ufPt(c + 11, 277) + " L" + ufPt(c + 14, 289) + " Q" + ufPt(c + 5, 291) + " " + ufPt(c - 5, 289) + " Z", sz) +
-    ufTincs(c - 5, 255, c - 25, 279, 14, 6, sz.lab, "#fff") +
-    ufTincs(c - 6, 261, c - 19, 288, 14, 4, sz.lab, "#fff") +
-    ufTincs(c - 4, 267, c - 9, 291, 11, -2, sz.lab, "#fff");
+    ufBoka(c, ufTincs(c - 5, 255, c - 25, 279, 14, 6, sz.lab, "#fff") +
+      ufTincs(c - 6, 261, c - 19, 288, 14, 4, sz.lab, "#fff") +
+      ufTincs(c - 4, 267, c - 9, 291, 11, -2, sz.lab, "#fff"));
+}
+/* 🦄 a bokaszőr festhető (a producer, 12-06): a tincsek egy uf-boka csoportban; c = a láb középvonala (a festék iránya) */
+function ufBoka(c, belso) { return '<g class="uf-boka" data-c="' + uniK(c) + '">' + belso + "</g>"; }
+function ufBokaFest(art, fid, pfx) {
+  var f = FESTEK_BY[fid]; if (!f) return art;
+  var p = "fb" + (++FESTEK_SORSZAM) + "-" + String(pfx || "u").replace(/[^A-Za-z0-9_-]/g, ""), defs = "", k = 0;
+  art = art.replace(/<g class="uf-boka" data-c="([-\d.]+)">([\s\S]*?)<\/g>/g, function (m, c, inner) {
+    var pid = p + "-" + (k++), x = +c;
+    defs += festekDef(f, pid, [x - 4, 254, x - 18, 292, 12]);
+    return '<g class="uf-boka" data-c="' + c + '">' + festekReszFest(inner, f, pid) + "</g>";
+  });
+  return '<defs>' + defs + '</defs>' + art;
 }
 /* egy láb ízületekkel: a közeli lábak külső éle a test körvonalából folytatódik; térd fölött testszín, alatta „harisnya” */
 function ufLabSVG(i, sz) {
@@ -176,7 +188,7 @@ function ufLabSVG(i, sz) {
               '<path d="' + izom + '" fill="none" stroke="' + UF_K + '" stroke-width="1.6" opacity=".22"/>';
   var also = ufAlso(kx, ky, sz, !L.e), arnyA = "", arnyF = "";
   if (L.tavol) {   /* a túlsó lábak kicsit sötétebbek */
-    arnyA = '<g opacity=".08" pointer-events="none">' + also.replace(/ class="uni-pata"/g, "").replace(/fill="[^"]+"/g, 'fill="#000"').replace(/stroke="[^"]+"/g, 'stroke="none"') + "</g>";
+    arnyA = '<g opacity=".08" pointer-events="none">' + also.replace(/ class="uni-pata"/g, "").replace(/ class="uf-boka"/g, "").replace(/fill="[^"]+"/g, 'fill="#000"').replace(/stroke="[^"]+"/g, 'stroke="none"') + "</g>";
     arnyF = '<path d="' + fb + zar + '" fill="#000" opacity=".08" pointer-events="none"/>';
   }
   return '<g class="uni-lab uni-lab-' + (i % 2 ? "b" : "a") + " uni-lab-" + (i < 2 ? "h" : "e") + '">' +
@@ -304,6 +316,7 @@ function ufUnikornisSVG(id, rajz, s, kinezet) {
   var art = UF_RAJZ[k] || (UF_RAJZ[k] = ufOldalArt(rajz, szor, szem));
   if (kinezet && kinezet.sorenySzin) art = kinezetAlkalmaz(art, rajz, { sorenySzin: kinezet.sorenySzin });
   art = festekAlkalmaz(art, kinezet && kinezet.festek, id, "foldal");
+  art = ufBokaFest(art, kinezet && kinezet.festek && kinezet.festek.boka, id);
   art = lakkAlkalmaz(art, kinezet && kinezet.lakk, id, "foldal");
   art = szorPeldany(art, szor, id, "oldal");
   art = ufPeldany(eloAnimHorgony(art), id);
@@ -320,8 +333,8 @@ function ufNzLab(c, sz, felso, also, hatul, sotet) {   /* felül testszín, alat
   r += '<path d="M' + ufPt(c - 8, also) + " L" + ufPt(c - 6, 262) + " C" + ufPt(c - 8, 266) + " " + ufPt(c - 8, 272) + " " + ufPt(c - 6, 277) + " L" + ufPt(c + 6, 277) +
        " C" + ufPt(c + 8, 272) + " " + ufPt(c + 8, 266) + " " + ufPt(c + 6, 262) + " L" + ufPt(c + 8, also) + ' Z" fill="' + sz.lab + '" stroke="' + UF_K + '" stroke-width="2.6"/>';
   r += ufPata("M" + ufPt(c - 8, 277) + " L" + ufPt(c + 8, 277) + " L" + ufPt(c + 11, 289) + " Q" + ufPt(c, 291) + " " + ufPt(c - 11, 289) + " Z", sz);
-  if (hatul) r += ufTincs(c - 1, 258, c - 7, 285, 10, 3, sz.lab, "#fff") + ufTincs(c + 1, 258, c + 7, 286, 10, -3, sz.lab, "#fff") + ufTincs(c, 262, c, 289, 8, 1, sz.lab, "#fff");
-  else r += ufTincs(c - 5, 260, c - 15, 283, 9, 3, sz.lab, "#fff") + ufTincs(c + 5, 260, c + 15, 283, 9, -3, sz.lab, "#fff");
+  if (hatul) r += ufBoka(c + 4, ufTincs(c - 1, 258, c - 7, 285, 10, 3, sz.lab, "#fff") + ufTincs(c + 1, 258, c + 7, 286, 10, -3, sz.lab, "#fff") + ufTincs(c, 262, c, 289, 8, 1, sz.lab, "#fff"));
+  else r += ufBoka(c + 4, ufTincs(c - 5, 260, c - 15, 283, 9, 3, sz.lab, "#fff") + ufTincs(c + 5, 260, c + 15, 283, 9, -3, sz.lab, "#fff"));
   r += '<path d="M' + ufPt(c - 13, felso) + " C" + ufPt(c - 12, also - 18) + " " + ufPt(c - 10, also - 4) + " " + ufPt(c - 8, also + 2) + " L" + ufPt(c + 8, also + 2) +
        " C" + ufPt(c + 10, also - 4) + " " + ufPt(c + 12, also - 18) + " " + ufPt(c + 13, felso) + ' Z" fill="' + sz.test + '" stroke="' + UF_K + '" stroke-width="2.6"/>';
   return r + "</g>";
@@ -399,6 +412,7 @@ function ufNezetArt(nezet, rajz, kinezet, pfx) {
   var hatul = nezet === "hatul", nz = hatul ? "fhatul" : "felol", id = (pfx || "nz") + nezet;
   var art = hatul ? ufHatulArt(sz, s) : ufElolArt(sz, s);
   art = festekAlkalmaz(art, kinezet && kinezet.festek, id, nz);
+  art = ufBokaFest(art, kinezet && kinezet.festek && kinezet.festek.boka, id);
   art = lakkAlkalmaz(art, kinezet && kinezet.lakk, id, nz);
   art = szorPeldany(art, kinezet && SZOR_BY[kinezet.szor], id, "nezet");
   return ufPeldany(art, id);
