@@ -306,7 +306,7 @@ function ufKolcsonAtadas(id, tol, nal) {
     '<div class="uf-kk-lo"><svg viewBox="-100 -142 200 160" xmlns="http://www.w3.org/2000/svg" style="transform:scaleX(-1)">' + unikornisSVG("uf-kka-n", LENYEK[nal], 1, pn.oltozet, pn.kinezet || null, "regi") + "</svg></div>";
   host.appendChild(szin);
   var nev = ufRuhaHely(id).t.nev, kinek = (LENYEK[nal] || {}).nev || nal;
-  host.appendChild(el("div", "uf-tukor-cim", "Tessék, " + kinek + "! A " + nev + " most nálad van."));
+  host.appendChild(el("div", "uf-tukor-cim", "Tessék, " + kinek + "! " + (nevelo(nev) === "az" ? "Az " : "A ") + nev + " most nálad van."));
   host.appendChild(el("div", "uf-tukor-al", "Az ő odújában, a szekrényben találja. Ennél a tükörnél visszakérheted."));
   var ok = el("button", "nagy-gomb kiemelt uf-most-nem", "✓ Rendben");
   ok.onclick = function () { hangGomb(); ufKolcsonLap(); };
