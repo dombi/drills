@@ -793,6 +793,7 @@ function belsoSVG(palya, c) {
     '<g id="bl-apro">' + blAproSVG(H, L, H.darabos ? blDarabKihagy(H, L) : -1) + '</g>' +
     (H.elol ? H.elol() : '') +   /* 🐈‍⬛ a ház saját előtere: az apróságok fölött, a tárgyak alatt (Bogyó a párnáján) */
     '<g id="kamera"><g id="bl-kesz">' + (elo ? (H.targyak || []).map(function (t, i) { return '<g data-targy="' + i + '" transform="translate(' + t.x + ',' + t.y + ')">' + t.rajz("kesz") + '</g>'; }).join('') : '') + '</g><g id="bl-most"></g>' +
+    (H.felso ? H.felso() : '') +   /* 🐈‍⬛ a ház saját rétege a tárgyak ELŐTT, az unikornis mögött (a körbejáró cica elöl halad el) */
     lenyKiserSVG(a[0], a[1]) +
     '<g id="unikornis-hely" transform="translate(' + a[0] + ',' + a[1] + ')">' +
       '<g id="uni-irany" style="--dir:1;transform:scale(var(--dir,1),1)">' + unikornisSVG("uni", c, BL_UNI, P().oltozet) + '</g></g>' +
@@ -973,6 +974,7 @@ function blLetesz(vitt, honnan, sk) {   /* honnan/sk: egy koppintásnál a lebeg
     var k = blEl("bl-kesz"); if (!k) return;
     k.insertAdjacentHTML("beforeend", '<g data-targy="' + BL.t + '" transform="translate(' + t.x + ',' + t.y + ')">' + t.rajz(V.m) + '</g>');
     BL.fenyes++; blFenyAllit();
+    if (BL.haz.lerakva) BL.haz.lerakva(t);   /* 🐈‍⬛ a ház saját reakciója a most kirakott tárgyra (a réten Bogyó körbejárja) — nem tartja fel a következő feladatot */
     hangCsilla();
     setTimeout(function () { if (V.kesz) V.kesz(); }, nyugiMod() ? 300 : 1100);
   };
@@ -1160,6 +1162,7 @@ function blAjtoNyilik(kesz) {
 }
 /* az engine-logic hívja az „Induljunk!” előtt: ha van újabb szoba, előbb átbújik (k = utána) */
 function belsoElore(k) {
+  if (BL && J && J.blAt !== "var" && BL.haz.bevezet) { BL.haz.bevezet(k); return; }   /* 🐈‍⬛ a ház saját bevezetője az „Induljunk!” előtt (a réten Cici érkezése); maga hívja k-t */
   if (!BL || !J || J.blAt !== "var" || !BL.haz.ajto2) { k(); return; }
   var L = blLakas(BL.kulcs), D = BL.haz.ajto2, g = blEl("bl-ajto2");
   BL.at = { k: k, var: false, megy: false, kesz: false, ido: null };
@@ -1722,17 +1725,17 @@ blSzobak("ret");
 /* ═════ 🐈‍⬛ BOGYÓ RÉTJE (Kanyargó utca, erdo-szive) — rajzterv: Matekos\allomasok-kanyargo-utca-attekinto-rajzterv.html, 7. kártya, mind A (11-29) ═════
    Szabadtéri szoba (mint a rét): napos domboldal a nagy ház mögött, lapos meleg kő, rajta Bogyó összegömbölyödve, körben pipacs.
    A cél a napfolt a kövön: ahogy a tárgyak a helyükre kerülnek, a felhők elvonulnak a nap elől, a folt egyre nagyobb és melegebb.
-   Bogyó rajza a kint lévő bogyo.svg-é (kepek/osszeado-utca), nem változik (1. döntés A): kérdezéskor (állomásonként) csak a fejét
-   emeli fel és kinyitja a szemét, a szeme a mostani tárgy felé néz (oda szállnak a lepkék); a végén visszagömbölyödik és dorombol
-   (a hangot a felirat és apró hullámvonalak mutatják). A 4 bogár helyett lepke (este a közös szentjánosbogár).
+   🐈‍⬛ Mozgó Bogyó + Cici (rajzterv: Matekosllomasok-kanyargo-utca-bogyoret-mozgo-bogyo-cica-rajzterv.html, 3. változat, mind A, 12-06):
+   Bogyó a réten a varázsalak rajzolt stílusában (a falu padján a régi kicsi marad). Kérdezéskor fejet emel, szemet nyit, a mostani tárgy
+   felé néz; minden kirakott tárgyat felkelve körbejár (~3 mp, „Miau!” felirat + hang), rossz válasznál csak a füle rezzen; köztes időben
+   lélegzik, farka rándul, füle rezzen. A 8. apróság után (lakás.cici) megjön Cici, a hófehér kölyök: lepkére les, Bogyó után szalad,
+   a végén hozzábújik — itt a 2. szoba helyett (producer, 12-06). A végén visszagömbölyödik és dorombol (felirat + hullámvonalak). A 4 bogár helyett lepke (este a közös szentjánosbogár).
    5 tárgy: fatönk · szélforgó · locsolókanna · muskátli az ablakpárkányon · szénaágy (fekhely).
    8 apróság = Bogyó tárgyai, szétszórva: gombolyag · tálka · párna (Bogyó alá) · csengő · kosár · tollas játék · takaró · egérke. */
 var BG_CSS = '<style>#bg-folt{transform-box:fill-box;transform-origin:center;transition:transform 1.4s ease,opacity 1.4s ease}' +
   '.bg-felho{transition:transform 2.2s ease,opacity 2.2s ease}' +
-  '#bg-fej{transition:transform .7s ease}#bg-bogyo.bg-ebren #bg-fej{transform:translate(-2px,-8px)}' +
-  '#bg-szem-nyit,#bg-zzz,#bg-dorombol{transition:opacity .5s}#bg-szem-nyit{opacity:0}#bg-bogyo.bg-ebren #bg-szem-nyit{opacity:1}#bg-bogyo.bg-ebren #bg-szem-csuk{opacity:0}' +
-  '#bg-bogyo.bg-ebren #bg-zzz,#bg-bogyo.bg-dorombol #bg-zzz{opacity:0}#bg-dorombol{opacity:0}#bg-bogyo.bg-dorombol #bg-dorombol{opacity:1}' +
-  '.bg-pupilla{transition:transform .6s ease}' +
+  '#bg-zzz,#bg-dorombol{transition:opacity .5s}' +
+  '#bg-bogyo.bg-ebren #bg-zzz,#bg-bogyo.bg-orr #bg-zzz,#bg-bogyo.bg-dorombol #bg-zzz{opacity:0}#bg-dorombol{opacity:0}#bg-bogyo.bg-dorombol #bg-dorombol{opacity:1}' +
   '.bg-hullam{animation:bgHul 1.2s ease-in-out infinite}@keyframes bgHul{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}' +
   '.bg-csapkod{animation:bgCsap 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes bgCsap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.4)}}' +
   '.bg-porog{animation:bgPor 3.5s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes bgPor{to{transform:rotate(360deg)}}' +
@@ -1792,24 +1795,291 @@ function bgHatter(v) {
     return '<path d="M' + hx + ' ' + hy + ' q8 -10 14 0 q-6 10 -14 0z" fill="' + c + '" stroke="' + BL_K + '" stroke-width="1.5"/>'; });
   return s;
 }
-/* Bogyó (a kint lévő bogyo.svg rajza, ugyanazokkal a vonalakkal): test, farok, fej (fülekkel, szemmel), és ami körülötte mozdul */
-function bgBogyoSVG() {
-  var K = "#2e2936", zz = '';
+/* ── 🐈‍⬛ A CICÁK RAJZA a réten — rajzterv 3. változat, mind A (12-06): Matekos\allomasok-kanyargo-utca-bogyoret-mozgo-bogyo-cica-rajzterv.html
+   A varázsalak rajzolt stílusában: egybefüggő körvonal (előbb minden testrész vastag körvonallal, aztán kitöltve), felül fény, alul árnyék,
+   halvány izomvonal, mandulaszem fénypöttyel. Rajzkeret 200×160; bcPoz: scale(.4) translate(-100 -150) → origó = a talp közepe; a fej balra néz.
+   A réten Bogyó minden póza ez (1A); a falu padján a régi kis bogyo.svg marad (7A). Cici (hófehér, kék szem) ugyanez a test, kisebben.
+   A mozgó részek (láb, farok, fül, riszálás) CSS-sel mozognak; a forgáspont a rajzkeret saját egységében (style transform-origin, px). */
+var BC_BOGYO = { test: "#4f4858", kont: "#2a2532", tav: "#3f3947", szem: "#b8e07a", ful: "#e8b4c8", csuk: "#cfc6dc", belso: "#8a819c", bajusz: "#bdb4cc", perem: "#8f86a3", orr: "#e8b4c8" };
+var BC_CICI = { test: "#fffdf8", kont: "#6f6874", tav: "#f1edf3", szem: "#8fc9e6", ful: "#f4b6c6", csuk: "#8a8290", belso: "#b3abba", bajusz: "#a8a0ae", perem: "#ffffff", orr: "#f2a7bb", nagy: 1, bunda: 1 };
+var BC_DEFS = '<defs><linearGradient id="bc-feny" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a2140" stop-opacity=".18"/></linearGradient>' +
+  '<radialGradient id="bc-pofa" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
+var BC_CSS = '<style>.bc-m{transform-box:view-box}' +
+  '.bc-jar .bc-lab{animation:bcLep .6s ease-in-out infinite}.bc-jar .bc-lab2{animation-delay:-.3s}@keyframes bcLep{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}' +
+  '.bc-farok{animation:bcFarA 1.4s ease-in-out infinite}@keyframes bcFarA{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(8deg)}}' +
+  '.bc-farok-ul{animation:bcFarU 1.8s ease-in-out infinite}@keyframes bcFarU{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}' +
+  '.bc-farok-les{animation:bcFarL .5s ease-in-out infinite}@keyframes bcFarL{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}' +
+  '.bc-risz{animation:bcRisz .35s ease-in-out infinite alternate}@keyframes bcRisz{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}' +
+  '.bc-farok-fek{animation:bcFarF 4.6s ease-in-out infinite}@keyframes bcFarF{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-7deg)}86%{transform:rotate(2deg)}92%{transform:rotate(-3deg)}}' +
+  '.bc-legzik{animation:bcLeg 3.2s ease-in-out infinite}@keyframes bcLeg{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.03)}}' +
+  '.bc-ful{animation:bcFul 5s ease-in-out infinite}@keyframes bcFul{0%,84%,94%,100%{transform:rotate(0)}89%{transform:rotate(-16deg)}}' +
+  '.bc-rezzen .bc-ful{animation:bcFul1 .5s ease-in-out}@keyframes bcFul1{0%,100%{transform:rotate(0)}30%{transform:rotate(-20deg)}60%{transform:rotate(5deg)}}' +
+  '.bc-fej{transition:transform .6s ease}.bc-szagol .bc-fej{transform:translate(-4px,10px)}.bc-felnez .bc-fej{transform:translate(4px,-10px)}' +
+  '#bg-bogyo.bg-ebren .bc-fej{transform:translate(-4px,-16px)}#bg-bogyo.bg-orr .bc-fej{transform:translate(-10px,-14px)}' +
+  '.bc-nyit,.bc-csuk{transition:opacity .4s}.bc-nyit{opacity:0}.bg-ebren .bc-nyit,.bg-orr .bc-nyit{opacity:1}.bg-ebren .bc-csuk,.bg-orr .bc-csuk{opacity:0}' +
+  '.bc-pup{transition:transform .6s ease}' +
+  '.bc-nyujt{animation:bcNyujt .38s ease-in-out}@keyframes bcNyujt{0%,100%{transform:scale(1,1)}50%{transform:scale(1.12,.86)}}' +
+  '.bc-orr-be{animation:bcOrr 1.4s ease-in-out}@keyframes bcOrr{0%,100%{transform:translate(0,0)}40%,60%{transform:translate(-9px,-2px)}}' +
+  '#bg-cici-lepke{transition:transform 1.1s ease-out,opacity 1.1s ease-out}#bg-cici-lepke.bc-elszall{transform:translate(-60px,-170px);opacity:0}' +
+  '@media (prefers-reduced-motion:reduce){.bc-lab,.bc-farok,.bc-farok-ul,.bc-farok-les,.bc-risz,.bc-farok-fek,.bc-legzik,.bc-ful,.bc-nyujt,.bc-orr-be{animation:none!important}}</style>';
+/* testrészek: előbb mind vastag körvonallal, aztán kitöltve (+ fény-átmenet), végül a belső rajzvonal → egyetlen folyó körvonal.
+   r: { d, fill, nofeny, vonal, cls (mozgó rész), o: [forgáspont] } */
+function bcOssze(c, R) {
+  var o = '', f = '', v = '';
+  R.forEach(function (r) {
+    var a = r.cls ? ' class="bc-m ' + r.cls + '" style="transform-origin:' + r.o[0] + 'px ' + r.o[1] + 'px"' : '';
+    o += '<g' + a + '><path d="' + r.d + '" fill="' + c.kont + '" stroke="' + c.kont + '" stroke-width="6" stroke-linejoin="round"/></g>';
+    f += '<g' + a + '><path d="' + r.d + '" fill="' + (r.fill || c.test) + '"/>' + (r.nofeny ? '' : '<path d="' + r.d + '" fill="url(#bc-feny)"/>') + '</g>';
+    if (r.vonal) v += '<g' + a + '><path d="' + r.vonal + '" fill="none" stroke="' + c.belso + '" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>';
+  });
+  return o + f + v;
+}
+function bcPoz(belul) { return '<g transform="scale(.4) translate(-100 -150)">' + belul + '</g>'; }
+/* mandulaszem: a pupilla a fénypöttyökkel együtt mozdul (bc-pup: oda néz, ahol a mostani tárgy van) */
+function bcSzem(cx, cy, w, h, c) {
+  return '<path d="M' + (cx - w) + ',' + cy + ' C' + (cx - w * .6) + ',' + (cy - h) + ' ' + (cx + w * .6) + ',' + (cy - h) + ' ' + (cx + w) + ',' + cy + ' C' + (cx + w * .6) + ',' + (cy + h * .85) + ' ' + (cx - w * .6) + ',' + (cy + h * .85) + ' ' + (cx - w) + ',' + cy + ' Z" fill="' + c.szem + '" stroke="' + c.kont + '" stroke-width="1.6"/>' +
+    '<g class="bc-pup"><ellipse cx="' + cx + '" cy="' + (cy + .3) + '" rx="' + (w * .3) + '" ry="' + (h * .78) + '" fill="#1f1a26"/>' +
+    '<circle cx="' + (cx + w * .32) + '" cy="' + (cy - h * .32) + '" r="' + (w * .24) + '" fill="#fff"/><circle cx="' + (cx - w * .35) + '" cy="' + (cy + h * .3) + '" r="' + (w * .1) + '" fill="#fff" opacity=".8"/></g>' +
+    '<path d="M' + (cx - w - 1) + ',' + (cy + .5) + ' C' + (cx - w * .6) + ',' + (cy - h - .6) + ' ' + (cx + w * .6) + ',' + (cy - h - .6) + ' ' + (cx + w + 1) + ',' + (cy + .5) + '" fill="none" stroke="' + c.kont + '" stroke-width="2.6" stroke-linecap="round"/>';
+}
+/* fej: középpont (50,55); fülek + fej egy körvonal; nyitva: 0 alszik · 1 nyitott szem · 2 mindkettő (a bg-ebren osztály vált) */
+function bcFej(c, nyitva, tx, ty, rot) {
+  var s = '<g class="bc-fej"><g transform="translate(' + tx + ' ' + ty + ') rotate(' + rot + ' 50 55)">' +
+    bcOssze(c, [{ d: "M33,48 C30,36 30,27 33,19 C39,22 45,29 48,36 Z" }, { d: "M55,35 C60,28 66,22 73,20 C73,28 71,38 68,47 Z", cls: "bc-ful", o: [64, 40] },
+      { d: "M30,54 C29,41 38,34 50,34 C62,34 71,41 70,54 C71,61 69,67 66,70 C68,72 66,74 63,73 C58,77 42,77 37,73 C34,74 32,72 34,70 C31,67 29,61 30,54 Z" }]) +
+    '<path d="M35,44 C34,36 34,30 35,25 C39,29 42,33 44,37 Z" fill="' + c.ful + '"/>' +
+    '<g class="bc-m bc-ful" style="transform-origin:64px 40px"><path d="M58,37 C62,32 66,28 70,26 C70,32 69,38 67,43 Z" fill="' + c.ful + '"/><path d="M63,40 l2,-6 M66,41 l1,-6" stroke="' + c.belso + '" stroke-width="1.2" opacity=".8"/></g>' +
+    '<path d="M38,42 l2,-6 M41,42 l1,-6" stroke="' + c.belso + '" stroke-width="1.2" opacity=".8"/><ellipse cx="50" cy="52" rx="18" ry="15" fill="url(#bc-pofa)"/>';
+  var w = c.nagy ? 7 : 6, h = c.nagy ? 6.6 : 5, nyit = bcSzem(41, 55, w, h, c) + bcSzem(60, 55, w, h, c),
+    csuk = '<path d="M35,56 C38,60 44,60 47,56 M54,56 C57,60 63,60 66,56" fill="none" stroke="' + c.csuk + '" stroke-width="2.4" stroke-linecap="round"/>';
+  s += nyitva === 2 ? '<g class="bc-nyit">' + nyit + '</g><g class="bc-csuk">' + csuk + '</g>' : nyitva ? nyit : csuk;
+  s += '<path d="M48,63 C49,61.6 53,61.6 54,63 C53.4,64.8 52,65.6 51,65.6 C50,65.6 48.6,64.8 48,63 Z" fill="' + c.orr + '" stroke="' + c.kont + '" stroke-width="1"/>' +
+    '<path d="M51,65.6 C51,68 49,69.4 46.5,68.6 M51,65.6 C51,68 53,69.4 55.5,68.6" fill="none" stroke="' + c.kont + '" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<path d="M41,65 L22,62 M41,67.5 L23,69.5 M61,65 L79,61 M61,67.5 L79,69" stroke="' + c.bajusz + '" stroke-width="1" stroke-linecap="round" opacity=".85"/>' +
+    (c.bunda ? '<path d="M34,70 l-3,4 l5,-1 M66,70 l3,4 l-5,-1" fill="none" stroke="' + c.belso + '" stroke-width="1.2" stroke-linejoin="round"/>' : '');
+  return s + '</g></g>';
+}
+/* ÁLL / LÉPKED: a láb a vállból és a combból nő ki (a bc-jar osztály lépteti) */
+var BC_EL = "M64,84 C66,74 82,74 86,84 C88,96 82,112 80,126 C79,134 80,142 81,146 C82,150 76,151 70,151 C62,151 60,147 64,144 C68,140 69,132 69,124 C68,110 62,96 64,84 Z",
+  BC_EL_V = "M68,84 C72,80 80,80 82,88 M66,148 L67,145 M71,149 L72,146",
+  BC_HA = "M124,84 C124,70 146,66 156,78 C164,88 160,104 152,114 C150,120 152,128 154,136 C156,142 156,148 152,150 C146,152 136,152 134,148 C132,144 140,142 142,138 C142,130 138,122 132,116 C124,108 122,96 124,84 Z",
+  BC_HA_V = "M128,82 C136,74 150,78 152,92 C153,102 146,110 140,114 M138,149 L139,146 M143,150 L144,147";
+function bcEltol(d, dx) { return d.replace(/(-?\d+\.?\d*),(-?\d+\.?\d*)/g, function (m, x, y) { return (parseFloat(x) + dx) + ',' + y; }); }
+function bcAllo(c) {
+  var L = function (d, v, dx, fill, kes, px) { return { d: bcEltol(d, dx), vonal: v ? bcEltol(v, dx) : null, fill: fill, cls: "bc-lab" + (kes ? " bc-lab2" : ""), o: [px + dx, 80] }; };
+  return bcOssze(c, [L(BC_EL, null, 12, c.tav, 1, 75), L(BC_HA, null, -12, c.tav, 0, 140)]) +
+    bcOssze(c, [{ d: "M150,78 C166,66 172,50 166,36 C162,26 168,17 177,20 C182,23 180,29 175,31 C171,36 177,52 173,65 C169,77 161,85 154,88 Z", cls: "bc-farok", o: [152, 82] }]) +
+    bcOssze(c, [{ d: "M60,84 C62,70 78,64 96,66 C112,68 126,64 140,66 C156,68 164,82 160,96 C157,106 148,110 136,110 C118,112 96,112 80,110 C66,108 58,98 60,84 Z", vonal: "M88,104 C104,108 120,108 132,104" },
+      { d: "M44,64 C46,80 54,92 66,96 L78,80 C72,72 66,64 60,60 Z", nofeny: 1 }, L(BC_EL, BC_EL_V, 0, null, 0, 75), L(BC_HA, BC_HA_V, 0, null, 1, 140)]) +
+    '<path d="M72,70 C90,64 118,66 146,66" fill="none" stroke="' + c.perem + '" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' +
+    (c.bunda ? '<path d="M60,82 l4,5 l2,-5 l4,6 l2,-5" fill="none" stroke="' + c.belso + '" stroke-width="1.4" stroke-linejoin="round"/>' : '') +
+    bcFej(c, 1, 0, 0, -4);
+}
+/* ÜL */
+function bcUl(c) {
+  return bcOssze(c, [{ d: "M130,146 C150,151 168,147 171,134 C173,125 166,120 161,125 C164,133 156,139 130,139 Z", cls: "bc-farok-ul", o: [132, 144] }]) +
+    bcOssze(c, [{ d: "M96,146 C80,132 72,104 82,90 C90,80 104,78 114,86 C126,96 130,116 132,134 L128,148 Z" },
+      { d: "M100,110 C116,98 140,104 146,124 C150,138 146,150 132,150 L100,150 C94,138 92,120 100,110 Z", vonal: "M104,112 C118,104 136,110 140,126 C142,136 140,144 134,148" },
+      { d: "M106,151 C108,144 128,144 136,151 Z", vonal: "M124,150 l1,-3 M129,150 l1,-3" },
+      { d: "M72,98 C76,82 90,72 100,76 L106,92 C96,94 86,98 80,106 Z", nofeny: 1 },
+      { d: "M90,114 C96,112 101,114 101,120 L101,146 C101,151 89,152 89,148 C89,138 89,126 90,114 Z", fill: c.tav },
+      { d: "M78,112 C84,110 90,112 90,118 L90,146 C90,151 77,152 77,148 C77,138 77,124 78,112 Z", vonal: "M90,120 L90,146 M81,149 l.6,-3 M85,149 l.6,-3" }]) +
+    (c.bunda ? '<path d="M76,96 l4,6 l3,-5 l3,7 l3,-6 l3,6" fill="none" stroke="' + c.belso + '" stroke-width="1.4" stroke-linejoin="round"/>' : '') +
+    bcFej(c, 1, 36, 12, 6);
+}
+/* LESBEN: a hátsó rész riszál, a farok ide-oda csap */
+function bcLes(c) {
+  return bcOssze(c, [{ d: "M60,138 C52,142 42,146 36,148 C30,150 32,153 40,152 C52,151 64,148 74,142 Z", fill: c.tav }]) +
+    '<g class="bc-m bc-risz" style="transform-origin:120px 130px">' +
+    bcOssze(c, [{ d: "M152,104 C166,92 170,76 164,64 C162,57 168,53 173,58 C177,64 173,80 169,92 C165,102 160,108 156,112 Z", cls: "bc-farok-les", o: [154, 108] }]) +
+    bcOssze(c, [{ d: "M60,128 C70,118 96,108 120,100 C136,94 152,96 156,110 C158,122 150,134 134,136 C110,140 82,142 64,142 C56,140 54,132 60,128 Z", vonal: "M76,138 C96,138 116,136 130,132" },
+      { d: "M128,102 C142,92 160,100 160,116 C160,128 154,138 152,144 C152,151 138,152 137,148 C137,142 142,138 140,132 C134,126 126,116 128,102 Z", vonal: "M132,104 C144,98 156,106 156,118 C156,126 150,134 146,138" }]) + '</g>' +
+    bcOssze(c, [{ d: "M70,130 C60,136 48,142 40,145 C33,148 34,152 42,151 C54,150 66,146 78,140 Z", vonal: "M38,150 l1,-3 M43,150 l1,-3" }]) +
+    bcFej(c, 1, 4, 64, -6);
+}
+/* FEKVŐ (összegömbölyödve): lélegzik, a farka néha megrándul */
+function bcFekvo(c, nyitva) {
+  return '<g class="bc-m bc-legzik" style="transform-origin:100px 150px">' +
+    bcOssze(c, [{ d: "M40,140 C36,112 60,88 96,88 C132,88 162,102 164,126 C166,142 156,150 140,150 L56,150 C46,150 41,146 40,140 Z", vonal: "M118,96 C142,98 158,114 154,134 C152,144 144,148 136,150" }]) + '</g>' +
+    '<path d="M70,96 C92,89 124,90 146,100" fill="none" stroke="' + c.perem + '" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>' +
+    bcOssze(c, [{ d: "M160,128 C170,146 150,157 120,156 C100,155 84,153 74,148 C78,143 100,146 118,146 C138,146 152,141 154,128 Z", cls: "bc-farok-fek", o: [158, 130] },
+      { d: "M44,146 C52,141 68,141 76,146 C74,152 50,153 44,150 Z", vonal: "M60,151 l.6,-3 M65,151 l.6,-3" }]) +
+    bcFej(c, nyitva, 2, 62, -10);
+}
+
+/* ── a cicák a réten ── */
+var BG_KO = [604, 366], BG_SK = 2.0;    /* Bogyó helye a kövön (talp-közép) és mérete (állva se legyen akkora, mint az unikornis) */
+var BG_CH = [512, 370], BG_CSK = 1.4;   /* Cici helye: a kő bal szélén, Bogyó feje előtt (felé fordulva); ~0,7-szeres */
+var BG_CVEGE = [524, 372];              /* a pálya végén Cici Bogyóhoz bújik a napfoltban: fejjel a feje felé */
+var BG = null;   /* a futó réten: { jar, ciciJar (körbejár), vege, erkezik, vadasz, vadIdo, miauIdo } */
+function bgCiciVan() { return !!blLakas("bogyoret").cici; }
+function bgCiciAll() { return "translate(" + BG_CH[0] + " " + BG_CH[1] + ") scale(" + (-BG_CSK) + " " + BG_CSK + ")"; }
+/* Cici saját lepkéje (nappal, a szélforgó tövénél): ezt lesi, erre ugrik, és sosem kapja el */
+function bgCiciLepke() {
+  return '<g>' + (nyugiMod() ? '' : '<animateTransform attributeName="transform" type="translate" values="0 0;8 -10;-6 -4;0 0" dur="3.4s" repeatCount="indefinite"/>') +
+    '<g transform="scale(.7)"><g class="bg-csapkod" style="animation-duration:1.1s"><path d="M0 0 C-18 -18 -24 4 -3 5 C-19 12 -9 24 0 7 C9 24 19 12 3 5 C24 4 18 -18 0 0Z" fill="#f6c6dc" stroke="' + BL_K + '" stroke-width="1.8"/></g>' +
+    '<path d="M0 -6 V10" stroke="' + BL_K + '" stroke-width="3" stroke-linecap="round"/></g></g>';
+}
+/* Bogyó, Cici és a vége-felirat az előtérben (H.elol): az apróságok fölött, a tárgyak MÖGÖTT (a körbejárás hátsó fele is itt halad) */
+function bgElolSVG() {
+  var cici = bgCiciVan(), zz = '', jaro = function (id, c) { return '<g id="' + id + '" style="display:none"><g class="bc-test">' + bcPoz(bcAllo(c)) + '</g></g>'; };
   if (!nyugiMod()) [0, 1.2, 2.4].forEach(function (b, i) {
     zz += '<text x="-6" y="-30" font-size="' + (12 + 3 * i) + '" fill="#7a6f93" font-family="Fredoka,sans-serif" opacity="0">z<animate attributeName="y" values="-30;-62" dur="3.6s" begin="' + b + 's" repeatCount="indefinite"/>' +
       '<animate attributeName="x" values="-6;8" dur="3.6s" begin="' + b + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="3.6s" begin="' + b + 's" repeatCount="indefinite"/></text>'; });
-  return '<g id="bg-bogyo" transform="translate(606 356) scale(2.1)"><g filter="url(#bg-firka)" stroke="' + K + '" stroke-width="2" stroke-linejoin="round">' +
-    '<path d="M18,-2 Q34,-4 30,-18 Q28,-26 20,-24" fill="none" stroke-width="8" stroke-linecap="round"/><path d="M18,-2 Q34,-4 30,-18 Q28,-26 20,-24" fill="none" stroke="#4f4858" stroke-width="5" stroke-linecap="round"/>' +
-    '<g><ellipse cx="2" cy="-10" rx="24" ry="13" fill="#4f4858"/>' + (nyugiMod() ? '' : '<animateTransform attributeName="transform" type="scale" values="1,1;1.02,1.06;1,1" dur="3.2s" repeatCount="indefinite" additive="sum"/>') + '</g>' +
-    '<ellipse cx="2" cy="-6" rx="13" ry="6" fill="#a99fb6" stroke="none"/>' +
-    '<g id="bg-fej"><circle cx="-18" cy="-12" r="11" fill="#4f4858"/><path d="M-27,-18 L-28,-30 L-19,-22 Z M-14,-22 L-8,-31 L-8,-19 Z" fill="#4f4858"/><path d="M-26,-20 L-26.5,-27 L-21,-22 Z" fill="#e8b4c8" stroke="none"/>' +
-      '<path id="bg-szem-csuk" d="M-24,-12 q3,2 6,0 M-15,-12 q3,2 6,0" fill="none" stroke="#e8e2f0" stroke-width="1.4"/>' +
-      '<g id="bg-szem-nyit" stroke="none"><ellipse cx="-21" cy="-12.5" rx="2.8" ry="2.4" fill="#b8e07a"/><ellipse cx="-12" cy="-12.5" rx="2.8" ry="2.4" fill="#b8e07a"/>' +
-        '<g class="bg-pupilla"><ellipse cx="-21" cy="-12.5" rx=".9" ry="2" fill="' + K + '"/><ellipse cx="-12" cy="-12.5" rx=".9" ry="2" fill="' + K + '"/></g></g>' +
-      '<path d="M-19,-7 l-1,1.4 l2,0 z" fill="#e8b4c8" stroke="none"/></g></g>' +
-    '<g id="bg-zzz">' + zz + '</g>' +
-    '<g id="bg-dorombol" stroke="#7a6f93" stroke-width="1.6" fill="none" stroke-linecap="round">' +
-      '<path class="bg-hullam" d="M28,-30 q3,-3 6,0 q3,3 6,0"/><path class="bg-hullam" style="animation-delay:-.4s" d="M32,-20 q3,-3 6,0 q3,3 6,0"/><path class="bg-hullam" style="animation-delay:-.8s" d="M-40,-24 q3,-3 6,0 q3,3 6,0"/></g></g>';
+  return '<g pointer-events="none">' + BC_DEFS + BC_CSS +
+    '<g transform="translate(452 318)"><g id="bg-cici-lepke"' + (cici && !rtEste() ? '' : ' style="display:none"') + '>' + bgCiciLepke() + '</g></g>' +
+    jaro("bg-jc-h", BC_CICI) + jaro("bg-jb-h", BC_BOGYO) +
+    '<g id="bg-bogyo"><g id="bg-fekvo" transform="translate(' + BG_KO[0] + ' ' + BG_KO[1] + ') scale(' + BG_SK + ')">' + bcPoz(bcFekvo(BC_BOGYO, 2)) + '</g>' +
+      '<g transform="translate(606 356) scale(2.1)"><g id="bg-zzz">' + zz + '</g>' +
+      '<g id="bg-dorombol" stroke="#7a6f93" stroke-width="1.6" fill="none" stroke-linecap="round">' +
+        '<path class="bg-hullam" d="M28,-30 q3,-3 6,0 q3,3 6,0"/><path class="bg-hullam" style="animation-delay:-.4s" d="M32,-20 q3,-3 6,0 q3,3 6,0"/><path class="bg-hullam" style="animation-delay:-.8s" d="M-40,-24 q3,-3 6,0 q3,3 6,0"/></g></g></g>' +
+    '<g id="bg-cici"' + (cici ? '' : ' style="display:none"') + ' transform="' + bgCiciAll() + '">' +
+      '<g id="bg-cici-ul"><g class="bc-test">' + bcPoz(bcUl(BC_CICI)) + '</g></g>' +
+      '<g id="bg-cici-les" style="display:none"><g transform="scale(-1 1)">' + bcPoz(bcLes(BC_CICI)) + '</g></g>' +
+      '<g id="bg-cici-fek" style="display:none">' + bcPoz(bcFekvo(BC_CICI, 0)) +
+        '<g stroke="#7a6f93" stroke-width="1.2" fill="none" stroke-linecap="round"><path class="bg-hullam" style="animation-delay:-.6s" d="M-12,-52 q3,-3 6,0 q3,3 6,0"/></g></g></g>' +
+    '<g id="bg-felirat" style="display:none"><rect id="bg-felirat-r" x="500" y="214" width="300" height="48" rx="22" fill="#fffaf2" stroke="#c9a8e6" stroke-width="3"/>' +
+      '<text id="bg-felirat-t" x="650" y="246" font-size="24" font-family="Fredoka,sans-serif" fill="#6a4a8a" text-anchor="middle">Rrr… Bogyó dorombol.</text></g></g>';
+}
+/* a tárgyak ELŐTT (H.felso): a körbejárás elülső fele + a „Miau!” buborék */
+function bgFelsoSVG() {
+  var jaro = function (id, c) { return '<g id="' + id + '" style="display:none"><g class="bc-test">' + bcPoz(bcAllo(c)) + '</g></g>'; };
+  return '<g pointer-events="none">' + jaro("bg-jc-e", BC_CICI) + jaro("bg-jb-e", BC_BOGYO) +
+    '<g id="bg-miau" style="display:none"><path d="M-46,-16 Q-46,-32 -26,-32 L26,-32 Q44,-32 44,-16 Q44,0 26,0 L2,0 L-8,12 L-8,0 L-26,0 Q-46,0 -46,-16 Z" fill="#fffaf2" stroke="#7a6f93" stroke-width="2.5"/>' +
+      '<text x="-1" y="-9" text-anchor="middle" font-size="20" fill="#4a3d63" font-family="Fredoka,sans-serif">Miau!</text></g></g>';
+}
+/* „Miau!” — felirat buborékban (mindig) + a nyávogás hangja */
+function bgMiau(p, kicsi) {
+  var m = blEl("bg-miau"); if (!m) return;
+  m.setAttribute("transform", "translate(" + p[0].toFixed(0) + "," + p[1].toFixed(0) + ")");
+  m.style.display = ""; m.classList.remove("bl-be"); void m.getBBox(); m.classList.add("bl-be");
+  hangMiau(kicsi);
+  if (BG) { clearTimeout(BG.miauIdo); BG.miauIdo = setTimeout(function () { if (m.isConnected) m.style.display = "none"; }, 1400); }
+}
+/* a körbejárás szakaszai egy tárgy körül. t.kor = [talp x, talp y, félszélesség, "fel" = párkányon van: csak odamegy és felnéz].
+   hon = honnan indul és hova tér vissza; tav = ennyivel tágabb körön jár (Cici kívül, Bogyó után) */
+function bgKorUt(t, hon, tav) {
+  var K = t.kor, gx = K[0], gy = K[1], r = K[2] + (tav || 0), o = gx < BG_KO[0] ? 1 : -1;
+  var A = [gx + o * (r + 30), gy + 10], B = [gx - o * (r + 30), gy - 4];
+  var ido = function (a, b) { return Math.max(520, Math.min(950, Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])) * 1.6)); };
+  var S = [{ d: 380, a: hon, b: hon, cls: "bc-nyujt" },                                   /* felkel, nyújtózik */
+    { d: ido(hon, A), a: hon, b: A, jar: 1 },                                              /* odaüget */
+    { d: 650, a: A, b: A, dir: o, cls: K[3] ? "bc-felnez" : "bc-szagol", miau: 1 }];     /* megszagolja (a párkánynál felnéz): „Miau!” */
+  if (!K[3]) S.push({ d: 650, a: A, m: [gx, gy - 30], b: B, jar: 1, reteg: "h" },          /* a tárgy mögött el */
+    { d: 650, a: B, m: [gx, gy + 34], b: A, jar: 1 });                                      /* elöl vissza */
+  S.push({ d: ido(A, hon), a: A, b: hon, jar: 1 });                                         /* vissza a helyére */
+  return S;
+}
+/* egy cica végigmegy a szakaszokon (rAF). M: { e, h (a járó alak a tárgyak előtt / mögött), sk, el (a pihenő alak: közben rejtve), miau(p) } */
+function bgFut(M, S, kesl, kesz) {
+  var ossz = 0; S.forEach(function (s) { ossz += s.d; });
+  var t0 = performance.now() + (kesl || 0), dir = 1, mi = -1, be = false;
+  requestAnimationFrame(function lep(most) {
+    if (!M.e.isConnected) return;
+    var el = most - t0;
+    if (el < 0) { requestAnimationFrame(lep); return; }
+    if (!be) { be = true; if (M.el) M.el.style.display = "none"; }
+    if (el >= ossz) { M.e.style.display = M.h.style.display = "none"; if (M.el) M.el.style.display = ""; if (kesz) kesz(); return; }
+    var i = 0; while (i < S.length - 1 && el > S[i].d) { el -= S[i].d; i++; }
+    var s = S[i], u = Math.min(1, el / s.d), p = s.m ? blQ(s.a, s.m, s.b, u) : [s.a[0] + (s.b[0] - s.a[0]) * u, s.a[1] + (s.b[1] - s.a[1]) * u];
+    var g = s.reteg === "h" ? M.h : M.e;
+    if (i !== mi) {
+      mi = i; (g === M.h ? M.e : M.h).style.display = "none"; g.style.display = "";
+      [M.e, M.h].forEach(function (x) { x.firstChild.setAttribute("class", "bc-test" + (s.jar ? " bc-jar" : "") + (s.cls ? " " + s.cls : "")); });
+      if (s.miau && M.miau) M.miau(p, s.dir || dir);
+    }
+    if (s.dir) dir = s.dir;
+    else { var dx = s.m ? blQ(s.a, s.m, s.b, Math.min(1, u + .03))[0] - p[0] : s.b[0] - s.a[0]; if (Math.abs(dx) > .05) dir = dx < 0 ? 1 : -1; }   /* a fej balra néz: jobbra menet tükör */
+    g.setAttribute("transform", "translate(" + p[0].toFixed(1) + "," + p[1].toFixed(1) + ") scale(" + (dir * M.sk) + "," + M.sk + ")");
+    requestAnimationFrame(lep);
+  });
+}
+/* Cici vissza az ülő helyére (a vadászatból is) */
+function bgCiciAlap() {
+  var c = blEl("bg-cici"); if (!c) return;
+  if (BG) BG.vadasz = false;
+  c.setAttribute("transform", bgCiciAll());
+  blEl("bg-cici-ul").style.display = ""; blEl("bg-cici-les").style.display = "none"; blEl("bg-cici-fek").style.display = "none";
+}
+/* 2A. JÓ VÁLASZ UTÁN (a tárgy a helyén, H.lerakva): Bogyó felkel, nyújtózik, odaüget, megszagolja („Miau!”), körbejárja (mögötte el),
+   és visszafekszik a kövére, kb. 3 mp; Cici utána szalad, tágabb körön. A következő feladat közben már indulhat, nem vár rá. */
+function bgLerakva(t) {
+  if (!t.kor || window.__UC_GYORS) return;
+  if (!BG) BG = {};
+  if (BG.jar || BG.vege || !blEl("bg-bogyo")) return;
+  if (nyugiMod()) { bgMiau([BG_KO[0] - 40, BG_KO[1] - 84]); return; }   /* mozgás nélkül: csak a „Miau!” */
+  BG.jar = true;
+  bgFut({ e: blEl("bg-jb-e"), h: blEl("bg-jb-h"), sk: BG_SK, el: blEl("bg-bogyo"), miau: function (p, d) { bgMiau([p[0] - d * 40, p[1] - 124]); } },
+    bgKorUt(t, BG_KO, 0), 0, function () { BG.jar = false; });
+  var c = blEl("bg-cici");
+  if (c && bgCiciVan() && c.style.display !== "none") {
+    bgCiciAlap(); BG.ciciJar = true;
+    bgFut({ e: blEl("bg-jc-e"), h: blEl("bg-jc-h"), sk: BG_CSK, el: c }, bgKorUt(t, BG_CH, 46), 450, function () { BG.ciciJar = false; });
+  }
+}
+/* 3A. rossz válasznál Bogyó nem kel fel, csak a füle rezzen (nincs csúfolás) */
+function bgRossz() {
+  var b = blEl("bg-bogyo"); if (!b || (BG && BG.jar)) return;
+  b.classList.remove("bc-rezzen"); void b.getBBox(); b.classList.add("bc-rezzen");
+  setTimeout(function () { b.classList.remove("bc-rezzen"); }, 600);
+}
+function belsoRossz() { if (BL && BL.haz && BL.haz.rossz) BL.haz.rossz(); }
+/* Cici köztes élete: néha lesbe áll (riszál), és a lepkére ugrik — a lepke mindig elszáll, aztán visszajön */
+function bgCiciVadasz(elso) {
+  if (!BG) return;
+  clearTimeout(BG.vadIdo);
+  BG.vadIdo = setTimeout(function () {
+    var c = blEl("bg-cici"), lp = blEl("bg-cici-lepke");
+    if (!c || !c.isConnected) return;
+    if (BG.jar || BG.ciciJar || BG.vege || BG.erkezik || rtEste() || nyugiMod() || c.style.display === "none") { bgCiciVadasz(); return; }
+    BG.vadasz = true;
+    blEl("bg-cici-ul").style.display = "none"; blEl("bg-cici-les").style.display = "";
+    setTimeout(function () {
+      if (!c.isConnected || !BG.vadasz) return;
+      if (lp) lp.classList.add("bc-elszall");
+      var t0 = performance.now();
+      requestAnimationFrame(function lep(most) {
+        if (!c.isConnected || !BG.vadasz) return;
+        var u = Math.min(1, (most - t0) / 700), h = Math.sin(Math.PI * u);
+        c.setAttribute("transform", "translate(" + (BG_CH[0] - 34 * h).toFixed(1) + " " + (BG_CH[1] - 64 * h).toFixed(1) + ") scale(" + (-BG_CSK) + " " + BG_CSK + ")");
+        if (u < 1) { requestAnimationFrame(lep); return; }
+        setTimeout(function () { if (c.isConnected && BG.vadasz) bgCiciAlap(); }, 400);
+        setTimeout(function () { if (lp && lp.isConnected) lp.classList.remove("bc-elszall"); }, 3500);
+        bgCiciVadasz();
+      });
+    }, 1300);
+  }, elso ? 5000 : 9000 + Math.random() * 5000);
+}
+/* 6A. A PÁLYA ELEJÉN (H.bevezet, az „Induljunk!” előtt): a 8. apróság utáni első belépéskor Cici előbújik a pipacsok közül, Bogyó felemeli
+   a fejét, összeérintik az orrukat; „Megjött Cici!” koppintásig. Onnantól minden játékban ott van. Egyébként azonnal tovább. */
+function bgBevezet(k) {
+  BG = { jar: false, vege: false };
+  var L = blLakas("bogyoret"), c = blEl("bg-cici");
+  if (L.cici || L.lakott < 8 || !c) { if (L.cici) bgCiciVadasz(true); k(); return; }
+  L.cici = true; ment();
+  BG.erkezik = true;
+  var b = blEl("bg-bogyo"), w = blEl("bg-jc-e"), gy = window.__UC_GYORS;
+  var meg = function () {
+    if (!c.isConnected) return;
+    c.style.display = ""; bgCiciAlap();
+    var lp = blEl("bg-cici-lepke"); if (lp && !rtEste()) lp.style.display = "";
+    b.classList.add("bg-orr");
+    [].forEach.call(b.querySelectorAll(".bc-pup"), function (p) { p.style.transform = "translate(-1.6px,0)"; });
+    var ul = c.querySelector("#bg-cici-ul > .bc-test"); if (ul) ul.classList.add("bc-orr-be");
+    hangMiau(true);
+    blFelirat(true, "Megjött Cici!"); mondd("Megjött Cici!");
+    var svg = blSvg(), tovabb = function (e) {
+      if (e && e.type === "keydown" && e.key !== "Enter" && e.code !== "NumpadEnter") return;
+      if (svg) svg.removeEventListener("click", tovabb); document.removeEventListener("keydown", tovabb);
+      blFelirat(false); b.classList.remove("bg-orr"); if (ul) ul.classList.remove("bc-orr-be");
+      BG.erkezik = false; bgCiciVadasz(true); k();
+    };
+    if (gy) { setTimeout(tovabb, 0); return; }
+    setTimeout(function () { if (svg) svg.addEventListener("click", tovabb); document.addEventListener("keydown", tovabb); }, 700);   /* koppintásig (nem a felolvasás végéig) */
+  };
+  if (gy || nyugiMod()) { meg(); return; }
+  w.classList.add("bl-be");
+  bgFut({ e: w, h: blEl("bg-jc-h"), sk: BG_CSK, el: null }, [{ d: 1600, a: [420, 304], b: BG_CH, jar: 1 }], 500, meg);   /* a pipacsok közül (télen a fűből) */
 }
 /* a cél: a napfolt a kövön + a nap előtti felhők */
 function bgCelSVG() {
@@ -1821,12 +2091,6 @@ function bgCelSVG() {
   return BG_CSS + '<g id="bg-cel" pointer-events="none">' +
     '<ellipse id="bg-folt" cx="604" cy="372" rx="300" ry="64" fill="#fff1a8" opacity=".15" style="transform:scale(.3)"/>' +
     felho(250, 104, 46, "bg-felho1", 11) + felho(196, 78, 34, "bg-felho2", 14) + '</g>';
-}
-/* Bogyó és a vége-felirat az előtérben (H.elol): a párna-apróság fölött */
-function bgElolSVG() {
-  return '<g pointer-events="none">' + bgBogyoSVG() +
-    '<g id="bg-felirat" style="display:none"><rect x="500" y="214" width="300" height="48" rx="22" fill="#fffaf2" stroke="#c9a8e6" stroke-width="3"/>' +
-      '<text x="650" y="246" font-size="24" font-family="Fredoka,sans-serif" fill="#6a4a8a" text-anchor="middle">Rrr… Bogyó dorombol.</text></g></g>';
 }
 /* 0 = felhős, kis folt … 1 = tiszta nap, nagy meleg folt (folyamatosan, nem megszámolható) */
 function bgCelAllit(f, azonnal) {
@@ -1843,16 +2107,25 @@ function bgCelAllit(f, azonnal) {
 function bgAllomasra(ti) {
   var b = blEl("bg-bogyo"), t = blT(ti); if (!b || !t) return;
   b.classList.remove("bg-dorombol"); b.classList.add("bg-ebren");
-  var p = b.querySelector(".bg-pupilla"); if (!p) return;
-  var dx = t.x < 560 ? -1.3 : t.x > 650 ? 1.3 : 0, dy = t.y < 300 ? -.8 : .4;
-  p.style.transform = "translate(" + dx + "px," + dy + "px)";
+  var dx = t.x < 560 ? -1.6 : t.x > 650 ? 1.6 : 0, dy = t.y < 300 ? -1.2 : .6;
+  [].forEach.call(b.querySelectorAll(".bc-pup"), function (p) { p.style.transform = "translate(" + dx + "px," + dy + "px)"; });
 }
-/* PÁLYA VÉGE: tiszta nap, Bogyó visszagömbölyödik a napfoltban és dorombol (felirat + hullámvonalak) */
+/* PÁLYA VÉGE: tiszta nap, Bogyó visszagömbölyödik a napfoltban és dorombol (felirat + hullámvonalak); ha már megjött, Cici hozzábújik */
 function bgVege() {
   var gy = blGyors(), b = blEl("bg-bogyo"); if (!b) return;
+  if (BG) BG.vege = true;
   setTimeout(function () {
     if (!b.isConnected) return;
     b.classList.remove("bg-ebren"); b.classList.add("bg-dorombol");
+    var c = blEl("bg-cici"), ketten = !!(c && bgCiciVan());
+    if (ketten) {
+      bgCiciAlap(); c.style.display = "";
+      c.setAttribute("transform", "translate(" + BG_CVEGE[0] + " " + BG_CVEGE[1] + ") scale(" + (-BG_CSK) + " " + BG_CSK + ")");
+      blEl("bg-cici-ul").style.display = "none"; var fk = blEl("bg-cici-fek"); fk.style.display = ""; fk.classList.add("bl-be");
+      var r = blEl("bg-felirat-r"), tx = blEl("bg-felirat-t");
+      if (r) { r.setAttribute("x", "440"); r.setAttribute("width", "420"); }
+      if (tx) tx.textContent = "Rrr… Bogyó és Cici dorombol.";
+    }
     var f = blEl("bg-felirat"); if (f) { f.style.display = ""; f.classList.add("bl-be"); }
     hangCsilla();
   }, gy ? 0 : 900);
@@ -1876,24 +2149,25 @@ BELSO.bogyoret = {
   esoAlatt: [1040, 386],                  /* esőben az eresz alatt, a fal mellett */
   lampa: [604, 330], feny: { x: 604, y: 340, r: 280, sk: 0.25 },
   cel: bgCelSVG, elol: bgElolSVG, celAllit: bgCelAllit, vege: bgVege, allomasra: bgAllomasra, bogarRajz: bgLepke,
+  felso: bgFelsoSVG, lerakva: bgLerakva, rossz: bgRossz, bevezet: bgBevezet,   /* 🐈‍⬛ mozgó Bogyó + Cici (12-06) */
   ablakok: [],
   targyak: [
-    { nev: "fatönk", x: 170, y: 350, rx: 42, ry: 34, all: [320, 386], rajz: function (m) {
+    { nev: "fatönk", x: 170, y: 350, rx: 42, ry: 34, all: [320, 386], kor: [170, 380, 40], rajz: function (m) {
       return '<path d="M-38 -14 V20 Q0 36 38 20 V-14Z" ' + blAttr(m, "#b07a4e") + '/><ellipse cy="-14" rx="38" ry="12" ' + blAttr(m, "#e6c08a") + '/>' + (m === "korv" ? '' :
         '<ellipse cy="-14" rx="24" ry="7" fill="none" stroke="#b07a4e" stroke-width="2"/><ellipse cy="-14" rx="11" ry="3.5" fill="none" stroke="#b07a4e" stroke-width="2"/>' +
         '<path d="M-26 -2 v18 M-8 2 v22 M14 0 v20 M30 -4 v16" stroke="' + BL_K + '" stroke-width="1.6" opacity=".45"/>' +
         '<path d="M-38 16 q10 -10 20 0 q-10 6 -20 0Z" fill="#8fcd78" stroke="' + BL_K + '" stroke-width="1.5"/>'); } },
-    { nev: "szélforgó", x: 450, y: 232, rx: 36, ry: 36, all: [330, 386], rajz: function (m) {
+    { nev: "szélforgó", x: 450, y: 232, rx: 36, ry: 36, all: [330, 386], kor: [450, 386, 12], rajz: function (m) {
       var lap = [0, 90, 180, 270].map(function (a, i) { return '<path transform="rotate(' + a + ')" d="M0 0 L0 -32 Q20 -30 22 -8Z" ' + blAttr(m, BG_LAPAT[i]) + '/>'; }).join('');
       return '<rect x="-3" y="4" width="6" height="148" rx="2" ' + blAttr(m, "#c99a6a") + '/>' +
         '<g' + (m !== "korv" && !blGyors() ? ' class="bg-porog"' : '') + '>' + lap + '</g><circle r="5" ' + blAttr(m, "#fffaf2") + '/>'; } },
-    { nev: "locsolókanna", x: 840, y: 352, rx: 48, ry: 30, all: [960, 386], rajz: function (m) {
+    { nev: "locsolókanna", x: 840, y: 352, rx: 48, ry: 30, all: [960, 386], kor: [834, 382, 52], rajz: function (m) {
       return '<path d="M-26 -22 L-30 26 Q0 34 30 26 L26 -22Z" ' + blAttr(m, "#8fb8d8") + '/>' +
         '<path d="M-26 6 L-58 -26 L-52 -32 L-20 -6Z" ' + blAttr(m, "#8fb8d8") + '/>' +
         (m === "korv" ? '' : '<path d="M-60 -24 l-6 -6 l10 -8 l6 6Z" fill="#6f98b8" stroke="' + BL_K + '" stroke-width="2"/>' +
           '<path d="M24 -18 Q50 -16 44 10 Q40 20 28 16" fill="none" stroke="' + BL_K + '" stroke-width="7" stroke-linecap="round"/><path d="M24 -18 Q50 -16 44 10 Q40 20 28 16" fill="none" stroke="#8fb8d8" stroke-width="4" stroke-linecap="round"/>' +
           '<ellipse cy="-22" rx="26" ry="6" fill="#6f98b8" stroke="' + BL_K + '" stroke-width="2"/><path d="M-20 -8 h40 M-22 12 h44" stroke="#fffaf2" stroke-width="2" opacity=".6"/>'); } },
-    { nev: "muskátli", x: 1070, y: 206, rx: 42, ry: 32, all: [990, 386], rajz: function (m) {
+    { nev: "muskátli", x: 1070, y: 206, rx: 42, ry: 32, all: [990, 386], kor: [1064, 394, 0, "fel"], rajz: function (m) {
       var s = '<path d="M-26 2 L-20 24 H20 L26 2Z" ' + blAttr(m, "#d9825a") + '/>';
       if (m === "korv") return s + '<ellipse cy="-14" rx="38" ry="18" ' + blAttr(m, "#7fbf6a") + '/>';
       s += '<rect x="-28" y="-2" width="56" height="7" rx="2" fill="#c66e48" stroke="' + BL_K + '" stroke-width="2"/>';
