@@ -101,11 +101,11 @@ function fotoGepIkon() {
 
 /* 📸 a könyv az odúban: menta vászonkönyv, a borítóján a gyerek borítója kicsiben (boritoKep = a borító SVG belseje 420×315-ben).
    Odú-koordinátában (x, y) a talppont. A képeslap-albumnál (36 × 28) nagyobb: 56 × 44. */
-function fotoKonyvSVG(x, y, v, boritoBelso, ures) {
+function fotoKonyvSVG(x, y, v, boritoBelso, ures, tf) {
   /* az alap-borító (még üres): egy fehér fotó-hely és egy csillag, mint a rajzterven — hogy könyvnek látsszon, ne doboznak */
   var alap = ures ? '<g transform="translate(-10 -36) rotate(-6)"><rect width="28" height="30" fill="#fff" stroke="#cfd8d0" stroke-width=".8"/><rect x="3" y="3" width="22" height="18" fill="#bfe0f7"/></g>' +
     '<g transform="translate(20 -8) scale(.55)"><polygon points="0,-11 2.7,-3.72 10.46,-3.4 4.37,1.42 6.47,8.9 0,4.6 -6.47,8.9 -4.37,1.42 -10.46,-3.4 -2.7,-3.72" fill="#fcd34d" stroke="#e0a800" stroke-width="1.4"/></g>' : "";
-  return '<g id="foto-konyv" transform="translate(' + x + ' ' + y + ') rotate(4)" role="button" aria-label="Fotóalbum">' +
+  return '<g id="foto-konyv" transform="translate(' + x + ' ' + y + ') ' + (tf || "rotate(4)") + '" role="button" aria-label="Fotóalbum">' +
     '<ellipse cx="0" cy="3" rx="32" ry="5" fill="#3b2f66" opacity=".14"/>' +
     '<rect x="-28" y="-42" width="56" height="44" rx="4" fill="' + v.szin + '" stroke="' + v.szel + '" stroke-width="2.2"/>' +
     '<svg x="-28" y="-42" width="56" height="44" viewBox="0 0 ' + ALBUM_W + ' ' + ALBUM_H + '" preserveAspectRatio="none">' + boritoBelso + '</svg>' +

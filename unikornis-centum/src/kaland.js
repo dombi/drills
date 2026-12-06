@@ -318,7 +318,7 @@ function ktFuj(id, dir) {
   /* mentés AZONNAL: ami kitisztult, soha nem felhősödik vissza (akkor sem, ha a gyerek közben bezárja) */
   T.tiszta.push(id); T.jog = Math.max(0, T.jog - 1); napiHatar(T, KALAND_FELHO_NAP);
   var D = KALAND_TAJ[id];
-  if (D.ny === "lap" && l.kepeslap.indexOf(id) < 0) l.kepeslap.push(id);
+  if (D.ny === "lap" && l.kepeslap.indexOf(id) < 0) { l.kepeslap.push(id); erkezoBe("lap", id); }   /* 🎁 az odúban az érkező polcon várja (odú-rendezés 12-06) */
   if (D.ny === "pik" && l.pikkely.indexOf(id) < 0) l.pikkely.push(id);
   if (id === KALAND_BARLANG) { l.fazis = "kolyok"; l.t = gyakNap(); l.megtalalt = Date.now(); T.hol = "k"; esemeny("leny_megtalalt", { nev: l.nev, leny: mentes.leny }); }
   ment();
@@ -422,7 +422,7 @@ function kalandLapMutat(id, uj) {
 }
 /* az album: a megtalált képeslapok + a fényes pikkelyek (az odúból is nyílik: a fészek melletti kis könyv) */
 function kalandAlbum() {
-  var l = lenyTar(), lapok = KALAND_IDK.filter(function (id) { return l.kepeslap.indexOf(id) >= 0 && KALAND_LAP[id]; });
+  var l = lenyTar(), lapok = KALAND_IDK.filter(function (id) { return l.kepeslap.indexOf(id) >= 0 && !erkezoVar("lap", id) && KALAND_LAP[id]; });
   var osszLap = Object.keys(KALAND_LAP).length, osszPik = KALAND_IDK.filter(function (id) { return KALAND_TAJ[id].ny === "pik"; }).length;
   var pik = l.pikkely.length ? '<div class="kt-album-pik">' + l.pikkely.map(function () { return '<svg viewBox="-14 -14 28 28" width="34" height="34">' + KT_PIKKELY_DEF + ktPikkelyRajz() + "</svg>"; }).join("") +
     "<span>Fényes pikkely " + l.pikkely.length + "/" + osszPik + " · a Kincsvitrinen is ragyog</span></div>" : "";
