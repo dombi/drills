@@ -31,6 +31,8 @@ window.UC = {
   lenyNezetRajz: lenyNezetRajz, LENY_HORGONY: LENY_HORGONY, LENY_FORDUL: LENY_FORDUL, lenyFordul: lenyFordul, lenyFelenk: lenyFelenk, lenyPorog: lenyPorog, lenyNezetMutat: lenyNezetMutat, shKolyokRajz: shKolyokRajz, SH_HOLMI_BY: SH_HOLMI_BY, KULD_RESZ: KULD_RESZ,   /* 🐉 kissárkány teste (3. kör): póz-próbapad */
   tenyKertTar: tenyKertTar, tenyKertHajt: tenyKertHajt, tenyKertNyit: tenyKertNyit, tenyViragFazis: tenyViragFazis,   /* 🌷 Tamagocsi-kert */
   tenyKertTovek: tenyKertTovek, tenyKertBelep: tenyKertBelep, tenyKertTavol: tenyKertTavol, tenyKertBesetal: tenyKertBesetal, tenyKertHirek: tenyKertHirek,
+  buborek: buborek, buborekZar: buborekZar, odavisz: odavisz, odaviszPalyaHely: odaviszPalyaHely, erkezoTar: erkezoTar, erkezoBe: erkezoBe, erkezoHelyere: erkezoHelyere,   /* 🎁 Kert-ajándék */
+  tvkTablaHelyek: tvkTablaHelyek, tvkTablaBub: tvkTablaBub, tvRitkaLocsol: tvRitkaLocsol, tenyKertMeglepKlikk: tenyKertMeglepKlikk, P: P,
   tenyKertErkezik: tenyKertErkezik, tenyKertMeglepetes: tenyKertMeglepetes, tenyKertVar: tenyKertVar, tvkLocsol: tvkLocsol, TVK: TVK,   /* 🌷 gondozás (5. kör) */
   tenyKertRitkaAjandek: tenyKertRitkaAjandek, tenyKertRitkaErik: tenyKertRitkaErik, RITKA_VIRAGOK: RITKA_VIRAGOK, ritkaRajz: ritkaRajz, tvRitkaUltet: tvRitkaUltet,   /* 🌰 ritka mag (6. kör) */
   tenyKertPultSVG: tenyKertPultSVG, TVK: TVK, tvkSzagol: tvkSzagol, tvkKozelZar: tvkKozelZar, tvkMasikAgy: tvkMasikAgy, viragKinezet: viragKinezet, VIRAG_FORMAK: VIRAG_FORMAK,   /* 🌷 Tény-kert (4. kör) */

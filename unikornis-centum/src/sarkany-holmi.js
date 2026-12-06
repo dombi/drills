@@ -696,7 +696,7 @@ function kuldTablaNagy(elo) {   /* elo: a kölyök első mondata (az odú 🏡-b
   var a = kuldAkt(); if (!a) return;
   var l = lenyTar(), nev = l.nev || "A kölyök";
   var d = lenyFedo('<div class="leny-fogo"></div><div class="kuld-tabla-lap"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">' + shTablaSVG(a) + '</svg>' +
-    '<p class="kuld-tabla-mondat" id="kuld-tabla-mondat">🔊 Koppints egy helyre!</p><button class="kuld-tabla-zar">✓ Rendben</button></div>');
+    '<p class="kuld-tabla-mondat" id="kuld-tabla-mondat">🔊 Koppints egy helyre!</p><button class="kuld-tabla-menj" hidden>🐾 Odamegyünk!</button><button class="kuld-tabla-zar">✓ Rendben</button></div>');
   var tobb = a.helyek.filter(function (x) { return !x.kesz; }).length;
   if (elo) $("kuld-tabla-mondat").textContent = "🐉 „" + elo + "”";
   mondd(nev + ": " + (elo ? elo + " " : "") + (tobb ? "Ezek a pályák kellenek még " + { agy: "az ágyamhoz", haz: "a kisházamhoz", ruha: "a ruhámhoz" }[a.tip] + ". Koppints egy helyre!" : "Minden darab megvan! Rakjuk fel őket!"));
@@ -709,6 +709,12 @@ function kuldTablaNagy(elo) {   /* elo: a kölyök első mondata (az odú 🏡-b
       hangGomb();
       $("kuld-tabla-mondat").textContent = "🐉 „" + m + "”";
       mondd(nev + ": " + m);
+      /* 🐾 Kert-ajándék G1 („koppintásra odavisz”, buborek.js): ami még hiányzik, oda egy gombbal el is mehetünk */
+      var menj = d.querySelector(".kuld-tabla-menj"), hid = hiany ? odaviszPalyaHely(x.p) : null;
+      if (menj) {
+        menj.hidden = !hid;
+        menj.onclick = function () { hangGomb(); lenyFedoZar(); odavisz(hid, "odu"); };
+      }
     });
   });
   d.querySelector(".kuld-tabla-zar").addEventListener("click", function () { hangGomb(); lenyFedoZar(); });

@@ -6264,6 +6264,100 @@ function bontasEloVege() {
   ment();
 }
 
+/* ============ 6c) 💬 BUBORÉK + 🐾 ODAVISZ — közös modul (Kert-ajándék kódkör, 2026-12-06; terv/kert-ajandek-tervlap.html) ============
+   BUBORÉK: képregény-buborék egy pont fölött, farokkal a pont felé (A1). Koppintásig marad (a felolvasás nem lépteti tovább),
+   néma módban is olvasható; a mondatot hanggal ki is mondja. Egy gazdában egyszerre egy buborék.
+     buborek(host, { pont: [clientX, clientY] | elem: DOM/SVG-elem (a teteje fölé),
+                     szoveg, kep: SVG-belső (a tárgy rajza a buborékban), kepVb: a rajz viewBox-a,
+                     helyek: [{ nev, src, fn }] (koppintható helyek kis képpel → fn), koppint: fn (a buborékra koppintva, utána bezár),
+                     nema: true (nem mondja ki), osztaly })
+     buborekZar(host) — a gazda buborékja eltűnik (pl. a színtérre koppintáskor).
+   A jutalom-leltár többi helye is ezt kapja: új helyen csak egy hívás.
+   ODAVISZ (szabály: „Koppintásra odavisz”): ha a játék egy helyet vagy pályát mutat, koppintásra oda is visz —
+     odavisz(helyId, honnan) a térkép-központon át: kinyílik a világkép, az unikornis odasétál, és belép (hely.js vilagKoppint).
+     odaviszPalyaHely(palyaId) — melyik világkép-helyen van egy pálya. A kert-tábla és a kissárkány-küldetés ezt hívja. */
+
+function bubVed(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function bubPont(o) {
+  if (o.pont) return o.pont;
+  var r = o.elem && o.elem.getBoundingClientRect ? o.elem.getBoundingClientRect() : null;
+  return r ? [r.left + r.width / 2, r.top] : null;
+}
+function buborekZar(host) {
+  var b = host && host.querySelector(":scope > .kbub");
+  if (!b) return;
+  b.classList.remove("lat");
+  b.classList.add("megy");
+  setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 220);
+}
+function buborek(host, o) {
+  if (!host) return null;
+  var p = bubPont(o); if (!p) return null;
+  var regi = host.querySelector(":scope > .kbub"); if (regi) regi.parentNode.removeChild(regi);
+  if (getComputedStyle(host).position === "static") host.style.position = "relative";
+  var b = document.createElement("div");
+  b.className = "kbub" + (o.osztaly ? " " + o.osztaly : "");
+  b.setAttribute("role", "status");
+  var s = '<div class="kbub-belso">';
+  if (o.kep) s += '<svg class="kbub-kep" viewBox="' + (o.kepVb || "-20 -26 40 32") + '" aria-hidden="true">' + o.kep + '</svg>';
+  s += '<span class="kbub-szoveg">' + bubVed(o.szoveg) + '</span></div>';
+  if (o.helyek && o.helyek.length) {
+    s += '<div class="kbub-helyek">';
+    o.helyek.forEach(function (h, i) { s += '<button type="button" class="kbub-hely" data-i="' + i + '">' + (h.src ? '<img src="' + bubVed(h.src) + '" alt="">' : '') + '<span>' + bubVed(h.nev) + '</span></button>'; });
+    s += '</div>';
+  }
+  b.innerHTML = s;
+  host.appendChild(b);
+  /* hely: a pont fölé; ha fent nincs elég hely, alá (a farok felfelé mutat) */
+  var hr = host.getBoundingClientRect(), W = host.clientWidth, bw = b.offsetWidth, bh = b.offsetHeight;
+  var px = p[0] - hr.left, py = p[1] - hr.top, lent = py - bh - 16 < 4;
+  var l = Math.max(bw / 2 + 6, Math.min(W - bw / 2 - 6, px));
+  b.style.left = l + "px";
+  b.style.top = (lent ? py + 14 : py - 12) + "px";
+  b.style.setProperty("--nyil", Math.max(20, Math.min(bw - 20, px - l + bw / 2)) + "px");
+  if (lent) b.classList.add("lent");
+  void b.offsetWidth; b.classList.add("lat");
+  b.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var hb = e.target.closest && e.target.closest(".kbub-hely");
+    buborekZar(host);
+    if (hb) { hangGomb(); var h = o.helyek[+hb.getAttribute("data-i")]; if (h && h.fn) h.fn(); return; }
+    if (o.koppint) o.koppint();
+  });
+  if (!o.nema) { try { if (mentes.hang) mondd(String(o.szoveg).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "")); } catch (e) {} }
+  return b;
+}
+
+/* ── ODAVISZ ── */
+var ODAVISZ_CEL = null;   /* a világkép következő rajzolásakor ide sétál az unikornis (renderVilag → odaviszFolytat) */
+function odavisz(helyId, honnan) {
+  if (!helyId || !helyKeres(HELYEK.vilag, helyId)) return false;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  ODAVISZ_CEL = helyId;
+  TERKEP_HOL = null;   /* a világkép nyíljon (ne egy közelkép), az unikornis onnan indul, ahonnan jött */
+  terkepNyit(honnan || null);
+  return true;
+}
+/* a renderVilag hívja a kép elkészülte után: igaz, ha elindult a séta (ilyenkor a bemutatások várnak) */
+function odaviszFolytat(M) {
+  var id = ODAVISZ_CEL; ODAVISZ_CEL = null;
+  if (!id) return false;
+  setTimeout(function () { if (VILAG_M === M && M.svg.isConnected) vilagKoppint(id); }, nyugiMod() || window.__UC_GYORS ? 150 : 700);
+  return true;
+}
+/* a pálya háza a világképen: a hely, amelyiknek a pálya-listájában (közelkép, tárgy-nézet) benne van, különben a ligete */
+function odaviszPalyaHely(paId) {
+  var pa = palyaKeres(paId); if (!pa) return null;
+  var H = HELYEK.vilag, ki = null;
+  H.helyek.forEach(function (h) {
+    if (ki) return;
+    var l = (h.cel && h.cel.palyak) || h.palyak;
+    if (l && l.indexOf(paId) >= 0) ki = h.id;
+  });
+  return ki || helyRegiobol(palyaLiget(pa)) || null;
+}
+/* a hely kis képe (a buborék hely-gombjaihoz): a kész ház rajza */
+function odaviszHelyKep(h) { return h && h.kep && HELYEK.vilag.kep.mappa ? helyFajl(HELYEK.vilag, h.kep + "-kesz") : ""; }
 /* ============ 6) SVG ============ */
 var KOR = "#3a2f2a"; // körvonal
 function csillagSVG(x, y, r, fill) {
@@ -26960,7 +27054,7 @@ function kuldTablaNagy(elo) {   /* elo: a kölyök első mondata (az odú 🏡-b
   var a = kuldAkt(); if (!a) return;
   var l = lenyTar(), nev = l.nev || "A kölyök";
   var d = lenyFedo('<div class="leny-fogo"></div><div class="kuld-tabla-lap"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">' + shTablaSVG(a) + '</svg>' +
-    '<p class="kuld-tabla-mondat" id="kuld-tabla-mondat">🔊 Koppints egy helyre!</p><button class="kuld-tabla-zar">✓ Rendben</button></div>');
+    '<p class="kuld-tabla-mondat" id="kuld-tabla-mondat">🔊 Koppints egy helyre!</p><button class="kuld-tabla-menj" hidden>🐾 Odamegyünk!</button><button class="kuld-tabla-zar">✓ Rendben</button></div>');
   var tobb = a.helyek.filter(function (x) { return !x.kesz; }).length;
   if (elo) $("kuld-tabla-mondat").textContent = "🐉 „" + elo + "”";
   mondd(nev + ": " + (elo ? elo + " " : "") + (tobb ? "Ezek a pályák kellenek még " + { agy: "az ágyamhoz", haz: "a kisházamhoz", ruha: "a ruhámhoz" }[a.tip] + ". Koppints egy helyre!" : "Minden darab megvan! Rakjuk fel őket!"));
@@ -26973,6 +27067,12 @@ function kuldTablaNagy(elo) {   /* elo: a kölyök első mondata (az odú 🏡-b
       hangGomb();
       $("kuld-tabla-mondat").textContent = "🐉 „" + m + "”";
       mondd(nev + ": " + m);
+      /* 🐾 Kert-ajándék G1 („koppintásra odavisz”, buborek.js): ami még hiányzik, oda egy gombbal el is mehetünk */
+      var menj = d.querySelector(".kuld-tabla-menj"), hid = hiany ? odaviszPalyaHely(x.p) : null;
+      if (menj) {
+        menj.hidden = !hid;
+        menj.onclick = function () { hangGomb(); lenyFedoZar(); odavisz(hid, "odu"); };
+      }
     });
   });
   d.querySelector(".kuld-tabla-zar").addEventListener("click", function () { hangGomb(); lenyFedoZar(); });
@@ -28955,6 +29055,7 @@ function renderVilag(racs, L) {
   M.helyId = function (r) { return helyRegiobol(r) || r; };
   M.setal = helySetal;
   if (VILAG_KIZOOM) { var kz = vilagHelyId(VILAG_KIZOOM); VILAG_KIZOOM = null; if (kz) helyKinagyit(M, kz); }
+  if (odaviszFolytat(M)) return;   /* 🐾 „koppintásra odavisz” (buborek.js): egyenesen a kért helyre sétál; a bemutatások máskor jönnek */
   bemutat("terkep");
   if (P().bemutatva.terkep && !NYITO.seta) bemutat("vasarKoltozott");
   if (NYITO.seta) nyitoSeta(M);
@@ -40044,6 +40145,7 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
   /* 🐚 a Kincsvitrin új polca a bal falon (az ablak mellett, a patkó-zóna fölött): a kertben talált part menti apróságok (teny-kert.js) */
   s += tenyKertKincsPolc(6, 112, 232);
   s += tenyKertRitkaPolc(6, 112, 276);   /* 🌰 alatta a Ritka virágok polca: a dombon kinyílt ritka virágok kis cserépben (teny-kert.js, 6. kör) */
+  if (!elonezet) s += erkezoPolcSVG();   /* 🎁 alatta az ÉRKEZŐ POLC: az új holmi itt vár, amíg rá nem koppint (Kert-ajándék 6., lent) */
 
   /* ── ABLAK (napszak + időjárás) ── */
   s += '<g id="odu-t-ablak" class="odu-targy">';   /* koppintható: innen nő ki a szivárványhíd az ösvényekre (6. lépés) */
@@ -40411,6 +40513,7 @@ function oduNyit(honnan) {
   lenyOduNyit();         /* 🥚 ami vár: a patakparti lelet, a kikelés (leny.js) */
   fantasyOduNyit();      /* 🦉 a bagoly hozza a varázstükröt, ha megnyílt (fantasy.js, 2. kör) */
   egAtkoltozes();        /* 🌌 egyszer: a fali ablak szilánkjai felúsznak a tetőablakba (odu-eg.js) */
+  erkezoBelepes();       /* 🎁 ami az érkező polcon vár: felcsillan + buborék (Kert-ajándék 6.) */
 }
 /* a szoba-terület szélesség/magasság aránya (a rugalmas szobához); rejtett képernyőn becslés */
 function oduTeruletArany() {
@@ -40438,6 +40541,7 @@ function renderOdu() {
   });
   if (ODU_FEKSZIK) oduFekszik(true);         /* újrarajzolás (ablakméret) alvás közben: rögtön újra az ágyban alszik */
   lenyOduKot($("odu-szoba").querySelector("svg"));   /* 🥚 tojás-koppintás, 🐣 a fióka totyogása (leny.js) */
+  erkezoKot($("odu-szoba").querySelector("svg"));    /* 🎁 érkező polc + „honnan van?” a polcokon (Kert-ajándék 6–7.) */
   hetOduKot($("odu-szoba").querySelector("svg"));    /* 📅 a heti kártya koppintásra nagyban (het.js) */
   fotoOduKonyv($("odu-szoba").querySelector("svg")); /* 📸 a Fotóalbum könyve, rajta a gyerek borítója (album.js) */
   fotoGombTesz("odu");                               /* 📷 a gomb a sarokban (foto.js) */
@@ -40451,6 +40555,104 @@ window.addEventListener("resize", function () {
     if (k && k.classList.contains("aktiv")) { if (_oduTavozas) oduTavozasVege(); else renderOdu(); }   /* távozás közben: azonnal át */
   }, 150);
 });
+
+/* ════════════ 🎁 ÉRKEZŐ POLC (Kert-ajándék 6–7., 2026-12-06; terv/kert-ajandek-tervlap.html, E1) ════════════
+   Az új holmi nem a végleges helyén jelenik meg: az érkező polcon vár (a bal falon, az ablak mellett — ott jön be az
+   unikornis a szivárványhídon —, szemmagasságban, a Kincsvitrin két polca alatt). Minden odúba lépéskor egyszer felcsillan,
+   és buborék mondja el, honnan jött, amíg rá nem koppint; koppintásra a végleges helyére száll, ott egyszer felcsillan.
+   A végleges helyén a tárgyra koppintva bármikor elmondja, honnan van (7.).
+   Mentés: P().erkezo = [{ f: fajta, id }] (amíg benne van, a végleges helyén nem rajzolódik). Új fajta = egy sor az ERKEZO_FAJTA-ban
+   + a végleges helyén data-fajta / data-id (.odu-honnan) + egy erkezoBe() hívás ott, ahol a gyerek megkapja.
+   Ma: kincs (a kert partja), ritka (a kert dombja). Következő: képeslap, kristály-dísz (② odú-rendezés). */
+function erkezoTar() { var p = P(); if (!Array.isArray(p.erkezo)) p.erkezo = []; return p.erkezo; }
+function erkezoVar(f, id) { return erkezoTar().some(function (x) { return x.f === f && x.id === id; }); }
+function erkezoBe(f, id) { if (!erkezoVar(f, id)) erkezoTar().push({ f: f, id: id }); }
+var ERKEZO_POLC = { x: 10, w: 104, y: 326, db: 4 };
+function erkezoRitkaF(id) { for (var f = 0; f < RITKA_VIRAGOK.length; f++) if (RITKA_VIRAGOK[f].id === id) return f; return 0; }
+var ERKEZO_FAJTA = {
+  kincs: { rajz: function (id) { return '<g transform="scale(1.3)">' + tvMeglepRajz(id) + '</g>'; },
+           nev: function (id) { return TVK_KINCS_NEV[id] || ""; },
+           var: "Ezt a kertben találtad. Koppints rá, és a helyére teszem!", hol: "a kertben találtad." },
+  ritka: { rajz: function (id) {
+             var f = erkezoRitkaF(id), n = ((P().tenyKert || {}).ritka || {})[id] || 1;
+             return tvRitkaDefs() + '<g transform="scale(.3)">' + ritkaRajz(f, 4, n - 1) + '</g><path d="M-7 -3 H7 L5 4 H-5Z" fill="#e0a77a" stroke="#b97a4a" stroke-width=".7"/>';
+           },
+           nev: function (id) { return "🌸 " + RITKA_VIRAGOK[erkezoRitkaF(id)].nev; },
+           var: "Ez a ritka virág a kert dombján nyílt ki. Koppints rá, és a helyére teszem!", hol: "a kert dombján nyílt ki." }
+};
+function erkezoPolcSVG() {
+  var l = erkezoTar().filter(function (x) { return ERKEZO_FAJTA[x.f]; }).slice(0, ERKEZO_POLC.db); if (!l.length) return "";
+  var X = ERKEZO_POLC.x, W = ERKEZO_POLC.w, Y = ERKEZO_POLC.y;
+  var s = '<g class="odu-erkezo-polc"><ellipse cx="' + (X + W / 2) + '" cy="' + (Y - 14) + '" rx="' + (W / 2 + 6) + '" ry="26" fill="#fff3c4" opacity=".35"/>' +
+    '<rect x="' + X + '" y="' + Y + '" width="' + W + '" height="8" rx="3" fill="#c98d5a"/><rect x="' + X + '" y="' + Y + '" width="' + W + '" height="3" rx="1.5" fill="#e3ad7c"/>' +
+    '<path d="M' + (X + 12) + ' ' + (Y + 8) + ' l6 12 M' + (X + W - 12) + ' ' + (Y + 8) + ' l-6 12" stroke="#a86f42" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<g transform="translate(' + (X + 4) + ' ' + (Y + 2) + ')"><path d="M0 0 q-7 -6 -3 -9 q4 -2 3 9 q1 -11 5 -9 q4 3 -5 9" fill="#ff9ec4" stroke="#d9709a" stroke-width=".7"/><path d="M0 0 l-3 7 M0 0 l3 7" stroke="#ff9ec4" stroke-width="1.6" stroke-linecap="round"/></g>';
+  l.forEach(function (x, i) {
+    var px = X + 18 + i * (W - 30) / Math.max(1, ERKEZO_POLC.db - 1);
+    s += '<g class="odu-erkezo-t" data-i="' + i + '" transform="translate(' + ktR(px) + ' ' + Y + ')"><g class="odu-erk-belso">' + ERKEZO_FAJTA[x.f].rajz(x.id) + '</g>' +
+      '<rect x="-13" y="-30" width="26" height="32" fill="transparent"/></g>';
+  });
+  return s + '</g>';
+}
+/* renderOdu után: a koppintások (érkező tárgy → a helyére; végleges helyen → honnan van) */
+function erkezoKot(svg) {
+  if (!svg) return;
+  svg.addEventListener("click", function () { buborekZar($("odu-szoba")); });   /* 💬 a buborék koppintásig marad */
+  Array.prototype.forEach.call(svg.querySelectorAll(".odu-erkezo-t"), function (g) {
+    g.addEventListener("click", function (e) { e.stopPropagation(); erkezoHelyere(+g.getAttribute("data-i")); });
+  });
+  Array.prototype.forEach.call(svg.querySelectorAll(".odu-honnan"), function (g) {
+    g.addEventListener("click", function (e) {
+      e.stopPropagation(); hangGomb();
+      var F = ERKEZO_FAJTA[g.getAttribute("data-fajta")], id = g.getAttribute("data-id"); if (!F) return;
+      erkezoCsillan(g);
+      buborek($("odu-szoba"), { elem: g, szoveg: F.nev(id) + " — " + F.hol });
+    });
+  });
+}
+function erkezoCsillan(g) { var b = g && g.querySelector(".odu-erk-belso"); if (!b) return;   /* csak a belső rajz csillan: a külső g transform-ja (a helye) marad */ b.classList.remove("odu-erk-csillan"); void b.getBoundingClientRect(); b.classList.add("odu-erk-csillan"); }
+/* odúba lépéskor (oduNyit): ami az érkező polcon vár, egyszer felcsillan, és az első buborékkal szól */
+function erkezoBelepes() {
+  var l = erkezoTar().filter(function (x) { return ERKEZO_FAJTA[x.f]; }); if (!l.length) return;
+  setTimeout(function () {
+    if (!oduAktiv()) return;
+    var ts = document.querySelectorAll("#odu-szoba .odu-erkezo-t"); if (!ts.length) return;
+    Array.prototype.forEach.call(ts, erkezoCsillan); hangCsilla();
+    if (!$("odu-szoba").querySelector(":scope > .kbub")) buborek($("odu-szoba"), { elem: ts[0], szoveg: ERKEZO_FAJTA[l[0].f].var });
+  }, nyugiMod() || window.__UC_GYORS ? 200 : 1100);
+}
+/* koppintás egy érkező tárgyra: kiveszi a listából, újrarajzol, és a tárgy a polcról a végleges helyére száll */
+function erkezoHelyere(i) {
+  var l = erkezoTar().filter(function (x) { return ERKEZO_FAJTA[x.f]; }), x = l[i]; if (!x) return;
+  var svg = document.querySelector("#odu-szoba svg"), honnan = svg && svg.querySelector('.odu-erkezo-t[data-i="' + i + '"]');
+  var M0 = honnan && honnan.getCTM(), S0 = svg && svg.getCTM(); if (!M0 || !S0) return;
+  var a = S0.inverse().multiply(M0);   /* a polc-tárgy helye a szoba egységében */
+  buborekZar($("odu-szoba")); hangGomb();
+  var t = erkezoTar(); t.splice(t.indexOf(x), 1); ment();
+  renderOdu();
+  svg = document.querySelector("#odu-szoba svg");
+  var cel = svg && svg.querySelector('.odu-honnan[data-fajta="' + x.f + '"][data-id="' + x.id + '"]');
+  if (!cel || nyugiMod()) { if (cel) { erkezoCsillan(cel); hangCsilla(); } return; }
+  var b = svg.getCTM().inverse().multiply(cel.getCTM());   /* a végleges hely */
+  var rep = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  rep.setAttribute("pointer-events", "none");
+  rep.innerHTML = ERKEZO_FAJTA[x.f].rajz(x.id);
+  svg.appendChild(rep);
+  cel.style.opacity = "0";
+  var ido = window.__UC_GYORS ? 200 : 900, t0 = performance.now(), cx = (a.e + b.e) / 2, cy = Math.min(a.f, b.f) - 70;
+  var sk0 = 1, sk1 = b.a / 1.3;   /* az érkező polcon 1.3-szoros (kincs) — a végén a végleges mérete */
+  if (x.f === "ritka") sk1 = b.a / .3;   /* ritka: a polcon .3, a virágládában .27 / .31 */
+  (function lep(most) {
+    var u = Math.min(1, (most - t0) / ido), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, v = 1 - e;
+    var px = v * v * a.e + 2 * v * e * cx + e * e * b.e, py = v * v * a.f + 2 * v * e * cy + e * e * b.f, sk = sk0 + (sk1 - sk0) * e;
+    rep.setAttribute("transform", "translate(" + ktR(px) + " " + ktR(py) + ") scale(" + ktR(sk * 100) / 100 + ")");
+    if (u < 1) { requestAnimationFrame(lep); return; }
+    if (rep.parentNode) rep.parentNode.removeChild(rep);
+    cel.style.opacity = ""; erkezoCsillan(cel); hangCsilla();
+    svg.insertAdjacentHTML("beforeend", '<g pointer-events="none" class="odu-erk-szikra">' + oduSzikra(b.e, b.f - 10, 9, 0) + '</g>');   /* a koppintást átengedi */
+    setTimeout(function () { var z = svg.querySelector(".odu-erk-szikra"); if (z) z.parentNode.removeChild(z); }, 1600);
+  })(t0);
+}
 /* ══ 🌌 ODÚ-ÉG: tetőablak + nyitott ég + csillagkép-motor (terv/odu-eg-rendszerterv.html, A lépés, 2026-11-09)
    Az odú plafonján kerek tetőablak; koppintásra kinyílik a teljes esti ég. Minden kész pálya egy csillag, a csillagok
    egységenként (liget / műhely) csillagképpé állnak össze. A hiányzó csillagok helye SEMMIBEN nem látszik.
@@ -42480,7 +42682,7 @@ function tvkKozelNyit(op) {
 }
 /* a közeli képen: tőre koppintva odasétál és megszagolja; a földre koppintva odasétál */
 function tvkKozKlikk(e) {
-  e.stopPropagation();
+  e.stopPropagation(); buborekZar($("kert-szinter"));
   if (TVK.allapot !== "bent" || TVK.zar) return;
   var svg = $("tvk-svg"); if (!svg || e.target.closest("button")) return;
   var to = e.target.closest(".tv-to");
@@ -42543,6 +42745,7 @@ function tvkMasikAgy() {
 /* vissza a kertbe: a kép eltávolodik, az unikornis visszasétál a hídon a fűre */
 function tvkKozelZar() {
   if (TVK.allapot !== "bent") return;
+  buborekZar($("kert-szinter"));
   hangGomb();
   var d = $("tvk-kozel"), host = $("kert-szinter"), doboz = $("kert-uni-doboz");
   TVK.allapot = "vissza";
@@ -42563,7 +42766,8 @@ function tvkKozelZar() {
       tvkDobozVissza();
       TVK.allapot = null; tvkBentJel(false);
       var mg = tvkMeglepLathato(tenyKertTar());
-      kertSugo(mg && !mg.kesz ? (mg.tip !== "latogato" ? "Valami csillog a parton! Koppints rá! 🎁" : "Valaki vár a kertben! Koppints rá! 🎁") : KERT_SUGO_SETA);
+      kertSugo(KERT_SUGO_SETA);
+      if (mg && !mg.kesz) tvkMeglepBub();   /* 🎁 a buborék a tárgy fölött (Kert-ajándék 1.) */
     });
   }, nyugiMod() ? 0 : 350);
 }
@@ -42630,6 +42834,12 @@ function tvkLocsol() {
       var e = $("tvk-eso"); if (e) e.innerHTML = "";
       TVK.kozos = null; tvkTovekUjra(); TVK.zar = false; tvkLocsolFrissit();
       kertSugo("Jóllaktak, és nagyon boldogok. 💚");
+      if (tvRitkaLocsol()) {   /* 💧 Kert-ajándék 5. (2A): a ritka mag is nőtt egy lépcsőt — a dombon látszik (tvRitkaUj → „továbbnőtt”) */
+        var u = $("tvk-uni"), r = u && u.getBoundingClientRect(), mm = tenyKertTar().mag;
+        if (r) buborek($("kert-szinter"), { pont: [r.left + r.width / 2, r.top + r.height * .1], osztaly: "kbub-kert",
+          kep: tvRitkaDefs() + ritkaRajz(mm.f, mm.kesz ? 3 : (mm.i || 0), mm.v), kepVb: (mm.kesz ? 3 : mm.i || 0) <= 1 ? "-18 -34 36 38" : "-36 -92 72 96",   /* nyílásnál csak a bimbó: a virág a dombon lepjen meg */
+          szoveg: mm.kesz ? "Ittak a virágok, és a ritka mag kinyílt! 💧 Gyere, nézzük meg a dombon!" : "Ittak a virágok, és a ritka mag is nőtt egy kicsit! 💧 Nézd meg a dombon!" });
+      }
     }, 6200 * gy);
   }, 1050 * gy);
 }
@@ -42667,7 +42877,10 @@ function tenyKertErkezik(bimboHir, ritkaHir) {
   if (ritkaHir) hirek.push(ritkaHir);   /* 🌰 az első ritka mag: ajándék (6. kör) */
   var mg = meglepetesVar(K) && tvkMeglepLathato(K);
   if (mg) hirek.push(mg.tip === "mag" ? "🌰 Nézd, egy új ritka mag vár a parton!" : "🎁 Valaki járt itt, amíg nem voltál! Nézd csak!");
-  if (mg) kertSugo(mg.tip !== "latogato" ? "Valami csillog a parton! Koppints rá! 🎁" : "Valaki vár a kertben! Koppints rá! 🎁");
+  var gyors = nyugiMod() || window.__UC_GYORS;
+  if (mg) setTimeout(tvkMeglepBub, gyors ? 150 : 900);   /* 🎁 buborék a tárgy fölött, koppintásig (Kert-ajándék 1.) */
+  else setTimeout(tvkTablaMagatol, gyors ? 150 : 1400);  /* 🪧 a fatáblák egyszer maguktól megszólalnak (Kert-ajándék 4.) */
+  if (mg) kertSugo(KERT_SUGO_SETA);
   else if (tenyKertUjVirag()) kertSugo("🌸 Új virág nyílt a túlparton! Koppints az ágyásra!");
   else if (ritkaHir) kertSugo("🌰 Koppints a dombra a két ágyás között: ott alszik a ritka mag!");
   else if (tvRitkaUj(K)) kertSugo(K.mag.kesz ? "✨ Kinyílt valami a dombon! Koppints rá!" : "🌱 A ritka mag továbbnőtt! Koppints a dombra!");
@@ -42715,14 +42928,17 @@ var TVK_MEGLEP_HELY = {
   f: { katica: [172, 390], sun: [446, 410], csiga: [640, 398], madar: [530, 350], kavics: [318, 430], kagylo: [706, 422], toll: [392, 432], uveggolyo: [318, 430], makk: [392, 432], csillagko: [706, 422], mag: [588, 436] },
   a: { katica: [66, 394], sun: [164, 412], csiga: [300, 404], madar: [214, 358], kavics: [120, 438], kagylo: [322, 430], toll: [262, 442], uveggolyo: [120, 438], makk: [262, 442], csillagko: [322, 430], mag: [244, 450] }
 };
+/* Kert-ajándék (2026-12-06, B1): a buborékban az unikornis mondja, a saját szavaival; a látogató a saját szavát + „Holnap talán más jön.” */
 var TVK_MEGLEP_SZOVEG = {
-  katica: "🐞 Katica: „Szia! Ma itt napozom a tavirózsán.”", sun: "🦔 Sün: „Pszt, csak szundítok a híd alatt. Szia!”",
-  csiga: "🐌 Csiga: „Lassan értem ide, de megérte!”", madar: "🐦 Madárka: „Csip-csip! Szép a kerted!”",
-  kavics: "✨ Egy csillogó kavics! „Ezt elteszem!” A Kincsvitrin új polcára kerül.", kagylo: "🐚 Egy kagyló sodródott a partra! „Ezt elteszem!” A Kincsvitrin új polcára kerül.",
-  toll: "🪶 Egy rózsaszín toll! „Ezt elteszem!” A Kincsvitrin új polcára kerül.", uveggolyo: "🔮 Egy kék üveggolyó csillan a fűben! „Ezt elteszem!” A Kincsvitrin új polcára kerül.",
-  makk: "🌰 Egy aranyló makk! „Ezt elteszem!” A Kincsvitrin új polcára kerül.", csillagko: "⭐ Egy csillag alakú kavics! „Ezt elteszem!” A Kincsvitrin új polcára kerül.",
-  mag: "🌰 Egy új ritka mag! „Elültetem a dombon!” Vajon mi lesz belőle?"
+  katica: "🐞 Katica: „Szia! Ma itt napozom a tavirózsán.” Holnap talán más jön.", sun: "🦔 Sün: „Pszt, csak szundítok a híd alatt. Szia!” Holnap talán más jön.",
+  csiga: "🐌 Csiga: „Lassan értem ide, de megérte!” Holnap talán más jön.", madar: "🐦 Madárka: „Csip-csip! Szép a kerted!” Holnap talán más jön.",
+  kavics: "✨ Egy csillogó kavics! Hazaviszem az odúba.", kagylo: "🐚 Egy kagyló! Hazaviszem az odúba.",
+  toll: "🪶 Egy rózsaszín toll! Hazaviszem az odúba.", uveggolyo: "🔮 Egy kék üveggolyó! Hazaviszem az odúba.",
+  makk: "🌰 Egy aranyló makk! Hazaviszem az odúba.", csillagko: "⭐ Egy csillag alakú kavics! Hazaviszem az odúba.",
+  mag: "🌰 Egy új ritka mag! Elültetem a dombon, ott fog nőni."
 };
+/* a kincs neve az odúban (a polcon koppintva: „🐚 Kagyló — a kertben találtad.”) */
+var TVK_KINCS_NEV = { kavics: "✨ Csillogó kavics", kagylo: "🐚 Kagyló", toll: "🪶 Rózsaszín toll", uveggolyo: "🔮 Kék üveggolyó", makk: "🌰 Aranyló makk", csillagko: "⭐ Csillag alakú kavics" };
 function tvMeglepRajz(id) {
   var s = "", i, a, x, y, rr;
   switch (id) {
@@ -42771,13 +42987,109 @@ function tvkMeglepRajzol() {
     svg = t.firstChild; kam.appendChild(svg);
   }
   svg.setAttribute("viewBox", kertTajNezet($("kert-szinter")).vb.map(ktR).join(" "));
-  svg.innerHTML = "";
+  svg.innerHTML = tvkTablakSVG();   /* 🪧 a három fatábla az ágyások mellett (Kert-ajándék 4.) */
   var m = tvkMeglepLathato(tenyKertTar()), p = m && TVK_MEGLEP_HELY[KERT_ORIENT][m.id]; if (!p) return;
   var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
   g.setAttribute("id", "kc-meglep"); g.setAttribute("class", "kc-meglep" + (m.kesz ? "" : " kc-meglep-var")); g.setAttribute("data-m", m.id);
-  g.setAttribute("transform", "translate(" + p[0] + " " + p[1] + ") scale(" + (KERT_ORIENT === "f" ? 1.35 : 1) + ")");
-  g.innerHTML = '<g class="kc-ugral">' + tvMeglepRajz(m.id) + '</g><circle r="22" cy="-6" fill="transparent"/>';
+  g.setAttribute("transform", "translate(" + p[0] + " " + p[1] + ") scale(" + (KERT_ORIENT === "f" ? 2 : 1.5) + ")");   /* Kert-ajándék 1.: másfélszer nagyobb, lüktet */
+  g.innerHTML = '<g class="kc-lukte"><g class="kc-ugral">' + tvMeglepRajz(m.id) + '</g></g><circle r="20" cy="-6" fill="transparent"/>';
   svg.appendChild(g);
+}
+/* 🎁 Kert-ajándék 1.: buborék a váró meglepetés fölött, koppintásig (a tárgyra vagy a buborékra koppintva tűnik el) */
+function tvkMeglepBub() {
+  var k = $("kepernyo-kert"), g = $("kc-meglep"), m = tenyKertTar().meg;
+  if (!k || !k.classList.contains("aktiv") || !g || !m || m.kesz || TVK.allapot) return;
+  buborek($("kert-szinter"), { elem: g.querySelector(".kc-ugral") || g, osztaly: "kbub-kert",
+    szoveg: m.tip === "latogato" ? "Valaki vár a parton! Koppints rá!" : "Nézd, ott csillog valami! Koppints rá!" });
+}
+/* 🦄 az unikornis feje fölötti pont (a kert-buborék farka ide mutat) */
+function tvkUniFej() {
+  var d = $("kert-uni-doboz"); if (!d) return null;
+  var r = d.getBoundingClientRect(), dir = uniIrany(d) || 1;
+  return [r.left + r.width * (dir > 0 ? .72 : .28), r.top + r.height * .08];
+}
+
+/* ── 🪧 FATÁBLÁK (Kert-ajándék 4–5.): mindhárom ágyás mellett egy kis tábla. Koppintásra buborék: honnan nyílnak itt virágok
+   (a helyek kis képei, koppintásra odavisz); a dombé: miért nő a ritka mag. ⛔ Soha nem mondja: „amit tudsz, az kivirágzik”.
+   A helyek a pályák adataiból számolódnak (F1: csak ahová már be tud menni) — új pálya magától bekerül. ── */
+var TVK_TABLA_HELY = {
+  f: { o: [96, 338], s: [904, 338], d: [588, 272] },
+  a: { o: [24, 340], s: [376, 340], d: [246, 266] }
+};
+var TVK_TABLA_SZOVEG = {
+  o: "Ide akkor nyílnak virágok, ha ezeken a helyeken sokat játszol:",
+  s: "Ide akkor nyílnak virágok, ha ezeken a helyeken sokat játszol:",
+  d: "A ritka mag minden nap nő, amikor végigjársz egy ösvényt. Ha meglocsolod a virágokat, gyorsabban nő!"
+};
+var TVK_TABLA_AGY = { o: "ok", s: "sd" };
+var TVK_TABLA_TIPUS = { osszeadas: "ok", kivonas: "ok", szorzas: "sd", osztas: "sd", szorzasosztas: "sd" };   /* a tény-motor naplótípusai → ágyás */
+function tvkTablaRajz(op) {
+  var ikon = op === "d" ? '<ellipse cx="0" cy="-27" rx="3.4" ry="2.8" fill="#9a6b42" stroke="#6a4424" stroke-width=".6"/><path d="M0 -29.6 q2 -3.4 4.6 -3" stroke="#56a540" stroke-width="1.2" fill="none"/>'
+    : '<g transform="translate(0 -27)">' + [0, 72, 144, 216, 288].map(function (a) { return '<ellipse cx="0" cy="-2.6" rx="1.9" ry="2.8" transform="rotate(' + a + ')" fill="' + (op === "o" ? "#ff9ec4" : "#b6a7f2") + '"/>'; }).join("") + '<circle r="1.5" fill="#ffd36b"/></g>';
+  return '<path d="M-1.6 0 V-18 H1.6 V0Z" fill="#a4734a" stroke="#6e4a36" stroke-width=".8"/>' +
+    '<rect x="-11" y="-35" width="22" height="16" rx="3" fill="#e8c9a0" stroke="#8a6248" stroke-width="1.2"/>' + ikon;
+}
+function tvkTablakSVG() {
+  var H = TVK_TABLA_HELY[KERT_ORIENT], sc = KERT_ORIENT === "f" ? 1.25 : 1, s = "";
+  ["o", "s", "d"].forEach(function (op) {
+    var p = H[op];
+    s += '<g class="kc-tabla" data-op="' + op + '" transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + sc + ')"><g class="kc-tabla-billeg">' + tvkTablaRajz(op) + '</g>' +
+      '<rect x="-15" y="-40" width="30" height="42" fill="transparent"/></g>';
+  });
+  return s;
+}
+/* egy pálya melyik ágyásba hoz virágot: az állomásai (alap + felülírás) a tény-motor naplótípusai, kis számokkal */
+function tvkPalyaAgyai(pa) {
+  var ki = {}, alap = pa.alap || {};
+  if (pa.id === TENY_OSVENY_ID) return { ok: 1, sd: 1 };   /* 🌸 a Neked szóló ösvény mindkettőbe */
+  [{}].concat(pa.allomasok || []).forEach(function (st) {
+    var c = {}, k; for (k in alap) c[k] = alap[k]; for (k in st) c[k] = st[k];
+    var a = TVK_TABLA_TIPUS[c.tipus]; if (!a) return;
+    if (c.a_min != null && c.a_min > (c.tipus === "kivonas" || c.tipus === "osztas" ? 20 : 10)) return;   /* csak nagy számok: abból nem nyílik tény-virág */
+    ki[a] = 1;
+  });
+  return ki;
+}
+/* a világkép helyei, ahová már be tud menni, és van ott pálya ehhez az ágyáshoz */
+function tvkTablaHelyek(agy) {
+  var L = fomenuLigetek(), H = HELYEK.vilag, A = helyAllapot(H, L), minden = [];
+  Object.keys(L.regiok).forEach(function (r) { minden = minden.concat(L.regiok[r]); });
+  var nyitott = minden.map(function (rec) { return rec.pa; }).filter(function (pa) { return !pa.hamarosan && !palyaZarva(pa); });
+  return H.helyek.filter(function (h) {
+    if (!A.lathato[h.id] || (A.jel[h.id] && A.jel[h.id].ny === "alszik") || h.cel.kepernyo) return false;
+    var lista = (h.cel && h.cel.palyak) || h.palyak, rs = lista ? null : helyCelRegiok(h);
+    return nyitott.some(function (pa) {
+      var benne = lista ? lista.indexOf(pa.id) >= 0 : rs.indexOf(palyaLiget(pa)) >= 0;
+      return benne && tvkPalyaAgyai(pa)[agy];
+    });
+  });
+}
+function tvkTablaKlikk(g) {
+  var op = g.getAttribute("data-op"), b = g.querySelector(".kc-tabla-billeg");
+  if (b) { b.classList.remove("kc-billen"); void b.getBoundingClientRect(); b.classList.add("kc-billen"); }
+  hangGomb();
+  tvkTablaBub(op);
+}
+function tvkTablaBub(op) {
+  var g = document.querySelector('#kc-meglep-reteg .kc-tabla[data-op="' + op + '"]'); if (!g) return;
+  var K = tenyKertTar(); if (!K.tabla || typeof K.tabla !== "object") K.tabla = {};
+  if (!K.tabla[op]) { K.tabla[op] = 1; ment(); }
+  var o = { elem: g.querySelector(".kc-tabla-billeg") || g, osztaly: "kbub-kert", szoveg: TVK_TABLA_SZOVEG[op] };
+  if (TVK_TABLA_AGY[op]) {
+    o.helyek = tvkTablaHelyek(TVK_TABLA_AGY[op]).map(function (h) { return { nev: helyNevOf(h.id), src: odaviszHelyKep(h), fn: function () { odavisz(h.id, "kert"); } }; });
+    if (!o.helyek.length) o.szoveg = "Ide akkor nyílnak virágok, ha olyan helyeken játszol, amelyek még alszanak. Hamarosan felébrednek!";
+  }
+  buborek($("kert-szinter"), o);
+}
+/* érkezéskor: ha egy tábla még sosem szólt, egyszer magától megszólal (egy látogatáson legfeljebb egy) */
+function tvkTablaMagatol() {
+  var k = $("kepernyo-kert"); if (!k || !k.classList.contains("aktiv") || TVK.allapot || KERT_TRUKK_FUT) return;
+  if ($("kert-szinter").querySelector(":scope > .kbub")) return;
+  var K = tenyKertTar(), t = K.tabla || {}, op = ["o", "s", "d"].filter(function (x) { return !t[x]; })[0];
+  if (!op || (op === "d" && !K.mag)) return;
+  var g = document.querySelector('#kc-meglep-reteg .kc-tabla[data-op="' + op + '"] .kc-tabla-billeg');
+  if (g) { g.classList.remove("kc-billen"); void g.getBoundingClientRect(); g.classList.add("kc-billen"); }
+  tvkTablaBub(op);
 }
 /* koppintás a meglepetésre (kertSzinterKlikk): a látogató köszön; a kincshez az unikornis odasétál, és felveszi */
 function tenyKertMeglepKlikk(g) {
@@ -42787,7 +43099,8 @@ function tenyKertMeglepKlikk(g) {
     g.classList.remove("kc-koszon"); void g.getBoundingClientRect(); g.classList.add("kc-koszon");
     hangCsilla();
     if (!m.kesz) { meglepetesKesz(K); m.lat = ma; ment(); esemeny("tenyKertMeglepetes", { id: m.id }); g.classList.remove("kc-meglep-var"); }
-    kertHir(szoveg); kertSugo(KERT_SUGO_SETA);
+    buborek($("kert-szinter"), { elem: g.querySelector(".kc-ugral") || g, szoveg: szoveg, kep: tvMeglepRajz(m.id), osztaly: "kbub-kert" });   /* Kert-ajándék 3. */
+    kertSugo(KERT_SUGO_SETA);
     return;
   }
   var host = $("kert-szinter"), M = tvkTerkep(host), p = TVK_MEGLEP_HELY[KERT_ORIENT][m.id], xp = (M.ox + p[0] * M.s) / M.w * 100;
@@ -42797,23 +43110,27 @@ function tenyKertMeglepKlikk(g) {
   kertSetalIde(cel, function () {
     uniFordul($("kert-uni-doboz"), KERT_UNI_X < xp ? 1 : -1);
     if (m.tip === "mag") { if (!K.mag || K.mag.kesz) { tvRitkaUltet(K); TVK.dombJel = true; } }   /* 🌰 az új ritka mag a dombra */
-    else { if (!K.kincs || typeof K.kincs !== "object") K.kincs = {}; K.kincs[m.id] = 1; }
+    else { if (!K.kincs || typeof K.kincs !== "object") K.kincs = {}; K.kincs[m.id] = 1; erkezoBe("kincs", m.id); }   /* 🎁 az odúban az érkező polcon vár (odu.js) */
     meglepetesKesz(K); m.lat = ma; m.fel = 1; ment();
     esemeny("tenyKertMeglepetes", { id: m.id, kincs: m.tip === "kincs" ? 1 : 0 });
     hangCsilla(); hangJo();
     var u = g.querySelector(".kc-ugral"); g.classList.remove("kc-meglep-var");
     if (u) { u.style.transition = "transform .9s cubic-bezier(.4,-.4,.6,1), opacity .9s ease"; u.style.transform = "translateY(-60px) scale(1.6)"; u.style.opacity = "0"; }
-    kertHir(szoveg); kertSugo(m.tip === "mag" ? "Elültetem a dombon! 🌰 Koppints a dombra, és megnézzük." : "Ezt elteszem! ✨ A Kincsvitrin új polcára kerül.");
-    setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); KERT_TRUKK_FUT = false; if (m.tip === "mag") tenyKertTavol(); }, 950);
+    kertSugo(m.tip === "mag" ? "Koppints a dombra, és megnézzük a ritka magot! 🌰" : KERT_SUGO_SETA);
+    setTimeout(function () {
+      if (g.parentNode) g.parentNode.removeChild(g); KERT_TRUKK_FUT = false; if (m.tip === "mag") tenyKertTavol();
+      var fej = tvkUniFej();   /* Kert-ajándék 2.: az unikornis feje fölött, a tárgy rajzával, koppintásig */
+      if (fej) buborek($("kert-szinter"), { pont: fej, szoveg: szoveg, kep: tvMeglepRajz(m.id), osztaly: "kbub-kert" });
+    }, 950);
   });
 }
 /* a Kincsvitrin új polca (odu.js, a bal falon): a felvett part menti apróságok, sorrendben; üres hely nem látszik */
 function tenyKertKincsPolc(X, W, ry) {
-  var K = P().tenyKert, kin = (K && K.kincs) || {}, van = TVK_KINCSEK.filter(function (id) { return kin[id]; });
+  var K = P().tenyKert, kin = (K && K.kincs) || {}, van = TVK_KINCSEK.filter(function (id) { return kin[id] && !erkezoVar("kincs", id); });   /* az érkező polcon váró még nincs itt */
   if (!van.length) return "";
   var s = '<g class="odu-kincspolc"><rect x="' + X + '" y="' + (ry + 4) + '" width="' + W + '" height="7" rx="3" fill="#cbb6e6"/><rect x="' + X + '" y="' + (ry + 4) + '" width="' + W + '" height="3" rx="1.5" fill="#dcc7f0"/>';
   s += '<path d="M' + (X + 12) + ' ' + (ry + 11) + ' q-6 8 2 16" stroke="#ab90cf" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M' + (X + W - 12) + ' ' + (ry + 11) + ' q6 8 -2 16" stroke="#ab90cf" stroke-width="3" fill="none" stroke-linecap="round"/>';
-  van.forEach(function (id, i) { s += '<g transform="translate(' + ktR(X + 13 + i * (W - 26) / 5) + ' ' + (ry + 4) + ') scale(1)">' + tvMeglepRajz(id) + '</g>'; });
+  van.forEach(function (id, i) { s += '<g class="odu-honnan" data-fajta="kincs" data-id="' + id + '" transform="translate(' + ktR(X + 13 + i * (W - 26) / 5) + ' ' + (ry + 4) + ') scale(1)"><g class="odu-erk-belso">' + tvMeglepRajz(id) + '</g><rect x="-11" y="-16" width="22" height="18" fill="transparent"/></g>'; });
   return s + '</g>';
 }
 /* vár-e valami új a kertben (meglepetés, kinyílt, még nem látott virág) → 🦋 a Kert jelképén a térképen (terkep.js) */
@@ -42946,10 +43263,18 @@ function tenyKertRitkaErik() {
   if (e.kesz) {
     var id = RITKA_VIRAGOK[m.f].id, gy = tvRitkaGyujt(K);
     m.kesz = 1; m.ny = gyakNap(); gy[id] = (gy[id] || 0) + 1;
+    erkezoBe("ritka", id);   /* 🎁 egy kis cserépben az odú érkező polcán vár (odu.js) */
     esemeny("tenyKertRitka", { mi: "nyilt", f: id, v: m.v || 0 });
   }
   ment();
   return e.i;
+}
+/* 💧 Kert-ajándék 5. (2A): a locsolás a ritka magot is neveli — egy lépcsővel előbbre (csak gyorsít, sosem lassít).
+   Naponta egyszer (a locsolás is az). Visszaad: igaz, ha a mag nőtt. */
+function tvRitkaLocsol() {
+  var K = tenyKertTar(), m = K.mag; if (!K.indult || !m || m.kesz) return false;
+  m.t = (m.t || 0) - 1;
+  return tenyKertRitkaErik() > 0;
 }
 /* új mag jár, ha az előző egy korábbi gyakorlós napon kinyílt (a tenyKertMeglepetes kéri soron kívül) */
 function tvRitkaUjMagJar(K) { var m = K.mag; return !!(m && m.kesz && (m.ny || 0) < gyakNap()); }
@@ -43064,7 +43389,7 @@ function tvkDombNyit() {
 }
 /* a dombon: virágra koppintva odasétál, megszagolja, és a virág eljátssza a saját mozgását; a fűre koppintva odasétál */
 function tvkDombKlikk(e) {
-  e.stopPropagation();
+  e.stopPropagation(); buborekZar($("kert-szinter"));
   if (TVK.allapot !== "bent" || TVK.zar) return;
   var svg = $("tvk-svg"); if (!svg || e.target.closest("button")) return;
   var t = e.target.closest(".tvr-to");
@@ -43112,14 +43437,14 @@ function tvRitkaHangjegyek(el) {
 /* a Kincsvitrin „Ritka virágok” polca (odu.js, a part menti kincsek polca alatt): a kinyílt ritka virágok kis cserépben */
 function tenyKertRitkaPolc(X, W, ry) {
   var K = P().tenyKert, gy = (K && K.ritka) || {}, van = [];
-  RITKA_VIRAGOK.forEach(function (R, f) { if (gy[R.id]) van.push([f, gy[R.id] - 1]); });
+  RITKA_VIRAGOK.forEach(function (R, f) { var n = (gy[R.id] || 0) - (erkezoVar("ritka", R.id) ? 1 : 0); if (n > 0) van.push([f, n - 1]); });   /* az érkező polcon váró még nincs itt */
   if (!van.length) return "";
   var s = '<g class="odu-ritkapolc">' + tvRitkaDefs() + '<rect x="' + X + '" y="' + (ry + 4) + '" width="' + W + '" height="7" rx="3" fill="#b9d9a8"/><rect x="' + X + '" y="' + (ry + 4) + '" width="' + W + '" height="3" rx="1.5" fill="#d3ecc4"/>';
   s += '<path d="M' + (X + 12) + ' ' + (ry + 11) + ' q-6 8 2 16" stroke="#93bd80" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M' + (X + W - 12) + ' ' + (ry + 11) + ' q6 8 -2 16" stroke="#93bd80" stroke-width="3" fill="none" stroke-linecap="round"/>';
   /* egy hosszú virágláda; a virágok felváltva hátrébb (magasabban) és elöl állnak, így nagyobbak is elférnek */
   var lep = (W - 20) / Math.max(5, van.length), ly = ry - 5, hatso = "", elso = "";
   van.forEach(function (x, i) {
-    var px = X + 10 + lep * (i + .5), g = '<g transform="translate(' + ktR(px) + ' ' + (ly + (i % 2 ? 2 : 0)) + ') scale(' + (i % 2 ? .27 : .31) + ')">' + ritkaRajz(x[0], 4, x[1]) + '</g>';
+    var px = X + 10 + lep * (i + .5), g = '<g class="odu-honnan" data-fajta="ritka" data-id="' + RITKA_VIRAGOK[x[0]].id + '" transform="translate(' + ktR(px) + ' ' + (ly + (i % 2 ? 2 : 0)) + ') scale(' + (i % 2 ? .27 : .31) + ')"><g class="odu-erk-belso">' + ritkaRajz(x[0], 4, x[1]) + '</g><rect x="-34" y="-110" width="68" height="112" fill="transparent"/></g>';
     if (i % 2) elso += g; else hatso += g;
   });
   s += hatso + elso;
@@ -43263,6 +43588,7 @@ window.addEventListener("resize", function () {
 function kertSzinterKlikk(e) {
   var host = $("kert-szinter"); if (!host) return;
   if (KERT_TRUKK_FUT || TVK.allapot) return;                             /* egyszeri trükk, ill. a Tény-kert sétája / közeli képe közben nem történik semmi */
+  buborekZar(host);                                                      /* 💬 a buborék koppintásig marad (buborek.js) */
   if (KERT_MOD === "pakol") {
     var pe = e.target.closest && e.target.closest(".kt-elem");
     if (pe) kertElemPakol(parseInt(pe.getAttribute("data-i"), 10));
@@ -43277,6 +43603,8 @@ function kertSzinterKlikk(e) {
   /* séta mód (alap) */
   var meglep = e.target.closest && e.target.closest(".kc-meglep");        /* 🎁 a napi meglepetés: a látogató köszön, a kincset felveszi (teny-kert.js) */
   if (meglep) { tenyKertMeglepKlikk(meglep); return; }
+  var tabla = e.target.closest && e.target.closest(".kc-tabla");          /* 🪧 a fatábla: honnan nyílnak itt virágok (teny-kert.js, Kert-ajándék 4.) */
+  if (tabla) { tvkTablaKlikk(tabla); return; }
   if (e.target.closest && e.target.closest(".ln-kert-nagy")) { lenyKertKopp(); return; }   /* 🌈 a nagy sárkány: repül egy kört, aztán együtt táncolnak (leny.js) */
   var agyas = e.target.closest && e.target.closest(".kc-agyas");          /* 🌷 a túlparti ágyásra: átsétál a hídon, és ráközelít (teny-kert.js) */
   if (agyas) { tenyKertBesetal(agyas.getAttribute("data-agy")); return; }
@@ -50394,6 +50722,8 @@ window.UC = {
   lenyNezetRajz: lenyNezetRajz, LENY_HORGONY: LENY_HORGONY, LENY_FORDUL: LENY_FORDUL, lenyFordul: lenyFordul, lenyFelenk: lenyFelenk, lenyPorog: lenyPorog, lenyNezetMutat: lenyNezetMutat, shKolyokRajz: shKolyokRajz, SH_HOLMI_BY: SH_HOLMI_BY, KULD_RESZ: KULD_RESZ,   /* 🐉 kissárkány teste (3. kör): póz-próbapad */
   tenyKertTar: tenyKertTar, tenyKertHajt: tenyKertHajt, tenyKertNyit: tenyKertNyit, tenyViragFazis: tenyViragFazis,   /* 🌷 Tamagocsi-kert */
   tenyKertTovek: tenyKertTovek, tenyKertBelep: tenyKertBelep, tenyKertTavol: tenyKertTavol, tenyKertBesetal: tenyKertBesetal, tenyKertHirek: tenyKertHirek,
+  buborek: buborek, buborekZar: buborekZar, odavisz: odavisz, odaviszPalyaHely: odaviszPalyaHely, erkezoTar: erkezoTar, erkezoBe: erkezoBe, erkezoHelyere: erkezoHelyere,   /* 🎁 Kert-ajándék */
+  tvkTablaHelyek: tvkTablaHelyek, tvkTablaBub: tvkTablaBub, tvRitkaLocsol: tvRitkaLocsol, tenyKertMeglepKlikk: tenyKertMeglepKlikk, P: P,
   tenyKertErkezik: tenyKertErkezik, tenyKertMeglepetes: tenyKertMeglepetes, tenyKertVar: tenyKertVar, tvkLocsol: tvkLocsol, TVK: TVK,   /* 🌷 gondozás (5. kör) */
   tenyKertRitkaAjandek: tenyKertRitkaAjandek, tenyKertRitkaErik: tenyKertRitkaErik, RITKA_VIRAGOK: RITKA_VIRAGOK, ritkaRajz: ritkaRajz, tvRitkaUltet: tvRitkaUltet,   /* 🌰 ritka mag (6. kör) */
   tenyKertPultSVG: tenyKertPultSVG, TVK: TVK, tvkSzagol: tvkSzagol, tvkKozelZar: tvkKozelZar, tvkMasikAgy: tvkMasikAgy, viragKinezet: viragKinezet, VIRAG_FORMAK: VIRAG_FORMAK,   /* 🌷 Tény-kert (4. kör) */

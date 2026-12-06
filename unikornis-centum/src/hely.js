@@ -882,6 +882,7 @@ function renderVilag(racs, L) {
   M.helyId = function (r) { return helyRegiobol(r) || r; };
   M.setal = helySetal;
   if (VILAG_KIZOOM) { var kz = vilagHelyId(VILAG_KIZOOM); VILAG_KIZOOM = null; if (kz) helyKinagyit(M, kz); }
+  if (odaviszFolytat(M)) return;   /* 🐾 „koppintásra odavisz” (buborek.js): egyenesen a kért helyre sétál; a bemutatások máskor jönnek */
   bemutat("terkep");
   if (P().bemutatva.terkep && !NYITO.seta) bemutat("vasarKoltozott");
   if (NYITO.seta) nyitoSeta(M);
