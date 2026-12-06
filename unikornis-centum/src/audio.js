@@ -19,6 +19,34 @@ function hangHiba() { beep(200, 0.14, "sine", 0, 0.14); }
 function hangAllomas() { beep(523, 0.12, "triangle", 0); beep(659, 0.12, "triangle", 0.11); beep(784, 0.12, "triangle", 0.22); beep(1046, 0.26, "triangle", 0.33); }
 function hangVege() { [523, 587, 659, 784, 880, 1046, 1318].forEach(function (f, i) { beep(f, 0.16, "triangle", i * 0.11, 0.18); }); }
 function hangGomb() { beep(420, 0.05, "sine", 0, 0.06); }
+/* 🐈‍⬛ Nyávogás (Bogyó rétje): rövid, puha „mi-a-u” — fűrészfog-alaphang két formánsszűrőn át; a hangmagasság fel-, majd leível,
+   a formánsok „i”-ből „a”-n át „u”-ba csúsznak. kicsi = Cici (magasabb, rövidebb). A felirat („Miau!”) mindig ott van, hang nélkül is érthető.
+   Ha egyszer CC0 felvétel kerül a KERT_HANGOK-ba (miau), ez a függvény cserélhető rá. */
+function hangMiau(kicsi) {
+  if (!mentes.hang) return;
+  var c = ac(); if (!c) return;
+  if (c.state === "suspended") { try { c.resume(); } catch (e) {} }
+  var k = kicsi ? 1.4 : 1, H = kicsi ? 0.42 : 0.62, t0 = c.currentTime + 0.02, t1 = t0 + H;
+  var o = c.createOscillator(), v = c.createOscillator(), vg = c.createGain(), g = c.createGain();
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(480 * k, t0);
+  o.frequency.linearRampToValueAtTime(720 * k, t0 + H * 0.4);
+  o.frequency.exponentialRampToValueAtTime(400 * k, t1);
+  v.frequency.value = 7; vg.gain.value = 9 * k; v.connect(vg); vg.connect(o.frequency);   /* enyhe remegés */
+  var form = function (a, b, cc, q, hang) {   /* formáns: i → a → u */
+    var f = c.createBiquadFilter(), fg = c.createGain();
+    f.type = "bandpass"; f.Q.value = q;
+    f.frequency.setValueAtTime(a * k, t0); f.frequency.linearRampToValueAtTime(b * k, t0 + H * 0.45); f.frequency.linearRampToValueAtTime(cc * k, t1);
+    fg.gain.value = hang; o.connect(f); f.connect(fg); fg.connect(g);
+  };
+  form(320, 820, 380, 5, 1); form(2300, 1300, 800, 7, 0.6);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.07);
+  g.gain.setValueAtTime(0.5, t1 - 0.16);
+  g.gain.exponentialRampToValueAtTime(0.0001, t1);
+  g.connect(c.destination);
+  o.start(t0); v.start(t0); o.stop(t1 + 0.03); v.stop(t1 + 0.03);
+}
 
 /* ── KERTI HANGKLIPEK (terv/kert-hang-kor-terv.md, 2026-09-19). CC0 minták base64-ben a
    kert-hangok.js-ben (KERT_HANGOK). Első kertbe lépésnél dekódoljuk (kertNyit → kertHangokBetolt,
