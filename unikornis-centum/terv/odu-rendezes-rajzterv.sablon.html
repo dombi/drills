@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><title>Odú-rendezés — rajzterv</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#faf6ee;color:#3b2f66;max-width:980px;margin:0 auto;padding:24px;line-height:1.5}
+h1{margin:0 0 4px}h2{margin-top:32px;border-bottom:2px solid #e3d6f3;padding-bottom:4px}
+.al{color:#7a6c9a;margin:0 0 20px}
+figure{margin:14px 0;background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 8px #3b2f6620}
+figure img{width:100%;border-radius:8px;display:block}
+figcaption{font-size:.95em;margin-top:8px}
+.rossz{border-left:6px solid #e79a9a}.jo{border-left:6px solid #7fb872}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden}
+td,th{padding:8px 10px;border-bottom:1px solid #eee;vertical-align:top;text-align:left}
+th{background:#efe7f8}
+.jav{background:#eef7e8;font-weight:600}
+.kicsi{font-size:.9em;color:#7a6c9a}
+</style></head><body>
+<h1>🏠 Odú-rendezés — rajzterv</h1>
+<p class="al">2026-12-06 · a „Honnan mi jár” sor ② lépése · minden kép a <b>valódi játékból</b> készült (a javaslat ideiglenesen áttolva, kódot nem írtam).</p>
+
+<h2>Mit kért a producer</h2>
+<ul>
+<li>A <b>képeslapok</b> és a <b>fotóalbum</b> kapjon rendes, polcos helyet (ma a földön hevernek a szőnyeg előtt).</li>
+<li>A kissárkány <b>ruhaládája</b> („bőröndje”) kerüljön máshová, mert eltakarja a kölyök ágyát.</li>
+</ul>
+
+<h2>1. Ma</h2>
+<figure class="rossz"><img src="__1__" alt="Az odú ma">
+<figcaption>Bal lent a <b>ruhaláda</b> pont a kölyök kis felhő-ágya előtt áll, az ágyból alig látszik valami. A <b>képeslapok</b> (rózsaszín könyvecske) és a <b>fotóalbum</b> (zöld) a földön fekszik, az unikornis lába előtt.</figcaption></figure>
+
+<h2>2. Javaslat</h2>
+<figure class="jo"><img src="__3__" alt="Javaslat">
+<figcaption>
+① A <b>ruhaláda a bal sarokba</b> kerül, az ágy mellé. Így a kölyök szivárványos felhő-ágya végre szabadon látszik.<br>
+② Új <b>emlékpolc</b> a bal falon, az ablak mellett: rajta <b>áll</b> a képeslap-könyvecske és a fotóalbum, mint a könyvek a polcon. Koppintásra ugyanúgy kinyílnak, mint ma.<br>
+③ Alatta, ahol eddig is, az <b>érkező polc</b> (a képen egy kitalált rózsaszín tárggyal, csak hogy látszódjon). A két polc két külön szinten van, nem folyik össze.
+</figcaption></figure>
+
+<figure class="rossz"><img src="__2__" alt="Elvetett változat">
+<figcaption><b>Ezt elvetettem:</b> ha az emlékpolc az ablak alá kerül, egy vonalba esik az érkező polccal, és a kettő egy hosszú polcnak látszik. A gyerek nem tudná, melyik a „vár rád” polc.</figcaption></figure>
+
+<h2>3. Döntések</h2>
+<table>
+<tr><th>#</th><th>Kérdés</th><th>A (javasolt)</th><th>B</th></tr>
+<tr><td>1</td><td>Hová kerüljön a ruhaláda?</td><td class="jav">A bal sarokba, az ágy mellé (a képen így)</td><td>Jobbra, a szekrény mellé (de messze lenne a kölyöktől, pedig az ő ruhái vannak benne)</td></tr>
+<tr><td>2</td><td>Hol legyen a képeslapok + fotóalbum polca?</td><td class="jav">Új emlékpolc a bal falon, az ablak mellett, az érkező polc fölött</td><td>A jobb oldali könyvespolcon, a mesekönyv mellett (kevés a hely, ott állnak a megvett díszek)</td></tr>
+<tr><td>3</td><td>Mikor jelenjen meg az emlékpolc?</td><td class="jav">Az első képeslappal vagy a fotógéppel (addig üres falat se mutasson)</td><td>Mindig ott van, üresen is</td></tr>
+<tr><td>4</td><td>Az új képeslap is az érkező polcon várjon?</td><td class="jav">Igen, már ebben a kódkörben: megjön, az érkező polcon csillog, koppintásra a buborékban kiírja: „Ezt a kissárkány küldte a kalandjáról.”, és felszáll az emlékpolcra</td><td>Később, külön körben</td></tr>
+<tr><td>5</td><td>Ha sok a képeslap, mi látszik a polcon?</td><td class="jav">Mindig csak az egy könyvecske. A lapok benne vannak, a gerincén egy kis szám mutatja, hány lap van már</td><td>Minden lap külön áll a polcon (hamar betelne)</td></tr>
+</table>
+<p class="kicsi">Kódkör (ha jóváhagyva): <code>sarkany-holmi.js</code> SH_ODU.lada · <code>leny.js</code> LENY_ODU.album · <code>album.js</code> ALB_KONYV · új emlékpolc rajza az <code>odu.js</code>-ben az érkező polc mellett · képeslap az ERKEZO_FAJTA-ba. A telefonos álló nézetet a kódkörben gépi próbával nézem meg (a bal fal ott is látszik, mert az odú közepe fix).</p>
+</body></html>
