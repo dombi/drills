@@ -457,7 +457,7 @@ function lnNevTabla(nev) {
 /* ════════════ AZ ODÚBAN: fészek az ágy előtt, benne a tojás; mellette a fióka ════════════
    Odú-koordinátában (oduSVG). A réteg az unikornis és az ágy pereme UTÁN jön: a fészek a padlón elöl áll. */
 var LENY_ODU = { feszek: [188, 510], s: 0.86, helyek: [[122, 512], [262, 530], [160, 540]],   /* a 0. hely = ahová a kikelés után kilép */
-                 kolyok: 0.6, kHelyek: [[106, 522], [300, 536], [150, 540]], album: [262, 530] };
+                 kolyok: 0.6, kHelyek: [[106, 522], [300, 536], [150, 540]], album: [666, 339] };   /* album: az emlékpolcon (odu.js EMLEK_POLC) */
 var _lnIdo = [], _lnFut = false;
 function lnIdo(ms, fn) { _lnIdo.push(setTimeout(fn, ms)); }
 /* egy fedőlapos jelenet ne ugorjon rá a már nyitott odú-lapra / -panelre (szekrény, jelvények…): megvárja, míg bezárja */
@@ -527,14 +527,17 @@ function lenyTekercs(x, y) {
     '<path d="M-12 -4h30M-12 3h24" stroke="#c9a87a" stroke-width="1.4" stroke-dasharray="2 4"/><path d="M4 -9v18" stroke="#e07aa3" stroke-width="4"/>' +
     '<rect x="-42" y="-28" width="84" height="56" fill="transparent"/></g>';
 }
-/* 📒 az album (a képeslapok + a pikkelyek): kis rózsaszín könyv a fészek mellett, ha már van benne valami */
+/* 📒 az album (a képeslapok + a pikkelyek): kis rózsaszín könyv az emlékpolcon (odu.js EMLEK_POLC), ha már van benne valami */
+function lenyPolcLapok(l) { return (l.kepeslap || []).filter(function (id) { return !erkezoVar("lap", id); }); }   /* ami még az érkező polcon vár, az nincs a könyvben */
 function lenyAlbumKonyv(l) {
-  if (!(l.kepeslap && l.kepeslap.length) && !(l.pikkely && l.pikkely.length)) return "";
+  var n = lenyPolcLapok(l).length;
+  if (!n && !(l.pikkely && l.pikkely.length)) return "";
   var a = LENY_ODU.album;
-  return '<g id="ln-album" transform="translate(' + a[0] + " " + a[1] + ') rotate(-7)" role="button" aria-label="Képeslapok">' +
+  return '<g id="ln-album" transform="translate(' + a[0] + " " + a[1] + ') scale(.95)" role="button" aria-label="Képeslapok">' +
     '<ellipse cx="0" cy="3" rx="22" ry="4" fill="#3b2f66" opacity=".14"/><rect x="-18" y="-26" width="36" height="28" rx="3" fill="#f7b8d0" stroke="#c0567f" stroke-width="2"/>' +
     '<rect x="-18" y="-26" width="6" height="28" rx="2" fill="#e99bb9"/><rect x="-6" y="-20" width="18" height="13" rx="2" fill="#fffaf0" stroke="#c0567f" stroke-width="1"/>' +
     '<path d="M3 -10.5c-4 -2.6 -4 -6 -1.5 -6c1 0 1.5 1 1.5 1.4c0 -.4 .5 -1.4 1.5 -1.4c2.5 0 2.5 3.4 -1.5 6z" fill="#e0417a"/>' +
+    (n ? '<g transform="translate(-15 -9)"><circle r="7.5" fill="#fffaf0" stroke="#c0567f" stroke-width="1.6"/><text y="3.4" text-anchor="middle" font-size="10" font-weight="700" fill="#c0567f" font-family="Fredoka, sans-serif">' + n + '</text></g>' : "") +   /* a gerincén: hány képeslap van már benne */
     '<rect x="-26" y="-34" width="52" height="42" fill="transparent"/></g>';
 }
 /* ✨ a fényes pikkelyek a Kincsvitrinen (odu.js hívja): szalagon lógnak a felső polc alatt, a kristályok között */
