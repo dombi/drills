@@ -2054,6 +2054,7 @@ function bgCiciVadasz(elso) {
    a fejét, összeérintik az orrukat; „Megjött Cici!” koppintásig. Onnantól minden játékban ott van. Egyébként azonnal tovább. */
 function bgBevezet(k) {
   BG = { jar: false, vege: false };
+  if (typeof kertHangokBetolt === "function") kertHangokBetolt();   /* a nyávogás-felvétel dekódolása (a pálya indítása már koppintás volt) */
   var L = blLakas("bogyoret"), c = blEl("bg-cici");
   if (L.cici || L.lakott < 8 || !c) { if (L.cici) bgCiciVadasz(true); k(); return; }
   L.cici = true; ment();
