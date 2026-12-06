@@ -5590,6 +5590,15 @@ function alapMentes() { var pr = {}; LENY_SORREND.forEach(function (k) { pr[k] =
 function ment() { try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) {} felhoMentJelez(); }   /* felhő: no-op, ha nincs belépve */
 /* egy profil hiányzó/régi mezőinek pótlása — a localStorage-ból ÉS a felhőből betöltött adatra is fut;
    k = a lény kulcsa (a kinézet alapja a LENYEK sorából: Vihar taréjjal, Éjfény és Vihar határozott szemmel születik) */
+/* 🎨 a régi bolti sörényszín (Csillagbolt, Kinézet fül) sörényfesték lett (a producer, 12-06): ami megvolt, az
+   ingyen a festékszekrénybe kerül; ami rajta volt, az a sörényre, a farokra és a tincsre (ahol nincs más festék) */
+function sorenySzinAtir(p, rajz) {
+  var tab = (typeof SORENY_FESTEK !== "undefined" && SORENY_FESTEK[rajz]) || [], k = p.kinezet, i;
+  for (i in (k.vanSoreny || {})) if (+i && tab[+i]) p.szalon.festekek[tab[+i]] = 1;
+  var most = tab[k.sorenySzin || 0];
+  if (most) ["soreny", "farok", "tincs"].forEach(function (r) { if (!k.festek[r]) k.festek[r] = most; });
+  k.sorenySzin = 0;
+}
 function profilNormal(p, k) {
   var alapL = (k && LENYEK[k]) || {};
   if (typeof p.csillampor !== "number") p.csillampor = 0;
@@ -5656,6 +5665,7 @@ function profilNormal(p, k) {
   if (!p.szalon.festekek) p.szalon.festekek = {};   /* FODRÁSZAT 2.: megvett festékek { id: 1 } */
   if (!p.szalon.lakkok) p.szalon.lakkok = {};       /* FODRÁSZAT 2.: megvett patalakkok { id: 1 } */
   if (!p.szalon.szorfestekek) p.szalon.szorfestekek = {};   /* FODRÁSZAT 2.: megvett szőrfestékek { id: 1 } */
+  sorenySzinAtir(p, alapL.rajz);
   if (!p.bank || typeof p.bank !== "object") p.bank = alapBank();   /* 🏦 TÜNDÉRBANK */
   if (typeof p.bank.nap !== "string") p.bank.nap = "";
   if (!p.bank.valtva) p.bank.valtva = {};
@@ -7193,6 +7203,9 @@ function festekCsillagMinta(p, bg, szin, folt) {
 function festekSima(id, nev, em, a, b) {   /* egyszerű szín: két árnyalat lágy átmenettel */
   return { id: id, nev: nev, em: em, ar: 12, csik: ["#ffffff", 0.4], fenyp: "#ffffff", grad: [[a, 0], [b, 1]] };
 }
+function festekHarom(id, nev, em, c) {   /* a régi sörényszín-hármas [fő, sötét, világos] festékként: sötét → fő → világos */
+  return { id: id, nev: nev, em: em, ar: 12, csik: [c[2], 0.6], fenyp: c[2], grad: [[c[1], 0], [c[0], 0.5], [c[2], 1]] };
+}
 var FESTEKEK = [
   /* ── 7 különleges ── */
   { id: "arany", nev: "Arany csillagos", em: "✨", ar: 12, csik: ["#fff3a8", 0.85], fenyp: "#fffbe0",
@@ -7243,8 +7256,18 @@ var FESTEKEK = [
   festekSima("zold", "Zöld", "🌿", "#4fc07a", "#b8ecc8"),
   festekSima("levendula", "Levendula", "💜", "#a98be0", "#d9c8f5"),
   festekSima("barack", "Barack", "🍑", "#ff9f7a", "#ffd0b0"),
-  festekSima("ezust", "Ezüst", "🥈", "#a8b0c0", "#eef1f6")
+  festekSima("ezust", "Ezüst", "🥈", "#a8b0c0", "#eef1f6"),
+  /* ── 6 a régi bolti sörényszínekből (a producer, 12-06: a Csillagbolt Kinézet füle a fodrászatba költözött,
+     a sörényfestékek közé; SORENY_FESTEK köti össze a régi sorenySzin-nel, mentes.js átírja) ── */
+  festekHarom("jegkek", "Jégkék", "🧊", ["#4ec3e0", "#3f6fd0", "#a7d9f0"]),
+  festekHarom("magenta", "Magenta-hajnal", "🌸", ["#4aa8dd", "#b03bc0", "#f0a5d8"]),
+  festekHarom("parazs", "Parázs", "🔥", ["#ff8a3d", "#c22e2e", "#ffd08a"]),
+  festekHarom("napnyugta", "Napnyugta", "🌇", ["#f2662b", "#b0347a", "#ffc45c"]),
+  festekHarom("rozsaarany", "Rózsaarany", "🌹", ["#f7b6c8", "#e08aa8", "#ffe0ea"]),
+  festekHarom("holdezust", "Holdezüst", "🌙", ["#e8e4f0", "#a49cc0", "#f7f5fb"])
 ];
+/* a régi bolti sörényszín (SORENY_SZIN[rajz][i]) → az ugyanilyen sörényfesték id-je */
+var SORENY_FESTEK = { kek: [null, "jegkek", "magenta"], korall: [null, "parazs", "napnyugta"], rozsa: [null, "rozsaarany", "holdezust"] };
 var FESTEK_BY = {};
 FESTEKEK.forEach(function (f) { FESTEK_BY[f.id] = f; });
 /* NÉZETENKÉNT: az ucg csoportok sorrendje (melyik rész) + részenként az irány a hajszál hossza mentén
@@ -44157,7 +44180,7 @@ function boltIgazit(gyoker) {
 
 /* ── a bolt kirajzolása + a koppintások bekötése ── */
 var BOLT_FULEK = [
-  { id: "holmik", nev: "Holmik" }, { id: "kinezet", nev: "Kinézet" },
+  { id: "holmik", nev: "Holmik" },   /* 🎨 a Kinézet fül megszűnt: a szemszín és a sörényszín a fodrászatban (a producer, 12-06) */
   { id: "butorok", nev: "Bútorok" }, { id: "diszek", nev: "Díszek" }, { id: "ido", nev: "Időjárás" },
   { id: "kristaly", nev: "Kristály" }, { id: "kert", nev: "Kert" }, { id: "foto", nev: "Fotó" }
 ];
@@ -44251,11 +44274,7 @@ function boltCsoportok() {
   }
   if (ODU_FUL === "foto") return fotoBoltCsoportok();   /* 📷 a fotógép, 💧-ért (foto.js) */
   if (ODU_FUL === "kinezet") {
-    var rajz = LENYEK[mentes.leny].rajz;
-    return [
-      { kulcs: "soreny", nev: "Sörény színe", fajta: "kinezet", tetelek: (SORENY_SZIN[rajz] || []).map(function (v, i) { return { id: i, nev: v.nev, ar: i === 0 ? 0 : 60 }; }) }
-      /* 👁️ a szemszín a fodrászatba költözött (szalon.js szalonSzemPolc, a producer 12-06) */
-    ];
+    return [];   /* 👁️ a szemszín (szalonSzemPolc) és 🎨 a sörényszín (sörényfesték, SORENY_FESTEK) a fodrászatba költözött (a producer, 12-06) */
   }
   return [];
 }
@@ -47606,7 +47625,7 @@ function renderGyujtemeny() {
 /* ── 🧺 A SZEKRÉNY (Térkép mint központ, 3. kör): csak a MÁR MEGVETT holmik, ár nélkül; koppintásra felveszed / leveszed,
    kirakod / elpakolod. A bolt csoportjaiból épül (boltCsoportok + boltBirt + boltAktiv, kert.js), a Kert fül nélkül
    (a kerti tárgyak a kert fészerében várnak). Vásárolni az utcai Csillagboltban lehet — innen nincs gomb oda. ── */
-var SZEKRENY_SZAK = { holmik: "👗 Holmik", kinezet: "🎨 Kinézet", butorok: "🛋️ Bútorok", diszek: "🎀 Díszek", ido: "🌦 Időjárás", kristaly: "💎 Kristályok" };
+var SZEKRENY_SZAK = { holmik: "👗 Holmik", butorok: "🛋️ Bútorok", diszek: "🎀 Díszek", ido: "🌦 Időjárás", kristaly: "💎 Kristályok" };
 function renderSzekreny() {
   $("odu-lap-cim").textContent = "🧺 Szekrény";
   var host = $("odu-lap-tartalom"); host.innerHTML = "";

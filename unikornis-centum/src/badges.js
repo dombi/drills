@@ -381,7 +381,7 @@ function renderGyujtemeny() {
 /* ── 🧺 A SZEKRÉNY (Térkép mint központ, 3. kör): csak a MÁR MEGVETT holmik, ár nélkül; koppintásra felveszed / leveszed,
    kirakod / elpakolod. A bolt csoportjaiból épül (boltCsoportok + boltBirt + boltAktiv, kert.js), a Kert fül nélkül
    (a kerti tárgyak a kert fészerében várnak). Vásárolni az utcai Csillagboltban lehet — innen nincs gomb oda. ── */
-var SZEKRENY_SZAK = { holmik: "👗 Holmik", kinezet: "🎨 Kinézet", butorok: "🛋️ Bútorok", diszek: "🎀 Díszek", ido: "🌦 Időjárás", kristaly: "💎 Kristályok" };
+var SZEKRENY_SZAK = { holmik: "👗 Holmik", butorok: "🛋️ Bútorok", diszek: "🎀 Díszek", ido: "🌦 Időjárás", kristaly: "💎 Kristályok" };
 function renderSzekreny() {
   $("odu-lap-cim").textContent = "🧺 Szekrény";
   var host = $("odu-lap-tartalom"); host.innerHTML = "";

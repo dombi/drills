@@ -17,6 +17,15 @@ function alapMentes() { var pr = {}; LENY_SORREND.forEach(function (k) { pr[k] =
 function ment() { try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) {} felhoMentJelez(); }   /* felhő: no-op, ha nincs belépve */
 /* egy profil hiányzó/régi mezőinek pótlása — a localStorage-ból ÉS a felhőből betöltött adatra is fut;
    k = a lény kulcsa (a kinézet alapja a LENYEK sorából: Vihar taréjjal, Éjfény és Vihar határozott szemmel születik) */
+/* 🎨 a régi bolti sörényszín (Csillagbolt, Kinézet fül) sörényfesték lett (a producer, 12-06): ami megvolt, az
+   ingyen a festékszekrénybe kerül; ami rajta volt, az a sörényre, a farokra és a tincsre (ahol nincs más festék) */
+function sorenySzinAtir(p, rajz) {
+  var tab = (typeof SORENY_FESTEK !== "undefined" && SORENY_FESTEK[rajz]) || [], k = p.kinezet, i;
+  for (i in (k.vanSoreny || {})) if (+i && tab[+i]) p.szalon.festekek[tab[+i]] = 1;
+  var most = tab[k.sorenySzin || 0];
+  if (most) ["soreny", "farok", "tincs"].forEach(function (r) { if (!k.festek[r]) k.festek[r] = most; });
+  k.sorenySzin = 0;
+}
 function profilNormal(p, k) {
   var alapL = (k && LENYEK[k]) || {};
   if (typeof p.csillampor !== "number") p.csillampor = 0;
@@ -83,6 +92,7 @@ function profilNormal(p, k) {
   if (!p.szalon.festekek) p.szalon.festekek = {};   /* FODRÁSZAT 2.: megvett festékek { id: 1 } */
   if (!p.szalon.lakkok) p.szalon.lakkok = {};       /* FODRÁSZAT 2.: megvett patalakkok { id: 1 } */
   if (!p.szalon.szorfestekek) p.szalon.szorfestekek = {};   /* FODRÁSZAT 2.: megvett szőrfestékek { id: 1 } */
+  sorenySzinAtir(p, alapL.rajz);
   if (!p.bank || typeof p.bank !== "object") p.bank = alapBank();   /* 🏦 TÜNDÉRBANK */
   if (typeof p.bank.nap !== "string") p.bank.nap = "";
   if (!p.bank.valtva) p.bank.valtva = {};
