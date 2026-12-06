@@ -697,7 +697,7 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
   /* JELVÉNYTÁBLA a falon (odú D2, 2. lépés) — a régi szivárványos falikép helyén, ugyanakkora keretben,
      hogy ne lógjon az ablakra, a lámpára és a vitrinre; a függő kristály-dísz ezért jobbra költözött */
   s += '<g id="odu-t-jelveny" class="odu-targy">' + jelvenyTablaSVG() + '</g>';
-  if (!elonezet && fantasyNyitva()) s += '<g id="odu-t-tukor" class="odu-targy">' + ufTukorSVG() + '</g>';   /* 🦄 varázstükör (fantasy.js; 1. kör: a pult kapcsolja) */
+  if (!elonezet && ufTukorLatszik()) s += '<g id="odu-t-tukor" class="odu-targy">' + ufTukorSVG() + '</g>';   /* 🦄 varázstükör (fantasy.js): a megnyílás után a bagoly hozza */
   if (tag && nyitasEbren("het")) s += hetOduKartya();   /* 📅 a heti kártya fakeretben, a jelvénytábla alatt (het.js, visszahívás 5. kör); újoncnál a 4. naptól */
 
   /* mennyezeti csillag-lámpa */
@@ -818,7 +818,7 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
     ODU_CELOK.forEach(function (t) {
       if (t.csakTag && !tag) return;
       if (t.csakEg && !(tag && egAktiv())) return;
-      if (t.csakFantasy && !fantasyNyitva()) return;
+      if (t.csakFantasy && !ufTukorLatszik()) return;
       var h = t.hit, fw = t.felirat.length * 10 + 26, fx = t.fx - fw / 2;
       s += '<g class="odu-cel" data-cel="' + t.id + '" role="button" aria-label="' + t.felirat + '">';
       s += '<rect x="' + h[0] + '" y="' + h[1] + '" width="' + h[2] + '" height="' + h[3] + '" rx="10" fill="transparent"/>';
@@ -1076,6 +1076,7 @@ function oduNyit(honnan) {
   renderOdu();
   if (!nyitasJelenet("odu", "kepernyo-odu")) bemutat("szekreny");   /* 🚪 újonc: ma nyílt a heti kártya (ui.js) — különben egyszer: „Itt vannak a holmijaid…” */
   lenyOduNyit();         /* 🥚 ami vár: a patakparti lelet, a kikelés (leny.js) */
+  fantasyOduNyit();      /* 🦉 a bagoly hozza a varázstükröt, ha megnyílt (fantasy.js, 2. kör) */
   egAtkoltozes();        /* 🌌 egyszer: a fali ablak szilánkjai felúsznak a tetőablakba (odu-eg.js) */
 }
 /* a szoba-terület szélesség/magasság aránya (a rugalmas szobához); rejtett képernyőn becslés */
