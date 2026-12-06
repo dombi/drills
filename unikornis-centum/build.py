@@ -47,6 +47,7 @@ MODULES = [
     # ── Hang ──
     "audio.js",           # 5a) AudioContext, beep, TTS (mondd), kert-hangok
     "speech.js",          # 5b) SpeechRecognition, felmondás-logika
+    "buborek.js",         # 5c) 💬 közös buborék (koppintásig marad, a tárgy rajzával) + 🐾 odavisz (a térképen át egy helyre) — Kert-ajándék
 
     # ── Grafika ──
     "renderer.js",        # 6) SVG: unikornis, jelenet, tárgyak, díszek
