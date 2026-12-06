@@ -2499,9 +2499,9 @@ function rajzBeallitasok(t) {
     [["", egyeni && jatekosCsoportjai(id).length ? "— csoport szerint" : "— a gyerek választja"]].concat([1, 2, 3, 4, 5, 6].map(function (n) { return [String(n), n + ". osztály"]; })).map(function (o) {
       return '<option value="' + o[0] + '"' + (String(sajatNy.osztaly || "") === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
     }).join("") + "</select></div>";
-  /* 🦄 varázsalak (terv/fantasy-unikornis-rendszerterv.html, 1. kör: csak a pult nyitja) */
+  /* 🦄 varázsalak (terv/fantasy-unikornis-rendszerterv.html): üresen a szabály dönt, a pult felülír */
   h += '<div class="kapu-sor"><span>🦄 Varázsalak:</span><select id="nyitas-fantasy"' + (typeof sajatNy.fantasy === "boolean" ? ' class="beallitva"' : "") + ">" +
-    [["", egyeni && jatekosCsoportjai(id).length ? "— csoport szerint" : "— zárva"], ["true", "✅ be: a varázstükör az odúban"], ["false", "🚫 ki"]].map(function (o) {
+    [["", egyeni && jatekosCsoportjai(id).length ? "— csoport szerint" : "— a szabály szerint (régi játékos: most; új: 4. osztálytól)"], ["true", "✅ be: most nyílik"], ["false", "🚫 ki"]].map(function (o) {
       return '<option value="' + o[0] + '"' + ((typeof sajatNy.fantasy === "boolean" ? String(sajatNy.fantasy) : "") === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
     }).join("") + "</select></div>";
   if (egyeni) h += '<div class="kicsi">Most ennél a gyereknél: ' + nyitasHatasSzoveg(id) + "</div>";
