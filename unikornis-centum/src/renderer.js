@@ -580,7 +580,7 @@ function uniNezetMutat(el, nezet) {
   var gy = magas.closest("g[id]"), ra = gy && UNI_RAJZ_ADAT[gy.id], a = (ra && ra.fantasy ? ra : el._uniNezo) || ra || {};   /* 🦄 varázsalak: a kirajzolt adat dönt */
   var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
   g.setAttribute("class", "uni-magas uni-nezet-reteg");
-  g.innerHTML = '<g class="uni-elo">' + (a.fantasy ? ufNezetArt(nezet, a.rajz || "korall", a.kinezet || null, el._uniNezoPfx)
+  g.innerHTML = '<g class="uni-elo">' + (a.fantasy ? ufNezetArt(nezet, a.rajz || "korall", a.kinezet || null, el._uniNezoPfx, a.oltozet || null)
     : unikornisNezetArt(nezet, a.rajz || "korall", a.kinezet || null, el._uniNezoPfx, a.oltozet || null)) + '</g>';
   magas.parentNode.appendChild(g);
 }
@@ -1200,7 +1200,7 @@ function unikornisSVG(id, c, meret, oltozet, kinezet, alak) {
   var rajz = (c && c.rajz) || "korall";
   /* 🦄 varázsalak (fantasy.js): a gyerek saját lova, ha átváltozott — saját test, saját kinézet (P().fKinezet),
      a régi holmi nem kerül rá. alak = "regi": a hívó a régi testet kéri (bolt- és fodrászat-előnézet, más gyerek lova). */
-  if (alak !== "regi" && typeof uniFantasyE === "function" && uniFantasyE(c)) return ufUnikornisSVG(id, rajz, s, ufProfil(ufLenyKulcs(c)).fKinezet || null);
+  if (alak !== "regi" && typeof uniFantasyE === "function" && uniFantasyE(c)) { var fp = ufProfil(ufLenyKulcs(c)); return ufUnikornisSVG(id, rajz, s, fp.fKinezet || null, ufOltNorm(fp)); }
   if (kinezet === undefined) kinezet = (typeof P === "function" && P() && P().kinezet) || null;
   var szor = kinezet && SZOR_BY[kinezet.szor] || null;   /* FODRÁSZAT 2.: szőrfesték (ismeretlen id → saját szín) */
   var forma = uniForma(rajz, kinezet);   /* a szem formája és a frizura (a fajta alapja, ha a kinézet nem mond mást) */
