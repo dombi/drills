@@ -132,7 +132,7 @@ function szabosagSVG() {
 
   /* csillag-szőnyeg + a NAGY unikornis (ugyanott és akkora, mint a fodrásznál) */
   s += '<ellipse cx="208" cy="214" rx="92" ry="22" fill="#b98fd8"/>' + csillagSVG(208, 210, 26, "#ecdafb");
-  s += '<g transform="translate(208,207)"><g id="szab-uni-forg" style="transform:scale(var(--dir,1),1)">' + unikornisSVG("szab-uni", c, 1.12, olt) + '</g></g>';
+  s += '<g transform="translate(208,207)"><g id="szab-uni-forg" style="transform:scale(var(--dir,1),1)">' + unikornisSVG("szab-uni", c, 1.12, olt, undefined, "regi") + '</g></g>';
   if (SZAB_PROBA && !SZAB_DLG) s += pfProbaFelirat();
 
   s += pfBuborek(SZAB_SZOVEG);

@@ -345,7 +345,8 @@ function uniJarasCSS() {
   return css;
 }
 /* a pata földön töltött ideje alatt a test ennyit halad (rajz-egység / mp) → ennél gyorsabban csúszna a pata */
-function uniJarasSebesseg(nev) {
+function uniJarasSebesseg(nev, el) {
+  if (el && el.querySelector && el.querySelector(".uni-fantasy") && typeof ufJarasSebesseg === "function") return ufJarasSebesseg(nev);   /* 🦄 hosszabb láb */
   var md = UNI_JARAS[nev], i = 3, L = UNI_LABAK[i], c = labCsipo(i), iz = labIzulet(i);
   var x0 = uniForgat(uniForgat(L[2], uniLabFazis(md, false, 0)[1], iz), uniLabFazis(md, false, 0)[0], c)[0];
   var x1 = uniForgat(uniForgat(L[2], uniLabFazis(md, false, md.talaj)[1], iz), uniLabFazis(md, false, md.talaj)[0], c)[0];
@@ -364,7 +365,7 @@ function uniPxEgyseg(el) {   /* hány képernyő-képpont egy rajz-egység (a va
 }
 function uniUt(el, tavPx) {
   var px = uniPxEgyseg(el), mod = tavPx / px <= UNI_SETA_HATAR * UNI_TESTHOSSZ ? "seta" : "uget";
-  var v = uniJarasSebesseg(mod) * px, mp = tavPx / v, tempo = 1;
+  var v = uniJarasSebesseg(mod, el) * px, mp = tavPx / v, tempo = 1;
   if (mod === "uget" && mp > UNI_UT_MAX) { tempo = Math.min(UNI_TEMPO_MAX, mp / UNI_UT_MAX); mp /= tempo; }
   return { mod: mod, tempo: tempo, mp: Math.max(0.2, mp) };
 }
@@ -409,7 +410,7 @@ function uniUtvonal(f, p, o, kesz) {
   function el_maradt() { return fut !== el._uniUtvonal || !el.isConnected; }   /* új út indult, vagy eltűnt a képernyő */
   var szak = uniIranySzakaszok(p), egys = f.egyseg(), si = 0, kozte = false, keret = null;
   if (o.ido && !o.seta) {   /* időkeret: egy mozgás az egész útra, a sebesség az egész úthoz igazítva */
-    var osszPx = uniUtHossz(p) * egys, kmod = uniUt(el, osszPx).mod, v = uniJarasSebesseg(kmod) * uniPxEgyseg(el), sz = Math.max(1, osszPx / v / o.ido);
+    var osszPx = uniUtHossz(p) * egys, kmod = uniUt(el, osszPx).mod, v = uniJarasSebesseg(kmod, el) * uniPxEgyseg(el), sz = Math.max(1, osszPx / v / o.ido);
     keret = { mod: kmod, tempo: Math.min(UNI_TEMPO_MAX_KERET, sz), v: v * sz };
   }
   var iranyok = szak.map(function (q) { return q[q.length - 1][0] < q[0][0] ? -1 : 1; });
@@ -422,7 +423,7 @@ function uniUtvonal(f, p, o, kesz) {
     el.classList.remove("uni-mozd-ugras", "osveny-orom");
     uniFordul(el, dir, function () {
       if (el_maradt()) return;
-      var ut = o.seta ? { mod: "seta", tempo: 1, mp: L * egys / (uniJarasSebesseg("seta") * uniPxEgyseg(el)) }
+      var ut = o.seta ? { mod: "seta", tempo: 1, mp: L * egys / (uniJarasSebesseg("seta", el) * uniPxEgyseg(el)) }
              : keret ? { mod: keret.mod, tempo: keret.tempo, mp: Math.max(0.05, L * egys / keret.v) } : uniUt(el, L * egys);
       var cum = [0]; for (var i = 1; i < q.length; i++) cum.push(cum[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
       if (!nyugiMod()) uniJar(el, ut);
@@ -576,10 +577,11 @@ function uniNezetMutat(el, nezet) {
   el.classList.toggle("uni-nezetben", !!nezet);
   var magas = el.querySelector(".uni-magas");
   if (!nezet || !magas) return;
-  var gy = magas.closest("g[id]"), a = el._uniNezo || (gy && UNI_RAJZ_ADAT[gy.id]) || {};
+  var gy = magas.closest("g[id]"), ra = gy && UNI_RAJZ_ADAT[gy.id], a = (ra && ra.fantasy ? ra : el._uniNezo) || ra || {};   /* 🦄 varázsalak: a kirajzolt adat dönt */
   var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
   g.setAttribute("class", "uni-magas uni-nezet-reteg");
-  g.innerHTML = '<g class="uni-elo">' + unikornisNezetArt(nezet, a.rajz || "korall", a.kinezet || null, el._uniNezoPfx, a.oltozet || null) + '</g>';
+  g.innerHTML = '<g class="uni-elo">' + (a.fantasy ? ufNezetArt(nezet, a.rajz || "korall", a.kinezet || null, el._uniNezoPfx)
+    : unikornisNezetArt(nezet, a.rajz || "korall", a.kinezet || null, el._uniNezoPfx, a.oltozet || null)) + '</g>';
   magas.parentNode.appendChild(g);
 }
 /* FORDULÁS: oldalról → szemből → a másik oldalra. Visszaadja, hány ms múlva áll az új irányba
@@ -1193,9 +1195,12 @@ function lakkAlkalmaz(art, lakk, pfx, nezet) {
 /* MAGASSÁG (3. lépés, előkészítés a repüléshez): a .uni-magas réteg emeli a testet (--uni-magas, rajz-egység,
    0 = a földön), az árnyék-folt a földön marad. Ma mindig 0, az árnyék rejtve — a repülés kapcsolja majd be. */
 var UNI_ARNYEK = '<ellipse class="uni-arnyek" cx="174" cy="291" rx="92" ry="8" fill="#3c3c28" opacity=".16" display="none"/>';
-function unikornisSVG(id, c, meret, oltozet, kinezet) {
+function unikornisSVG(id, c, meret, oltozet, kinezet, alak) {
   var s = meret || 1;
   var rajz = (c && c.rajz) || "korall";
+  /* 🦄 varázsalak (fantasy.js): a gyerek saját lova, ha átváltozott — saját test, saját kinézet (P().fKinezet),
+     a régi holmi nem kerül rá. alak = "regi": a hívó a régi testet kéri (bolt- és fodrászat-előnézet, más gyerek lova). */
+  if (alak !== "regi" && typeof uniFantasyE === "function" && uniFantasyE(c)) return ufUnikornisSVG(id, rajz, s, ufProfil(ufLenyKulcs(c)).fKinezet || null);
   if (kinezet === undefined) kinezet = (typeof P === "function" && P() && P().kinezet) || null;
   var szor = kinezet && SZOR_BY[kinezet.szor] || null;   /* FODRÁSZAT 2.: szőrfesték (ismeretlen id → saját szín) */
   var forma = uniForma(rajz, kinezet);   /* a szem formája és a frizura (a fajta alapja, ha a kinézet nem mond mást) */

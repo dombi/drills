@@ -918,7 +918,7 @@ function boltHovaTabla(kulcs, felso) {
       '</svg>';
   } else if (kulcs.charAt(0) === "u") {
     kep = boltReflektor('<rect width="380" height="300" fill="#fdf4e2"/><g transform="translate(190,272) scale(2)">' +
-      unikornisSVG("bolt-tb" + (BOLT_TABLA_N + 1), LENYEK[mentes.leny], 1, {}) + '</g>', "0 0 380 300", BOLT_UNI_FOLT[kulcs.slice(2)], x, y, w, h);
+      unikornisSVG("bolt-tb" + (BOLT_TABLA_N + 1), LENYEK[mentes.leny], 1, {}, undefined, "regi") + '</g>', "0 0 380 300", BOLT_UNI_FOLT[kulcs.slice(2)], x, y, w, h);
   } else {
     var o = JSON.parse(JSON.stringify(P().odu));   /* a gyerek saját szobája, nappali fényben */
     o.napszak = "del";
@@ -1010,11 +1010,11 @@ function boltCedulaFogok(k) {
 /* az adatlap előnézete: a régi boltAdatlapRajzol tartalma, <svg> burkolat nélkül */
 function boltElonezetBelso(cs, t) {
   var h;
-  if (cs.fajta === "ruha") { var pr = {}; pr[cs.kulcs] = t.id; h = unikornisSVG("bap", LENYEK[mentes.leny], 1, pr); }
+  if (cs.fajta === "ruha") { var pr = {}; pr[cs.kulcs] = t.id; h = unikornisSVG("bap", LENYEK[mentes.leny], 1, pr, undefined, "regi"); }
   else if (cs.fajta === "butor") h = oduSVG(mentes.leny, butorPreviewOdu(cs.kulcs, t.id), true);
   else if (cs.fajta === "disz") h = oduSVG(mentes.leny, diszPreviewOdu(cs.kulcs, t.id), true);
   else if (cs.fajta === "vitrin") h = oduSVG(mentes.leny, vitrinPreviewOdu(t.id), true);
-  else if (cs.fajta === "kinezet") h = unikornisSVG("bkp", LENYEK[mentes.leny], 1, P().oltozet, kinezetPreview(cs.kulcs, t.id));
+  else if (cs.fajta === "kinezet") h = unikornisSVG("bkp", LENYEK[mentes.leny], 1, P().oltozet, kinezetPreview(cs.kulcs, t.id), "regi");
   else if (cs.fajta === "kert") return t.svg;   /* a kert-tétel (kulcs) ikonja, mint előnézet */
   else if (cs.fajta === "kertdisz") return kertTargyBelso(t.id);   /* a berendezési tárgy rajza (talajpont-origó, a fit középre igazít) */
   else if (cs.fajta === "foto") return FOTO_GEP_SVG + '<g transform="translate(132 112) scale(.9)">' + FOTO_FILM_SVG + "</g>";   /* 📷 a gép + a filmtekercs */
@@ -1283,13 +1283,13 @@ function boltThumb(cs, t) {
     if (poz) return '<svg viewBox="0 0 210 210" xmlns="http://www.w3.org/2000/svg">' + poz + '</svg>';
     var p = {}; p[cs.kulcs] = t.id;
     return '<svg viewBox="-92 -150 184 172" xmlns="http://www.w3.org/2000/svg">' +
-      unikornisSVG("bt-" + t.id, LENYEK[mentes.leny], 1, p) + '</svg>';
+      unikornisSVG("bt-" + t.id, LENYEK[mentes.leny], 1, p, undefined, "regi") + '</svg>';
   }
   if (cs.fajta === "butor") return oduSVG(mentes.leny, butorPreviewOdu(cs.kulcs, t.id), true);   /* mini-szoba a szinttel */
   if (cs.fajta === "kinezet") {
     var kn = kinezetPreview(cs.kulcs, t.id);
     return '<svg viewBox="-84 -150 168 168" xmlns="http://www.w3.org/2000/svg">' +
-      unikornisSVG("bk-" + cs.kulcs + t.id, LENYEK[mentes.leny], 1, null, kn) + '</svg>';
+      unikornisSVG("bk-" + cs.kulcs + t.id, LENYEK[mentes.leny], 1, null, kn, "regi") + '</svg>';
   }
   if (cs.fajta === "disz") {
     if (t.id === "nincs") return '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="26" fill="none" stroke="#b08d5e" stroke-width="3.4" stroke-dasharray="5 5"/><path d="M30 30 L50 50 M50 30 L30 50" stroke="#b08d5e" stroke-width="3.4" stroke-linecap="round"/></svg>';

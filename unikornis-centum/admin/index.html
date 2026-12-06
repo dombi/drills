@@ -333,7 +333,7 @@ details.racs-stat{ margin-top:16px; } details.racs-stat summary{ cursor:pointer;
 <script src="../src/tudas.js?v=20261020-1"></script><!-- 📒 tudás-napló: TUDAS (megy / visszavonás számai), tudasTisztaNapok — ugyanaz a fájl, mint a játékban -->
 <script src="../src/kuldetes.js?v=20261108-1"></script><!-- 🐉 sárkány-küldetés: KULD_LIGET (ligetnevek, lépcsős), kuldFelmondos, KULD_NEM_LIGET — ugyanaz a fájl, mint a játékban -->
 <script src="../src/gondozas.js?v=20261006-4"></script><!-- 🌱 gondozás: gyakorlós nap, igény (szomjúság) — a „gyerek kertje” nézethez, ugyanaz a fájl, mint a játékban -->
-<script src="../src/nyitas.js?v=20261020-2"></script><!-- 🚪 újonc-menet: a beállítás összevonása (nyitasBeallOsszevon) + a gyerek állapota (nyitasPultAllapot) — ugyanaz a fájl, mint a játékban -->
+<script src="../src/nyitas.js?v=20261206-1"></script><!-- 🚪 újonc-menet: a beállítás összevonása (nyitasBeallOsszevon) + a gyerek állapota (nyitasPultAllapot) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/kert-tajkep.js?v=20261006-1"></script><!-- 🌿 a kert rajz-segédei (ktR, ktHash, ktP) a virágokhoz -->
 <script src="../src/teny-kert.js?v=20261006-3"></script><!-- 🌷 Tény-kert: a virágok kinézete és a tövek helye — a „gyerek kertje” ugyanazt rajzolja, mint a játék -->
 <script>
@@ -2499,6 +2499,11 @@ function rajzBeallitasok(t) {
     [["", egyeni && jatekosCsoportjai(id).length ? "— csoport szerint" : "— a gyerek választja"]].concat([1, 2, 3, 4, 5, 6].map(function (n) { return [String(n), n + ". osztály"]; })).map(function (o) {
       return '<option value="' + o[0] + '"' + (String(sajatNy.osztaly || "") === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
     }).join("") + "</select></div>";
+  /* 🦄 varázsalak (terv/fantasy-unikornis-rendszerterv.html, 1. kör: csak a pult nyitja) */
+  h += '<div class="kapu-sor"><span>🦄 Varázsalak:</span><select id="nyitas-fantasy"' + (typeof sajatNy.fantasy === "boolean" ? ' class="beallitva"' : "") + ">" +
+    [["", egyeni && jatekosCsoportjai(id).length ? "— csoport szerint" : "— zárva"], ["true", "✅ be: a varázstükör az odúban"], ["false", "🚫 ki"]].map(function (o) {
+      return '<option value="' + o[0] + '"' + ((typeof sajatNy.fantasy === "boolean" ? String(sajatNy.fantasy) : "") === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+    }).join("") + "</select></div>";
   if (egyeni) h += '<div class="kicsi">Most ennél a gyereknél: ' + nyitasHatasSzoveg(id) + "</div>";
   h += '<p class="kicsi halvany" style="margin-top:8px">Újonc = akinek egyik unikornisánál sincs még végigjátszott pálya (Lili és Fanni így nem kapja meg). ' +
     "Az újonc az osztálya szerint 1, 2 vagy 3 világító ligettel indul, a többi ködben alszik; a nagyobbnak (4. osztálytól) a könnyebb ligetek is nyitva vannak, csak nem világítanak. " +
@@ -2533,6 +2538,9 @@ function rajzBeallitasok(t) {
   /* 🚪 újonc-menet: a nyitas-ágon belül mezőnként (menet, osztaly) */
   $("nyitas-menet").onchange = function () {
     ment(docRef.set({ nyitas: { menet: this.value === "" ? FV.delete() : this.value === "true" }, updatedAt: FV.serverTimestamp() }, { merge: true }));
+  };
+  $("nyitas-fantasy").onchange = function () {
+    ment(docRef.set({ nyitas: { fantasy: this.value === "" ? FV.delete() : this.value === "true" }, updatedAt: FV.serverTimestamp() }, { merge: true }));
   };
   $("nyitas-osztaly").onchange = function () {
     ment(docRef.set({ nyitas: { osztaly: this.value === "" ? FV.delete() : +this.value }, updatedAt: FV.serverTimestamp() }, { merge: true }));

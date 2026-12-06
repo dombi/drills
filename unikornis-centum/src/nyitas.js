@@ -103,7 +103,8 @@ var NYITAS_BEMUTAT = {
 };
 var NYITAS_UTCA_HIV = "Nézd, valami kinyílt az utcán!";
 
-/* ── pult-beállítás: { menet: true (be) | false (ki: minden nyitva) | — (automatikus), osztaly: 1–6 } ── */
+/* ── pult-beállítás: { menet: true (be) | false (ki: minden nyitva) | — (automatikus), osztaly: 1–6,
+     fantasy: true | false — 🦄 varázsalak + varázstükör (fantasy.js; 1. kör: csak így nyílik) } ── */
 function nyitasBeallOsszevon(egyeni, csoportok) {
   var ki = {};
   (csoportok || []).forEach(function (c) {
@@ -111,9 +112,11 @@ function nyitasBeallOsszevon(egyeni, csoportok) {
     if (c.menet === false) ki.menet = false;   /* a vészkijárat nyer. A csoport „be”-je nem számít (4. kör, ördögügyvéd): a régi
                                                   játékost (Lilit, Fannit) is beleültetné a menetbe — „be” csak egyénileg van */
     if (ki.osztaly == null && c.osztaly >= 1 && c.osztaly <= 6) ki.osztaly = +c.osztaly;
+    if (typeof c.fantasy === "boolean" && ki.fantasy !== false) ki.fantasy = c.fantasy;   /* 🦄 varázsalak: a „ki” nyer */
   });
   if (egyeni && typeof egyeni.menet === "boolean") ki.menet = egyeni.menet;
   if (egyeni && egyeni.osztaly >= 1 && egyeni.osztaly <= 6) ki.osztaly = +egyeni.osztaly;
+  if (egyeni && typeof egyeni.fantasy === "boolean") ki.fantasy = egyeni.fantasy;
   return ki;
 }
 function nyitasBeall(f) {
