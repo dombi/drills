@@ -1005,6 +1005,40 @@ var FESTEKEK = [
 var SORENY_FESTEK = { kek: [null, "jegkek", "magenta"], korall: [null, "parazs", "napnyugta"], rozsa: [null, "rozsaarany", "holdezust"] };
 var FESTEK_BY = {};
 FESTEKEK.forEach(function (f) { FESTEK_BY[f.id] = f; });
+/* 🪽 SZÁRNYFESTÉS (a producer, 12-06: „lehessen a szárnyat is festeni”, mindkét ló-fajtánál). A szárny rajza a tollakat
+   egy jelölt csoportba teszi: <!--sz:x1,y1,x2,y2,w--><g class="szarny-fest">…</g><!--/sz-->; a számok a festék iránya
+   a szárny SAJÁT keretében (a tőtől a hegyig). Mentés: kinezet.festek.szarny (szárnyfesték-id vagy null, TOLLFESTEKEK). A szalon a .szarny-fest csoportra koppint. */
+/* 🪽 SZÁRNYFESTÉKEK (a producer, 12-06: a szárnynak saját festéke van, külön 💧-ért, mint a patának a lakk):
+   a fodrászat szárnyfesték-polcán (a festékszekrény fölött). Csak a szárnyra jók; az átmenet a tőtől a hegyig fut.
+   ► ÚJ SZÁRNYFESTÉK = ÚJ SOR (id "toll-…"; a polcon 2 × 4 hely van, 8 fölött lapozó kell). */
+function tollFestek(id, nev, em, c) {
+  return { id: "toll-" + id, nev: nev, em: em, ar: 12, toll: 1, csik: ["#ffffff", 0.45], fenyp: "#ffffff",
+    grad: c.map(function (x, i) { return [x, +(i / (c.length - 1)).toFixed(2)]; }) };
+}
+var TOLLFESTEKEK = [
+  tollFestek("pava", "Pávatoll", "🦚", ["#1d6f8a", "#1fa39a", "#3b5fc4", "#2a8a5a"]),
+  tollFestek("hajnal", "Hajnalpír", "🌄", ["#ff8fb1", "#ffb38a", "#ffe08a"]),
+  tollFestek("vihar", "Viharfelhő", "⛈️", ["#3a4560", "#7a86a8", "#d4d9ea"]),
+  tollFestek("jegmadar", "Jégmadár", "🐦", ["#ff8a3d", "#22b5d6", "#1a6fc0"]),
+  tollFestek("arany", "Aranytoll", "🪶", ["#c98a10", "#ffd34d", "#fff3b8"]),
+  tollFestek("hollo", "Hollóéj", "🌑", ["#14121c", "#3c2a6a", "#6e5aa8"]),
+  tollFestek("tuzmadar", "Tűzmadár", "🔥", ["#b8201c", "#ff6a2a", "#ffc93a"]),
+  tollFestek("szivarvany", "Szivárványtoll", "🌈", ["#e94b4b", "#f5a13b", "#f5dc3b", "#5cc85c", "#3ba3dd", "#9a6fe0"])
+];
+TOLLFESTEKEK.forEach(function (f) { FESTEK_BY[f.id] = f; });
+function SZARNY_FEST_JEL(d) { return '<!--sz:' + d + '--><g class="szarny-fest">'; }
+var SZARNY_FEST_VEG = '</g><!--/sz-->';
+function szarnyFest(art, fid, pfx) {
+  var f = FESTEK_BY[fid]; if (!f || art.indexOf("<!--sz:") < 0) return art;
+  var p = "fsz" + (++FESTEK_SORSZAM) + "-" + String(pfx || "u").replace(/[^A-Za-z0-9_-]/g, ""), defs = "", k = 0;
+  art = art.replace(/<!--sz:([-\d.,]+)-->([\s\S]*?)<!--\/sz-->/g, function (m, d, inner) {
+    var pid = p + "-" + (k++);
+    defs += festekDef(f, pid, d.split(",").map(Number));
+    inner = inner.replace(/fill="url\(#UFXszgt?\)"/g, 'fill="#ffffff"');   /* a varázsalak Pegazus-szárnya átmenettel jön */
+    return '<!--sz:' + d + '-->' + festekReszFest(inner, f, pid) + '<!--/sz-->';
+  });
+  return '<defs>' + defs + '</defs>' + art;
+}
 /* NÉZETENKÉNT: az ucg csoportok sorrendje (melyik rész) + részenként az irány a hajszál hossza mentén
    [x1, y1, x2, y2, fél-szélesség] (a színátmenetes és a kétszínű festékhez). vonal = a nézet sörénye
    vonalakból áll (szemből/hátulról): ott a vonal maga kapja a festéket. */
@@ -1234,6 +1268,7 @@ function unikornisSVG(id, c, meret, oltozet, kinezet, alak) {
     if (h === "hat") { var sor = art.match(/<g class="ucg uni-soreny">[\s\S]*?<\/g>/); if (sor) ruha += uniIzKeret("nyak", sor[0]); }
   });
   if (oltozet && typeof egiSzettCsillog === "function") { var szc = egiSzettCsillog(oltozet); if (szc) ruha += uniIzKeret("fej", szc); }   /* korona + illő köpeny: csillog (egi-ruhak.js) */
+  ruha = szarnyFest(ruha, kinezet && kinezet.festek && kinezet.festek.szarny, id);   /* 🪽 festett szárny */
   art = nyakAlattBe(art, oltozet && NYAK_ALATT[oltozet.nyak], "oldal");   /* a sál a fej ALÁ (sal-rajzterv) */
   UNI_RAJZ_ADAT[id] = { rajz: rajz, kinezet: kinezet || null, oltozet: oltozet || null };   /* a fordulás szemből-képéhez (uniNezetMutat) */
   return '<g id="' + id + '" transform="scale(' + s + ')">' +
@@ -1266,6 +1301,7 @@ function unikornisNezetArt(nezet, rajz, kinezet, pfx, oltozet) {
   var art = alkatNezet(nezet === "hatul" ? unikornisBackArt(sz, forma, r) : unikornisFrontArt(sz, forma, r), rajz);
   art = nyakAlattBe(art, oltozet && NYAK_ALATT[oltozet.nyak], nezet === "hatul" ? "hatul" : "elol");   /* a sál a fej ALÁ */
   art = festekAlkalmaz(art, kinezet && kinezet.festek, (pfx || "nz") + nezet, nezet === "hatul" ? "hatul" : "elol", sz.s3);
+  art = szarnyFest(art, kinezet && kinezet.festek && kinezet.festek.szarny, (pfx || "nz") + nezet);   /* 🪽 */
   art = lakkAlkalmaz(art, kinezet && kinezet.lakk, (pfx || "nz") + nezet, nezet === "hatul" ? "hatul" : "elol");
   art = art.split('fill="' + sz.test + '" stroke-width="').join('class="uni-szor" fill="' + sz.test + '" stroke-width="');   /* a test, a fej, a fül koppintható */
   return szorPeldany(art, kinezet && SZOR_BY[kinezet.szor], (pfx || "nz") + nezet, "nezet");
@@ -1573,9 +1609,10 @@ var SZARNY_DISZ = (function () {
     return '<path d="' + s + ' Q' + f(u[0] - 6) + ' 106 ' + f(u[0] + 14) + ' 106 L180 106 Z" fill="' + fill + '"/>';
   }
   function szarny(o) {
-    var s = (o.glo || "") + '<g stroke="#222" stroke-width="1.5" stroke-linejoin="round">';
+    /* 🎨 a tollak egy festhető csoportban (szarnyFest; a <!--sz:…--> jel = a festék iránya: a váll-tőtől a hegyig) */
+    var s = (o.glo || "") + SZARNY_FEST_JEL("180,106,40,10,40") + '<g stroke="#222" stroke-width="1.5" stroke-linejoin="round">';
     for (var i = 0; i < VEG.length; i++) s += toll(kar(BT[i]), VEG[i], 17 - i * .6, o.evezo[i % o.evezo.length]);
-    s += fedo(0.5, 7, o.kozep) + fedo(0.27, 6, o.fedo) + '</g>';
+    s += fedo(0.5, 7, o.kozep) + fedo(0.27, 6, o.fedo) + '</g>' + SZARNY_FEST_VEG;
     s = s.replace(/class="szar"/g, 'stroke="' + o.er + '"');
     var e = "M180 106"; for (var t = 1; t >= -0.0001; t -= 0.1) { var p = kar(Math.max(t, 0)); e += " L" + f(p[0]) + " " + f(p[1]); }
     if (o.elvast) s += '<path d="' + e + '" fill="none" stroke="' + o.elszin + '" stroke-width="' + o.elvast + '" stroke-linecap="round"/>';
