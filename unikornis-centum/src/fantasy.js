@@ -65,7 +65,7 @@ function ufAlak(p) { return p && p.alak && p.alak.forma === "fantasy" ? "fantasy
 function ufKin() {
   var p = P(), k = p.fKinezet;
   if (!k || typeof k !== "object") k = p.fKinezet = {};
-  if (!k.festek || typeof k.festek !== "object") k.festek = { soreny: null, farok: null, tincs: null };
+  if (!k.festek || typeof k.festek !== "object") k.festek = { soreny: null, farok: null, tincs: null, szarny: null };
   if (!Array.isArray(k.lakk)) k.lakk = [null, null, null, null];
   if (k.szor === undefined) k.szor = null;
   if (k.szemSzin === undefined) k.szemSzin = null;
@@ -357,6 +357,7 @@ function ufUnikornisSVG(id, rajz, s, kinezet, olt) {
   UF_FRIZ = "egyenes"; UF_ON = {};
   if (kinezet && kinezet.sorenySzin) art = kinezetAlkalmaz(art, rajz, { sorenySzin: kinezet.sorenySzin });
   art = festekAlkalmaz(art, kinezet && kinezet.festek, id, "foldal");
+  art = szarnyFest(art, kinezet && kinezet.festek && kinezet.festek.szarny, id);   /* 🪽 a Pegazus-szárny */
   art = ufBokaFest(art, kinezet && kinezet.festek && kinezet.festek.boka, id);
   art = lakkAlkalmaz(art, kinezet && kinezet.lakk, id, "foldal");
   art = szorPeldany(art, szor, id, "oldal");
@@ -458,6 +459,7 @@ function ufNezetArt(nezet, rajz, kinezet, pfx, olt) {
   UF_FRIZ = "egyenes"; UF_ON = {};
   art = ufhNezetTesz(art, nezet, on);   /* a holmik a nézetben (a rajzterv helyein) */
   art = festekAlkalmaz(art, kinezet && kinezet.festek, id, nz);
+  art = szarnyFest(art, kinezet && kinezet.festek && kinezet.festek.szarny, id);   /* 🪽 */
   art = ufBokaFest(art, kinezet && kinezet.festek && kinezet.festek.boka, id);
   art = lakkAlkalmaz(art, kinezet && kinezet.lakk, id, nz);
   art = szorPeldany(art, kinezet && SZOR_BY[kinezet.szor], id, "nezet");

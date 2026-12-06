@@ -101,11 +101,11 @@ var UFH_FAROK_HATUL = '<g class="fh-farok">' + ufhGyongySor(184, 146, 178, 190, 
 var UFH_SZARNY_D = "M216 124 C214 100 204 76 186 58 C168 40 144 28 112 24 Q120 34 124 42 Q110 42 104 48 Q118 56 122 64 Q108 66 108 72 Q124 76 132 84 Q120 88 122 92 Q138 94 150 100 Q140 104 144 108 Q160 108 174 112 Q166 116 170 118 Q186 116 198 124 Z";
 var UFH_SZARNY_TOLL = "M206 112 C196 86 176 64 146 44 M124 42 C140 52 156 62 168 72 M122 64 C140 70 158 80 172 88 M132 84 C148 88 164 96 178 102 M150 100 C162 102 174 108 184 112";
 function ufhSzarnyOldal(tavol) {
-  return '<g class="fh-oldal" transform="' + (tavol ? "translate(-34 -8)" : "translate(-22 2)") + '"><path d="' + UFH_SZARNY_D + '" fill="url(#UFXszg' + (tavol ? "t" : "") + ')" stroke="' + UFH_K + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+  return '<g class="fh-oldal" transform="' + (tavol ? "translate(-34 -8)" : "translate(-22 2)") + '">' + SZARNY_FEST_JEL("214,122,112,26,34") + '<path d="' + UFH_SZARNY_D + '" fill="url(#UFXszg' + (tavol ? "t" : "") + ')" stroke="' + UFH_K + '" stroke-width="2.4" stroke-linejoin="round"/>' + SZARNY_FEST_VEG +
     (tavol ? "" : '<path d="' + UFH_SZARNY_TOLL + '" fill="none" stroke="' + UFH_K + '" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>' +
       ufhCsillag(104, 14, 3.6, "#fff6c8") + ufhCsillag(126, 8, 2.4, "#ffd6ec")) + "</g>";
 }
-var UFH_SZARNY_NEZET = '<g class="fh-oldal">' + ufhTukor('<path d="M160 120 C150 96 132 70 104 46 C102 56 104 62 108 68 C102 74 102 82 108 88 C104 96 108 104 116 106 C118 114 126 118 136 116 C144 122 152 124 160 122 Z" fill="url(#UFXszg)" stroke="' + UFH_K + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+var UFH_SZARNY_NEZET = '<g class="fh-oldal">' + ufhTukor(SZARNY_FEST_JEL("160,120,104,46,24") + '<path d="M160 120 C150 96 132 70 104 46 C102 56 104 62 108 68 C102 74 102 82 108 88 C104 96 108 104 116 106 C118 114 126 118 136 116 C144 122 152 124 160 122 Z" fill="url(#UFXszg)" stroke="' + UFH_K + '" stroke-width="2.4" stroke-linejoin="round"/>' + SZARNY_FEST_VEG +
   '<path d="M156 112 C144 96 128 78 108 62 M108 88 C126 92 142 102 152 114 M116 106 C130 108 142 112 150 118 M108 68 C122 74 136 86 148 100" fill="none" stroke="' + UFH_K + '" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>') + "</g>";
 
 /* ── a nézetek (szemből / hátulról): a kész rajzba illesztve, a rajzterv helyein ── */
