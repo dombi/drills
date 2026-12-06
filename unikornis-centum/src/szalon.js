@@ -20,12 +20,12 @@ var KEFE_AR = 12;             /* 💧 tündérharmat / kefe, egyszeri képesség
 var UTCA_ELR = {
   szeles: { w: 800, h: 460, fold: 290, hold: [86, 62], portal: [400, 138], tk: [400, -34],
     hazak: { fodrasz: [70, 430, 1.2], szabo: [190, 430, 1.2], bolt: [310, 430, 1.2], kut: [440, 430, 1.12], pad: [586, 430, 1.12], bank: [722, 430, 1.22],
-      vfodrasz: [482, 296, .66] },   /* 🦄 varázsfodrász: hátul, a teraszon (fantasy.js) — mellé jön a 4. körben az öltöztető */
+      vfodrasz: [488, 310, .6], voltozo: [398, 310, .6] },   /* 🦄 varázsfodrász + varázsöltöző: hátul, a teraszon (fantasy.js, fantasy-holmik.js) */
     uni: [508, 432, 0.42], jardak: [430], lampak: [[372, 430], [650, 430]],
     csillagok: [[150, 30], [250, 80], [300, 24], [520, 40], [560, 96], [640, 30], [40, 140], [180, 170], [620, 170], [700, 110], [500, 200], [270, 210]] },
   allo: { w: 400, h: 760, fold: 268, hold: [46, 50], portal: [200, 150], tk: [0, -6],
     hazak: { fodrasz: [52, 470, .86], szabo: [148, 470, .86], bolt: [246, 470, .86], bank: [346, 470, .86], kut: [112, 728, 1.15], pad: [318, 728, 1.05],
-      vfodrasz: [212, 620, .7] },
+      vfodrasz: [150, 618, .6], voltozo: [234, 618, .6] },
     uni: [222, 730, 0.44], jardak: [470, 728], lampak: [],
     csillagok: [[130, 34], [270, 30], [330, 66], [96, 92], [190, 60], [70, 160], [300, 200], [30, 230], [120, 240]] }
 };
@@ -34,17 +34,17 @@ function utcaMod(w, h) {
   return w >= h ? "szeles" : "allo";
 }
 /* Név-tábla egy épület alá (egységes, jól koppintható a gyereknek). */
-function utcaCimke(cx, y, felirat) {
-  var w = felirat.length > 12 ? felirat.length * 8 + 10 : 96;   /* a hosszú név (varázsfodrász) szélesebb táblát kap */
-  return '<rect x="' + (cx - w / 2) + '" y="' + (y + 5) + '" width="' + w + '" height="24" rx="12" fill="#ffffff" opacity="0.95"/>' +
-         '<text x="' + cx + '" y="' + (y + 22) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#2a2140">' + felirat + '</text>';
+function utcaCimke(cx, y, felirat, kicsi) {
+  var w = kicsi ? felirat.length * 6.2 + 8 : felirat.length > 12 ? felirat.length * 8 + 10 : 96;   /* a hosszú név (varázsfodrász) szélesebb táblát kap; a hátsó, kis házaké kisebb */
+  return '<rect x="' + (cx - w / 2) + '" y="' + (y + 5) + '" width="' + w + '" height="' + (kicsi ? 20 : 24) + '" rx="' + (kicsi ? 10 : 12) + '" fill="#ffffff" opacity="0.95"/>' +
+         '<text x="' + cx + '" y="' + (y + (kicsi ? 19 : 22)) + '" text-anchor="middle" font-size="' + (kicsi ? 10.5 : 14) + '" font-weight="700" fill="#2a2140">' + felirat + '</text>';
 }
 /* a régi koordinátákban rajzolt ház (középvonal: origCx, talp: 432) → helyére és méretére */
 function utcaHely(id, hely, origCx, rajz, felirat) {
   var cx = hely[0], talp = hely[1], s = hely[2];
   return '<g id="' + id + '" class="utca-epulet">' +
     '<g transform="translate(' + (cx - s * origCx).toFixed(1) + ',' + (talp - s * 432).toFixed(1) + ') scale(' + s + ')">' + rajz + '</g>' +
-    utcaCimke(cx, talp, felirat) + '</g>';
+    utcaCimke(cx, talp, felirat, s < .8) + '</g>';
 }
 function utcaZarCimke(cx, szoveg) {   /* sötét címke a ház elején (régi koordináták) */
   return '<rect x="' + (cx - 38) + '" y="300" width="76" height="20" rx="10" fill="#1a1338" opacity="0.9"/>' +
@@ -231,7 +231,10 @@ function utcaSVG(mod) {
     [H.pad, utcaPadRajz(H.pad[0], H.pad[1], H.pad[2])],
     [H.bank, utcaHely("utca-bank", H.bank, 200, utcaBankRajz(bankZarva()), "tündérbank")]
   ];
-  if (typeof ufUtcaLatszik === "function" && ufUtcaLatszik()) sor.push([H.vfodrasz, utcaHely("utca-vfodrasz", H.vfodrasz, 54, ufUtcaFodraszRajz(), "varázsfodrász")]);
+  if (typeof ufUtcaLatszik === "function" && ufUtcaLatszik()) {
+    sor.push([H.vfodrasz, utcaHely("utca-vfodrasz", H.vfodrasz, 54, ufUtcaFodraszRajz(), "varázsfodrász")]);
+    sor.push([H.voltozo, utcaHely("utca-voltozo", H.voltozo, 54, ufUtcaOltozoRajz(), "varázsöltöző")]);
+  }
   sor = sor.sort(function (x, y) { return x[0][1] - y[0][1]; });
   sor.forEach(function (e) { s += e[1]; });
   /* az unikornis az utcán: itt érkezett a szivárványkapuból, innen indul vissza (utcaTavozik) */
@@ -337,6 +340,7 @@ function renderUtca() {
   utcaKot("utca-fodrasz", utcaFodraszKoppint);
   utcaKot("utca-bolt", function () { hangGomb(); utcaBoltNyit(); });
   utcaKot("utca-vfodrasz", ufUtcaFodraszKoppint);
+  utcaKot("utca-voltozo", ufUtcaOltozoKoppint);
   utcaKot("utca-szabo", function () { hangGomb(); mondd("Szabóság!"); szabosagNyit(); });
   utcaKot("utca-kut", function () {   /* ⛲ csak egy kedves apróság: magasabbra szökik a víz */
     hangCsilla(); mondd("Csobb!");
@@ -461,7 +465,7 @@ var SZALON_RESZ_NEV = { soreny: "sörény", farok: "farok", tincs: "tincs", boka
    az új sörényre való kefék egy későbbi kör. */
 var SZALON_F = false;
 function szalonKin() { return SZALON_F ? ufKin() : P().kinezet; }
-function szalonUni(id, c, kin) { return SZALON_F ? ufUnikornisSVG(id, (c && c.rajz) || "korall", 1.12, kin) : unikornisSVG(id, c, 1.12, P().oltozet, kin, "regi"); }
+function szalonUni(id, c, kin) { return SZALON_F ? ufUnikornisSVG(id, (c && c.rajz) || "korall", 1.12, kin, ufOlt()) : unikornisSVG(id, c, 1.12, P().oltozet, kin, "regi"); }
 /* 👁️ SZEMSZÍN-POLC (a producer, 12-06: a szemszín a Csillagboltból a fodrászatba költözött, MINDKÉT fodrászatba):
    a buborék alatt, jobbra, 2 polcdeszkán a 7 szem (SZEM_SZIN). A megvett (P().kinezet.vanSzem — a lóé, mindkét alakjáé)
    ingyen felvehető; a többi 30 ✨, a közös Próbafülke vásárló-ablakával. */
