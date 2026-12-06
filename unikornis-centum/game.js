@@ -23485,11 +23485,10 @@ var BELSO = {
     hatter: function () {   /* boltozat, kőtömbök, lépcső, döngölt föld padló, hordók, lógó lámpás, magas pinceablak */
       var s = '<rect width="1200" height="560" fill="#6e5a74"/>' +
         '<path d="M0 0 H1200 V96 Q600 -24 0 96Z" fill="#5a4862"/>' +
-        '<g stroke="#3c2f5e" stroke-width="3" fill="#8a7590"><rect x="60" y="144" width="120" height="53" rx="10"/><rect x="198" y="125" width="132" height="53" rx="10"/><rect x="880" y="139" width="126" height="53" rx="10"/><rect x="1070" y="170" width="120" height="53" rx="10"/><rect x="520" y="60" width="130" height="50" rx="10"/></g>' +
-        '<path d="M0 144 L210 144 L210 192 L330 192 L330 240 L450 240 V288 H0Z" fill="#a08a6e" stroke="#3c2f5e" stroke-width="4" stroke-linejoin="round"/>' +
-        '<path d="M30 168 H190 M236 216 H312 M350 264 H430 M0 270 H430" stroke="#8a7458" stroke-width="3" fill="none"/>' +
-        '<path d="M210 144 V192 M330 192 V240 M450 240 V288" stroke="#3c2f5e" stroke-width="3"/>' +
+        /* halk falkövek (a régi nagy szürke kőtömbök helyett, 12-06) */
+        '<g fill="#76627c" stroke="#5e4c66" stroke-width="2"><rect x="200" y="44" width="62" height="26" rx="8"/><rect x="560" y="150" width="64" height="28" rx="9"/><rect x="636" y="182" width="56" height="25" rx="8"/><rect x="520" y="70" width="70" height="28" rx="9"/><rect x="880" y="150" width="72" height="30" rx="9"/><rect x="962" y="192" width="58" height="25" rx="8"/><rect x="1110" y="214" width="66" height="28" rx="9"/><rect x="500" y="300" width="58" height="26" rx="8"/></g>' +
         '<rect y="360" width="1200" height="200" fill="#8f7a66"/><rect y="360" width="1200" height="200" fill="#fff" opacity=".25"/>' +
+        blPinceLepcso() +
         '<path d="M0 424 Q300 410 600 424 T1200 424 M0 486 Q300 472 600 486 T1200 486" stroke="#7a6654" stroke-width="3" fill="none" opacity=".6"/>' +
         '<path d="M0 360 H1200" stroke="#3c2f5e" stroke-width="4"/>' +
         '<g stroke="#3c2f5e" stroke-width="4"><ellipse cx="750" cy="360" rx="120" ry="38" fill="#b9824c"/><rect x="630" y="250" width="240" height="110" fill="#c89458"/>' +
@@ -23501,7 +23500,7 @@ var BELSO = {
         /* a magas pinceablak: kőszínű keret, halvány fényes üveg */
         '<circle cx="1040" cy="120" r="30" fill="#e9f4fb" stroke="#8a7a6a" stroke-width="10"/><path d="M1040 90 V150 M1010 120 H1070" stroke="#8a7a6a" stroke-width="4"/><circle cx="1040" cy="120" r="30" fill="none" stroke="#3c2f5e" stroke-width="2.5"/>' +
         /* a bejárat: a lépcső tetején világos nyílás, fénysávval */
-        '<g id="bl-ajto"><path d="M130 144 L330 192 H210 L130 120Z" fill="#fff3c4" opacity=".28"/>' +
+        '<g id="bl-ajto"><path d="M40 140 H150 L412 326 H322Z" fill="#fff3c4" opacity=".26"/>' +
         '<path d="M20 144 V84 Q75 22 130 84 V144Z" fill="#fff3c4" stroke="#3c2f5e" stroke-width="4"/><path d="M75 52 V144" stroke="#e8cf86" stroke-width="3"/><circle cx="75" cy="92" r="26" fill="#fffbe6" opacity=".7"/></g>';
       return s;
     },
@@ -23597,6 +23596,29 @@ BELSO.nagygomba.aprosagok = [
   { nev: "hintaszék", x: 1150, y: 330, rajz: function () { return '<g class="bl-ring"><path d="M1112 372 Q1150 384 1188 368" stroke="#8a5a3a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M1120 372 V320 M1180 368 V330" stroke="#a8764f" stroke-width="6"/>' +
       '<path d="M1118 336 h66 v10 h-66z" ' + blKesz("#c9a070") + '/><path d="M1120 336 V284 Q1132 272 1146 284 V336" ' + blKesz("#c9a070") + '/><path d="M1124 300 h18 M1124 316 h18" stroke="#a8764f" stroke-width="2"/></g>'; } }
 ];
+/* 🐻 a pince kőlépcsője (12-06, a „lebegő szürke tömb” helyett): a boltíves nyílástól (balra fent) le a padlóig, a falhoz simulva;
+   5 fok + felső pihenő, minden fokon világos kőlap, alatta a lépcső oldalfala falazott kövekkel és egy kis boltíves zug (ott áll az almás láda),
+   a fokok fölött fa korlát 3 oszloppal. Fok: 52 széles, 36 magas; a legalsó a padlón (y 360) áll. */
+function blPinceLepcso() {
+  var K = "#3c2f5e", d = "M0 144 H150", i, x, y;
+  for (i = 1; i <= 5; i++) { x = 150 + 52 * (i - 1); y = 144 + 36 * i; d += " V" + y + " H" + (x + 52); }
+  d += " V360 H0Z";
+  var s = '<path d="' + d + '" fill="#8c7660" stroke="' + K + '" stroke-width="4" stroke-linejoin="round"/>' +
+    /* falazás az oldalfalon */
+    '<path d="M10 190 H70 M96 190 H140 M40 226 H120 M150 226 H186 M14 262 H60 M190 262 H240 M210 298 H290 M260 334 H340 M300 298 H330" stroke="#75604c" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+    '<path d="M70 190 V226 M120 226 V262 M186 226 V262 M240 262 V298 M290 298 V334" stroke="#75604c" stroke-width="3" fill="none"/>' +
+    /* kis boltíves zug a pihenő alatt */
+    '<path d="M22 360 V306 Q86 252 150 306 V360Z" fill="#4a3c52" stroke="' + K + '" stroke-width="3"/>';
+  /* a fokok kőlapjai (a pihenő is), kicsit kiállnak */
+  s += '<rect x="-4" y="140" width="158" height="10" rx="4" fill="#cdb89c" stroke="' + K + '" stroke-width="2.5"/>';
+  for (i = 1; i <= 5; i++) { x = 150 + 52 * (i - 1); y = 144 + 36 * i;
+    s += '<rect x="' + (x - 4) + '" y="' + (y - 4) + '" width="60" height="10" rx="4" fill="#cdb89c" stroke="' + K + '" stroke-width="2.5"/>'; }
+  /* fa korlát: 3 oszlop a fokokon, rajta a kapaszkodó */
+  [[162, 180], [266, 252], [370, 324]].forEach(function (o) {
+    s += '<path d="M' + o[0] + ' ' + (o[1] - 4) + ' V' + (o[1] - 72) + '" stroke="' + K + '" stroke-width="10" stroke-linecap="round"/><path d="M' + o[0] + ' ' + (o[1] - 4) + ' V' + (o[1] - 72) + '" stroke="#b08860" stroke-width="5" stroke-linecap="round"/>'; });
+  s += '<path d="M140 93 L392 267" stroke="' + K + '" stroke-width="13" stroke-linecap="round"/><path d="M140 93 L392 267" stroke="#c09468" stroke-width="7" stroke-linecap="round"/>';
+  return s;
+}
 /* a Nagy ház pincéje 8 apróság: hagymafüzér → pók a hálójában → egérke az egérlyukban → gyertya a lépcsőfokon → kis mézes csupor → gombás kosár → seprű → címkés lekváros üveg */
 BELSO.pince.aprosagok = [
   { nev: "hagymafüzér", x: 460, y: 170, rajz: function () { var s = '<g class="bl-leng"><path d="M460 110 V232" stroke="#a08a6e" stroke-width="3"/><path d="M450 116 h20" stroke="' + BL_K + '" stroke-width="4" stroke-linecap="round"/>';
@@ -23609,9 +23631,9 @@ BELSO.pince.aprosagok = [
   { nev: "egérke az egérlyukban", x: 915, y: 335, rajz: function () { return '<path d="M893 360 V338 Q915 308 937 338 V360Z" fill="#2e2438" stroke="' + BL_K + '" stroke-width="3"/>' +
       '<g class="bl-pislog"><circle cx="908" cy="334" r="8" fill="#b9a8bc" stroke="' + BL_K + '" stroke-width="2"/><circle cx="923" cy="334" r="8" fill="#b9a8bc" stroke="' + BL_K + '" stroke-width="2"/>' +
       '<ellipse cx="915" cy="346" rx="12" ry="10" fill="#d8c8d8" stroke="' + BL_K + '" stroke-width="2"/><circle cx="911" cy="344" r="2" fill="' + BL_K + '"/><circle cx="919" cy="344" r="2" fill="' + BL_K + '"/><circle cx="915" cy="350" r="2.4" fill="#f59bb0"/></g>'; } },
-  { nev: "gyertya a lépcsőfokon", x: 400, y: 220, rajz: function () { return '<ellipse cx="400" cy="240" rx="18" ry="5" fill="#d8c8b0" stroke="' + BL_K + '" stroke-width="2"/>' +
+  { nev: "gyertya a lépcsőfokon", x: 230, y: 196, rajz: function () { return '<g transform="translate(-170 -24)"><ellipse cx="400" cy="240" rx="18" ry="5" fill="#d8c8b0" stroke="' + BL_K + '" stroke-width="2"/>' +
       '<rect x="391" y="214" width="18" height="26" rx="3" fill="#fffaf2" stroke="' + BL_K + '" stroke-width="2.5"/><path d="M393 224 q4 8 6 0" fill="#f5e6c8"/><path d="M400 214 v-5" stroke="' + BL_K + '" stroke-width="2"/>' +
-      '<g class="bl-pislog"><path d="M400 208 Q390 196 400 182 Q410 196 400 208Z" fill="#ffc94a" stroke="#d97a2a" stroke-width="2"/></g>'; } },
+      '<g class="bl-pislog"><path d="M400 208 Q390 196 400 182 Q410 196 400 208Z" fill="#ffc94a" stroke="#d97a2a" stroke-width="2"/></g></g>'; } },
   { nev: "kis mézes csupor", x: 1050, y: 262, rajz: function () { return '<path d="M1030 280 Q1024 256 1036 250 h28 Q1076 256 1070 280 Q1050 288 1030 280Z" fill="#f2b63a" stroke="' + BL_K + '" stroke-width="3"/>' +
       '<rect x="1034" y="240" width="32" height="11" rx="4" fill="#e9dcc8" stroke="' + BL_K + '" stroke-width="2.5"/><path d="M1036 262 q14 8 28 0" fill="none" stroke="#b97a1a" stroke-width="2.5"/>'; } },
   { nev: "gombás kosár", x: 1168, y: 342, rajz: function () { var s = '<path d="M1144 362 L1150 332 H1186 L1192 362Z" ' + blKesz("#e8b36a") + '/><path d="M1147 346 H1189" stroke="#c48f4a" stroke-width="2.5"/>';
@@ -36937,7 +36959,8 @@ function feladatMutat(f) {
   $("bagoly-buborek").hidden = false;
   $("buborek-cim").hidden = true;
   $("buborek-feladat").hidden = false;
-  $("buborek-feladat").innerHTML = f.kartyaHTML || kiiras(f.szoveg);
+  kvHaza();                                  /* ▢ az előző feladat négyzete vissza a helyére, mielőtt a kártya újraíródik */
+  $("buborek-feladat").innerHTML = kvKartya(f.kartyaHTML || kiiras(f.szoveg));
   $("felmond-lista").hidden = true; $("felmond-lista").innerHTML = "";
   $("felmond-megvan").hidden = true;
   if (FB.aktiv) bontasEloElhallgat();
@@ -36981,6 +37004,7 @@ function feladatMutat(f) {
     if (f.csalad === "maradekos") maradekosBekosd();
     if (kezNelkulE()) { kezNelkulModUI(); kezNelkulKor(); return; }
     modBeallit();
+    kvSync();                                  /* ▢ a négyzet a „?” helyére (ha a doboz már látszott, a figyelő nem szól) */
   }
   mondd(f.felolvas, function () { tenyOraIndit(f); });   /* 🌸 az óra a felolvasás végén indul */
 }
@@ -37733,6 +37757,59 @@ function konfettiSzor() {
   }
 }
 
+
+/* ▢ A válasz a „?” helyén (producer, 2026-12-05, „A”): ha a kártya szövegében egyetlen „?” van, a beíró négyzet oda kerül,
+   a kártyába; a nagy válasz-sáv helyett a kis gombok közvetlenül a kártya alatt (style.css: .kv-mod).
+   A négyzet akkor látszik a kártyán, amikor a #beiro-doboz nem rejtett — ezt egy figyelő követi, így minden meglévő
+   „$("beiro-doboz").hidden = …” sor (mód-váltás, kéz nélküli mód, bolt, jelenet…) változatlanul működik. */
+function kvKartya(t) {   /* t: a kártya kész HTML-je; csak ha pontosan egy „?” van benne, és nem címke belsejében */
+  t = String(t);
+  if (t.split("?").length !== 2 || /<[^>]*\?[^>]*>/.test(t)) return t;
+  var hely = '<span class="kv-hely"><span class="kv-q">?</span></span>';
+  return t.indexOf("<b>?</b>") >= 0 ? t.replace("<b>?</b>", hely) : t.replace("?", hely);
+}
+function kvHaza() {
+  var box = $("beiro-box"), d = $("beiro-doboz");
+  if (box && d && box.parentNode !== d) d.insertBefore(box, d.firstChild);
+  var k = $("kepernyo-jatek"); if (k) k.classList.remove("kv-mod");
+  var vt = $("valaszter"); if (vt) { vt.style.top = ""; vt.style.bottom = ""; }
+}
+function kvSync() {
+  var d = $("beiro-doboz"), hely = document.querySelector("#buborek-feladat .kv-hely");
+  var f = J && J.feladat, k0 = $("kepernyo-jatek");
+  /* csak a sima kártyás feladat: a maradékos (két mező), a saját képű pályák (bolt, jelenet, polc, koppintós, dobogó)
+     és az olvasópult-mód (op-mod: ott a válasz már a könyv alatt van) a régi módon marad */
+  var mar = !f || f.csalad === "maradekos" || f.csalad === "koppint" || f.csalad === "dobogo" || f.bolt || f.jelenet || f.polc ||
+    (k0 && k0.classList.contains("op-mod"));
+  if (!d || !hely || d.hidden || mar) {
+    if (hely) hely.classList.remove("van");
+    var marad = hely && !mar && $("valasz-egyenkent") && !$("valasz-egyenkent").hidden;   /* 🎤 mondós módban is a kártya alatt maradnak a gombok */
+    kvHaza();
+    if (marad) { $("kepernyo-jatek").classList.add("kv-mod"); kvIgazit(); }
+    return;
+  }
+  var box = $("beiro-box");
+  if (box.parentNode !== hely) hely.appendChild(box);
+  hely.classList.add("van");
+  hely.classList.toggle("hosszu", d.classList.contains("hosszu"));
+  $("kepernyo-jatek").classList.add("kv-mod");
+  kvIgazit();
+}
+/* a gombok a kártya alá: a kártya magassága feladatonként más */
+function kvIgazit() {
+  var k = $("kepernyo-jatek"), bb = $("bagoly-buborek"), vt = $("valaszter");
+  if (!k || !k.classList.contains("kv-mod") || !bb || !vt || bb.hidden) return;
+  vt.style.top = (bb.offsetTop + bb.offsetHeight + 4) + "px";
+  vt.style.bottom = "auto";
+}
+(function kvFigyel() {
+  var d = document.getElementById("beiro-doboz");
+  if (!d || !window.MutationObserver) return;
+  new MutationObserver(function () { kvSync(); }).observe(d, { attributes: true, attributeFilter: ["hidden", "class"] });
+  var ve = document.getElementById("valasz-egyenkent");
+  if (ve) new MutationObserver(function () { kvSync(); }).observe(ve, { attributes: true, attributeFilter: ["hidden"] });
+  window.addEventListener("resize", kvIgazit);
+})();
 /* ============ 9) SZÜLŐI NÉZET ============ */
 var szuloiFul = "ragyogas";
 function renderSzuloi() {

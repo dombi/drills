@@ -157,7 +157,8 @@ function feladatMutat(f) {
   $("bagoly-buborek").hidden = false;
   $("buborek-cim").hidden = true;
   $("buborek-feladat").hidden = false;
-  $("buborek-feladat").innerHTML = f.kartyaHTML || kiiras(f.szoveg);
+  kvHaza();                                  /* ▢ az előző feladat négyzete vissza a helyére, mielőtt a kártya újraíródik */
+  $("buborek-feladat").innerHTML = kvKartya(f.kartyaHTML || kiiras(f.szoveg));
   $("felmond-lista").hidden = true; $("felmond-lista").innerHTML = "";
   $("felmond-megvan").hidden = true;
   if (FB.aktiv) bontasEloElhallgat();
@@ -201,6 +202,7 @@ function feladatMutat(f) {
     if (f.csalad === "maradekos") maradekosBekosd();
     if (kezNelkulE()) { kezNelkulModUI(); kezNelkulKor(); return; }
     modBeallit();
+    kvSync();                                  /* ▢ a négyzet a „?” helyére (ha a doboz már látszott, a figyelő nem szól) */
   }
   mondd(f.felolvas, function () { tenyOraIndit(f); });   /* 🌸 az óra a felolvasás végén indul */
 }
@@ -953,3 +955,56 @@ function konfettiSzor() {
   }
 }
 
+
+/* ▢ A válasz a „?” helyén (producer, 2026-12-05, „A”): ha a kártya szövegében egyetlen „?” van, a beíró négyzet oda kerül,
+   a kártyába; a nagy válasz-sáv helyett a kis gombok közvetlenül a kártya alatt (style.css: .kv-mod).
+   A négyzet akkor látszik a kártyán, amikor a #beiro-doboz nem rejtett — ezt egy figyelő követi, így minden meglévő
+   „$("beiro-doboz").hidden = …” sor (mód-váltás, kéz nélküli mód, bolt, jelenet…) változatlanul működik. */
+function kvKartya(t) {   /* t: a kártya kész HTML-je; csak ha pontosan egy „?” van benne, és nem címke belsejében */
+  t = String(t);
+  if (t.split("?").length !== 2 || /<[^>]*\?[^>]*>/.test(t)) return t;
+  var hely = '<span class="kv-hely"><span class="kv-q">?</span></span>';
+  return t.indexOf("<b>?</b>") >= 0 ? t.replace("<b>?</b>", hely) : t.replace("?", hely);
+}
+function kvHaza() {
+  var box = $("beiro-box"), d = $("beiro-doboz");
+  if (box && d && box.parentNode !== d) d.insertBefore(box, d.firstChild);
+  var k = $("kepernyo-jatek"); if (k) k.classList.remove("kv-mod");
+  var vt = $("valaszter"); if (vt) { vt.style.top = ""; vt.style.bottom = ""; }
+}
+function kvSync() {
+  var d = $("beiro-doboz"), hely = document.querySelector("#buborek-feladat .kv-hely");
+  var f = J && J.feladat, k0 = $("kepernyo-jatek");
+  /* csak a sima kártyás feladat: a maradékos (két mező), a saját képű pályák (bolt, jelenet, polc, koppintós, dobogó)
+     és az olvasópult-mód (op-mod: ott a válasz már a könyv alatt van) a régi módon marad */
+  var mar = !f || f.csalad === "maradekos" || f.csalad === "koppint" || f.csalad === "dobogo" || f.bolt || f.jelenet || f.polc ||
+    (k0 && k0.classList.contains("op-mod"));
+  if (!d || !hely || d.hidden || mar) {
+    if (hely) hely.classList.remove("van");
+    var marad = hely && !mar && $("valasz-egyenkent") && !$("valasz-egyenkent").hidden;   /* 🎤 mondós módban is a kártya alatt maradnak a gombok */
+    kvHaza();
+    if (marad) { $("kepernyo-jatek").classList.add("kv-mod"); kvIgazit(); }
+    return;
+  }
+  var box = $("beiro-box");
+  if (box.parentNode !== hely) hely.appendChild(box);
+  hely.classList.add("van");
+  hely.classList.toggle("hosszu", d.classList.contains("hosszu"));
+  $("kepernyo-jatek").classList.add("kv-mod");
+  kvIgazit();
+}
+/* a gombok a kártya alá: a kártya magassága feladatonként más */
+function kvIgazit() {
+  var k = $("kepernyo-jatek"), bb = $("bagoly-buborek"), vt = $("valaszter");
+  if (!k || !k.classList.contains("kv-mod") || !bb || !vt || bb.hidden) return;
+  vt.style.top = (bb.offsetTop + bb.offsetHeight + 4) + "px";
+  vt.style.bottom = "auto";
+}
+(function kvFigyel() {
+  var d = document.getElementById("beiro-doboz");
+  if (!d || !window.MutationObserver) return;
+  new MutationObserver(function () { kvSync(); }).observe(d, { attributes: true, attributeFilter: ["hidden", "class"] });
+  var ve = document.getElementById("valasz-egyenkent");
+  if (ve) new MutationObserver(function () { kvSync(); }).observe(ve, { attributes: true, attributeFilter: ["hidden"] });
+  window.addEventListener("resize", kvIgazit);
+})();

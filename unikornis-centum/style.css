@@ -3600,3 +3600,29 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
   72% { transform: translate(0, -4px) scale(1.4); filter: drop-shadow(0 0 5px #fff3b0); }
   100% { transform: none; opacity: 1; }
 }
+
+/* ▢ A válasz a „?” helyén (2026-12-05, producer: „A”) — nincs nagy krém sáv; a négyzet a kártyában, a kis gombok
+   közvetlenül a kártya alatt (engine-logic.js: kvKartya / kvSync / kvIgazit). */
+.valaszter{ background:transparent; border-top:none; }
+.kv-hely{ display:inline-block; vertical-align:middle; }
+.kv-hely.van .kv-q{ display:none; }
+.kv-hely .beiro-box{
+  width:auto; min-width:84px; height:62px; padding:0 12px; margin:0 .1em;
+  border-width:3px; border-radius:16px; box-shadow:0 4px 0 #e0d3c0;
+  animation:kv-be .25s ease-out;
+}
+.kv-hely.hosszu .beiro-box{ min-width:150px; }
+.kv-hely .beiro-kijelzo{ font-size:40px; }
+@keyframes kv-be{ from{ transform:scale(.6); opacity:0; } to{ transform:scale(1); opacity:1; } }
+#kepernyo-jatek.kv-mod .valaszter{ max-height:none; overflow:visible; padding:2px 10px; gap:4px; pointer-events:none; }
+#kepernyo-jatek.kv-mod .valaszter button{ pointer-events:auto; }
+#kepernyo-jatek.kv-mod #beiro-doboz{ display:none; }
+#kepernyo-jatek.kv-mod .valasz-panel{ gap:4px; }
+#kepernyo-jatek.kv-mod .valasz-gombsor{ gap:8px; }
+#kepernyo-jatek.kv-mod .valasz-gombsor .kis-gomb{ font-size:13px; padding:6px 13px; border-radius:999px; min-height:0; }
+#kepernyo-jatek.kv-mod .nagy-gomb.mikrofon{ padding:9px 18px; min-height:0; font-size:16px; border-radius:999px; }
+#kepernyo-jatek.kv-mod .visszajelzes{ font-size:18px; min-height:0; text-shadow:0 0 6px #fff, 0 0 3px #fff; }
+#kepernyo-jatek.kv-mod .visszajelzes:empty{ display:none; }
+#kepernyo-jatek.kv-mod .tovabb-link{ font-size:12px; padding:2px; }
+#kepernyo-jatek.kv-mod .kerulo-gomb{ order:0; font-size:11px; padding:4px 12px; }
+.valaszter .visszajelzes, .valaszter .beiro-cimke{ text-shadow:0 0 6px #fff, 0 0 3px #fff; }
