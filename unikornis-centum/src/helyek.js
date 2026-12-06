@@ -194,8 +194,9 @@ HELYEK.erdoszel = {
      letra (rokon-letra): Juli egyforma lépésekkel a létrán · csalad (szamcsalad): az ablakokban sorban kigyullad a fény, Kata + kiskacsák ·
      kovek (lepegeto): Pali nagy, egyforma ugrásokkal a köveken · kerites (atlepo): Samu átmászik a kerítés-lépcsőn, bent a kecske ·
      bokroskert (szazas-bujocska): Cirmi szaglászik, Cincin kikukucskál a levélkupacból ·
-     nagyhaz: lent a pince (erdo-melye), fent a padlás (erdo-szive) — a TÁRGY-NÉZET a PC_TARGY.nagyhaz (hely.js); Brumi a ház előtt.
-   Díszlet: kút, tyúk, Bogyó a padon. Nincs üres telek (a 8 ház a felső határ). sorrend: true — rejtett sorrend (helySorrend).
+     nagyhaz: a pince (erdo-melye; a padlás 12-06 óta nem bejárat, a ház egy pályás → ráközelít az ajtóra); Brumi a ház előtt ·
+     bogyo (erdo-szive): Bogyó a padon — koppintásra megnyílik a rétje (BELSO.bogyoret); amíg a pálya alszik/zárva, csak „Miau” (miau).
+   Díszlet: kút, tyúk. Nincs üres telek (a 8 ház a felső határ). sorrend: true — rejtett sorrend (helySorrend).
    Az ér nem járható (patak; a kövekhez az utcáról lehet odaállni). A pontok, utak, járható részek a rajzból: terv/kozelkep-export.py
    (utca_tabla() kiírja). A régi Összeadó liget a menetből kikerült (a kódja a 8. hullámig biztonsági háló). */
 HELYEK["osszeado-utca"] = {
@@ -216,7 +217,9 @@ HELYEK["osszeado-utca"] = {
     { id: "kovek",      x: 0.622,  y: 0.66,  w: 0.16,  h: 0.10,  all: [0.623, 0.744], jel: [0.622, 0.56], kep: "kovek", lepes: 3, rk: 1.8, doboz: [0.5219, 0.5300, 0.2000, 0.1356], cel: { palyak: ["lepegeto"] } },
     { id: "kerites",    x: 0.756,  y: 0.575, w: 0.15,  h: 0.13,  all: [0.770, 0.675], jel: [0.756, 0.44], kep: "kerites", lepes: 3, rk: 1.9, doboz: [0.6737, 0.4511, 0.1650, 0.1356], cel: { palyak: ["atlepo"] } },
     { id: "bokroskert", x: 0.8925, y: 0.82,  w: 0.17,  h: 0.15,  all: [0.865, 0.751], jel: [0.8925, 0.64], kep: "bokroskert", lepes: 3, rk: 2.2, doboz: [0.7950, 0.6289, 0.1950, 0.2111], cel: { palyak: ["szazas-bujocska"] } },
-    { id: "nagyhaz",    x: 0.875,  y: 0.465, w: 0.14,  h: 0.30,  all: [0.851, 0.513], jel: [0.83, 0.20], kep: "nagyhaz", rk: 2.8, doboz: [0.7662, 0.0822, 0.1925, 0.3867],  ajto: [0.88, 0.42], cel: { palyak: ["erdo-melye", "erdo-szive"] } }
+    { id: "nagyhaz",    x: 0.875,  y: 0.465, w: 0.14,  h: 0.30,  all: [0.851, 0.513], jel: [0.83, 0.20], kep: "nagyhaz", rk: 2.8, doboz: [0.7662, 0.0822, 0.1925, 0.3867],  ajto: [0.88, 0.42], cel: { palyak: ["erdo-melye"] } },
+    { id: "bogyo",      x: 0.5625, y: 0.905, w: 0.05,  h: 0.08,  all: [0.625, 0.905], jel: [0.5625, 0.80], kep: "bogyo", lepes: 3, rk: 1.2, doboz: [0.5375, 0.8178, 0.0475, 0.0778], ajto: [0.556, 0.875],
+      miau: "Miau! Bogyó szundít.", cel: { palyak: ["erdo-szive"] } }
   ],
   utak: [["kapu", "favago", [[0.188, 0.958]]], ["favago", "korte", [[0.285, 0.939], [0.350, 0.931]]], ["korte", "letra", [[0.462, 0.908]]],
          ["letra", "kanyar", [[0.547, 0.848]]], ["kanyar", "kovek", [[0.588, 0.782], [0.614, 0.753]]], ["kovek", "kerites", [[0.659, 0.721], [0.694, 0.707], [0.730, 0.698]]],
@@ -236,8 +239,7 @@ HELYEK["osszeado-utca"] = {
   ],
   diszlet: [
     { id: "kut", x: 0.63, y: 0.87, w: 0.06, h: 0.15, kep: "kut", doboz: [0.5975, 0.7133, 0.0650, 0.1622], mondat: "Csobb! Friss víz a kútból." },
-    { id: "tyuk", x: 0.671, y: 0.902, w: 0.04, h: 0.06, kep: "tyuk", doboz: [0.6550, 0.8511, 0.0350, 0.0533], mondat: "Kot-kot! Magot keresek." },
-    { id: "bogyo", x: 0.5625, y: 0.905, w: 0.05, h: 0.08, kep: "bogyo", doboz: [0.5375, 0.8178, 0.0475, 0.0778], mondat: "Bogyó szundít. Pszt!" }
+    { id: "tyuk", x: 0.671, y: 0.902, w: 0.04, h: 0.06, kep: "tyuk", doboz: [0.6550, 0.8511, 0.0350, 0.0533], mondat: "Kot-kot! Magot keresek." }
   ]
 };
 /* 🔔 Dallam-tér — 6. kör, kódkör (terv: Matekosilagkep-6-kor-dallam-ter.html, ✅ 2026-11-25, mind A): kerek, macskaköves tér a harangláb
@@ -325,7 +327,7 @@ var HELY_NEV = {
   felveteli: "Doromboló-hegy", szabo: "Szabóműhely", bajital: "Bájitalkonyha", pekseg: "Mézes pékség",
   bolt: "Tüske néni boltja", vasar: "Tündérvásár", zsib: "Zsivány standja", szalag: "Szalagműhely", deli: "Déli vásár", irasbeli: "Garas tornya", josda: "Jósda",
   "osszeado-liget": "Összeadó liget", letra: "Rokon-létra", csalad: "Számcsalád", nagyhaz: "A nagy ház", favago: "Favágó-udvar", korte: "Körtefa",
-  kovek: "Ugrókövek", kerites: "Kerítés-lépcső", bokroskert: "Bokros kert",
+  kovek: "Ugrókövek", kerites: "Kerítés-lépcső", bokroskert: "Bokros kert", bogyo: "Bogyó rétje",
   kisgomba: "Kis gombaház", nagygomba: "Nagy gombaház", ret: "Rét", tolgy: "Öreg tölgy",
   kerekhaz: "Kerek ház", holdfeny: "Holdfény-ház", kamra: "Répás kamra", harangjatek: "Harangjátékos ház", kut: "Kút", harang: "Harangláb",
   duc: "Galambdúc", lada: "Levelesláda"   /* a levelek neve: a pálya neve (helyNevOf → postafa) */
