@@ -22,26 +22,31 @@ var SZAB_PROBA = null;         /* a 2 mp-es próba alatt (és a „Megveszed?”
 var SZAB_DLG = null;           /* a megvételre kérdezett holmi id-je */
 var SZAB_LEVEVO = false;       /* 🪝 a kézben */
 var SZAB_SZOVEG = "Válassz egy holmit!";
+/* 🦄 VARÁZSÖLTÖZŐ (fantasy-holmik.js): ugyanez a képernyő a varázsalak holmijaival (P().fOltozet, UF_HOLMIK) */
+var SZAB_F = false;
+function szabOlt() { return SZAB_F ? ufOlt() : P().oltozet; }
 
 /* 🚪 az újoncnál (a frissítések napjáig) csak a fej és a nyak, mindkettőből a két legolcsóbb — mint régen a bolt polca */
 function szabUjonc() { return typeof nyitasBoltFulek === "function" && !!nyitasBoltFulek(); }
 function szabTetelek(hely) {
+  if (SZAB_F) return UF_HOLMIK.filter(function (t) { return t.hely === hely; }).map(function (t) { return { t: t, hely: hely }; });
   var l = RUHAK[hely] || [];
   if (szabUjonc()) l = hely === "fej" || hely === "nyak" ? l.filter(function (t) { return !t.emlek; }).slice(0, 2) : [];
   return l.map(function (t) { return { t: t, hely: hely }; });
 }
 function szabTetel(id) {
+  if (SZAB_F) { var u = ufHolmi(id); return u ? { t: u, hely: u.hely } : null; }
   var r = null;
   SZAB_SOR.forEach(function (h) { (RUHAK[h] || []).forEach(function (t) { if (t.id === id) r = { t: t, hely: h }; }); });
   return r;
 }
-function szabVan(id) { return !!P().oltozet.van[id]; }
+function szabVan(id) { return !!szabOlt().van[id] || (!SZAB_F && typeof ufKolcsonbenTol === "function" && ufKolcsonbenTol(id, mentes.leny)); }   /* a kölcsönadott is a lóé */
 /* világít: a próbált holmi, és a levevővel a kézben a rajtad lévők */
-function szabVilagit(e) { return SZAB_PROBA === e.t.id || (SZAB_LEVEVO && P().oltozet[e.hely] === e.t.id); }
+function szabVilagit(e) { return SZAB_PROBA === e.t.id || (SZAB_LEVEVO && szabOlt()[e.hely] === e.t.id); }
 
 /* a holmi rajza egy w×h dobozba (cx, cy közép) illesztve — a méret a rajzolás után (szabIgazit); a lábdísz és a sál a polc-képpel */
 function szabRajz(e, cx, cy, w, h) {
-  var t = e.t, r = (e.hely === "lab" || !ruhaSVG(t.id)) && POLC_POZ[t.id] ? POLC_POZ[t.id] : ruhaSVG(t.id);
+  var t = e.t, r = SZAB_F ? ufhBelyeg(t.id) : (e.hely === "lab" || !ruhaSVG(t.id)) && POLC_POZ[t.id] ? POLC_POZ[t.id] : ruhaSVG(t.id);
   return '<g class="szab-kep" data-x="' + cx + '" data-y="' + cy + '" data-w="' + w + '" data-h="' + h + '" transform="translate(' + cx + ' ' + cy + ') scale(.2) translate(-290 -70)">' + r + '</g>';
 }
 function szabIgazit(host) {
@@ -73,7 +78,7 @@ function szabKisPolcTetel(e, x, y) {
 }
 /* a pulton (mint a kefe): fehér doboz; ami rajtad van, sárga; ár a doboz alatt */
 function szabPultTetel(e, x) {
-  var rajta = P().oltozet[e.hely] === e.t.id, vil = SZAB_PROBA === e.t.id || (SZAB_LEVEVO && rajta);
+  var rajta = szabOlt()[e.hely] === e.t.id, vil = SZAB_PROBA === e.t.id || (SZAB_LEVEVO && rajta);
   var s = '<g class="szab-tetel" ' + szabAttr(e) + '><rect x="' + (x - 16.5) + '" y="60" width="33" height="46" fill="transparent"/>';
   if (vil) s += '<circle cx="' + x + '" cy="81" r="20" fill="url(#szalon-ecset-feny)"/>';
   s += '<rect x="' + (x - 15) + '" y="66" width="30" height="30" rx="8" fill="' + (rajta ? "#fff6a8" : "#ffffff") + '" stroke="' + (rajta ? "#2f8f57" : "#8a4fd0") + '" stroke-width="' + (rajta ? 2.4 : 1.5) + '"/>';
@@ -84,13 +89,13 @@ function szabPultTetel(e, x) {
 
 /* a nagy unikornis ruhája: a próbált holmi a helyén */
 function szabOltozet() {
-  var o = P().oltozet, uj = {}, k; for (k in o) uj[k] = o[k];
+  var o = szabOlt(), uj = {}, k; for (k in o) uj[k] = o[k];
   if (SZAB_PROBA) { var e = szabTetel(SZAB_PROBA); if (e) uj[e.hely] = SZAB_PROBA; }
   return uj;
 }
 
 function szabosagSVG() {
-  var c = LENYEK[mentes.leny], olt = szabOltozet(), ujonc = szabUjonc();
+  var c = LENYEK[mentes.leny], olt = szabOltozet(), ujonc = !SZAB_F && szabUjonc();
   var s = '<svg class="szalon-svg szab-svg' + (SZAB_LEVEVO ? " levevo" : "") + '" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">';
   s += '<defs><radialGradient id="szalon-ecset-feny" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff6a8" stop-opacity="0.95"/><stop offset="1" stop-color="#fff6a8" stop-opacity="0"/></radialGradient></defs>';
   s += '<rect x="0" y="0" width="400" height="300" fill="#f3e3f0"/><rect x="0" y="262" width="400" height="38" fill="#e8cfe0"/>';   /* fal + padló */
@@ -111,7 +116,7 @@ function szabosagSVG() {
   var hat = szabTetelek("hat").concat(szabTetelek("oldal"));
   lapok = pfLapok(hat.length, SZAB_OLDAL);
   SZAB_LAP.szekreny = pfLapSzorit(SZAB_LAP.szekreny, lapok);
-  s += pfSzekreny({ cim: "köpenyek, szárnyak", villan: false, cls: "szab-tetel", lapCls: "szab-slapoz", lap: SZAB_LAP.szekreny, lapok: lapok,
+  s += pfSzekreny({ cim: SZAB_F ? "takaró, szárny" : "köpenyek, szárnyak", villan: false, cls: "szab-tetel", lapCls: "szab-slapoz", lap: SZAB_LAP.szekreny, lapok: lapok,
     tetelek: hat.slice(SZAB_LAP.szekreny * SZAB_OLDAL, SZAB_LAP.szekreny * SZAB_OLDAL + SZAB_OLDAL).map(function (e) {
       var vil = szabVilagit(e);
       return { id: e.t.id, attr: szabAttr(e), megvan: szabVan(e.t.id), kezben: vil, ar: e.t.ar, penz: "csillampor",
@@ -132,14 +137,14 @@ function szabosagSVG() {
 
   /* csillag-szőnyeg + a NAGY unikornis (ugyanott és akkora, mint a fodrásznál) */
   s += '<ellipse cx="208" cy="214" rx="92" ry="22" fill="#b98fd8"/>' + csillagSVG(208, 210, 26, "#ecdafb");
-  s += '<g transform="translate(208,207)"><g id="szab-uni-forg" style="transform:scale(var(--dir,1),1)">' + unikornisSVG("szab-uni", c, 1.12, olt, undefined, "regi") + '</g></g>';
+  s += '<g transform="translate(208,207)"><g id="szab-uni-forg" style="transform:scale(var(--dir,1),1)">' + (SZAB_F ? ufUnikornisSVG("szab-uni", c.rajz || "korall", 1.12, P().fKinezet || null, olt) : unikornisSVG("szab-uni", c, 1.12, olt, undefined, "regi")) + '</g></g>';
   if (SZAB_PROBA && !SZAB_DLG) s += pfProbaFelirat();
 
   s += pfBuborek(SZAB_SZOVEG);
 
   /* a gombsor: a levevővel a kézben a rajtad lévő holmik (koppints arra, amit levennél) — mint a lemosónál a részek */
   if (SZAB_LEVEVO) {
-    var rajta = SZAB_SOR.filter(function (h) { return P().oltozet[h]; });
+    var rajta = SZAB_SOR.filter(function (h) { return szabOlt()[h]; });
     if (rajta.length) {
       var w = Math.min(64, (270 - (rajta.length - 1) * 5) / rajta.length);
       rajta.forEach(function (h, i) {
@@ -155,7 +160,7 @@ function szabosagSVG() {
 /* a vásárló-ablak (Próbafülke), lent, hogy a próba látsszon */
 function szabDlgHTML() {
   var e = SZAB_DLG && szabTetel(SZAB_DLG); if (!e) return "";
-  var rajz = (e.hely === "lab" || !ruhaSVG(e.t.id)) && POLC_POZ[e.t.id] ? POLC_POZ[e.t.id] : ruhaSVG(e.t.id);
+  var rajz = SZAB_F ? ufhBelyeg(e.t.id) : (e.hely === "lab" || !ruhaSVG(e.t.id)) && POLC_POZ[e.t.id] ? POLC_POZ[e.t.id] : ruhaSVG(e.t.id);
   var kep = '<svg width="96" height="81" class="szab-dlg-kep"><g>' + rajz + '</g></svg>';
   return pfDlgHTML({ kep: kep, nev: SZAB_HELY[e.hely].jel + ' ' + e.t.nev, ar: e.t.ar, penz: "csillampor", also: true });
 }
@@ -179,9 +184,11 @@ function renderSzabosag() {
   if (sugo) sugo.textContent = SZAB_LEVEVO ? "Koppints arra, amit levennél! 🪝" : "Koppints egy holmira! 👗";
 }
 function szabMond(t) { SZAB_SZOVEG = t; mondd(t); }
-function szabosagNyit() {
+function szabosagNyit(varazs) {
   try { speechSynthesis.cancel(); } catch (e) {}
   figyelStop();
+  SZAB_F = !!varazs;
+  var cim = document.querySelector("#kepernyo-szabosag .fej-cim"); if (cim) cim.textContent = SZAB_F ? "Varázsöltöző" : "Szabóság";
   szabProbaVege(); SZAB_DLG = null; SZAB_LEVEVO = false;
   SZAB_SZOVEG = "Válassz egy holmit!";
   mutat("kepernyo-szabosag");   /* előbb látszik: a képek mérete csak a látható képernyőn mérhető */
@@ -192,8 +199,12 @@ function szabProbaVege() { pfProbaVege(); SZAB_PROBA = null; }
 function szabKoppint(id) {
   hangGomb();
   var e = szabTetel(id); if (!e) return;
-  var t = e.t, olt = P().oltozet;
+  var t = e.t, olt = szabOlt();
   szabProbaVege(); SZAB_DLG = null;
+  if (SZAB_F && ufAlak(P()) !== "fantasy") { szabMond("Ez a holmi a varázsalakra való. Az odúban, a tükörnél változhatsz át!"); renderSzabosag(); return; }
+  if (!SZAB_F && !olt.van[id] && ufKolcsonbenTol(id, mentes.leny)) {   /* 🎁 kölcsönben van egy másik lovadnál */
+    szabMond("Ezt kölcsönadtad " + ufLoNev(ufKolcson()[id].nal) + " lovadnak. A tükörnél visszakérheted!"); renderSzabosag(); return;
+  }
   if (SZAB_LEVEVO) {   /* az akasztóval a kézben: a rajtad lévőt leveszi */
     if (olt[e.hely] === id) { szabLevesz(e.hely); return; }
     szabMond("Ez nincs rajtad. Mit vegyek le?"); renderSzabosag(); return;
@@ -217,11 +228,11 @@ function szabVesz() {
   var e = SZAB_DLG && szabTetel(SZAB_DLG); SZAB_DLG = null;
   if (!e || P().csillampor < e.t.ar) { hangGomb(); szabProbaVege(); renderSzabosag(); return; }
   P().csillampor -= e.t.ar; vasarlasNaplo(e.t.id, e.t.ar, "csillampor");
-  P().oltozet.van[e.t.id] = 1;
-  P().oltozet[e.hely] = e.t.id;   /* a megvett holmi rögtön rákerül */
+  szabOlt().van[e.t.id] = 1;
+  szabOlt()[e.hely] = e.t.id;   /* a megvett holmi rögtön rákerül */
   szabProbaVege();
   hangCsilla(); hangJo(); ment();
-  szabMond(egiSzett(P().oltozet) ? "Megvan! És összeillenek, nézd, csillog!" : "Megvan! Már rajtad is van.");
+  szabMond(egiSzett(szabOlt()) ? "Megvan! És összeillenek, nézd, csillog!" : "Megvan! Már rajtad is van.");
   renderSzabosag();
 }
 /* 🪝 a levevő: előbb az akasztó, aztán a holmi */
@@ -229,11 +240,11 @@ function szabLevevo() {
   hangGomb();
   szabProbaVege(); SZAB_DLG = null;
   if (SZAB_LEVEVO) { SZAB_LEVEVO = false; szabMond("Válassz egy holmit!"); renderSzabosag(); return; }
-  if (!SZAB_SOR.some(function (h) { return P().oltozet[h]; })) { szabMond("Most nincs rajtam semmi!"); renderSzabosag(); return; }
+  if (!SZAB_SOR.some(function (h) { return szabOlt()[h]; })) { szabMond("Most nincs rajtam semmi!"); renderSzabosag(); return; }
   SZAB_LEVEVO = true; szabMond("Mit vegyek le?"); renderSzabosag();
 }
 function szabLevesz(hely) {
-  var olt = P().oltozet;
+  var olt = szabOlt();
   if (!olt[hely]) { hangGomb(); szabMond("Ez már nincs rajtam!"); renderSzabosag(); return; }
   olt[hely] = null; ment(); hangGomb();
   var marad = SZAB_SOR.some(function (h) { return olt[h]; });

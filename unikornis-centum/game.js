@@ -6835,7 +6835,7 @@ function uniNezetMutat(el, nezet) {
   var gy = magas.closest("g[id]"), ra = gy && UNI_RAJZ_ADAT[gy.id], a = (ra && ra.fantasy ? ra : el._uniNezo) || ra || {};   /* 🦄 varázsalak: a kirajzolt adat dönt */
   var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
   g.setAttribute("class", "uni-magas uni-nezet-reteg");
-  g.innerHTML = '<g class="uni-elo">' + (a.fantasy ? ufNezetArt(nezet, a.rajz || "korall", a.kinezet || null, el._uniNezoPfx)
+  g.innerHTML = '<g class="uni-elo">' + (a.fantasy ? ufNezetArt(nezet, a.rajz || "korall", a.kinezet || null, el._uniNezoPfx, a.oltozet || null)
     : unikornisNezetArt(nezet, a.rajz || "korall", a.kinezet || null, el._uniNezoPfx, a.oltozet || null)) + '</g>';
   magas.parentNode.appendChild(g);
 }
@@ -7455,7 +7455,7 @@ function unikornisSVG(id, c, meret, oltozet, kinezet, alak) {
   var rajz = (c && c.rajz) || "korall";
   /* 🦄 varázsalak (fantasy.js): a gyerek saját lova, ha átváltozott — saját test, saját kinézet (P().fKinezet),
      a régi holmi nem kerül rá. alak = "regi": a hívó a régi testet kéri (bolt- és fodrászat-előnézet, más gyerek lova). */
-  if (alak !== "regi" && typeof uniFantasyE === "function" && uniFantasyE(c)) return ufUnikornisSVG(id, rajz, s, ufProfil(ufLenyKulcs(c)).fKinezet || null);
+  if (alak !== "regi" && typeof uniFantasyE === "function" && uniFantasyE(c)) { var fp = ufProfil(ufLenyKulcs(c)); return ufUnikornisSVG(id, rajz, s, fp.fKinezet || null, ufOltNorm(fp)); }
   if (kinezet === undefined) kinezet = (typeof P === "function" && P() && P().kinezet) || null;
   var szor = kinezet && SZOR_BY[kinezet.szor] || null;   /* FODRÁSZAT 2.: szőrfesték (ismeretlen id → saját szín) */
   var forma = uniForma(rajz, kinezet);   /* a szem formája és a frizura (a fajta alapja, ha a kinézet nem mond mást) */
@@ -8280,6 +8280,322 @@ function jelenetSVG(palya, lenyKulcs) {
 }
 function kiiras(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 
+/* ============ 6+b) 🦄 A VARÁZSALAK HOLMIJAI + KÖLCSÖNADÁS (rendszerterv 4. kör, rajzterv: terv/fantasy-holmik-rajzterv.html) ============
+   6 holmi, minden helyre egy (a producer, 12-06: „mind az 5 jó”): holdkő + arany anyag.
+   Adat: P().fOltozet = { van: { id: 1 }, fej, nyak, hat, lab, farok, oldal } (lovanként; a régi P().oltozet mintájára).
+   Rajz: a fantasy.js rajz-függvényei UF_ON alapján teszik a helyére (a nyakon a sörény alatt, a lábszáron a bokaszőr
+   fölött, a farok-ízületben, a testen, a fej-ízületben) — így a pózokkal, járással, alvással együtt mozdul.
+   Vétel: a Szabóság képernyője varázs-módban (szabosagNyit(true), SZAB_F) — „varázsöltöző” az utcán, a varázsfodrász mellett.
+   Kölcsönadás (a tükörnél): a RÉGI holmi átvándorol a gyerek egy másik lovához; a nyilvántartás a fantasy-rekordban
+   (fantasyRek().kolcson = { holmiId: { tol, nal } }, az első profilban, hogy a felhő vigye). Nem lesz belőle kettő. */
+var UF_HOLMIK = [
+  { id: "ff-fej",   hely: "fej",   nev: "Holdkő-diadém",     ar: 60 },
+  { id: "ff-nyak",  hely: "nyak",  nev: "Harmatgyöngy-lánc", ar: 50 },
+  { id: "ff-hat",   hely: "hat",   nev: "Holdfátyol-takaró", ar: 80 },
+  { id: "ff-lab",   hely: "lab",   nev: "Csillagszalag",     ar: 70 },
+  { id: "ff-farok", hely: "farok", nev: "Gyöngyfonat-csat",  ar: 55 },
+  { id: "ff-oldal", hely: "oldal", nev: "Pegazus-szárny",    ar: 110 }
+];
+var UF_HELYEK = ["fej", "nyak", "hat", "lab", "farok", "oldal"];
+function ufHolmi(id) { for (var i = 0; i < UF_HOLMIK.length; i++) if (UF_HOLMIK[i].id === id) return UF_HOLMIK[i]; return null; }
+/* a ló varázsalakjának ruhatára (hiányzó részek pótolva) */
+function ufOltNorm(p) {
+  if (!p) return null;
+  var o = p.fOltozet;
+  if (!o || typeof o !== "object") o = p.fOltozet = {};
+  if (!o.van || typeof o.van !== "object") o.van = {};
+  UF_HELYEK.forEach(function (h) { if (o[h] === undefined || (o[h] && !ufHolmi(o[h]))) o[h] = null; });
+  return o;
+}
+function ufOlt() { return ufOltNorm(P()); }
+
+/* ── a rajz (a jóváhagyott rajzterv prototípusa, változatlanul) ── */
+var UFH_K = "#222", UFH_ARANY = "#f4c542", UFH_ARANYS = "#b8861f", UFH_GYONGY = "#fbf3ff", UFH_HOLD = "url(#UFXhold)";
+var UFH_DEFS = '<linearGradient id="UFXszg" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#fbf6ff"/><stop offset="1" stop-color="#cdb4ff"/></linearGradient>' +
+  '<linearGradient id="UFXszgt" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e9e3f1"/><stop offset="1" stop-color="#c9b8e8"/></linearGradient>' +
+  '<radialGradient id="UFXhold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfe6ff"/><stop offset="1" stop-color="#a9b8f0"/></radialGradient>';
+function ufhP(n) { return +n.toFixed(1); }
+function ufhCsepp(cx, cy, w, h) {   /* lógó holdkő: hegye fent (ott a lánc) */
+  return '<path d="M' + cx + " " + ufhP(cy - h / 2) + " C" + ufhP(cx + w / 2) + " " + ufhP(cy - h / 6) + " " + ufhP(cx + w / 2) + " " + ufhP(cy + h / 2) + " " + cx + " " + ufhP(cy + h / 2) +
+    " C" + ufhP(cx - w / 2) + " " + ufhP(cy + h / 2) + " " + ufhP(cx - w / 2) + " " + ufhP(cy - h / 6) + " " + cx + " " + ufhP(cy - h / 2) + ' Z" fill="' + UFH_HOLD + '" stroke="' + UFH_K + '" stroke-width="1.6"/>' +
+    '<ellipse cx="' + ufhP(cx - w * .15) + '" cy="' + ufhP(cy + h * .05) + '" rx="' + ufhP(w * .12) + '" ry="' + ufhP(h * .16) + '" fill="#fff" opacity=".9"/>';
+}
+function ufhGyongySor(x0, y0, cx, cy, x1, y1, n, r) {   /* gyöngyök egy másodfokú ív mentén */
+  var o = "";
+  for (var i = 0; i < n; i++) {
+    var t = n === 1 ? 0 : i / (n - 1), a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t;
+    var x = a * x0 + b * cx + c * x1, y = a * y0 + b * cy + c * y1;
+    o += '<circle cx="' + ufhP(x) + '" cy="' + ufhP(y) + '" r="' + r + '" fill="' + UFH_GYONGY + '" stroke="' + UFH_K + '" stroke-width="1.2"/>' +
+         '<circle cx="' + ufhP(x - r * .3) + '" cy="' + ufhP(y - r * .3) + '" r="' + ufhP(r * .32) + '" fill="#fff"/>';
+  }
+  return o;
+}
+function ufhPant(d) { return '<path d="' + d + '" fill="none" stroke="' + UFH_K + '" stroke-width="7.6" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + UFH_ARANY + '" stroke-width="4.4" stroke-linecap="round"/>'; }
+function ufhKo(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + UFH_HOLD + '" stroke="' + UFH_K + '" stroke-width="1.3"/>'; }
+function ufhCsillag(x, y, r, f) { return csillagSVG(x, y, r, f || UFH_ARANY); }
+function ufhCakk(x0, y0, x1, y1, n, m) {   /* csipkés alsó szél */
+  var d = "";
+  for (var i = 0; i < n; i++) {
+    var ax = x0 + (x1 - x0) * i / n, ay = y0 + (y1 - y0) * i / n, bx = x0 + (x1 - x0) * (i + 1) / n, by = y0 + (y1 - y0) * (i + 1) / n;
+    d += " Q" + ufhP((ax + bx) / 2) + " " + ufhP((ay + by) / 2 + m) + " " + ufhP(bx) + " " + ufhP(by);
+  }
+  return d;
+}
+function ufhTukor(belso) { return belso + '<g transform="translate(380 0) scale(-1 1)">' + belso + "</g>"; }
+
+/* 1. FEJ: Holdkő-diadém */
+var UFH_FEJ_OLDAL = '<g class="fh-fej">' + ufhPant("M270 62 Q286 51 306 47.5") + ufhKo(280.5, 55.6, 2.6) + ufhKo(294, 49.8, 2.8) + ufhCsepp(309.5, 54, 9, 13) + "</g>";
+var UFH_FEJ_ELOL = '<g class="fh-fej">' + ufhPant("M166 58 Q190 45 214 58") + ufhKo(175, 52.6, 2.6) + ufhKo(205, 52.6, 2.6) + ufhCsepp(190, 58.5, 9, 13) + "</g>";
+var UFH_FEJ_HATUL = ufhPant("M168 54 Q190 44 212 54") + ufhKo(179, 49.6, 2.4) + ufhKo(201, 49.6, 2.4);
+/* 2. NYAK: Harmatgyöngy-lánc (a sörény ALATT) */
+var UFH_NYAK_OLDAL = '<g class="fh-nyak">' + ufhGyongySor(231, 99, 244, 118, 266, 112, 7, 3.4) + ufhCsepp(268, 122, 9, 13) + "</g>";
+var UFH_NYAK_ELOL = '<g class="fh-nyak">' + ufhGyongySor(156, 118, 190, 172, 224, 118, 11, 3.4) + ufhCsepp(190, 154, 10, 14) + "</g>";
+var UFH_NYAK_HATUL = ufhGyongySor(163, 104, 190, 120, 217, 104, 8, 3.4);
+/* 3. HÁT: Holdfátyol-takaró */
+var UFH_HAT_D = "M136 104 C148 102 158 108 168 113 C182 119 198 122 216 116 L220 158" + ufhCakk(220, 158, 134, 154, 6, 10) + " Z";
+var UFH_HAT_OLDAL = '<g class="fh-hat">' +
+  '<path d="' + UFH_HAT_D + '" fill="#d9c6f5" fill-opacity=".93" stroke="' + UFH_K + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+  '<path d="M218 151' + ufhCakk(218, 151, 136, 147, 6, 10) + '" fill="none" stroke="' + UFH_ARANY + '" stroke-width="1.8" stroke-dasharray="3 3"/>' +
+  '<ellipse cx="170" cy="122" rx="26" ry="6" fill="#fff" opacity=".45" transform="rotate(12 170 122)"/>' +
+  ufhCsillag(160, 132, 4.2) + ufhCsillag(186, 138, 3.4) + ufhCsillag(206, 130, 3.8) + ufhCsillag(146, 122, 2.8) + "</g>";
+var UFH_HAT_ELOL = '<g class="fh-hat">' + ufhTukor('<path d="M152 140 C144 142 138 150 136 164 Q139.5 171 143 166 Q146.5 174 150 168 L156 166 Z" fill="#d9c6f5" stroke="' + UFH_K + '" stroke-width="2" stroke-linejoin="round"/>' + ufhCsillag(145, 156, 2.6)) + "</g>";
+var UFH_HAT_HATUL = '<g class="fh-hat">' + ufhTukor('<path d="M142 122 C130 126 124 140 122 156 Q125.5 163 129 158 Q132.5 166 136 160 L142 150 Z" fill="#d9c6f5" stroke="' + UFH_K + '" stroke-width="2" stroke-linejoin="round"/>' + ufhCsillag(130, 146, 2.6)) + "</g>";
+/* 4. LÁB: Csillagszalag (a lábszáron, a bokaszőr fölött; a térd-ízületben ül) */
+function ufhSzalagOldal(c, hatso) {
+  var bal = hatso ? c - 7.5 : c - 6.5, jobb = hatso ? c + 6.5 : c + 7.5;
+  return '<g class="fh-lab"><path d="M' + ufhP(bal) + " 238 L" + ufhP(jobb) + " 237 L" + ufhP(c + 6) + " 252.5 L" + ufhP(c - 6) + ' 253.5 Z" fill="#a9d6f7" stroke="' + UFH_K + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M' + ufhP(c - 6) + " 243 L" + ufhP(c + 6.5) + " 241 M" + ufhP(c - 6) + " 248.5 L" + ufhP(c + 6) + ' 246.5" stroke="#fff" stroke-width="1.3" opacity=".85"/>' +
+    ufhCsillag(c + 1, 245.2, 3) + "</g>";
+}
+function ufhSzalagNezet(c) {
+  return '<g class="fh-lab"><path d="M' + (c - 9.5) + " 240 L" + (c + 9.5) + " 240 L" + (c + 9) + " 251 L" + (c - 9) + ' 251 Z" fill="#a9d6f7" stroke="' + UFH_K + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M' + (c - 8.5) + " 244 L" + (c + 8.5) + " 243 M" + (c - 8.5) + " 248 L" + (c + 8.5) + ' 247" stroke="#fff" stroke-width="1.3" opacity=".85"/>' + ufhCsillag(c, 245.5, 2.8) + "</g>";
+}
+/* 5. FAROK: Gyöngyfonat-csat (a farok-ízületben: a farokkal leng) */
+var UFH_FAROK_OLDAL = '<g class="fh-farok">' +
+  ufhGyongySor(64, 169, 52, 192, 42, 220, 7, 2.6) + ufhGyongySor(74, 171, 68, 200, 62, 232, 7, 2.6) +
+  '<g transform="translate(70 164) rotate(25)"><rect x="-13" y="-4.8" width="26" height="9.6" rx="3.5" fill="' + UFH_ARANY + '" stroke="' + UFH_K + '" stroke-width="2"/>' +
+  '<path d="M-10 -2 H10" stroke="#fff3b0" stroke-width="1.2"/><circle cx="0" cy="0" r="3.6" fill="' + UFH_HOLD + '" stroke="' + UFH_K + '" stroke-width="1.4"/></g></g>';
+var UFH_FAROK_HATUL = '<g class="fh-farok">' + ufhGyongySor(184, 146, 178, 190, 176, 232, 8, 2.4) + ufhGyongySor(196, 146, 202, 192, 206, 236, 8, 2.4) +
+  '<rect x="177" y="135" width="26" height="9.6" rx="3.5" fill="' + UFH_ARANY + '" stroke="' + UFH_K + '" stroke-width="2"/>' +
+  '<circle cx="190" cy="139.8" r="3.6" fill="' + UFH_HOLD + '" stroke="' + UFH_K + '" stroke-width="1.4"/></g>';
+/* 6. OLDAL: Pegazus-szárny (tollas, félig kitárva; a túlsó a test mögött) */
+var UFH_SZARNY_D = "M216 124 C214 100 204 76 186 58 C168 40 144 28 112 24 Q120 34 124 42 Q110 42 104 48 Q118 56 122 64 Q108 66 108 72 Q124 76 132 84 Q120 88 122 92 Q138 94 150 100 Q140 104 144 108 Q160 108 174 112 Q166 116 170 118 Q186 116 198 124 Z";
+var UFH_SZARNY_TOLL = "M206 112 C196 86 176 64 146 44 M124 42 C140 52 156 62 168 72 M122 64 C140 70 158 80 172 88 M132 84 C148 88 164 96 178 102 M150 100 C162 102 174 108 184 112";
+function ufhSzarnyOldal(tavol) {
+  return '<g class="fh-oldal" transform="' + (tavol ? "translate(-34 -8)" : "translate(-22 2)") + '"><path d="' + UFH_SZARNY_D + '" fill="url(#UFXszg' + (tavol ? "t" : "") + ')" stroke="' + UFH_K + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+    (tavol ? "" : '<path d="' + UFH_SZARNY_TOLL + '" fill="none" stroke="' + UFH_K + '" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>' +
+      ufhCsillag(104, 14, 3.6, "#fff6c8") + ufhCsillag(126, 8, 2.4, "#ffd6ec")) + "</g>";
+}
+var UFH_SZARNY_NEZET = '<g class="fh-oldal">' + ufhTukor('<path d="M160 120 C150 96 132 70 104 46 C102 56 104 62 108 68 C102 74 102 82 108 88 C104 96 108 104 116 106 C118 114 126 118 136 116 C144 122 152 124 160 122 Z" fill="url(#UFXszg)" stroke="' + UFH_K + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+  '<path d="M156 112 C144 96 128 78 108 62 M108 88 C126 92 142 102 152 114 M116 106 C130 108 142 112 150 118 M108 68 C122 74 136 86 148 100" fill="none" stroke="' + UFH_K + '" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>') + "</g>";
+
+/* ── a nézetek (szemből / hátulról): a kész rajzba illesztve, a rajzterv helyein ── */
+function ufhElebe(art, jel, mit) { var i = art.indexOf(jel); return i < 0 ? art + mit : art.slice(0, i) + mit + art.slice(i); }
+function ufhElebeN(art, jel, n, mit) { var i = -1; while (n-- > 0) { i = art.indexOf(jel, i + 1); if (i < 0) return art + mit; } return art.slice(0, i) + mit + art.slice(i); }
+function ufhNezetTesz(art, nezet, ON) {
+  if (nezet === "hatul") {
+    var far = '<path class="uni-szor" d="M134 150';
+    if (ON["ff-nyak"]) art = ufhElebe(art, '<g class="ucg">', UFH_NYAK_HATUL);
+    if (ON["ff-hat"]) art = ufhElebe(art, far, UFH_HAT_HATUL);
+    if (ON["ff-oldal"]) art = ufhElebe(art, far, UFH_SZARNY_NEZET);
+    if (ON["ff-farok"] || ON["ff-fej"]) art = art.replace(/<\/g>$/, (ON["ff-farok"] ? UFH_FAROK_HATUL : "") + (ON["ff-fej"] ? UFH_FEJ_HATUL : "") + "</g>");
+  } else {
+    if (ON["ff-oldal"]) art = art.replace("</defs>", "</defs>" + UFH_SZARNY_NEZET);
+    if (ON["ff-hat"]) art = ufhElebe(art, '<ellipse cx="190" cy="174" rx="52" ry="30" fill="#000"', UFH_HAT_ELOL);
+    if (ON["ff-nyak"]) art = ufhElebeN(art, '<g class="ucg">', 2, UFH_NYAK_ELOL);
+    if (ON["ff-fej"]) art = art.replace(/<\/g>$/, UFH_FEJ_ELOL + "</g>");
+  }
+  return art;
+}
+/* az oltozet → { holmiId: 1 } (a fantasy.js rajz-függvényei ezt nézik); kulcs a gyorstárhoz */
+function ufhOn(olt) {
+  var on = {}; if (!olt) return on;
+  UF_HELYEK.forEach(function (h) { if (olt[h] && ufHolmi(olt[h])) on[olt[h]] = 1; });
+  return on;
+}
+function ufhKulcs(on) { return Object.keys(on).sort().join(","); }
+
+/* a polc-bélyegkép: a holmi magában, a saját helyén (a Szabóság szabIgazit-ja méretezi) */
+var UFH_BELYEG = {
+  "ff-fej": function () { return UFH_FEJ_OLDAL; }, "ff-nyak": function () { return UFH_NYAK_OLDAL; },
+  "ff-hat": function () { return UFH_HAT_OLDAL; }, "ff-lab": function () { return ufhSzalagOldal(240, false); },
+  "ff-farok": function () { return UFH_FAROK_OLDAL; }, "ff-oldal": function () { return ufhSzarnyOldal(false); }
+};
+var UFH_BSZ = 0;
+function ufhBelyeg(id) {
+  var f = UFH_BELYEG[id]; if (!f) return "";
+  return ufPeldany('<defs>' + UFH_DEFS + '</defs><g stroke-linejoin="round" stroke-linecap="round">' + f() + "</g>", "hb" + (++UFH_BSZ));
+}
+
+/* ── az utcán: a VARÁZSÖLTÖZŐ (rózsaszín iker-torony a varázsfodrász mellett; a kirakatban a ló varázsalakja a holmijaival) ── */
+function ufUtcaOltozoRajz() {
+  var c = LENYEK[mentes.leny] || {}, kis = ufUnikornisSVG("utca-vo-uni", c.rajz || "korall", .22, P().fKinezet || null, ufOlt());
+  return '<rect x="2" y="250" width="104" height="208" fill="transparent"/>' +
+    '<path d="M10 304 Q30 296 54 252 Q78 296 98 304 Z" fill="#c2457e" stroke="#7a1f4c" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M30 300 Q44 288 54 262" fill="none" stroke="#ffd0e4" stroke-width="2" stroke-linecap="round" opacity=".7"/>' +
+    '<g class="u-pisl" style="animation-duration:3.1s">' + csillagSVG(54, 250, 7, "#ffd24d") + '</g>' +
+    '<rect x="14" y="302" width="80" height="130" rx="8" fill="#f2a6c8"/>' +
+    '<path d="M14 330 Q54 318 94 330" fill="none" stroke="#ffe0ee" stroke-width="2.4" opacity=".8"/>' +
+    '<text x="54" y="320" text-anchor="middle" font-size="12" font-weight="800" fill="#fff2a0" font-style="italic">öltöző</text>' +
+    '<g transform="translate(90 312)" stroke="#fff2a0" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M0 -6 q3 -3 0 -5 q-3 -1 -3 2 M0 -6 L-8 1 H8 Z"/></g>' +
+    uCsillam(20, 346, 3, "#fff2a0", .5) + uCsillam(88, 352, 3, "#ffd6ec", 1.6) +
+    '<circle class="u-feny" style="animation-delay:.4s" cx="54" cy="372" r="40" fill="url(#u-izz)"/>' +
+    '<path d="M28 398 V356 Q28 334 54 334 Q80 334 80 356 V398 Z" fill="#fff0f7" stroke="#7a1f4c" stroke-width="2"/>' +
+    '<g transform="translate(55 396)">' + kis + '</g>' +
+    '<path d="M28 398 H80" stroke="#7a1f4c" stroke-width="2"/>' +
+    '<rect x="22" y="398" width="64" height="8" rx="3" fill="#c2457e"/>';
+}
+function ufUtcaOltozoKoppint() {
+  hangGomb();
+  mondd(ufAlak(P()) === "fantasy" ? "Varázsöltöző!" : "Varázsöltöző! Nézelődni bejöhetsz, de a holmik a varázsalakra valók.");
+  szabosagNyit(true);
+}
+
+/* ══ KÖLCSÖNADÁS a tükörnél (rendszerterv 1. és 4.): a régi holmi egy másik lovadhoz vándorol, és visszakérheted ══ */
+function ufKolcson() {
+  var r = fantasyRek(true); if (!r) return {};
+  if (!r.kolcson || typeof r.kolcson !== "object") r.kolcson = {};
+  return r.kolcson;
+}
+/* a régi holmi helye (RUHAK) */
+function ufRuhaHely(id) {
+  var r = null;
+  if (typeof RUHAK === "object") Object.keys(RUHAK).forEach(function (h) { (RUHAK[h] || []).forEach(function (t) { if (t.id === id) r = { t: t, hely: h }; }); });
+  return r;
+}
+/* a k lóé ez a holmi, de most kölcsönben van máshol */
+function ufKolcsonbenTol(id, k) { var e = ufKolcson()[id]; return !!e && e.tol === k; }
+function ufLoNev(k) { var p = ufProfil(k), c = LENYEK[k]; return (p && p.alak && p.alak.forma === "fantasy" && p.alak.nev) || (c && c.nev) || k; }
+/* átadás: tol → nal */
+function ufKolcsonAd(id, tol, nal) {
+  var e = ufRuhaHely(id), pt = ufProfil(tol), pn = ufProfil(nal); if (!e || !pt || !pn || !pt.oltozet || !pn.oltozet) return false;
+  if (!pt.oltozet.van[id] || pn.oltozet.van[id]) return false;
+  delete pt.oltozet.van[id]; if (pt.oltozet[e.hely] === id) pt.oltozet[e.hely] = null;
+  pn.oltozet.van[id] = 1;
+  ufKolcson()[id] = { tol: tol, nal: nal };
+  ment(); return true;
+}
+/* visszakérés (vagy visszaadás): a holmi lekerül a kölcsönvevőről, és hazamegy */
+function ufKolcsonVissza(id) {
+  var k = ufKolcson(), e = k[id], h = ufRuhaHely(id); if (!e) return false;
+  var pt = ufProfil(e.tol), pn = ufProfil(e.nal);
+  if (pn && pn.oltozet) { delete pn.oltozet.van[id]; if (h && pn.oltozet[h.hely] === id) pn.oltozet[h.hely] = null; }
+  if (pt && pt.oltozet) pt.oltozet.van[id] = 1;
+  delete k[id];
+  ment(); return true;
+}
+/* egy régi holmi kis képe (a vásárló-ablak mintájára: a rajz köré igazított nézet) */
+function ufRuhaKep(id) {
+  var e = ufRuhaHely(id), r = e && ((e.hely === "lab" || !ruhaSVG(id)) && POLC_POZ[id] ? POLC_POZ[id] : ruhaSVG(id));
+  return '<svg class="uf-kk-kep" width="64" height="54"><g>' + (r || "") + "</g></svg>";
+}
+function ufKepIgazit(host) {
+  host.querySelectorAll(".uf-kk-kep").forEach(function (s) {
+    try { var b = s.firstChild.getBBox(); if (b.width) s.setAttribute("viewBox", (b.x - 4) + " " + (b.y - 4) + " " + (b.width + 8) + " " + (b.height + 8)); } catch (e) {}
+  });
+}
+/* van-e mit kölcsönadni / visszakérni ennél a lónál */
+function ufKolcsonVanMit() {
+  var k = mentes.leny, p = P(), kl = ufKolcson();
+  if (Object.keys(p.oltozet && p.oltozet.van || {}).length) return true;
+  return Object.keys(kl).some(function (id) { return kl[id].tol === k || kl[id].nal === k; });
+}
+/* a tükör „Kölcsönadás” lapja */
+function ufKolcsonLap() {
+  var k = mentes.leny, p = P(), kl = ufKolcson();
+  $("odu-lap-cim").textContent = "🎁 Kölcsönadás";
+  var host = $("odu-lap-tartalom"); host.innerHTML = "";
+  var elott = el("button", "fej-gomb uf-kk-vissza", "← Tükör");
+  elott.onclick = function () { hangGomb(); ufTukorNyit(); };
+  host.appendChild(elott);
+  /* amit kölcsönadott → visszakérheti */
+  var kint = Object.keys(kl).filter(function (id) { return kl[id].tol === k && ufRuhaHely(id); });
+  var bent = Object.keys(kl).filter(function (id) { return kl[id].nal === k && ufRuhaHely(id); });
+  function sorTesz(cim, lista, gombSzoveg, fn) {
+    if (!lista.length) return;
+    host.appendChild(el("div", "uf-tukor-cim", cim));
+    var sor = el("div", "uf-kk-sor");
+    lista.forEach(function (id) {
+      var b = el("button", "uf-kk-kartya");
+      b.innerHTML = ufRuhaKep(id) + '<span class="uf-kk-nev">' + htmlVed(ufRuhaHely(id).t.nev) + "</span>" +
+        '<span class="uf-kk-al">' + htmlVed(fn.al(id)) + "</span>" + '<span class="uf-kk-gomb">' + gombSzoveg + "</span>";
+      b.onclick = function () { hangGomb(); fn.tesz(id); };
+      sor.appendChild(b);
+    });
+    host.appendChild(sor);
+  }
+  sorTesz("Kölcsönadtad — visszakérheted:", kint, "↩️ Visszakérem", {
+    al: function (id) { return "most nála: " + ufLoNev(kl[id].nal); },
+    tesz: function (id) { var n = ufLoNev(kl[id].nal); ufKolcsonVissza(id); hangCsilla(); mondd("Köszönöm, " + n + "! Visszakaptam."); ufKolcsonLap(); }
+  });
+  sorTesz("Kölcsönben nálad:", bent, "↩️ Visszaadom", {
+    al: function (id) { return "gazdája: " + ufLoNev(kl[id].tol); },
+    tesz: function (id) { var n = ufLoNev(kl[id].tol); ufKolcsonVissza(id); hangCsilla(); mondd("Visszaadtam " + n + " holmiját. Köszönöm!"); ufKolcsonLap(); }
+  });
+  /* amit kölcsönadhat: a saját régi holmija (a kölcsönkapottat nem adhatja tovább) */
+  var sajat = Object.keys(p.oltozet && p.oltozet.van || {}).filter(function (id) { return ufRuhaHely(id) && !(kl[id] && kl[id].nal === k); });
+  host.appendChild(el("div", "uf-tukor-cim", sajat.length ? (ufAlak(p) === "fantasy" ? "Kölcsönadod a régi holmidat egy másik lovadnak?" : "Melyik holmidat adod kölcsön?") : "Nincs több régi holmid, amit kölcsönadhatnál."));
+  if (sajat.length) {
+    var racs = el("div", "uf-kk-sor");
+    sajat.forEach(function (id) {
+      var b = el("button", "uf-kk-kartya");
+      b.innerHTML = ufRuhaKep(id) + '<span class="uf-kk-nev">' + htmlVed(ufRuhaHely(id).t.nev) + "</span>";
+      b.onclick = function () { hangGomb(); ufKolcsonKinek(id); };
+      racs.appendChild(b);
+    });
+    host.appendChild(racs);
+    host.appendChild(el("div", "uf-tukor-al", "A holmi a tiéd marad: ennél a tükörnél bármikor visszakérheted."));
+  }
+  $("odu-lap").hidden = false;
+  ufKepIgazit(host);
+}
+/* 2. lépés: kinek? (a gyerek többi lova; akinek már van ilyen, az nem kaphatja) */
+function ufKolcsonKinek(id) {
+  var host = $("odu-lap-tartalom"); host.innerHTML = "";
+  var vissza = el("button", "fej-gomb uf-kk-vissza", "← Vissza");
+  vissza.onclick = function () { hangGomb(); ufKolcsonLap(); };
+  host.appendChild(vissza);
+  var kep = el("div", "uf-kk-egy"); kep.innerHTML = ufRuhaKep(id) + '<span class="uf-kk-nev">' + htmlVed(ufRuhaHely(id).t.nev) + "</span>";
+  host.appendChild(kep);
+  host.appendChild(el("div", "uf-tukor-cim", "Melyik lovadnak adod kölcsön?"));
+  var sor = el("div", "uf-tukor-sor");
+  LENY_SORREND.forEach(function (k) {
+    if (k === mentes.leny) return;
+    var p = ufProfil(k), c = LENYEK[k]; if (!p || !c || !p.oltozet) return;
+    var mar = !!(p.oltozet.van && p.oltozet.van[id]);
+    var b = el("button", "uf-tukor-kartya kicsi" + (mar ? " uf-kk-tilt" : ""));
+    b.innerHTML = '<svg viewBox="-100 -142 200 160" xmlns="http://www.w3.org/2000/svg">' + unikornisSVG("uf-kk-" + k, c, 1, p.oltozet, p.kinezet || null, "regi") + "</svg>" +
+      '<span class="uf-tukor-nev">' + htmlVed(c.nev) + "</span>" + (mar ? '<span class="uf-tukor-most">Neki már van ilyen</span>' : "");
+    b.onclick = function () {
+      hangGomb();
+      if (mar) { mondd(c.nev + " már kapott ilyet."); return; }
+      ufKolcsonAtadas(id, mentes.leny, k);
+    };
+    sor.appendChild(b);
+  });
+  host.appendChild(sor);
+  ufKepIgazit(host);
+}
+/* a kis átadás-jelenet: a két ló, köztük a holmi átrepül (nyugodt módban csak megjelenik) */
+function ufKolcsonAtadas(id, tol, nal) {
+  if (!ufKolcsonAd(id, tol, nal)) { mondd("Ezt most nem lehet kölcsönadni."); ufKolcsonLap(); return; }
+  var host = $("odu-lap-tartalom"); host.innerHTML = "";
+  $("odu-lap-cim").textContent = "🎁 Kölcsönadás";
+  var pt = ufProfil(tol), pn = ufProfil(nal), szin = el("div", "uf-kk-szin");
+  szin.innerHTML = '<div class="uf-kk-lo"><svg viewBox="-100 -142 200 160" xmlns="http://www.w3.org/2000/svg">' + unikornisSVG("uf-kka-t", LENYEK[tol], 1, pt.oltozet, pt.kinezet || null) + "</svg></div>" +
+    '<div class="uf-kk-repul' + (nyugiMod() ? " nyugi" : "") + '">' + ufRuhaKep(id) + "</div>" +
+    '<div class="uf-kk-lo"><svg viewBox="-100 -142 200 160" xmlns="http://www.w3.org/2000/svg" style="transform:scaleX(-1)">' + unikornisSVG("uf-kka-n", LENYEK[nal], 1, pn.oltozet, pn.kinezet || null, "regi") + "</svg></div>";
+  host.appendChild(szin);
+  var nev = ufRuhaHely(id).t.nev, kinek = (LENYEK[nal] || {}).nev || nal;
+  host.appendChild(el("div", "uf-tukor-cim", "Tessék, " + kinek + "! A " + nev + " most nálad van."));
+  host.appendChild(el("div", "uf-tukor-al", "Az ő odújában, a szekrényben találja. Ennél a tükörnél visszakérheted."));
+  var ok = el("button", "nagy-gomb kiemelt uf-most-nem", "✓ Rendben");
+  ok.onclick = function () { hangGomb(); ufKolcsonLap(); };
+  host.appendChild(ok);
+  ufKepIgazit(host);
+  hangCsilla(); mondd("Tessék, " + kinek + "! Vigyázz rá!");
+}
 /* ═══ 🦄 FANTASY UNIKORNIS-FORMA (varázsalak) ═══════════════════════════════════════════════════════
    Terv: terv/fantasy-unikornis-rendszerterv.html (jóváhagyva 2026-12-06) · rajz: terv/fantasy-unikornis-rajzterv.html
    1. kódkör: az új test a játékban (oldalról, szemből, hátulról; minden póz, járás, alvás; sörényszín, festék, szőr,
@@ -8358,7 +8674,7 @@ function ufKin() {
 function ufUtcaLatszik() { return fantasyNyitva() && ufVoltAtvaltozas(); }
 /* a ház a régi utca-házak keretében (középvonal x54, talp y432); a kirakatban a mostani ló varázsalakban */
 function ufUtcaFodraszRajz() {
-  var c = LENYEK[mentes.leny] || {}, kis = ufUnikornisSVG("utca-vf-uni", c.rajz || "korall", .22, P().fKinezet || null);
+  var c = LENYEK[mentes.leny] || {}, kis = ufUnikornisSVG("utca-vf-uni", c.rajz || "korall", .22, P().fKinezet || null, ufOlt());
   return '<rect x="2" y="250" width="104" height="208" fill="transparent"/>' +
     /* torony-tető arany csillaggal */
     '<path d="M10 304 Q30 296 54 252 Q78 296 98 304 Z" fill="#6a3fb0" stroke="#3a2270" stroke-width="2" stroke-linejoin="round"/>' +
@@ -8377,18 +8693,24 @@ function ufUtcaFodraszRajz() {
 }
 /* először nyílik ki az utcán: csillagok + „Nézd, valami kinyílt az utcán!” (a rekordban: utca = 1) */
 function ufUtcaJelenet() {
-  var r = fantasyRek(false); if (!r || r.utca || !ufUtcaLatszik()) return false;
-  r.utca = 1; ment();
+  var r = fantasyRek(false); if (!r || (r.utca && r.oltozo) || !ufUtcaLatszik()) return false;
+  /* 4. kör: aki a varázsfodrászt már látta, annak csak az új öltöző ragyog fel */
+  var hazak = r.utca ? ["voltozo"] : ["vfodrasz", "voltozo"];
+  var mondat = r.utca ? "Nézd, új ház nyílt az utcán! A varázsöltöző." : "Nézd, valami kinyílt az utcán! A varázsfodrász és a varázsöltöző.";
+  r.utca = 1; r.oltozo = 1; ment();
   setTimeout(function () {
-    var svg = document.querySelector("#utca-szinter svg"), haz = svg && svg.querySelector("#utca-vfodrasz");
-    if (!haz || !$("kepernyo-utca").classList.contains("aktiv")) return;
-    haz.classList.add("bemutat-ragyog"); setTimeout(function () { haz.classList.remove("bemutat-ragyog"); }, 6000);
-    var H = (UTCA_ELR[UTCA_ELR_MOST] || UTCA_ELR.szeles).hazak.vfodrasz, g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    g.setAttribute("pointer-events", "none");
-    g.innerHTML = '<g transform="translate(' + H[0] + ' ' + (H[1] - 90 * H[2]) + ')"><g class="ny-robban">' +
-      [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var a = i * Math.PI / 4; return csillagSVG(Math.cos(a) * 46, Math.sin(a) * 42, 5, i % 2 ? "#ffd24d" : "#ffffff"); }).join("") + '</g></g>';
-    svg.appendChild(g); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 1200);
-    hangCsilla(); mondd("Nézd, valami kinyílt az utcán! A varázsfodrász.");
+    var svg = document.querySelector("#utca-szinter svg");
+    if (!svg || !$("kepernyo-utca").classList.contains("aktiv")) return;
+    hazak.forEach(function (id) {
+      var haz = svg.querySelector("#utca-" + id); if (!haz) return;
+      haz.classList.add("bemutat-ragyog"); setTimeout(function () { haz.classList.remove("bemutat-ragyog"); }, 6000);
+      var H = (UTCA_ELR[UTCA_ELR_MOST] || UTCA_ELR.szeles).hazak[id], g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("pointer-events", "none");
+      g.innerHTML = '<g transform="translate(' + H[0] + ' ' + (H[1] - 90 * H[2]) + ')"><g class="ny-robban">' +
+        [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var a = i * Math.PI / 4; return csillagSVG(Math.cos(a) * 46, Math.sin(a) * 42, 5, i % 2 ? "#ffd24d" : "#ffffff"); }).join("") + '</g></g>';
+      svg.appendChild(g); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 1200);
+    });
+    hangCsilla(); mondd(mondat);
   }, 600);
   return true;
 }
@@ -8462,7 +8784,8 @@ function ufAlso(c, ky, sz, hatso) {
     ufPata("M" + ufPt(c - 3, 277) + " L" + ufPt(c + 11, 277) + " L" + ufPt(c + 14, 289) + " Q" + ufPt(c + 5, 291) + " " + ufPt(c - 5, 289) + " Z", sz) +
     ufBoka(c, ufTincs(c - 5, 255, c - 25, 279, 14, 6, sz.lab, "#fff") +
       ufTincs(c - 6, 261, c - 19, 288, 14, 4, sz.lab, "#fff") +
-      ufTincs(c - 4, 267, c - 9, 291, 11, -2, sz.lab, "#fff"));
+      ufTincs(c - 4, 267, c - 9, 291, 11, -2, sz.lab, "#fff")) +
+    (UF_ON["ff-lab"] ? ufhSzalagOldal(c, hatso) : "");   /* a csillagszalag a lábszáron, a bokaszőr fölött */
 }
 /* 🦄 a bokaszőr festhető (a producer, 12-06): a tincsek egy uf-boka csoportban; c = a láb középvonala (a festék iránya) */
 function ufBoka(c, belso) { return '<g class="uf-boka" data-c="' + uniK(c) + '">' + belso + "</g>"; }
@@ -8522,7 +8845,8 @@ function ufTestVonal() {
   return d;
 }
 /* közös defs (oldal + nézetek): lágy elmosás, fény-átmenetek */
-var UF_DEFS_KOZOS = '<filter id="UFXlagy" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>' +
+var UF_ON = {};   /* 🦄 4. kör: a rajzolás alatt viselt holmik ({ holmiId: 1 }, fantasy-holmik.js) */
+var UF_DEFS_KOZOS = UFH_DEFS + '<filter id="UFXlagy" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>' +
   '<linearGradient id="UFXfeny" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>';
 var UF_DEFS = '<defs>' + UF_DEFS_KOZOS + '<clipPath id="UFXt"><path d="' + ufTestD() + '"/></clipPath>' +
   '<linearGradient id="UFXlab" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".14"/><stop offset=".55" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient>' +
@@ -8552,7 +8876,8 @@ function ufNyakSVG(sz) {
       '<path d="M236 98 C246 106 252 118 254 134 C246 124 240 112 236 98 Z" fill="#000" opacity=".1"/>' +
       '<ellipse cx="252" cy="94" rx="7" ry="20" transform="rotate(32 252 94)" fill="#fff" opacity=".55"/>' +
     '</g></g>' +
-    '<path d="M228 104 C236 92 240 82 246 72 C254 56 266 46 280 44 M296 76 C280 86 268 102 264 124 C262 132 262 138 262 142" fill="none" stroke="' + UF_K + '" stroke-width="3"/>';
+    '<path d="M228 104 C236 92 240 82 246 72 C254 56 266 46 280 44 M296 76 C280 86 268 102 264 124 C262 132 262 138 262 142" fill="none" stroke="' + UF_K + '" stroke-width="3"/>' +
+    (UF_ON["ff-nyak"] ? UFH_NYAK_OLDAL : "");   /* a gyöngylánc a nyakon, a sörény ALATT */
 }
 var UF_FAROK = [[26, 206, 20, 26, 0], [20, 240, 22, 30, 1], [38, 262, 22, 26, 0], [58, 276, 20, 20, 1], [76, 262, 16, 12, 0]];
 var UF_SORENY = [[278, 46, 236, 74, 22, 14], [264, 54, 214, 92, 24, 16], [252, 68, 198, 112, 24, 16], [244, 84, 194, 136, 24, 14], [236, 100, 196, 158, 22, 12], [224, 112, 200, 172, 18, 10]];
@@ -8568,7 +8893,9 @@ function ufOldalArt(rajz, szor, szem) {
   var jel = UNI_JEL[rajz] || UNI_JEL.korall;
   if (szor && jelKozel(rajz, szor)) jel = jelSzegely(jel) + jel;
   o.push(UF_DEFS);
-  o.push(izForgo("uni-farok-iz uni-farok", UF_FAROK_PONT, '<g class="ucg">' + UF_FAROK.map(function (t) { return ufHaj(94, 136, t[0], t[1], t[2], t[3], s[t[4] % 2], s[2], "f"); }).join("") + "</g>"));
+  if (UF_ON["ff-oldal"]) o.push(ufhSzarnyOldal(true));   /* a túlsó szárny mindennek a mögött */
+  o.push(izForgo("uni-farok-iz uni-farok", UF_FAROK_PONT, '<g class="ucg">' + UF_FAROK.map(function (t) { return ufHaj(94, 136, t[0], t[1], t[2], t[3], s[t[4] % 2], s[2], "f"); }).join("") + "</g>" +
+    (UF_ON["ff-farok"] ? UFH_FAROK_OLDAL : "")));   /* a gyöngyfonat a farokkal leng */
   UF_RAJZ_SOR.forEach(function (i) { o.push(ufLabSVG(i, sz)); });
   o.push(ufTestSVG(sz));
   o.push('<g transform="translate(122 150) scale(.82) translate(-120 -176)" stroke="' + UF_K + '" pointer-events="none">' + jel + "</g>");
@@ -8602,7 +8929,10 @@ function ufOldalArt(rajz, szor, szem) {
     '<g class="ucg">' + ufHaj(284, 42, 300, 64, 12, 6, s[0], s[2], "t") + "</g>" +
     '<path d="M' + ufPt(hl[0], hl[1]) + " L" + ufPt(hr[0], hr[1]) + " L" + ufPt(hc[0], hc[1]) + ' Z" fill="' + sz.szarv + '" stroke="' + UF_K + '" stroke-width="3" stroke-linejoin="round"/>' +
     '<path d="' + cs + '" stroke="' + sz.szarvCs + '" stroke-width="2.6" stroke-linecap="round"/>' +
+    (UF_ON["ff-fej"] ? UFH_FEJ_OLDAL : "") +
     '<g class="uf-szikra" stroke="none">' + csillagSVG(340, 26, 6, sz.szikra[0]) + csillagSVG(306, 10, 4, sz.szikra[1]) + csillagSVG(348, 52, 3.6, sz.szikra[2]) + "</g>";
+  if (UF_ON["ff-hat"]) o.push(UFH_HAT_OLDAL);
+  if (UF_ON["ff-oldal"]) o.push(ufhSzarnyOldal(false));
   o.push(izForgo("uni-nyak", UF_NYAK_PONT, ufNyakSVG(sz) + '<g class="ucg">' + sor + "</g>" + izForgo("uni-fej", UF_FEJ_PONT, fej)));
   return '<g stroke-linejoin="round" stroke-linecap="round">' + o.join("") + "</g>";
 }
@@ -8616,20 +8946,20 @@ LAKK_SORREND.foldal = [0, 2, 1, 3]; LAKK_SORREND.felol = [1, 0, 3, 2]; LAKK_SORR
 /* ── A JÁTÉK FELÜLETE: unikornisSVG varázsalakban (renderer.js hívja) ── */
 var UF_RAJZ = {}, UF_SORSZAM = 0;
 function ufPeldany(art, id) { return art.split("UFX").join("uf" + (++UF_SORSZAM) + String(id || "u").replace(/[^A-Za-z0-9_-]/g, "")); }
-function ufUnikornisSVG(id, rajz, s, kinezet) {
+function ufUnikornisSVG(id, rajz, s, kinezet, olt) {
   if (!UNI_SZIN[rajz]) rajz = "korall";
   var szor = kinezet && SZOR_BY[kinezet.szor] || null, szem = kinezet && kinezet.szemSzin || "";
-  var friz = ufFrizura(kinezet), k = rajz + "|" + (szor ? szor.id : "") + "|" + szem + "|" + friz;
-  UF_FRIZ = friz;
+  var on = ufhOn(olt), friz = ufFrizura(kinezet), k = rajz + "|" + (szor ? szor.id : "") + "|" + szem + "|" + friz + "|" + ufhKulcs(on);
+  UF_FRIZ = friz; UF_ON = on;
   var art = UF_RAJZ[k] || (UF_RAJZ[k] = ufOldalArt(rajz, szor, szem));
-  UF_FRIZ = "egyenes";
+  UF_FRIZ = "egyenes"; UF_ON = {};
   if (kinezet && kinezet.sorenySzin) art = kinezetAlkalmaz(art, rajz, { sorenySzin: kinezet.sorenySzin });
   art = festekAlkalmaz(art, kinezet && kinezet.festek, id, "foldal");
   art = ufBokaFest(art, kinezet && kinezet.festek && kinezet.festek.boka, id);
   art = lakkAlkalmaz(art, kinezet && kinezet.lakk, id, "foldal");
   art = szorPeldany(art, szor, id, "oldal");
   art = ufPeldany(eloAnimHorgony(art), id);
-  UNI_RAJZ_ADAT[id] = { rajz: rajz, kinezet: kinezet || null, oltozet: null, fantasy: true };
+  UNI_RAJZ_ADAT[id] = { rajz: rajz, kinezet: kinezet || null, oltozet: olt || null, fantasy: true };
   return '<g id="' + id + '" class="uni-fantasy" transform="scale(' + (s || 1) + ')">' +
     '<g transform="scale(0.5) translate(-190,-272)">' + UNI_ARNYEK +
       '<g class="uni-magas"><g class="uni-elo">' + izForgo("uni-test", UF_TEST_PONT, art) + "</g></g>" +
@@ -8646,6 +8976,7 @@ function ufNzLab(c, sz, felso, also, hatul, sotet) {   /* felül testszín, alat
   else r += ufBoka(c + 4, ufTincs(c - 5, 260, c - 15, 283, 9, 3, sz.lab, "#fff") + ufTincs(c + 5, 260, c + 15, 283, 9, -3, sz.lab, "#fff"));
   r += '<path d="M' + ufPt(c - 13, felso) + " C" + ufPt(c - 12, also - 18) + " " + ufPt(c - 10, also - 4) + " " + ufPt(c - 8, also + 2) + " L" + ufPt(c + 8, also + 2) +
        " C" + ufPt(c + 10, also - 4) + " " + ufPt(c + 12, also - 18) + " " + ufPt(c + 13, felso) + ' Z" fill="' + sz.test + '" stroke="' + UF_K + '" stroke-width="2.6"/>';
+  if (UF_ON["ff-lab"]) r += ufhSzalagNezet(c);
   return r + "</g>";
 }
 function ufNzSzarv(sz, x, alap, csucs, w) {
@@ -8715,13 +9046,15 @@ function ufHatulArt(sz, s) {
   return '<g stroke-linejoin="round" stroke-linecap="round">' + o.join("") + "</g>";
 }
 /* a nézet a ló színeivel, a sörényszínnel, a szemszínnel, a szőrrel, a festékkel és a lakkal (a régi unikornisNezetArt párja) */
-function ufNezetArt(nezet, rajz, kinezet, pfx) {
+function ufNezetArt(nezet, rajz, kinezet, pfx, olt) {
   var f = forgatoSzinek(rajz, kinezet), a = UNI_SZIN[rajz] || UNI_SZIN.korall;
   var sz = { test: f.test, lab: f.lab, pata: f.pata, szarv: f.szarv, szarvCs: f.szarvCs, szem: f.szem, szikra: a.szikra, rajz: rajz }, s = [f.s1, f.s2, f.s3];
   var hatul = nezet === "hatul", nz = hatul ? "fhatul" : "felol", id = (pfx || "nz") + nezet;
-  UF_FRIZ = ufFrizura(kinezet);
+  var on = ufhOn(olt);
+  UF_FRIZ = ufFrizura(kinezet); UF_ON = on;
   var art = hatul ? ufHatulArt(sz, s) : ufElolArt(sz, s);
-  UF_FRIZ = "egyenes";
+  UF_FRIZ = "egyenes"; UF_ON = {};
+  art = ufhNezetTesz(art, nezet, on);   /* a holmik a nézetben (a rajzterv helyein) */
   art = festekAlkalmaz(art, kinezet && kinezet.festek, id, nz);
   art = ufBokaFest(art, kinezet && kinezet.festek && kinezet.festek.boka, id);
   art = lakkAlkalmaz(art, kinezet && kinezet.lakk, id, nz);
@@ -8864,7 +9197,7 @@ function ufTukorNyit() {
   var sor = el("div", "uf-tukor-sor");
   [["regi", "Mostani alakom"], ["fantasy", nev ? "✨ " + nev : "Varázsalak"]].forEach(function (a) {
     var b = el("button", "uf-tukor-kartya" + (a[0] === most ? " most" : ""));
-    var rajz = a[0] === "fantasy" ? ufUnikornisSVG("uf-tk-" + a[0], c.rajz, 1, p.fKinezet || null)
+    var rajz = a[0] === "fantasy" ? ufUnikornisSVG("uf-tk-" + a[0], c.rajz, 1, p.fKinezet || null, ufOltNorm(p))
                                   : unikornisSVG("uf-tk-" + a[0], c, 1, p.oltozet, p.kinezet || null, "regi");
     b.innerHTML = '<svg viewBox="-100 -142 200 160" xmlns="http://www.w3.org/2000/svg">' + rajz + "</svg>" +
       '<span class="uf-tukor-nev">' + htmlVed(a[1]) + "</span>" + (a[0] === most ? '<span class="uf-tukor-most">✓ Most ilyen vagy</span>' : "");
@@ -8877,6 +9210,11 @@ function ufTukorNyit() {
     sor.appendChild(b);
   });
   host.appendChild(sor);
+  if (ufKolcsonVanMit()) {   /* 🎁 4. kör: a régi holmi kölcsönadása / visszakérése (fantasy-holmik.js) */
+    var kk = el("button", "nagy-gomb uf-kk-nyit", ufAlak(p) === "fantasy" ? "🎁 Kölcsönadod a régi holmidat?" : "🎁 Kölcsönadás");
+    kk.onclick = function () { hangGomb(); ufKolcsonLap(); };
+    host.appendChild(kk);
+  }
   $("odu-lap").hidden = false;
 }
 /* az első alkalom: „Melyik lovad változzon át?” — mind az öt ló a mostani alakjában; lehet nemet is mondani */
@@ -8917,7 +9255,7 @@ function ufNevAdas() {
   $("odu-lap-cim").textContent = "✨ Mi legyen a neve?";
   var host = $("odu-lap-tartalom"); host.innerHTML = "";
   var kep = el("div", "uf-nev-kep"), pk = P();   /* az új alak itt is látszik: tudja, kinek ad nevet */
-  kep.innerHTML = '<svg viewBox="-100 -142 200 160" xmlns="http://www.w3.org/2000/svg">' + ufUnikornisSVG("uf-nev-u", LENYEK[mentes.leny].rajz, 1, pk.fKinezet || null) + "</svg>";
+  kep.innerHTML = '<svg viewBox="-100 -142 200 160" xmlns="http://www.w3.org/2000/svg">' + ufUnikornisSVG("uf-nev-u", LENYEK[mentes.leny].rajz, 1, pk.fKinezet || null, ufOltNorm(pk)) + "</svg>";
   host.appendChild(kep);
   host.appendChild(el("div", "uf-tukor-cim", "Mi legyen a varázsalak neve? Válassz, vagy írj egyet!"));
   var racs = el("div", "uf-nev-racs"), mezo = document.createElement("input"), kesz = el("button", "nagy-gomb kiemelt uf-nev-kesz", "✓ Ez lesz a neve");
@@ -9065,6 +9403,17 @@ function ufAjandekJelenet() {
     ".uf-nev-mezo{display:block;margin:0 auto 12px;width:min(320px,90%);padding:10px 14px;border-radius:12px;border:3px solid #d9c8f5;font:inherit;font-size:1.1em;text-align:center}\n" +
     ".uf-nev-kep{width:min(220px,50%);margin:0 auto}\n.uf-nev-kep svg{width:100%;height:auto}\n" +
     ".uf-nev-kesz{display:block;margin:0 auto}\n.uf-nev-kesz:disabled{opacity:.45;cursor:default}\n" +
+    /* 🎁 kölcsönadás (fantasy-holmik.js) */
+    ".uf-kk-nyit{display:block;margin:14px auto 0}\n.uf-kk-vissza{margin:0 0 6px}\n" +
+    ".uf-kk-sor{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}\n" +
+    ".uf-kk-kartya{display:flex;flex-direction:column;align-items:center;gap:2px;width:118px;padding:8px 6px;border-radius:16px;border:3px solid #d9c8f5;background:#fffaf0;cursor:pointer;font:inherit}\n" +
+    ".uf-kk-nev{font-weight:800;color:#5a3f8a;font-size:.95em;text-align:center}\n.uf-kk-al{font-size:.85em;color:#7a6a5e}\n" +
+    ".uf-kk-gomb{margin-top:4px;padding:4px 10px;border-radius:12px;background:#ffe9ad;font-weight:800;color:#7a5410;font-size:.9em}\n" +
+    ".uf-kk-egy{display:flex;flex-direction:column;align-items:center;margin:0 auto 4px}\n.uf-kk-egy .uf-kk-kep{width:86px;height:72px}\n" +
+    ".uf-tukor-kartya.uf-kk-tilt{opacity:.5}\n" +
+    ".uf-kk-szin{display:flex;align-items:center;justify-content:center;gap:4px;max-width:560px;margin:0 auto}\n.uf-kk-lo{width:40%}\n.uf-kk-lo svg{width:100%;height:auto}\n" +
+    ".uf-kk-repul{width:20%;display:flex;justify-content:center;animation:uf-kk-repul 1.4s ease-in-out both}\n.uf-kk-repul.nyugi{animation:none}\n" +
+    "@keyframes uf-kk-repul{0%{transform:translateX(-120%) scale(.7);opacity:0}25%{opacity:1}100%{transform:translateX(0) scale(1);opacity:1}}\n" +
     ".uf-hivo{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:55;background:#fffaf0;border:3px solid #a88fce;border-radius:18px;padding:10px 22px;font-weight:800;font-size:clamp(17px,3.6vw,22px);color:#5a3f8a;box-shadow:0 4px 14px rgba(60,40,90,.25);pointer-events:none}\n.uf-hivo[hidden]{display:none}\n" +
     "#odu-t-tukor.bemutat-ragyog{animation:bemutat-ragyog 1.3s ease-in-out 6}\n" +
     "@media (prefers-reduced-motion:reduce){.uf-tukor-csillog,.uf-szikra-repul,.uf-kirajzol{animation:none}.uf-elhalvanyul{transition:none}}\n";
@@ -44345,12 +44694,12 @@ var KEFE_AR = 12;             /* 💧 tündérharmat / kefe, egyszeri képesség
 var UTCA_ELR = {
   szeles: { w: 800, h: 460, fold: 290, hold: [86, 62], portal: [400, 138], tk: [400, -34],
     hazak: { fodrasz: [70, 430, 1.2], szabo: [190, 430, 1.2], bolt: [310, 430, 1.2], kut: [440, 430, 1.12], pad: [586, 430, 1.12], bank: [722, 430, 1.22],
-      vfodrasz: [482, 296, .66] },   /* 🦄 varázsfodrász: hátul, a teraszon (fantasy.js) — mellé jön a 4. körben az öltöztető */
+      vfodrasz: [488, 310, .6], voltozo: [398, 310, .6] },   /* 🦄 varázsfodrász + varázsöltöző: hátul, a teraszon (fantasy.js, fantasy-holmik.js) */
     uni: [508, 432, 0.42], jardak: [430], lampak: [[372, 430], [650, 430]],
     csillagok: [[150, 30], [250, 80], [300, 24], [520, 40], [560, 96], [640, 30], [40, 140], [180, 170], [620, 170], [700, 110], [500, 200], [270, 210]] },
   allo: { w: 400, h: 760, fold: 268, hold: [46, 50], portal: [200, 150], tk: [0, -6],
     hazak: { fodrasz: [52, 470, .86], szabo: [148, 470, .86], bolt: [246, 470, .86], bank: [346, 470, .86], kut: [112, 728, 1.15], pad: [318, 728, 1.05],
-      vfodrasz: [212, 620, .7] },
+      vfodrasz: [150, 618, .6], voltozo: [234, 618, .6] },
     uni: [222, 730, 0.44], jardak: [470, 728], lampak: [],
     csillagok: [[130, 34], [270, 30], [330, 66], [96, 92], [190, 60], [70, 160], [300, 200], [30, 230], [120, 240]] }
 };
@@ -44359,17 +44708,17 @@ function utcaMod(w, h) {
   return w >= h ? "szeles" : "allo";
 }
 /* Név-tábla egy épület alá (egységes, jól koppintható a gyereknek). */
-function utcaCimke(cx, y, felirat) {
-  var w = felirat.length > 12 ? felirat.length * 8 + 10 : 96;   /* a hosszú név (varázsfodrász) szélesebb táblát kap */
-  return '<rect x="' + (cx - w / 2) + '" y="' + (y + 5) + '" width="' + w + '" height="24" rx="12" fill="#ffffff" opacity="0.95"/>' +
-         '<text x="' + cx + '" y="' + (y + 22) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#2a2140">' + felirat + '</text>';
+function utcaCimke(cx, y, felirat, kicsi) {
+  var w = kicsi ? felirat.length * 6.2 + 8 : felirat.length > 12 ? felirat.length * 8 + 10 : 96;   /* a hosszú név (varázsfodrász) szélesebb táblát kap; a hátsó, kis házaké kisebb */
+  return '<rect x="' + (cx - w / 2) + '" y="' + (y + 5) + '" width="' + w + '" height="' + (kicsi ? 20 : 24) + '" rx="' + (kicsi ? 10 : 12) + '" fill="#ffffff" opacity="0.95"/>' +
+         '<text x="' + cx + '" y="' + (y + (kicsi ? 19 : 22)) + '" text-anchor="middle" font-size="' + (kicsi ? 10.5 : 14) + '" font-weight="700" fill="#2a2140">' + felirat + '</text>';
 }
 /* a régi koordinátákban rajzolt ház (középvonal: origCx, talp: 432) → helyére és méretére */
 function utcaHely(id, hely, origCx, rajz, felirat) {
   var cx = hely[0], talp = hely[1], s = hely[2];
   return '<g id="' + id + '" class="utca-epulet">' +
     '<g transform="translate(' + (cx - s * origCx).toFixed(1) + ',' + (talp - s * 432).toFixed(1) + ') scale(' + s + ')">' + rajz + '</g>' +
-    utcaCimke(cx, talp, felirat) + '</g>';
+    utcaCimke(cx, talp, felirat, s < .8) + '</g>';
 }
 function utcaZarCimke(cx, szoveg) {   /* sötét címke a ház elején (régi koordináták) */
   return '<rect x="' + (cx - 38) + '" y="300" width="76" height="20" rx="10" fill="#1a1338" opacity="0.9"/>' +
@@ -44556,7 +44905,10 @@ function utcaSVG(mod) {
     [H.pad, utcaPadRajz(H.pad[0], H.pad[1], H.pad[2])],
     [H.bank, utcaHely("utca-bank", H.bank, 200, utcaBankRajz(bankZarva()), "tündérbank")]
   ];
-  if (typeof ufUtcaLatszik === "function" && ufUtcaLatszik()) sor.push([H.vfodrasz, utcaHely("utca-vfodrasz", H.vfodrasz, 54, ufUtcaFodraszRajz(), "varázsfodrász")]);
+  if (typeof ufUtcaLatszik === "function" && ufUtcaLatszik()) {
+    sor.push([H.vfodrasz, utcaHely("utca-vfodrasz", H.vfodrasz, 54, ufUtcaFodraszRajz(), "varázsfodrász")]);
+    sor.push([H.voltozo, utcaHely("utca-voltozo", H.voltozo, 54, ufUtcaOltozoRajz(), "varázsöltöző")]);
+  }
   sor = sor.sort(function (x, y) { return x[0][1] - y[0][1]; });
   sor.forEach(function (e) { s += e[1]; });
   /* az unikornis az utcán: itt érkezett a szivárványkapuból, innen indul vissza (utcaTavozik) */
@@ -44662,6 +45014,7 @@ function renderUtca() {
   utcaKot("utca-fodrasz", utcaFodraszKoppint);
   utcaKot("utca-bolt", function () { hangGomb(); utcaBoltNyit(); });
   utcaKot("utca-vfodrasz", ufUtcaFodraszKoppint);
+  utcaKot("utca-voltozo", ufUtcaOltozoKoppint);
   utcaKot("utca-szabo", function () { hangGomb(); mondd("Szabóság!"); szabosagNyit(); });
   utcaKot("utca-kut", function () {   /* ⛲ csak egy kedves apróság: magasabbra szökik a víz */
     hangCsilla(); mondd("Csobb!");
@@ -44786,7 +45139,7 @@ var SZALON_RESZ_NEV = { soreny: "sörény", farok: "farok", tincs: "tincs", boka
    az új sörényre való kefék egy későbbi kör. */
 var SZALON_F = false;
 function szalonKin() { return SZALON_F ? ufKin() : P().kinezet; }
-function szalonUni(id, c, kin) { return SZALON_F ? ufUnikornisSVG(id, (c && c.rajz) || "korall", 1.12, kin) : unikornisSVG(id, c, 1.12, P().oltozet, kin, "regi"); }
+function szalonUni(id, c, kin) { return SZALON_F ? ufUnikornisSVG(id, (c && c.rajz) || "korall", 1.12, kin, ufOlt()) : unikornisSVG(id, c, 1.12, P().oltozet, kin, "regi"); }
 /* 👁️ SZEMSZÍN-POLC (a producer, 12-06: a szemszín a Csillagboltból a fodrászatba költözött, MINDKÉT fodrászatba):
    a buborék alatt, jobbra, 2 polcdeszkán a 7 szem (SZEM_SZIN). A megvett (P().kinezet.vanSzem — a lóé, mindkét alakjáé)
    ingyen felvehető; a többi 30 ✨, a közös Próbafülke vásárló-ablakával. */
@@ -45532,26 +45885,31 @@ var SZAB_PROBA = null;         /* a 2 mp-es próba alatt (és a „Megveszed?”
 var SZAB_DLG = null;           /* a megvételre kérdezett holmi id-je */
 var SZAB_LEVEVO = false;       /* 🪝 a kézben */
 var SZAB_SZOVEG = "Válassz egy holmit!";
+/* 🦄 VARÁZSÖLTÖZŐ (fantasy-holmik.js): ugyanez a képernyő a varázsalak holmijaival (P().fOltozet, UF_HOLMIK) */
+var SZAB_F = false;
+function szabOlt() { return SZAB_F ? ufOlt() : P().oltozet; }
 
 /* 🚪 az újoncnál (a frissítések napjáig) csak a fej és a nyak, mindkettőből a két legolcsóbb — mint régen a bolt polca */
 function szabUjonc() { return typeof nyitasBoltFulek === "function" && !!nyitasBoltFulek(); }
 function szabTetelek(hely) {
+  if (SZAB_F) return UF_HOLMIK.filter(function (t) { return t.hely === hely; }).map(function (t) { return { t: t, hely: hely }; });
   var l = RUHAK[hely] || [];
   if (szabUjonc()) l = hely === "fej" || hely === "nyak" ? l.filter(function (t) { return !t.emlek; }).slice(0, 2) : [];
   return l.map(function (t) { return { t: t, hely: hely }; });
 }
 function szabTetel(id) {
+  if (SZAB_F) { var u = ufHolmi(id); return u ? { t: u, hely: u.hely } : null; }
   var r = null;
   SZAB_SOR.forEach(function (h) { (RUHAK[h] || []).forEach(function (t) { if (t.id === id) r = { t: t, hely: h }; }); });
   return r;
 }
-function szabVan(id) { return !!P().oltozet.van[id]; }
+function szabVan(id) { return !!szabOlt().van[id] || (!SZAB_F && typeof ufKolcsonbenTol === "function" && ufKolcsonbenTol(id, mentes.leny)); }   /* a kölcsönadott is a lóé */
 /* világít: a próbált holmi, és a levevővel a kézben a rajtad lévők */
-function szabVilagit(e) { return SZAB_PROBA === e.t.id || (SZAB_LEVEVO && P().oltozet[e.hely] === e.t.id); }
+function szabVilagit(e) { return SZAB_PROBA === e.t.id || (SZAB_LEVEVO && szabOlt()[e.hely] === e.t.id); }
 
 /* a holmi rajza egy w×h dobozba (cx, cy közép) illesztve — a méret a rajzolás után (szabIgazit); a lábdísz és a sál a polc-képpel */
 function szabRajz(e, cx, cy, w, h) {
-  var t = e.t, r = (e.hely === "lab" || !ruhaSVG(t.id)) && POLC_POZ[t.id] ? POLC_POZ[t.id] : ruhaSVG(t.id);
+  var t = e.t, r = SZAB_F ? ufhBelyeg(t.id) : (e.hely === "lab" || !ruhaSVG(t.id)) && POLC_POZ[t.id] ? POLC_POZ[t.id] : ruhaSVG(t.id);
   return '<g class="szab-kep" data-x="' + cx + '" data-y="' + cy + '" data-w="' + w + '" data-h="' + h + '" transform="translate(' + cx + ' ' + cy + ') scale(.2) translate(-290 -70)">' + r + '</g>';
 }
 function szabIgazit(host) {
@@ -45583,7 +45941,7 @@ function szabKisPolcTetel(e, x, y) {
 }
 /* a pulton (mint a kefe): fehér doboz; ami rajtad van, sárga; ár a doboz alatt */
 function szabPultTetel(e, x) {
-  var rajta = P().oltozet[e.hely] === e.t.id, vil = SZAB_PROBA === e.t.id || (SZAB_LEVEVO && rajta);
+  var rajta = szabOlt()[e.hely] === e.t.id, vil = SZAB_PROBA === e.t.id || (SZAB_LEVEVO && rajta);
   var s = '<g class="szab-tetel" ' + szabAttr(e) + '><rect x="' + (x - 16.5) + '" y="60" width="33" height="46" fill="transparent"/>';
   if (vil) s += '<circle cx="' + x + '" cy="81" r="20" fill="url(#szalon-ecset-feny)"/>';
   s += '<rect x="' + (x - 15) + '" y="66" width="30" height="30" rx="8" fill="' + (rajta ? "#fff6a8" : "#ffffff") + '" stroke="' + (rajta ? "#2f8f57" : "#8a4fd0") + '" stroke-width="' + (rajta ? 2.4 : 1.5) + '"/>';
@@ -45594,13 +45952,13 @@ function szabPultTetel(e, x) {
 
 /* a nagy unikornis ruhája: a próbált holmi a helyén */
 function szabOltozet() {
-  var o = P().oltozet, uj = {}, k; for (k in o) uj[k] = o[k];
+  var o = szabOlt(), uj = {}, k; for (k in o) uj[k] = o[k];
   if (SZAB_PROBA) { var e = szabTetel(SZAB_PROBA); if (e) uj[e.hely] = SZAB_PROBA; }
   return uj;
 }
 
 function szabosagSVG() {
-  var c = LENYEK[mentes.leny], olt = szabOltozet(), ujonc = szabUjonc();
+  var c = LENYEK[mentes.leny], olt = szabOltozet(), ujonc = !SZAB_F && szabUjonc();
   var s = '<svg class="szalon-svg szab-svg' + (SZAB_LEVEVO ? " levevo" : "") + '" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">';
   s += '<defs><radialGradient id="szalon-ecset-feny" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff6a8" stop-opacity="0.95"/><stop offset="1" stop-color="#fff6a8" stop-opacity="0"/></radialGradient></defs>';
   s += '<rect x="0" y="0" width="400" height="300" fill="#f3e3f0"/><rect x="0" y="262" width="400" height="38" fill="#e8cfe0"/>';   /* fal + padló */
@@ -45621,7 +45979,7 @@ function szabosagSVG() {
   var hat = szabTetelek("hat").concat(szabTetelek("oldal"));
   lapok = pfLapok(hat.length, SZAB_OLDAL);
   SZAB_LAP.szekreny = pfLapSzorit(SZAB_LAP.szekreny, lapok);
-  s += pfSzekreny({ cim: "köpenyek, szárnyak", villan: false, cls: "szab-tetel", lapCls: "szab-slapoz", lap: SZAB_LAP.szekreny, lapok: lapok,
+  s += pfSzekreny({ cim: SZAB_F ? "takaró, szárny" : "köpenyek, szárnyak", villan: false, cls: "szab-tetel", lapCls: "szab-slapoz", lap: SZAB_LAP.szekreny, lapok: lapok,
     tetelek: hat.slice(SZAB_LAP.szekreny * SZAB_OLDAL, SZAB_LAP.szekreny * SZAB_OLDAL + SZAB_OLDAL).map(function (e) {
       var vil = szabVilagit(e);
       return { id: e.t.id, attr: szabAttr(e), megvan: szabVan(e.t.id), kezben: vil, ar: e.t.ar, penz: "csillampor",
@@ -45642,14 +46000,14 @@ function szabosagSVG() {
 
   /* csillag-szőnyeg + a NAGY unikornis (ugyanott és akkora, mint a fodrásznál) */
   s += '<ellipse cx="208" cy="214" rx="92" ry="22" fill="#b98fd8"/>' + csillagSVG(208, 210, 26, "#ecdafb");
-  s += '<g transform="translate(208,207)"><g id="szab-uni-forg" style="transform:scale(var(--dir,1),1)">' + unikornisSVG("szab-uni", c, 1.12, olt, undefined, "regi") + '</g></g>';
+  s += '<g transform="translate(208,207)"><g id="szab-uni-forg" style="transform:scale(var(--dir,1),1)">' + (SZAB_F ? ufUnikornisSVG("szab-uni", c.rajz || "korall", 1.12, P().fKinezet || null, olt) : unikornisSVG("szab-uni", c, 1.12, olt, undefined, "regi")) + '</g></g>';
   if (SZAB_PROBA && !SZAB_DLG) s += pfProbaFelirat();
 
   s += pfBuborek(SZAB_SZOVEG);
 
   /* a gombsor: a levevővel a kézben a rajtad lévő holmik (koppints arra, amit levennél) — mint a lemosónál a részek */
   if (SZAB_LEVEVO) {
-    var rajta = SZAB_SOR.filter(function (h) { return P().oltozet[h]; });
+    var rajta = SZAB_SOR.filter(function (h) { return szabOlt()[h]; });
     if (rajta.length) {
       var w = Math.min(64, (270 - (rajta.length - 1) * 5) / rajta.length);
       rajta.forEach(function (h, i) {
@@ -45665,7 +46023,7 @@ function szabosagSVG() {
 /* a vásárló-ablak (Próbafülke), lent, hogy a próba látsszon */
 function szabDlgHTML() {
   var e = SZAB_DLG && szabTetel(SZAB_DLG); if (!e) return "";
-  var rajz = (e.hely === "lab" || !ruhaSVG(e.t.id)) && POLC_POZ[e.t.id] ? POLC_POZ[e.t.id] : ruhaSVG(e.t.id);
+  var rajz = SZAB_F ? ufhBelyeg(e.t.id) : (e.hely === "lab" || !ruhaSVG(e.t.id)) && POLC_POZ[e.t.id] ? POLC_POZ[e.t.id] : ruhaSVG(e.t.id);
   var kep = '<svg width="96" height="81" class="szab-dlg-kep"><g>' + rajz + '</g></svg>';
   return pfDlgHTML({ kep: kep, nev: SZAB_HELY[e.hely].jel + ' ' + e.t.nev, ar: e.t.ar, penz: "csillampor", also: true });
 }
@@ -45689,9 +46047,11 @@ function renderSzabosag() {
   if (sugo) sugo.textContent = SZAB_LEVEVO ? "Koppints arra, amit levennél! 🪝" : "Koppints egy holmira! 👗";
 }
 function szabMond(t) { SZAB_SZOVEG = t; mondd(t); }
-function szabosagNyit() {
+function szabosagNyit(varazs) {
   try { speechSynthesis.cancel(); } catch (e) {}
   figyelStop();
+  SZAB_F = !!varazs;
+  var cim = document.querySelector("#kepernyo-szabosag .fej-cim"); if (cim) cim.textContent = SZAB_F ? "Varázsöltöző" : "Szabóság";
   szabProbaVege(); SZAB_DLG = null; SZAB_LEVEVO = false;
   SZAB_SZOVEG = "Válassz egy holmit!";
   mutat("kepernyo-szabosag");   /* előbb látszik: a képek mérete csak a látható képernyőn mérhető */
@@ -45702,8 +46062,12 @@ function szabProbaVege() { pfProbaVege(); SZAB_PROBA = null; }
 function szabKoppint(id) {
   hangGomb();
   var e = szabTetel(id); if (!e) return;
-  var t = e.t, olt = P().oltozet;
+  var t = e.t, olt = szabOlt();
   szabProbaVege(); SZAB_DLG = null;
+  if (SZAB_F && ufAlak(P()) !== "fantasy") { szabMond("Ez a holmi a varázsalakra való. Az odúban, a tükörnél változhatsz át!"); renderSzabosag(); return; }
+  if (!SZAB_F && !olt.van[id] && ufKolcsonbenTol(id, mentes.leny)) {   /* 🎁 kölcsönben van egy másik lovadnál */
+    szabMond("Ezt kölcsönadtad " + ufLoNev(ufKolcson()[id].nal) + " lovadnak. A tükörnél visszakérheted!"); renderSzabosag(); return;
+  }
   if (SZAB_LEVEVO) {   /* az akasztóval a kézben: a rajtad lévőt leveszi */
     if (olt[e.hely] === id) { szabLevesz(e.hely); return; }
     szabMond("Ez nincs rajtad. Mit vegyek le?"); renderSzabosag(); return;
@@ -45727,11 +46091,11 @@ function szabVesz() {
   var e = SZAB_DLG && szabTetel(SZAB_DLG); SZAB_DLG = null;
   if (!e || P().csillampor < e.t.ar) { hangGomb(); szabProbaVege(); renderSzabosag(); return; }
   P().csillampor -= e.t.ar; vasarlasNaplo(e.t.id, e.t.ar, "csillampor");
-  P().oltozet.van[e.t.id] = 1;
-  P().oltozet[e.hely] = e.t.id;   /* a megvett holmi rögtön rákerül */
+  szabOlt().van[e.t.id] = 1;
+  szabOlt()[e.hely] = e.t.id;   /* a megvett holmi rögtön rákerül */
   szabProbaVege();
   hangCsilla(); hangJo(); ment();
-  szabMond(egiSzett(P().oltozet) ? "Megvan! És összeillenek, nézd, csillog!" : "Megvan! Már rajtad is van.");
+  szabMond(egiSzett(szabOlt()) ? "Megvan! És összeillenek, nézd, csillog!" : "Megvan! Már rajtad is van.");
   renderSzabosag();
 }
 /* 🪝 a levevő: előbb az akasztó, aztán a holmi */
@@ -45739,11 +46103,11 @@ function szabLevevo() {
   hangGomb();
   szabProbaVege(); SZAB_DLG = null;
   if (SZAB_LEVEVO) { SZAB_LEVEVO = false; szabMond("Válassz egy holmit!"); renderSzabosag(); return; }
-  if (!SZAB_SOR.some(function (h) { return P().oltozet[h]; })) { szabMond("Most nincs rajtam semmi!"); renderSzabosag(); return; }
+  if (!SZAB_SOR.some(function (h) { return szabOlt()[h]; })) { szabMond("Most nincs rajtam semmi!"); renderSzabosag(); return; }
   SZAB_LEVEVO = true; szabMond("Mit vegyek le?"); renderSzabosag();
 }
 function szabLevesz(hely) {
-  var olt = P().oltozet;
+  var olt = szabOlt();
   if (!olt[hely]) { hangGomb(); szabMond("Ez már nincs rajtam!"); renderSzabosag(); return; }
   olt[hely] = null; ment(); hangGomb();
   var marad = SZAB_SOR.some(function (h) { return olt[h]; });
@@ -49919,6 +50283,7 @@ window.UC = {
   oduNyit: oduNyit, egNyit: egNyit, egZar: egZar, egFelnez: egFelnez, egAtkoltozes: egAtkoltozes, egAllapot: egAllapot, egHozasIndul: egHozasIndul, egVanUj: egVanUj, get EG_NYITVA() { return EG_NYITVA; },   /* 🌌 odú-ég */
   ODU_KAT: ODU_KAT, unikornisSVG: unikornisSVG, LENYEK: LENYEK,
   ufUnikornisSVG: ufUnikornisSVG, ufNezetArt: ufNezetArt, fantasyNyitva: fantasyNyitva, ufTukorNyit: ufTukorNyit, ufAtvaltozik: ufAtvaltozik, UF_POZ: UF_POZ, fantasyRek: fantasyRek, fantasySzabaly: fantasySzabaly, fantasySzept: fantasySzept, ufAjandekJelenet: ufAjandekJelenet, ufLoValaszt: ufLoValaszt, ufNevAdas: ufNevAdas, fantasyOduNyit: fantasyOduNyit, ufKin: ufKin, ufUtcaFodraszKoppint: ufUtcaFodraszKoppint, ufUtcaLatszik: ufUtcaLatszik, szalonSzem: szalonSzem,   /* 🦄 varázsalak (fantasy.js) */
+  ufOlt: ufOlt, UF_HOLMIK: UF_HOLMIK, ufKolcson: ufKolcson, ufKolcsonLap: ufKolcsonLap, ufKolcsonAd: ufKolcsonAd, ufKolcsonVissza: ufKolcsonVissza, ufUtcaOltozoKoppint: ufUtcaOltozoKoppint, szabKoppint: szabKoppint,   /* 🎁 4. kör (fantasy-holmik.js) */
   oduVesz: function (kat, id) { var t = null; ODU_KAT[kat].forEach(function (x) { if (x.id === id) t = x; }); if (t) oduVesz(kat, t); },
   oduBeallit: oduBeallit, RUHAK: RUHAK,
   oduRuhaVesz: function (kulcs, id) { var t = null; (RUHAK[kulcs] || []).forEach(function (x) { if (x.id === id) t = x; }); if (t) oduRuhaVesz({ kulcs: kulcs }, t); },
