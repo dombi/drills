@@ -27081,7 +27081,7 @@ function shTablaSVG(a, opt) {
 }
 
 /* ════════════ AZ ODÚBAN (odú-koordinátában; leny.js lenyOduBelso hívja) ════════════ */
-var SH_ODU = { agy: [180, 518, 0.8], agyUj: [604, 540, 0.6], tabla: [-80, 446, 0.27], kupac: [296, 534], gondolat: [238, 470], hazjel: [204, 350], uniKupac: 360, lada: [300, 532, 0.6] };   /* 🏠 odú-rendezés (12-06): a láda a fészek jobb oldalán, a kölyök közelében (a producer) — balra a kívánság-tábla (tabla) és az ágy; az épülő új ágy a kályha előtt, a szekrény már a jobb sarokban áll */
+var SH_ODU = { agy: [180, 518, 0.8], agyUj: [604, 540, 0.6], tabla: [-80, 446, 0.27], kupac: [452, 566], gondolat: [238, 470], hazjel: [204, 350], uniKupac: 380, lada: [300, 532, 0.6] };   /* 🏠 odú-rendezés (12-06): a láda a fészek jobb oldalán, a kölyök közelében (a producer) — balra a kívánság-tábla (tabla) és az ágy; az épülő új ágy a kályha előtt, a szekrény már a jobb sarokban áll; a darab-kupac a láda és az épülő ágy között (a láda régen rajta ült, 12-06) */
 var SH_LADA_NYIT = false;   /* a ruhaláda nyitva van (nem mentődik) */
 var SH_ALSZIK = false;   /* a kölyök épp az ágyában alszik (kész pillanat, koppintás, az unikornis is alszik) — nem mentődik */
 var _shFut = false;      /* felrakás / beugrás közben nincs új koppintás */
