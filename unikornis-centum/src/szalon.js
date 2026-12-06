@@ -462,17 +462,27 @@ var SZALON_RESZ_NEV = { soreny: "sörény", farok: "farok", tincs: "tincs", boka
 var SZALON_F = false;
 function szalonKin() { return SZALON_F ? ufKin() : P().kinezet; }
 function szalonUni(id, c, kin) { return SZALON_F ? ufUnikornisSVG(id, (c && c.rajz) || "korall", 1.12, kin) : unikornisSVG(id, c, 1.12, P().oltozet, kin, "regi"); }
-/* a szemszín-sor a pulton: SZEM_SZIN mind a 7, 2 sorban; a meg nem vettek halványan, lakattal */
-function szalonSzemSor(rajz, kin) {
-  var s = pfPult("szemszín"), sajat = (UNI_SZIN[rajz] || UNI_SZIN.korall).szem, van = P().kinezet.vanSzem || {};
+/* 👁️ SZEMSZÍN-POLC (a producer, 12-06: a szemszín a Csillagboltból a fodrászatba költözött, MINDKÉT fodrászatba):
+   a buborék alatt, jobbra, 2 polcdeszkán a 7 szem (SZEM_SZIN). A megvett (P().kinezet.vanSzem — a lóé, mindkét alakjáé)
+   ingyen felvehető; a többi 30 ✨, a közös Próbafülke vásárló-ablakával. */
+var SZEM_AR = 30;
+function szalonSzemRajz(x, y, hex, s) {
+  s = s || 1;
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M-8.5 0 Q0 -8 8.5 0 Q0 8 -8.5 0 Z" fill="#fff" stroke="#4a3a5a" stroke-width="1.2"/>' +
+    '<circle r="4" fill="' + hex + '"/><circle r="1.8" fill="#222"/><circle cx="-1.3" cy="-1.5" r="1" fill="#fff"/>' +
+    '<path d="M-8.5 0 Q0 -8.5 8.5 0" fill="none" stroke="#4a3a5a" stroke-width="1.8" stroke-linecap="round"/></g>';
+}
+function szalonSzemPolc(rajz, kin) {
+  var sajat = (UNI_SZIN[rajz] || UNI_SZIN.korall).szem, van = P().kinezet.vanSzem || {};
+  var s = '<rect x="300" y="187" width="98" height="54" rx="6" fill="#ffffff" opacity=".55"/>' +
+    '<rect x="302" y="213" width="94" height="3" rx="1.5" fill="#b06fd0"/><rect x="302" y="237" width="94" height="3" rx="1.5" fill="#b06fd0"/>';
   SZEM_SZIN.forEach(function (t, i) {
-    var x = 305 + (i % 4) * 26, y = 74 + Math.floor(i / 4) * 24, hex = t.hex || sajat, megvan = i === 0 || !!van[i];
+    var x = 313 + (i % 4) * 24, y = 198 + Math.floor(i / 4) * 24, megvan = i === 0 || !!van[i];
     var aktiv = (kin.szemSzin || null) === (t.hex || null);
-    s += '<g class="szalon-szem" data-szem="' + i + '"' + (megvan ? '' : ' opacity=".45"') + '><rect x="' + (x - 12) + '" y="' + (y - 11) + '" width="24" height="22" fill="transparent"/>' +
-      (aktiv ? '<circle cx="' + x + '" cy="' + y + '" r="11.5" fill="#fff6a8" stroke="#f0a800" stroke-width="2"/>' : '') +
-      '<path d="M' + (x - 9) + ' ' + y + ' Q' + x + ' ' + (y - 9) + ' ' + (x + 9) + ' ' + y + ' Q' + x + ' ' + (y + 9) + ' ' + (x - 9) + ' ' + y + ' Z" fill="#fff" stroke="#4a3a5a" stroke-width="1.2"/>' +
-      '<circle cx="' + x + '" cy="' + y + '" r="4.4" fill="' + hex + '"/><circle cx="' + x + '" cy="' + y + '" r="2" fill="#222"/><circle cx="' + (x - 1.4) + '" cy="' + (y - 1.6) + '" r="1.1" fill="#fff"/>' +
-      (megvan ? '' : '<text x="' + (x + 7) + '" y="' + (y + 10) + '" text-anchor="middle" font-size="7">🔒</text>') + '</g>';
+    s += '<g class="szalon-szem" data-szem="' + i + '"><rect x="' + (x - 12) + '" y="' + (y - 10) + '" width="24" height="20" fill="transparent"/>' +
+      (aktiv ? '<ellipse cx="' + x + '" cy="' + y + '" rx="11.5" ry="8.5" fill="#fff6a8" stroke="#f0a800" stroke-width="1.8"/>' : '') +
+      szalonSzemRajz(x, y, t.hex || sajat) +
+      (megvan ? (aktiv ? '' : pfPipa(x + 8, y - 6, 3.4)) : pfArCimkeKicsi(x - 8.5, y + 5.5, SZEM_AR, "csillampor")) + '</g>';
   });
   return s;
 }
@@ -480,11 +490,29 @@ function szalonSzem(i) {
   if (SZALON_ZAR) return;
   var t = SZEM_SZIN[i]; if (!t) return;
   hangGomb();
-  if (i !== 0 && !(P().kinezet.vanSzem || {})[i]) { szalonMond("Ezt a szemszínt a Csillagboltban veheted meg!"); renderSzalon(); return; }
+  szalonProbaVege();
+  if (i !== 0 && !(P().kinezet.vanSzem || {})[i]) {
+    SZALON_DLG = i; SZALON_DLG_T = "szem";
+    pfDlgMondd(t.nev + " szem", SZEM_AR, "csillampor");
+    renderSzalon(); return;
+  }
   var kin = szalonKin();
   if ((kin.szemSzin || null) === (t.hex || null)) { szalonMond("Ez már rajtam van!"); renderSzalon(); return; }
   kin.szemSzin = t.hex || null; ment();
   hangCsilla(); szalonMond(i === 0 ? "Visszakaptam a saját szememet!" : t.nev + " szem! Pislogok is vele!");
+  renderSzalon();
+}
+function szalonSzemVesz() {
+  var i = SZALON_DLG, t = SZEM_SZIN[i]; SZALON_DLG = null;
+  if (!t || P().csillampor < SZEM_AR) { hangGomb(); renderSzalon(); return; }
+  P().csillampor -= SZEM_AR; vasarlasNaplo("szem-" + i, SZEM_AR, "csillampor");
+  if (P().jelvSzam) P().jelvSzam.vettMar = 1;   /* jelvény: Első vásárlás (mint a boltban) */
+  if (!P().kinezet.vanSzem) P().kinezet.vanSzem = { "0": 1 };
+  P().kinezet.vanSzem[i] = 1;
+  szalonKin().szemSzin = t.hex || null;   /* vétel után rögtön fel is veszi */
+  hangCsilla(); hangJo(); ment();
+  if (typeof jelvenyEllenoriz === "function") jelvenyEllenoriz();
+  szalonMond("Megvan! " + t.nev + " szem! Pislogok is vele!");
   renderSzalon();
 }
 var SZALON_PATA_D = "M0 0 Q12 -3 24 0 L26.5 15 Q12 16.5 -2.5 15 Z";   /* a pata alakja a gombokon (pataD, helyi keret) */
@@ -648,14 +676,12 @@ function szalonSVG() {
   if (nyitasHarmatRejtett()) s += szalonAlvo(8, 48, 100, 214);
   if (nyitasHely("frissites") === "alszik") s += szalonAlvo(114, 2, 184, 58, 1) + szalonAlvo(301, 2, 97, 58, 1);
 
-  if (SZALON_F) s += szalonSzemSor(rajz, kin);   /* 🦄 varázsfodrász: a kefék helyén a szemszín */
-  else {
-    /* kefék a pulton (1. fázis) */
-    s += pfPult("kefék");   /* közös pult (Próbafülke) */
-    s += szalonKefeSVG("szalon-kefe-gondor", 311, "🌀", szalonKefeVan("gondor"), most === "gondor");
-    s += szalonKefeSVG("szalon-kefe-egyenes", 344, "〰️", szalonKefeVan("egyenes"), most === "egyenes");
-    s += szalonKefeSVG("szalon-kefe-tarej", 377, szalonTarejJel(377), szalonKefeVan("tarej"), most === "tarej");
-  }
+  /* kefék a pulton (1. fázis; a varázsfodrászban a varázsalak saját frizurái) */
+  s += pfPult("kefék");   /* közös pult (Próbafülke) */
+  s += szalonKefeSVG("szalon-kefe-gondor", 311, "🌀", szalonKefeVan("gondor"), most === "gondor");
+  s += szalonKefeSVG("szalon-kefe-egyenes", 344, "〰️", szalonKefeVan("egyenes"), most === "egyenes");
+  s += szalonKefeSVG("szalon-kefe-tarej", 377, szalonTarejJel(377), szalonKefeVan("tarej"), most === "tarej");
+  s += szalonSzemPolc(rajz, kin);   /* 👁️ a szemszín-polc a buborék alatt (mindkét fodrászatban) */
 
   /* lila csillag-folt + a NAGY unikornis (a közös unikornisSVG — frizura, bolti szín, festék, lakk mind rajta) */
   s += '<ellipse cx="208" cy="214" rx="92" ry="22" fill="#b98fd8"/>' + csillagSVG(208, 210, 26, "#ecdafb");
@@ -686,6 +712,10 @@ function szalonAlvo(x, y, w, h, polc) {   /* zárt spaletta egy polc / szekrény
 }
 /* vásárlás-ablak (a közös Próbafülke-ablak): festékfolt / lakkos pata / szőrös sziluett + „Megveszed?” */
 function szalonDlgHTML() {
+  if (SZALON_DLG_T === "szem") {   /* 👁️ szemszín: a szem a ló saját színével helyett a megvehetővel */
+    var sz = SZEM_SZIN[SZALON_DLG]; if (!sz || SZALON_DLG === null) return "";
+    return pfDlgHTML({ kep: '<svg viewBox="-12 -9 24 18" width="96" height="72">' + szalonSzemRajz(0, 0, sz.hex) + '</svg>', nev: '👁️ ' + sz.nev + ' szem', ar: SZEM_AR, penz: "csillampor" });
+  }
   var lakk = SZALON_DLG_T === "lakk", szor = SZALON_DLG_T === "szor", f = szor ? SZOR_BY[SZALON_DLG] : lakk ? LAKK_BY[SZALON_DLG] : FESTEK_BY[SZALON_DLG]; if (!f) return "";
   var kep;
   if (szor) {
@@ -781,6 +811,7 @@ function szalonLakk(lid) {
 }
 function szalonFestekVesz() {
   if (SZALON_DLG_T === "szor") { szalonSzorVesz(); return; }
+  if (SZALON_DLG_T === "szem") { szalonSzemVesz(); return; }
   var lakk = SZALON_DLG_T === "lakk", f = lakk ? LAKK_BY[SZALON_DLG] : FESTEK_BY[SZALON_DLG]; SZALON_DLG = null;
   if (!f || (P().tunderharmat || 0) < f.ar) { hangGomb(); renderSzalon(); return; }
   P().tunderharmat -= f.ar; vasarlasNaplo((lakk ? "lakk-" : "festek-") + f.id, f.ar, "tunderharmat");
@@ -905,7 +936,7 @@ var SZALON_KEFE_SZOVEG = {   /* [már ilyen, buborék, kimondva] */
   tarej:   ["Már taréjos a sörény!", "Felállt a taréj!", "Hopp, felállt a taréj! Mint a villám!"]
 };
 function szalonKefe(cel) {
-  var most = P().kinezet.frizura || "egyenes", sz = SZALON_KEFE_SZOVEG[cel];
+  var kinK = szalonKin(), most = kinK.frizura || "egyenes", sz = SZALON_KEFE_SZOVEG[cel];   /* 🦄 a varázsfodrászban a varázsalak frizurája */
   if (most === cel) { hangGomb(); mondd(sz[0]); return; }
   if (!szalonKefeVan(cel) && nyitasHarmatRejtett()) {   /* 🚪 újonc: amíg a harmat a rejtett zsebben van, egy kefe ajándék (nyitas.js) */
     if (P().szalon.kefeAjandek) { hangGomb(); mondd("A többi kefe még alszik. Majd felébresztjük!"); return; }
@@ -917,7 +948,7 @@ function szalonKefe(cel) {
     P().tunderharmat -= KEFE_AR; vasarlasNaplo("kefe-" + cel, KEFE_AR, "tunderharmat");
     P().szalon.kefek[cel] = 1;
   }
-  P().kinezet.frizura = cel;
+  kinK.frizura = cel;
   SZALON_SZOVEG = sz[1];
   hangCsilla(); hangJo(); ment();
   mondd(sz[2]);
