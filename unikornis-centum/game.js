@@ -5783,13 +5783,23 @@ function hangHiba() { beep(200, 0.14, "sine", 0, 0.14); }
 function hangAllomas() { beep(523, 0.12, "triangle", 0); beep(659, 0.12, "triangle", 0.11); beep(784, 0.12, "triangle", 0.22); beep(1046, 0.26, "triangle", 0.33); }
 function hangVege() { [523, 587, 659, 784, 880, 1046, 1318].forEach(function (f, i) { beep(f, 0.16, "triangle", i * 0.11, 0.18); }); }
 function hangGomb() { beep(420, 0.05, "sine", 0, 0.06); }
-/* 🐈‍⬛ Nyávogás (Bogyó rétje): rövid, puha „mi-a-u” — fűrészfog-alaphang két formánsszűrőn át; a hangmagasság fel-, majd leível,
-   a formánsok „i”-ből „a”-n át „u”-ba csúsznak. kicsi = Cici (magasabb, rövidebb). A felirat („Miau!”) mindig ott van, hang nélkül is érthető.
-   Ha egyszer CC0 felvétel kerül a KERT_HANGOK-ba (miau), ez a függvény cserélhető rá. */
+/* 🐈‍⬛ Nyávogás (Bogyó rétje): a CC0 felvétel (KERT_HANGOK.miau, BigSoundBank s0494), halkan, tompítva; kicsi = Cici (magasabbra hangolva).
+   Ha a felvétel még nincs dekódolva (vagy hiányzik), a tartalék: rövid, puha szintetizált „mi-a-u” — fűrészfog-alaphang két formánsszűrőn át.
+   A felirat („Miau!”) mindig ott van, hang nélkül is érthető. */
+var MIAU_VOL = 0.45, MIAU_RATE = { bogyo: 1.0, cici: 1.32 };
 function hangMiau(kicsi) {
   if (!mentes.hang) return;
   var c = ac(); if (!c) return;
   if (c.state === "suspended") { try { c.resume(); } catch (e) {} }
+  if (KERT_BUF.miau) {
+    var src = c.createBufferSource(), g0 = c.createGain(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), m0 = c.currentTime;
+    src.buffer = KERT_BUF.miau; src.playbackRate.value = kicsi ? MIAU_RATE.cici : MIAU_RATE.bogyo;
+    hp.type = "highpass"; hp.frequency.value = 200; lp.type = "lowpass"; lp.frequency.value = 5200;
+    g0.gain.setValueAtTime(0.0001, m0); g0.gain.exponentialRampToValueAtTime(MIAU_VOL, m0 + 0.04);
+    src.connect(hp); hp.connect(lp); lp.connect(g0); g0.connect(c.destination); src.start(m0);
+    return;
+  }
+  kertHangokBetolt();   /* legközelebbre már a felvétel szóljon */
   var k = kicsi ? 1.4 : 1, H = kicsi ? 0.42 : 0.62, t0 = c.currentTime + 0.02, t1 = t0 + H;
   var o = c.createOscillator(), v = c.createOscillator(), vg = c.createGain(), g = c.createGain();
   o.type = "sawtooth";
@@ -5837,6 +5847,7 @@ function kertHangokBetolt() {
     } catch (e) {}
   }
   dek("lepes", KERT_HANGOK.lepes);
+  if (KERT_HANGOK.miau) dek("miau", KERT_HANGOK.miau);   /* 🐈‍⬛ Bogyó rétje */
   (KERT_HANGOK.nyih || []).forEach(function (b, i) { dek("nyih" + i, b); });
 }
 function kertAudioKesz() { var c = AC; if (!c) return null; if (c.state === "suspended") { try { c.resume(); } catch (e) {} } return c; }
@@ -26728,6 +26739,7 @@ function bgCiciVadasz(elso) {
    a fejét, összeérintik az orrukat; „Megjött Cici!” koppintásig. Onnantól minden játékban ott van. Egyébként azonnal tovább. */
 function bgBevezet(k) {
   BG = { jar: false, vege: false };
+  if (typeof kertHangokBetolt === "function") kertHangokBetolt();   /* a nyávogás-felvétel dekódolása (a pálya indítása már koppintás volt) */
   var L = blLakas("bogyoret"), c = blEl("bg-cici");
   if (L.cici || L.lakott < 8 || !c) { if (L.cici) bgCiciVadasz(true); k(); return; }
   L.cici = true; ment();
