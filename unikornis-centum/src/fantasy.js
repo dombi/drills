@@ -61,6 +61,61 @@ function ufTukorLatszik() { var r = fantasyRek(false); return fantasyNyitva() &&
 function ufLenyKulcs(c) { if (typeof LENYEK === "object") for (var k in LENYEK) if (LENYEK[k] === c) return k; return null; }
 function ufProfil(k) { return k && typeof mentes === "object" && mentes && mentes.profilok ? mentes.profilok[k] || null : null; }
 function ufAlak(p) { return p && p.alak && p.alak.forma === "fantasy" ? "fantasy" : "regi"; }
+/* a mostani ló varázsalakjának kinézete (a varázsfodrász tölti, szalon.js) — hiányzó részek pótolva */
+function ufKin() {
+  var p = P(), k = p.fKinezet;
+  if (!k || typeof k !== "object") k = p.fKinezet = {};
+  if (!k.festek || typeof k.festek !== "object") k.festek = { soreny: null, farok: null, tincs: null };
+  if (!Array.isArray(k.lakk)) k.lakk = [null, null, null, null];
+  if (k.szor === undefined) k.szor = null;
+  if (k.szemSzin === undefined) k.szemSzin = null;
+  return k;
+}
+/* ── 3. kör: a VARÁZSFODRÁSZ az utcán (rendszerterv 7.) — kis lila ház a szökőkút mögött, a teraszon; mellé jön
+   majd a 4. körben az öltöztető. Akkor látszik, ha a varázsalak nyitva van, és már átváltozott valamelyik lova. ── */
+function ufUtcaLatszik() { return fantasyNyitva() && ufVoltAtvaltozas(); }
+/* a ház a régi utca-házak keretében (középvonal x54, talp y432); a kirakatban a mostani ló varázsalakban */
+function ufUtcaFodraszRajz() {
+  var c = LENYEK[mentes.leny] || {}, kis = ufUnikornisSVG("utca-vf-uni", c.rajz || "korall", .22, P().fKinezet || null);
+  return '<rect x="2" y="250" width="104" height="208" fill="transparent"/>' +
+    /* torony-tető arany csillaggal */
+    '<path d="M10 304 Q30 296 54 252 Q78 296 98 304 Z" fill="#6a3fb0" stroke="#3a2270" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M30 300 Q44 288 54 262" fill="none" stroke="#b896f0" stroke-width="2" stroke-linecap="round" opacity=".7"/>' +
+    '<g class="u-pisl" style="animation-duration:2.8s">' + csillagSVG(54, 250, 7, "#ffd24d") + '</g>' +
+    '<rect x="14" y="302" width="80" height="130" rx="8" fill="#b58ae6"/>' +
+    '<path d="M14 330 Q54 318 94 330" fill="none" stroke="#e7d4ff" stroke-width="2.4" opacity=".8"/>' +
+    '<text x="54" y="320" text-anchor="middle" font-size="12" font-weight="800" fill="#fff2a0" font-style="italic">varázs</text>' +
+    uCsillam(22, 312, 3.4, "#fff2a0", .2) + uCsillam(88, 340, 3, "#ffd6ec", 1.3) +
+    '<circle class="u-feny" style="animation-delay:.9s" cx="54" cy="372" r="40" fill="url(#u-izz)"/>' +
+    /* íves kirakat: benne a ló varázsalakja */
+    '<path d="M28 398 V356 Q28 334 54 334 Q80 334 80 356 V398 Z" fill="#f3e8ff" stroke="#3a2270" stroke-width="2"/>' +
+    '<g transform="translate(55 396)">' + kis + '</g>' +
+    '<path d="M28 398 H80" stroke="#3a2270" stroke-width="2"/>' +
+    '<rect x="22" y="398" width="64" height="8" rx="3" fill="#8a5fd0"/>';
+}
+/* először nyílik ki az utcán: csillagok + „Nézd, valami kinyílt az utcán!” (a rekordban: utca = 1) */
+function ufUtcaJelenet() {
+  var r = fantasyRek(false); if (!r || r.utca || !ufUtcaLatszik()) return false;
+  r.utca = 1; ment();
+  setTimeout(function () {
+    var svg = document.querySelector("#utca-szinter svg"), haz = svg && svg.querySelector("#utca-vfodrasz");
+    if (!haz || !$("kepernyo-utca").classList.contains("aktiv")) return;
+    haz.classList.add("bemutat-ragyog"); setTimeout(function () { haz.classList.remove("bemutat-ragyog"); }, 6000);
+    var H = (UTCA_ELR[UTCA_ELR_MOST] || UTCA_ELR.szeles).hazak.vfodrasz, g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("pointer-events", "none");
+    g.innerHTML = '<g transform="translate(' + H[0] + ' ' + (H[1] - 90 * H[2]) + ')"><g class="ny-robban">' +
+      [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var a = i * Math.PI / 4; return csillagSVG(Math.cos(a) * 46, Math.sin(a) * 42, 5, i % 2 ? "#ffd24d" : "#ffffff"); }).join("") + '</g></g>';
+    svg.appendChild(g); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 1200);
+    hangCsilla(); mondd("Nézd, valami kinyílt az utcán! A varázsfodrász.");
+  }, 600);
+  return true;
+}
+function ufUtcaFodraszKoppint() {
+  hangGomb();
+  if (ufAlak(P()) !== "fantasy") { mondd("Ez a varázsalak fodrásza. Az odúban, a tükörnél változhatsz át!"); return; }
+  mondd("Varázsfodrász!");
+  szalonNyit(true);
+}
 /* a c lény (LENYEK sora) most varázsalakban van-e (a gyerek saját lovai közül) */
 function uniFantasyE(c) { var p = ufProfil(ufLenyKulcs(c)); return !!p && ufAlak(p) === "fantasy" && fantasyNyitva(); }
 

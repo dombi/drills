@@ -8343,6 +8343,61 @@ function ufTukorLatszik() { var r = fantasyRek(false); return fantasyNyitva() &&
 function ufLenyKulcs(c) { if (typeof LENYEK === "object") for (var k in LENYEK) if (LENYEK[k] === c) return k; return null; }
 function ufProfil(k) { return k && typeof mentes === "object" && mentes && mentes.profilok ? mentes.profilok[k] || null : null; }
 function ufAlak(p) { return p && p.alak && p.alak.forma === "fantasy" ? "fantasy" : "regi"; }
+/* a mostani ló varázsalakjának kinézete (a varázsfodrász tölti, szalon.js) — hiányzó részek pótolva */
+function ufKin() {
+  var p = P(), k = p.fKinezet;
+  if (!k || typeof k !== "object") k = p.fKinezet = {};
+  if (!k.festek || typeof k.festek !== "object") k.festek = { soreny: null, farok: null, tincs: null };
+  if (!Array.isArray(k.lakk)) k.lakk = [null, null, null, null];
+  if (k.szor === undefined) k.szor = null;
+  if (k.szemSzin === undefined) k.szemSzin = null;
+  return k;
+}
+/* ── 3. kör: a VARÁZSFODRÁSZ az utcán (rendszerterv 7.) — kis lila ház a szökőkút mögött, a teraszon; mellé jön
+   majd a 4. körben az öltöztető. Akkor látszik, ha a varázsalak nyitva van, és már átváltozott valamelyik lova. ── */
+function ufUtcaLatszik() { return fantasyNyitva() && ufVoltAtvaltozas(); }
+/* a ház a régi utca-házak keretében (középvonal x54, talp y432); a kirakatban a mostani ló varázsalakban */
+function ufUtcaFodraszRajz() {
+  var c = LENYEK[mentes.leny] || {}, kis = ufUnikornisSVG("utca-vf-uni", c.rajz || "korall", .22, P().fKinezet || null);
+  return '<rect x="2" y="250" width="104" height="208" fill="transparent"/>' +
+    /* torony-tető arany csillaggal */
+    '<path d="M10 304 Q30 296 54 252 Q78 296 98 304 Z" fill="#6a3fb0" stroke="#3a2270" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M30 300 Q44 288 54 262" fill="none" stroke="#b896f0" stroke-width="2" stroke-linecap="round" opacity=".7"/>' +
+    '<g class="u-pisl" style="animation-duration:2.8s">' + csillagSVG(54, 250, 7, "#ffd24d") + '</g>' +
+    '<rect x="14" y="302" width="80" height="130" rx="8" fill="#b58ae6"/>' +
+    '<path d="M14 330 Q54 318 94 330" fill="none" stroke="#e7d4ff" stroke-width="2.4" opacity=".8"/>' +
+    '<text x="54" y="320" text-anchor="middle" font-size="12" font-weight="800" fill="#fff2a0" font-style="italic">varázs</text>' +
+    uCsillam(22, 312, 3.4, "#fff2a0", .2) + uCsillam(88, 340, 3, "#ffd6ec", 1.3) +
+    '<circle class="u-feny" style="animation-delay:.9s" cx="54" cy="372" r="40" fill="url(#u-izz)"/>' +
+    /* íves kirakat: benne a ló varázsalakja */
+    '<path d="M28 398 V356 Q28 334 54 334 Q80 334 80 356 V398 Z" fill="#f3e8ff" stroke="#3a2270" stroke-width="2"/>' +
+    '<g transform="translate(55 396)">' + kis + '</g>' +
+    '<path d="M28 398 H80" stroke="#3a2270" stroke-width="2"/>' +
+    '<rect x="22" y="398" width="64" height="8" rx="3" fill="#8a5fd0"/>';
+}
+/* először nyílik ki az utcán: csillagok + „Nézd, valami kinyílt az utcán!” (a rekordban: utca = 1) */
+function ufUtcaJelenet() {
+  var r = fantasyRek(false); if (!r || r.utca || !ufUtcaLatszik()) return false;
+  r.utca = 1; ment();
+  setTimeout(function () {
+    var svg = document.querySelector("#utca-szinter svg"), haz = svg && svg.querySelector("#utca-vfodrasz");
+    if (!haz || !$("kepernyo-utca").classList.contains("aktiv")) return;
+    haz.classList.add("bemutat-ragyog"); setTimeout(function () { haz.classList.remove("bemutat-ragyog"); }, 6000);
+    var H = (UTCA_ELR[UTCA_ELR_MOST] || UTCA_ELR.szeles).hazak.vfodrasz, g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("pointer-events", "none");
+    g.innerHTML = '<g transform="translate(' + H[0] + ' ' + (H[1] - 90 * H[2]) + ')"><g class="ny-robban">' +
+      [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var a = i * Math.PI / 4; return csillagSVG(Math.cos(a) * 46, Math.sin(a) * 42, 5, i % 2 ? "#ffd24d" : "#ffffff"); }).join("") + '</g></g>';
+    svg.appendChild(g); setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 1200);
+    hangCsilla(); mondd("Nézd, valami kinyílt az utcán! A varázsfodrász.");
+  }, 600);
+  return true;
+}
+function ufUtcaFodraszKoppint() {
+  hangGomb();
+  if (ufAlak(P()) !== "fantasy") { mondd("Ez a varázsalak fodrásza. Az odúban, a tükörnél változhatsz át!"); return; }
+  mondd("Varázsfodrász!");
+  szalonNyit(true);
+}
 /* a c lény (LENYEK sora) most varázsalakban van-e (a gyerek saját lovai közül) */
 function uniFantasyE(c) { var p = ufProfil(ufLenyKulcs(c)); return !!p && ufAlak(p) === "fantasy" && fantasyNyitva(); }
 
@@ -44246,11 +44301,13 @@ var KEFE_AR = 12;             /* 💧 tündérharmat / kefe, egyszeri képesség
    indul a szivárványhíd; a szivárvány alatt „🗺️ Térkép” tábla; a csillagbolt az utca fölött nyílik (utcaBoltNyit). */
 var UTCA_ELR = {
   szeles: { w: 800, h: 460, fold: 290, hold: [86, 62], portal: [400, 138], tk: [400, -34],
-    hazak: { fodrasz: [70, 430, 1.2], szabo: [190, 430, 1.2], bolt: [310, 430, 1.2], kut: [440, 430, 1.12], pad: [586, 430, 1.12], bank: [722, 430, 1.22] },
+    hazak: { fodrasz: [70, 430, 1.2], szabo: [190, 430, 1.2], bolt: [310, 430, 1.2], kut: [440, 430, 1.12], pad: [586, 430, 1.12], bank: [722, 430, 1.22],
+      vfodrasz: [482, 296, .66] },   /* 🦄 varázsfodrász: hátul, a teraszon (fantasy.js) — mellé jön a 4. körben az öltöztető */
     uni: [508, 432, 0.42], jardak: [430], lampak: [[372, 430], [650, 430]],
     csillagok: [[150, 30], [250, 80], [300, 24], [520, 40], [560, 96], [640, 30], [40, 140], [180, 170], [620, 170], [700, 110], [500, 200], [270, 210]] },
   allo: { w: 400, h: 760, fold: 268, hold: [46, 50], portal: [200, 150], tk: [0, -6],
-    hazak: { fodrasz: [52, 470, .86], szabo: [148, 470, .86], bolt: [246, 470, .86], bank: [346, 470, .86], kut: [112, 728, 1.15], pad: [318, 728, 1.05] },
+    hazak: { fodrasz: [52, 470, .86], szabo: [148, 470, .86], bolt: [246, 470, .86], bank: [346, 470, .86], kut: [112, 728, 1.15], pad: [318, 728, 1.05],
+      vfodrasz: [212, 620, .7] },
     uni: [222, 730, 0.44], jardak: [470, 728], lampak: [],
     csillagok: [[130, 34], [270, 30], [330, 66], [96, 92], [190, 60], [70, 160], [300, 200], [30, 230], [120, 240]] }
 };
@@ -44260,7 +44317,8 @@ function utcaMod(w, h) {
 }
 /* Név-tábla egy épület alá (egységes, jól koppintható a gyereknek). */
 function utcaCimke(cx, y, felirat) {
-  return '<rect x="' + (cx - 48) + '" y="' + (y + 5) + '" width="96" height="24" rx="12" fill="#ffffff" opacity="0.95"/>' +
+  var w = felirat.length > 12 ? felirat.length * 8 + 10 : 96;   /* a hosszú név (varázsfodrász) szélesebb táblát kap */
+  return '<rect x="' + (cx - w / 2) + '" y="' + (y + 5) + '" width="' + w + '" height="24" rx="12" fill="#ffffff" opacity="0.95"/>' +
          '<text x="' + cx + '" y="' + (y + 22) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#2a2140">' + felirat + '</text>';
 }
 /* a régi koordinátákban rajzolt ház (középvonal: origCx, talp: 432) → helyére és méretére */
@@ -44454,7 +44512,9 @@ function utcaSVG(mod) {
     [H.kut, utcaKutRajz(H.kut[0], H.kut[1], H.kut[2])],
     [H.pad, utcaPadRajz(H.pad[0], H.pad[1], H.pad[2])],
     [H.bank, utcaHely("utca-bank", H.bank, 200, utcaBankRajz(bankZarva()), "tündérbank")]
-  ].sort(function (x, y) { return x[0][1] - y[0][1]; });
+  ];
+  if (typeof ufUtcaLatszik === "function" && ufUtcaLatszik()) sor.push([H.vfodrasz, utcaHely("utca-vfodrasz", H.vfodrasz, 54, ufUtcaFodraszRajz(), "varázsfodrász")]);
+  sor = sor.sort(function (x, y) { return x[0][1] - y[0][1]; });
   sor.forEach(function (e) { s += e[1]; });
   /* az unikornis az utcán: itt érkezett a szivárványkapuból, innen indul vissza (utcaTavozik) */
   var u = L.uni;
@@ -44482,7 +44542,7 @@ function utcaNyit() {
   mutat("kepernyo-utca");
   renderUtca();   /* a képernyő már látszik: a mérete dönti el az elrendezést */
   tkElokeszit();   /* első alkalommal betölti a felhőkert beállításait (utána magától újrarajzol) */
-  if (!utcaNyitasJelenet()) bemutat("ujoncBoltUtca");   /* 🚪 újonc: ma nyílt itt valami — különben az első napon a Bolt felragyog (ui.js) */
+  if (!utcaNyitasJelenet() && !(typeof ufUtcaJelenet === "function" && ufUtcaJelenet())) bemutat("ujoncBoltUtca");   /* 🦄 a varázsfodrász első kinyílása */   /* 🚪 újonc: ma nyílt itt valami — különben az első napon a Bolt felragyog (ui.js) */
 }
 /* ── 🚪 ÚJONC-MENET (Újonc-bevezetés 3. kör, rajzterv 4.): az alvó ház sötét, zárt fa spalettával, rajta alvó hold-tábla;
    amikor sorra kerül (nyitas.js), a spaletta kinyílik, felgyullad a fény, csillagok pattannak: „Kinyílt a fodrászat!” ── */
@@ -44558,6 +44618,7 @@ function renderUtca() {
   Object.keys(UTCA_ALVO).forEach(function (id) { if (nyitasHely(id)) utcaAlszik(usvg, id); });
   utcaKot("utca-fodrasz", utcaFodraszKoppint);
   utcaKot("utca-bolt", function () { hangGomb(); utcaBoltNyit(); });
+  utcaKot("utca-vfodrasz", ufUtcaFodraszKoppint);
   utcaKot("utca-szabo", function () { hangGomb(); mondd("Szabóság!"); szabosagNyit(); });
   utcaKot("utca-kut", function () {   /* ⛲ csak egy kedves apróság: magasabbra szökik a víz */
     hangCsilla(); mondd("Csobb!");
@@ -44676,6 +44737,38 @@ var SZALON_DLG_T = "festek";   /* "festek" | "lakk" | "szor" */
 var SZALON_VILLAN = null;      /* egyszeri jelzés a következő rajzolásra: "polc" | "szorpolc" | "szekreny" */
 var SZALON_CSILL = [];         /* egyszeri csillanás ezeken a patákon */
 var SZALON_RESZ_NEV = { soreny: "sörény", farok: "farok", tincs: "tincs" };
+/* 🦄 VARÁZSFODRÁSZ (fantasy unikornis 3. kódkör, rendszerterv 7.): ugyanez a képernyő, de a ló VARÁZSALAKJÁT festi
+   (P().fKinezet). A festék, a lakk és a szőrfesték a lóé: amit egyszer megvett, mindkét alakján használhatja
+   (P().szalon közös). A kefék helyén a pulton a szemszín-sor (a Csillagboltban megvett szemszínek, ingyen váltható);
+   az új sörényre való kefék egy későbbi kör. */
+var SZALON_F = false;
+function szalonKin() { return SZALON_F ? ufKin() : P().kinezet; }
+function szalonUni(id, c, kin) { return SZALON_F ? ufUnikornisSVG(id, (c && c.rajz) || "korall", 1.12, kin) : unikornisSVG(id, c, 1.12, P().oltozet, kin, "regi"); }
+/* a szemszín-sor a pulton: SZEM_SZIN mind a 7, 2 sorban; a meg nem vettek halványan, lakattal */
+function szalonSzemSor(rajz, kin) {
+  var s = pfPult("szemszín"), sajat = (UNI_SZIN[rajz] || UNI_SZIN.korall).szem, van = P().kinezet.vanSzem || {};
+  SZEM_SZIN.forEach(function (t, i) {
+    var x = 305 + (i % 4) * 26, y = 74 + Math.floor(i / 4) * 24, hex = t.hex || sajat, megvan = i === 0 || !!van[i];
+    var aktiv = (kin.szemSzin || null) === (t.hex || null);
+    s += '<g class="szalon-szem" data-szem="' + i + '"' + (megvan ? '' : ' opacity=".45"') + '><rect x="' + (x - 12) + '" y="' + (y - 11) + '" width="24" height="22" fill="transparent"/>' +
+      (aktiv ? '<circle cx="' + x + '" cy="' + y + '" r="11.5" fill="#fff6a8" stroke="#f0a800" stroke-width="2"/>' : '') +
+      '<path d="M' + (x - 9) + ' ' + y + ' Q' + x + ' ' + (y - 9) + ' ' + (x + 9) + ' ' + y + ' Q' + x + ' ' + (y + 9) + ' ' + (x - 9) + ' ' + y + ' Z" fill="#fff" stroke="#4a3a5a" stroke-width="1.2"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="4.4" fill="' + hex + '"/><circle cx="' + x + '" cy="' + y + '" r="2" fill="#222"/><circle cx="' + (x - 1.4) + '" cy="' + (y - 1.6) + '" r="1.1" fill="#fff"/>' +
+      (megvan ? '' : '<text x="' + (x + 7) + '" y="' + (y + 10) + '" text-anchor="middle" font-size="7">🔒</text>') + '</g>';
+  });
+  return s;
+}
+function szalonSzem(i) {
+  if (SZALON_ZAR) return;
+  var t = SZEM_SZIN[i]; if (!t) return;
+  hangGomb();
+  if (i !== 0 && !(P().kinezet.vanSzem || {})[i]) { szalonMond("Ezt a szemszínt a Csillagboltban veheted meg!"); renderSzalon(); return; }
+  var kin = szalonKin();
+  if ((kin.szemSzin || null) === (t.hex || null)) { szalonMond("Ez már rajtam van!"); renderSzalon(); return; }
+  kin.szemSzin = t.hex || null; ment();
+  hangCsilla(); szalonMond(i === 0 ? "Visszakaptam a saját szememet!" : t.nev + " szem! Pislogok is vele!");
+  renderSzalon();
+}
 var SZALON_PATA_D = "M0 0 Q12 -3 24 0 L26.5 15 Q12 16.5 -2.5 15 Z";   /* a pata alakja a gombokon (pataD, helyi keret) */
 
 /* a lény a saját születési frizurájához ingyen kapja a kefét (Vihar → taréj) */
@@ -44785,7 +44878,7 @@ function szalonGombsor(rajz, kin, alapSz) {
 }
 function szalonSVG() {
   var c = LENYEK[mentes.leny], rajz = (c && c.rajz) || "korall";
-  var kin = P().kinezet, most = kin.frizura || "egyenes", van = P().szalon.festekek, vanL = P().szalon.lakkok || {};
+  var kin = szalonKin(), most = kin.frizura || "egyenes", van = P().szalon.festekek, vanL = P().szalon.lakkok || {};
   var alapSz = (SORENY_SZIN[rajz] && SORENY_SZIN[rajz][kin.sorenySzin || 0] || SORENY_SZIN.korall[0]).c[0];
   var i;
   var s = '<svg class="szalon-svg' + (SZALON_ECSET ? " festheto" : "") + (SZALON_LAKK || SZALON_ECSET === "szivacs" ? " lakkozhato" : "") + (SZALON_SZOR || SZALON_ECSET === "szivacs" ? " szorfesto" : "") + '" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">';
@@ -44829,11 +44922,14 @@ function szalonSVG() {
   if (nyitasHarmatRejtett()) s += szalonAlvo(8, 48, 100, 214);
   if (nyitasHely("frissites") === "alszik") s += szalonAlvo(114, 2, 184, 58, 1) + szalonAlvo(301, 2, 97, 58, 1);
 
-  /* kefék a pulton (1. fázis) */
-  s += pfPult("kefék");   /* közös pult (Próbafülke) */
-  s += szalonKefeSVG("szalon-kefe-gondor", 311, "🌀", szalonKefeVan("gondor"), most === "gondor");
-  s += szalonKefeSVG("szalon-kefe-egyenes", 344, "〰️", szalonKefeVan("egyenes"), most === "egyenes");
-  s += szalonKefeSVG("szalon-kefe-tarej", 377, szalonTarejJel(377), szalonKefeVan("tarej"), most === "tarej");
+  if (SZALON_F) s += szalonSzemSor(rajz, kin);   /* 🦄 varázsfodrász: a kefék helyén a szemszín */
+  else {
+    /* kefék a pulton (1. fázis) */
+    s += pfPult("kefék");   /* közös pult (Próbafülke) */
+    s += szalonKefeSVG("szalon-kefe-gondor", 311, "🌀", szalonKefeVan("gondor"), most === "gondor");
+    s += szalonKefeSVG("szalon-kefe-egyenes", 344, "〰️", szalonKefeVan("egyenes"), most === "egyenes");
+    s += szalonKefeSVG("szalon-kefe-tarej", 377, szalonTarejJel(377), szalonKefeVan("tarej"), most === "tarej");
+  }
 
   /* lila csillag-folt + a NAGY unikornis (a közös unikornisSVG — frizura, bolti szín, festék, lakk mind rajta) */
   s += '<ellipse cx="208" cy="214" rx="92" ry="22" fill="#b98fd8"/>' + csillagSVG(208, 210, 26, "#ecdafb");
@@ -44843,11 +44939,11 @@ function szalonSVG() {
   s += '<g transform="translate(208,207)"><g id="szalon-uni-forg" style="transform:scale(var(--dir,1),1)"><g id="szalon-uni-razo">';
   if (SZALON_SOPRES) {
     var kinR = {}; for (k in kinM) kinR[k] = kinM[k]; kinR.szor = SZALON_SOPRES.regi;
-    s += unikornisSVG("szalon-uni-regi", c, 1.12, P().oltozet, kinR, "regi") +
+    s += szalonUni("szalon-uni-regi", c, kinR) +
       '<clipPath id="szalon-sopres" clipPathUnits="userSpaceOnUse"><rect x="90" y="-160" width="0" height="200">' +
       '<animate attributeName="x" from="90" to="-100" dur="1s" fill="freeze"/><animate attributeName="width" from="0" to="190" dur="1s" fill="freeze"/></rect></clipPath>' +
-      '<g clip-path="url(#szalon-sopres)">' + unikornisSVG("szalon-uni", c, 1.12, P().oltozet, kinM, "regi") + '</g>';
-  } else s += unikornisSVG("szalon-uni", c, 1.12, P().oltozet, kinM, "regi");
+      '<g clip-path="url(#szalon-sopres)">' + szalonUni("szalon-uni", c, kinM) + '</g>';
+  } else s += szalonUni("szalon-uni", c, kinM);
   s += '</g></g></g>';
   if (SZALON_PROBA && !SZALON_DLG) s += pfProbaFelirat();
 
@@ -44875,11 +44971,14 @@ function szalonDlgHTML() {
   } else kep = '<svg viewBox="0 0 74 74" width="74" height="74" class="szalon-dlg-folt"><defs>' + festekFoltDef(f, "szalon-dlg-" + f.id) + '</defs><rect width="74" height="74" fill="url(#szalon-dlg-' + f.id + ')"/></svg>';
   return pfDlgHTML({ kep: kep, nev: f.em + ' ' + f.nev + (lakk ? ' lakk' : szor ? ' szőr' : ''), ar: f.ar, penz: "tunderharmat", also: szor });
 }
-function szalonNyit() {
+function szalonNyit(varazs) {
   try { speechSynthesis.cancel(); } catch (e) {}
   figyelStop();
+  SZALON_F = !!varazs;
+  var cim = document.querySelector("#kepernyo-szalon .fej-cim"); if (cim) cim.textContent = SZALON_F ? "Varázsfodrász" : "Fodrászat";
   szalonProbaVege(); SZALON_SOPRES = null; SZALON_ZAR = false;
-  SZALON_ECSET = null; SZALON_LAKK = null; SZALON_SZOR = null; SZALON_DLG = null; SZALON_SZOVEG = nyitasHarmatRejtett() ? "Válassz egy kefét!" : "Válassz festéket, lakkot vagy szőrfestéket!";
+  SZALON_ECSET = null; SZALON_LAKK = null; SZALON_SZOR = null; SZALON_DLG = null;
+  SZALON_SZOVEG = SZALON_F ? "Varázsfodrász! Mit festünk ma?" : nyitasHarmatRejtett() ? "Válassz egy kefét!" : "Válassz festéket, lakkot vagy szőrfestéket!";
   renderSzalon();
   mutat("kepernyo-szalon");
 }
@@ -44904,6 +45003,7 @@ function renderSzalon() {
   var kg = document.getElementById("szalon-kefe-gondor"); if (kg) szalonKot(kg, function () { szalonKefe("gondor"); });
   var ke = document.getElementById("szalon-kefe-egyenes"); if (ke) szalonKot(ke, function () { szalonKefe("egyenes"); });
   var kt = document.getElementById("szalon-kefe-tarej"); if (kt) szalonKot(kt, function () { szalonKefe("tarej"); });
+  host.querySelectorAll(".szalon-szem").forEach(function (el) { szalonKot(el, function () { szalonSzem(+el.getAttribute("data-szem")); }); });
   host.querySelectorAll(".szalon-tegely").forEach(function (el) { szalonKot(el, function () { szalonTegely(el.getAttribute("data-f")); }); });
   host.querySelectorAll(".szalon-uveg").forEach(function (el) { szalonKot(el, function () { szalonLakk(el.getAttribute("data-l")); }); });
   host.querySelectorAll(".szalon-szuveg").forEach(function (el) { szalonKot(el, function () { szalonSzor(el.getAttribute("data-sz")); }); });
@@ -44928,7 +45028,7 @@ function renderSzalon() {
   SZALON_VILLAN = null; SZALON_CSILL = [];
   pfDlgKot(szalonFestekVesz, function () { hangGomb(); SZALON_DLG = null; szalonProbaVege(); renderSzalon(); });
   var sugo = $("szalon-sugo");
-  if (sugo) sugo.textContent = SZALON_SZOR ? "Koppints az unikornis testére! 🖌️" : SZALON_LAKK ? "Koppints egy patára! 💅" : SZALON_ECSET === "szivacs" ? "Koppints arra, amit lemosnál! 🧽" : SZALON_ECSET ? "Koppints a sörényre, a farokra vagy a tincsre! 🖌️" : nyitasHarmatRejtett() ? "Koppints egy kefére! 👆" : "Koppints egy festékre, egy lakkra, egy szőrfestékre vagy egy kefére! 🎨";
+  if (sugo) sugo.textContent = SZALON_SZOR ? "Koppints az unikornis testére! 🖌️" : SZALON_LAKK ? "Koppints egy patára! 💅" : SZALON_ECSET === "szivacs" ? "Koppints arra, amit lemosnál! 🧽" : SZALON_ECSET ? "Koppints a sörényre, a farokra vagy a tincsre! 🖌️" : SZALON_F ? "Koppints egy festékre, egy lakkra, egy szőrfestékre vagy egy szemre! 🎨" : nyitasHarmatRejtett() ? "Koppints egy kefére! 👆" : "Koppints egy festékre, egy lakkra, egy szőrfestékre vagy egy kefére! 🎨";
 }
 function szalonMond(t) { SZALON_SZOVEG = t; mondd(t); }
 function szalonTegely(fid) {
@@ -44969,7 +45069,7 @@ function szalonFest(resz) {
   if (SZALON_SZOR) { hangGomb(); SZALON_VILLAN = "szekreny"; szalonMond("Ez a szőrre való! A sörényhez a szekrényben találsz festéket."); renderSzalon(); return; }
   if (SZALON_LAKK) { hangGomb(); szalonMond("A lakk a patára való!"); renderSzalon(); return; }
   if (!SZALON_ECSET) { hangGomb(); szalonMond("Előbb válassz egy festéket!"); renderSzalon(); return; }
-  var nev = SZALON_RESZ_NEV[resz], fs = P().kinezet.festek;
+  var nev = SZALON_RESZ_NEV[resz], kinF = szalonKin(), fs = kinF.festek || (kinF.festek = { soreny: null, farok: null, tincs: null });
   if (SZALON_ECSET === "szivacs") {
     if (!fs[resz]) { hangGomb(); szalonMond("Ez már tiszta!"); renderSzalon(); return; }
     fs[resz] = null; SZALON_SZOVEG = "Tiszta lett a " + nev + "!";
@@ -44982,8 +45082,8 @@ function szalonFest(resz) {
 }
 /* lakkozás: i = 0…3 (UNI_LABAK sorrend), "mind" = mind a 4, "sugo" = a „Paták” gomb (üres kézzel) */
 function szalonLakkoz(i) {
-  var lk = P().kinezet.lakk;
-  if (!Array.isArray(lk)) lk = P().kinezet.lakk = [null, null, null, null];
+  var kinL = szalonKin(), lk = kinL.lakk;
+  if (!Array.isArray(lk)) lk = kinL.lakk = [null, null, null, null];
   if (SZALON_ZAR) return;
   if (SZALON_SZOR) { hangGomb(); SZALON_VILLAN = "polc"; szalonMond("A patára lakk kell! Nézd a polcon!"); renderSzalon(); return; }
   if (i === "sugo" || (!SZALON_LAKK && !SZALON_ECSET)) { hangGomb(); SZALON_VILLAN = "polc"; szalonMond(i === "sugo" ? "A patára lakk kell! Nézd a polcon!" : "Előbb válassz egy lakkot a polcról!"); renderSzalon(); return; }
@@ -44996,7 +45096,7 @@ function szalonLakkoz(i) {
   } else {
     idx.forEach(function (j) { lk[j] = SZALON_LAKK; });
     var kul = {}; lk.forEach(function (x) { if (x) kul[x] = 1; });
-    SZALON_SZOVEG = Object.keys(kul).length === 4 ? "Hű, négy különböző!" : P().kinezet.festek && P().kinezet.festek.soreny === SZALON_LAKK ? "Csillog-villog! Most illik a sörényedhez!" : "Csillog-villog!";
+    SZALON_SZOVEG = Object.keys(kul).length === 4 ? "Hű, négy különböző!" : kinL.festek && kinL.festek.soreny === SZALON_LAKK ? "Csillog-villog! Most illik a sörényedhez!" : "Csillog-villog!";
   }
   SZALON_CSILL = idx;
   hangCsilla(); hangJo(); ment();
@@ -45034,7 +45134,7 @@ function szalonSzorVesz() {
 /* koppintás a testre vagy a „Szőr” gombra */
 function szalonSzorFest() {
   if (SZALON_ZAR) return;
-  var kin = P().kinezet;
+  var kin = szalonKin();
   if (SZALON_ECSET === "szivacs") {
     if (!kin.szor) { hangGomb(); szalonMond("Ez már tiszta!"); renderSzalon(); return; }
     szalonSzorOrom(kin.szor, null); return;
@@ -45049,7 +45149,7 @@ function szalonSzorFest() {
 }
 /* az öröm-pillanat: a szín a fejtől a farig végigfut (1 mp) → megrázza magát → egyszer körbefordul → egy mondat */
 function szalonSzorOrom(regi, uj) {
-  var kin = P().kinezet;
+  var kin = szalonKin();
   kin.szor = uj; ment();
   hangCsilla();
   var nyugi = typeof nyugiMod === "function" && nyugiMod();
@@ -49736,7 +49836,7 @@ window.UC = {
   GEN: GEN, szamokKinyer: szamokKinyer, szo: szo,
   oduNyit: oduNyit, egNyit: egNyit, egZar: egZar, egFelnez: egFelnez, egAtkoltozes: egAtkoltozes, egAllapot: egAllapot, egHozasIndul: egHozasIndul, egVanUj: egVanUj, get EG_NYITVA() { return EG_NYITVA; },   /* 🌌 odú-ég */
   ODU_KAT: ODU_KAT, unikornisSVG: unikornisSVG, LENYEK: LENYEK,
-  ufUnikornisSVG: ufUnikornisSVG, ufNezetArt: ufNezetArt, fantasyNyitva: fantasyNyitva, ufTukorNyit: ufTukorNyit, ufAtvaltozik: ufAtvaltozik, UF_POZ: UF_POZ, fantasyRek: fantasyRek, fantasySzabaly: fantasySzabaly, fantasySzept: fantasySzept, ufAjandekJelenet: ufAjandekJelenet, ufLoValaszt: ufLoValaszt, ufNevAdas: ufNevAdas, fantasyOduNyit: fantasyOduNyit,   /* 🦄 varázsalak (fantasy.js) */
+  ufUnikornisSVG: ufUnikornisSVG, ufNezetArt: ufNezetArt, fantasyNyitva: fantasyNyitva, ufTukorNyit: ufTukorNyit, ufAtvaltozik: ufAtvaltozik, UF_POZ: UF_POZ, fantasyRek: fantasyRek, fantasySzabaly: fantasySzabaly, fantasySzept: fantasySzept, ufAjandekJelenet: ufAjandekJelenet, ufLoValaszt: ufLoValaszt, ufNevAdas: ufNevAdas, fantasyOduNyit: fantasyOduNyit, ufKin: ufKin, ufUtcaFodraszKoppint: ufUtcaFodraszKoppint, ufUtcaLatszik: ufUtcaLatszik, szalonSzem: szalonSzem,   /* 🦄 varázsalak (fantasy.js) */
   oduVesz: function (kat, id) { var t = null; ODU_KAT[kat].forEach(function (x) { if (x.id === id) t = x; }); if (t) oduVesz(kat, t); },
   oduBeallit: oduBeallit, RUHAK: RUHAK,
   oduRuhaVesz: function (kulcs, id) { var t = null; (RUHAK[kulcs] || []).forEach(function (x) { if (x.id === id) t = x; }); if (t) oduRuhaVesz({ kulcs: kulcs }, t); },
