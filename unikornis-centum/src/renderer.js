@@ -938,6 +938,9 @@ function festekCsillagMinta(p, bg, szin, folt) {
 function festekSima(id, nev, em, a, b) {   /* egyszerű szín: két árnyalat lágy átmenettel */
   return { id: id, nev: nev, em: em, ar: 12, csik: ["#ffffff", 0.4], fenyp: "#ffffff", grad: [[a, 0], [b, 1]] };
 }
+function festekHarom(id, nev, em, c) {   /* a régi sörényszín-hármas [fő, sötét, világos] festékként: sötét → fő → világos */
+  return { id: id, nev: nev, em: em, ar: 12, csik: [c[2], 0.6], fenyp: c[2], grad: [[c[1], 0], [c[0], 0.5], [c[2], 1]] };
+}
 var FESTEKEK = [
   /* ── 7 különleges ── */
   { id: "arany", nev: "Arany csillagos", em: "✨", ar: 12, csik: ["#fff3a8", 0.85], fenyp: "#fffbe0",
@@ -988,8 +991,18 @@ var FESTEKEK = [
   festekSima("zold", "Zöld", "🌿", "#4fc07a", "#b8ecc8"),
   festekSima("levendula", "Levendula", "💜", "#a98be0", "#d9c8f5"),
   festekSima("barack", "Barack", "🍑", "#ff9f7a", "#ffd0b0"),
-  festekSima("ezust", "Ezüst", "🥈", "#a8b0c0", "#eef1f6")
+  festekSima("ezust", "Ezüst", "🥈", "#a8b0c0", "#eef1f6"),
+  /* ── 6 a régi bolti sörényszínekből (a producer, 12-06: a Csillagbolt Kinézet füle a fodrászatba költözött,
+     a sörényfestékek közé; SORENY_FESTEK köti össze a régi sorenySzin-nel, mentes.js átírja) ── */
+  festekHarom("jegkek", "Jégkék", "🧊", ["#4ec3e0", "#3f6fd0", "#a7d9f0"]),
+  festekHarom("magenta", "Magenta-hajnal", "🌸", ["#4aa8dd", "#b03bc0", "#f0a5d8"]),
+  festekHarom("parazs", "Parázs", "🔥", ["#ff8a3d", "#c22e2e", "#ffd08a"]),
+  festekHarom("napnyugta", "Napnyugta", "🌇", ["#f2662b", "#b0347a", "#ffc45c"]),
+  festekHarom("rozsaarany", "Rózsaarany", "🌹", ["#f7b6c8", "#e08aa8", "#ffe0ea"]),
+  festekHarom("holdezust", "Holdezüst", "🌙", ["#e8e4f0", "#a49cc0", "#f7f5fb"])
 ];
+/* a régi bolti sörényszín (SORENY_SZIN[rajz][i]) → az ugyanilyen sörényfesték id-je */
+var SORENY_FESTEK = { kek: [null, "jegkek", "magenta"], korall: [null, "parazs", "napnyugta"], rozsa: [null, "rozsaarany", "holdezust"] };
 var FESTEK_BY = {};
 FESTEKEK.forEach(function (f) { FESTEK_BY[f.id] = f; });
 /* NÉZETENKÉNT: az ucg csoportok sorrendje (melyik rész) + részenként az irány a hajszál hossza mentén

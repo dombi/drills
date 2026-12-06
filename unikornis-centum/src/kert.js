@@ -1057,7 +1057,7 @@ function boltIgazit(gyoker) {
 
 /* ── a bolt kirajzolása + a koppintások bekötése ── */
 var BOLT_FULEK = [
-  { id: "holmik", nev: "Holmik" }, { id: "kinezet", nev: "Kinézet" },
+  { id: "holmik", nev: "Holmik" },   /* 🎨 a Kinézet fül megszűnt: a szemszín és a sörényszín a fodrászatban (a producer, 12-06) */
   { id: "butorok", nev: "Bútorok" }, { id: "diszek", nev: "Díszek" }, { id: "ido", nev: "Időjárás" },
   { id: "kristaly", nev: "Kristály" }, { id: "kert", nev: "Kert" }, { id: "foto", nev: "Fotó" }
 ];
@@ -1151,11 +1151,7 @@ function boltCsoportok() {
   }
   if (ODU_FUL === "foto") return fotoBoltCsoportok();   /* 📷 a fotógép, 💧-ért (foto.js) */
   if (ODU_FUL === "kinezet") {
-    var rajz = LENYEK[mentes.leny].rajz;
-    return [
-      { kulcs: "soreny", nev: "Sörény színe", fajta: "kinezet", tetelek: (SORENY_SZIN[rajz] || []).map(function (v, i) { return { id: i, nev: v.nev, ar: i === 0 ? 0 : 60 }; }) }
-      /* 👁️ a szemszín a fodrászatba költözött (szalon.js szalonSzemPolc, a producer 12-06) */
-    ];
+    return [];   /* 👁️ a szemszín (szalonSzemPolc) és 🎨 a sörényszín (sörényfesték, SORENY_FESTEK) a fodrászatba költözött (a producer, 12-06) */
   }
   return [];
 }
