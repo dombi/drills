@@ -130,6 +130,31 @@ function ufTincs(bx, by, tx, ty, w, h, fill, szal) {
     " C" + ufPt(q2x - nx * w * .25, q2y - ny * w * .25) + " " + ufPt(q1x - nx * w * .45, q1y - ny * w * .45) + " " + ufPt(bx - nx * w / 2, by - ny * w / 2) + ' Z" fill="' + fill + '" stroke="' + UF_K + '" stroke-width="2.6"/>' +
     '<path d="M' + ufPt(bx + nx * w * .1, by + ny * w * .1) + " C" + ufPt(q1x + nx * w * .12, q1y + ny * w * .12) + " " + ufPt(q2x + nx * w * .05, q2y + ny * w * .05) + " " + ufPt(tx - dx * .1, ty - dy * .1) + '" fill="none" stroke="' + szal + '" stroke-width="2.6" opacity=".9"/>';
 }
+/* 💇 FRIZURA a varázsalakon (a producer, 12-06: a varázsfodrászban is legyenek kefék). A sörény, a farok és a homloktincs
+   ufHaj-jal készül (a bokaszőr marad ufTincs): UF_FRIZ = "egyenes" (a jóváhagyott omló tincsek) | "gondor" (a tincs
+   fürt-lánccá göndörödik, mint a régi göndör buborék-fürtjei) | "tarej" (a sörény rövid, felálló tincsei; farok marad).
+   resz: "s" = sörény, "f" = farok, "t" = homloktincs. A fürt is path (nem circle), mert a festék a kis köröket fénypöttynek veszi. */
+var UF_FRIZ = "egyenes";
+function ufFrizura(kin) { var f = kin && kin.frizura; return f === "gondor" || f === "tarej" ? f : "egyenes"; }
+function ufKor(x, y, r) { return "M" + ufPt(x - r, y) + " A" + uniK(r) + " " + uniK(r) + " 0 1 0 " + ufPt(x + r, y) + " A" + uniK(r) + " " + uniK(r) + " 0 1 0 " + ufPt(x - r, y) + " Z"; }
+function ufHaj(bx, by, tx, ty, w, h, fill, szal, resz) {
+  if (UF_FRIZ === "tarej" && resz !== "f") {   /* felálló, rövid tüske-tincs: a tőből felfelé, kicsit hátra */
+    var L = Math.sqrt((tx - bx) * (tx - bx) + (ty - by) * (ty - by)) * (resz === "t" ? .5 : .42);
+    return ufTincs(bx, by, bx - L * .3, by - L, w * .8, h * .25, fill, szal);
+  }
+  if (UF_FRIZ !== "gondor") return ufTincs(bx, by, tx, ty, w, h, fill, szal);
+  /* göndör: a tincs S-íve mentén egyre kisebb fürtök (a hegyétől a tőig rajzolva, hogy a tő legyen elöl) */
+  var dx = tx - bx, dy = ty - by, l = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / l, ny = dx / l;
+  var p1 = [bx + dx * .33 + nx * h, by + dy * .33 + ny * h], p2 = [bx + dx * .68 - nx * h * .5, by + dy * .68 - ny * h * .5], v = [bx + dx * .86, by + dy * .86];
+  function pont(t) { var u = 1 - t; return [u * u * u * bx + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * v[0], u * u * u * by + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * v[1]]; }
+  var r0 = Math.max(4.5, w * .62), n = Math.max(2, Math.round(l * .86 / (r0 * 1.25))), o = "";
+  for (var i = n; i >= 0; i--) {
+    var t = i / n, q = pont(t), r = r0 * (1 - t * .45);
+    o += '<path d="' + ufKor(q[0], q[1], r) + '" fill="' + fill + '" stroke="' + UF_K + '" stroke-width="2.4"/>' +
+      '<path d="M' + ufPt(q[0] - r * .5, q[1] + r * .1) + " A" + uniK(r * .5) + " " + uniK(r * .5) + " 0 1 1 " + ufPt(q[0] + r * .2, q[1] + r * .45) + '" fill="none" stroke="' + szal + '" stroke-width="2" opacity=".9"/>';
+  }
+  return o;
+}
 function ufPata(d, sz) { return '<g stroke="' + UF_K + '"><path class="uni-pata" d="' + d + '" fill="' + sz.pata + '" stroke-width="3.2"/></g>'; }   /* a lakkAlkalmaz erre a formára fest */
 
 /* ── A 4 LÁB a játék sorrendjében: 0 = hátsó-távoli (h, a) · 1 = hátsó-közeli (h, b) · 2 = mellső-távoli (e, a) · 3 = mellső-közeli (e, b).
@@ -261,14 +286,14 @@ function ufOldalArt(rajz, szor, szem) {
   var jel = UNI_JEL[rajz] || UNI_JEL.korall;
   if (szor && jelKozel(rajz, szor)) jel = jelSzegely(jel) + jel;
   o.push(UF_DEFS);
-  o.push(izForgo("uni-farok-iz uni-farok", UF_FAROK_PONT, '<g class="ucg">' + UF_FAROK.map(function (t) { return ufTincs(94, 136, t[0], t[1], t[2], t[3], s[t[4] % 2], s[2]); }).join("") + "</g>"));
+  o.push(izForgo("uni-farok-iz uni-farok", UF_FAROK_PONT, '<g class="ucg">' + UF_FAROK.map(function (t) { return ufHaj(94, 136, t[0], t[1], t[2], t[3], s[t[4] % 2], s[2], "f"); }).join("") + "</g>"));
   UF_RAJZ_SOR.forEach(function (i) { o.push(ufLabSVG(i, sz)); });
   o.push(ufTestSVG(sz));
   o.push('<g transform="translate(122 150) scale(.82) translate(-120 -176)" stroke="' + UF_K + '" pointer-events="none">' + jel + "</g>");
   /* NYAK-ÍZÜLET (a marnál): a nyak, a sörény és benne a FEJ-ízület (a tarkónál) */
   var sor = "";
-  for (var i = UF_SORENY.length - 1; i >= 0; i--) { var m = UF_SORENY[i]; sor += ufTincs(m[0], m[1], m[2], m[3], m[4], m[5], s[i % 2], s[2]); }
-  sor += ufTincs(276, 46, 240, 26, 16, -10, s[1], s[2]);
+  for (var i = UF_SORENY.length - 1; i >= 0; i--) { var m = UF_SORENY[i]; sor += ufHaj(m[0], m[1], m[2], m[3], m[4], m[5], s[i % 2], s[2], "s"); }
+  sor += ufHaj(276, 46, 240, 26, 16, -10, s[1], s[2], "s");
   var hl = [288, 45], hr = [300, 48], hc = [322, 3], cs = "";
   for (var k = 1; k <= 5; k++) {
     var a1 = k / 6.4, a2 = a1 + .09;
@@ -292,7 +317,7 @@ function ufOldalArt(rajz, szor, szem) {
       '<path d="M291 63 l-4 -4 M295 60 l-2 -5 M300 58.5 l0 -5" stroke="' + UF_K + '" stroke-width="2" stroke-linecap="round"/></g>' +
     '<g class="uni-szem-csuk" display="none"><path d="M290 65 Q300 72 311 64" fill="none" stroke="' + UF_K + '" stroke-width="2.6" stroke-linecap="round"/>' +
       '<path d="M293 68 l-3 4 M298 70 l-1 5 M303 69.5 l1 5" stroke="' + UF_K + '" stroke-width="2" stroke-linecap="round"/></g></g>' +
-    '<g class="ucg">' + ufTincs(284, 42, 300, 64, 12, 6, s[0], s[2]) + "</g>" +
+    '<g class="ucg">' + ufHaj(284, 42, 300, 64, 12, 6, s[0], s[2], "t") + "</g>" +
     '<path d="M' + ufPt(hl[0], hl[1]) + " L" + ufPt(hr[0], hr[1]) + " L" + ufPt(hc[0], hc[1]) + ' Z" fill="' + sz.szarv + '" stroke="' + UF_K + '" stroke-width="3" stroke-linejoin="round"/>' +
     '<path d="' + cs + '" stroke="' + sz.szarvCs + '" stroke-width="2.6" stroke-linecap="round"/>' +
     '<g class="uf-szikra" stroke="none">' + csillagSVG(340, 26, 6, sz.szikra[0]) + csillagSVG(306, 10, 4, sz.szikra[1]) + csillagSVG(348, 52, 3.6, sz.szikra[2]) + "</g>";
@@ -312,8 +337,10 @@ function ufPeldany(art, id) { return art.split("UFX").join("uf" + (++UF_SORSZAM)
 function ufUnikornisSVG(id, rajz, s, kinezet) {
   if (!UNI_SZIN[rajz]) rajz = "korall";
   var szor = kinezet && SZOR_BY[kinezet.szor] || null, szem = kinezet && kinezet.szemSzin || "";
-  var k = rajz + "|" + (szor ? szor.id : "") + "|" + szem;
+  var friz = ufFrizura(kinezet), k = rajz + "|" + (szor ? szor.id : "") + "|" + szem + "|" + friz;
+  UF_FRIZ = friz;
   var art = UF_RAJZ[k] || (UF_RAJZ[k] = ufOldalArt(rajz, szor, szem));
+  UF_FRIZ = "egyenes";
   if (kinezet && kinezet.sorenySzin) art = kinezetAlkalmaz(art, rajz, { sorenySzin: kinezet.sorenySzin });
   art = festekAlkalmaz(art, kinezet && kinezet.festek, id, "foldal");
   art = ufBokaFest(art, kinezet && kinezet.festek && kinezet.festek.boka, id);
@@ -348,7 +375,7 @@ function ufElolArt(sz, s) {
   var o = [], TORZS = "M162 92 C153 116 151 132 153 146 C145 162 145 184 155 198 C167 210 213 210 225 198 C235 184 235 162 227 146 C229 132 227 116 218 92 Z";
   var FEJ = "M170 46 C158 52 156 72 162 86 C168 102 172 116 172 128 C172 142 180 148 190 148 C200 148 208 142 208 128 C208 116 212 102 218 86 C224 72 222 52 210 46 C202 40 178 40 170 46 Z";
   o.push('<defs>' + UF_DEFS_KOZOS + '<clipPath id="UFXnzT"><path d="' + TORZS + '"/></clipPath><clipPath id="UFXnzF"><path d="' + FEJ + '"/></clipPath></defs>');
-  o.push('<g class="ucg">' + ufTincs(156, 186, 126, 258, 20, 8, s[0], s[2]) + ufTincs(158, 190, 140, 268, 16, -4, s[1], s[2]) + "</g>");   /* farok a hátsó láb mögül */
+  o.push('<g class="ucg">' + ufHaj(156, 186, 126, 258, 20, 8, s[0], s[2], "f") + ufHaj(158, 190, 140, 268, 16, -4, s[1], s[2], "f") + "</g>");   /* farok a hátsó láb mögül */
   o.push(ufNzLab(152, sz, 196, 232, true, true), ufNzLab(228, sz, 196, 232, true, true));
   o.push('<ellipse cx="190" cy="174" rx="52" ry="30" fill="' + sz.test + '" stroke="' + UF_K + '" stroke-width="2.6"/><ellipse cx="190" cy="174" rx="52" ry="30" fill="#000" opacity=".12"/>');
   o.push(ufNzLab(170, sz, 188, 230), ufNzLab(210, sz, 188, 230));
@@ -357,9 +384,9 @@ function ufElolArt(sz, s) {
     '<g fill="#000" opacity=".14"><ellipse cx="190" cy="140" rx="30" ry="12"/><ellipse cx="150" cy="176" rx="7" ry="26"/><ellipse cx="230" cy="176" rx="7" ry="26"/></g></g>' +
     '<path d="M190 160 C189 178 190 194 190 208" fill="none" stroke="' + UF_K + '" stroke-width="1.8" opacity=".25"/></g>' +
     '<path d="' + TORZS + '" fill="none" stroke="' + UF_K + '" stroke-width="3"/>');
-  o.push('<g class="ucg">' + ufTincs(172, 58, 150, 96, 14, 6, s[1], s[2]) + ufTincs(168, 80, 148, 120, 12, 4, s[0], s[2]) + "</g>");
+  o.push('<g class="ucg">' + ufHaj(172, 58, 150, 96, 14, 6, s[1], s[2], "s") + ufHaj(168, 80, 148, 120, 12, 4, s[0], s[2], "s") + "</g>");
   var SR = [[208, 50, 234, 92, 22, -12], [214, 66, 240, 120, 22, -12], [220, 88, 244, 148, 22, -10], [224, 112, 242, 174, 20, -8], [226, 134, 236, 194, 16, -6]], sr = "";
-  for (var i = SR.length - 1; i >= 0; i--) { var m = SR[i]; sr += ufTincs(m[0], m[1], m[2], m[3], m[4], m[5], s[i % 2], s[2]); }
+  for (var i = SR.length - 1; i >= 0; i--) { var m = SR[i]; sr += ufHaj(m[0], m[1], m[2], m[3], m[4], m[5], s[i % 2], s[2], "s"); }
   o.push('<g class="ucg">' + sr + "</g>");
   o.push('<path d="M172 50 C165 38 164 26 168 14 C177 22 182 34 181 46 Z" fill="' + sz.test + '" stroke="' + UF_K + '" stroke-width="3"/><path d="M173 44 C170 36 170 29 171 22 C175 28 177 35 177 42 Z" fill="#f4a6c6" opacity=".55"/>',
     '<path d="M208 50 C215 38 216 26 212 14 C203 22 198 34 199 46 Z" fill="' + sz.test + '" stroke="' + UF_K + '" stroke-width="3"/><path d="M207 44 C210 36 210 29 209 22 C205 28 203 35 203 42 Z" fill="#f4a6c6" opacity=".55"/>',
@@ -375,7 +402,7 @@ function ufElolArt(sz, s) {
       '<path d="M-11 2 Q0 -11 11 -2" fill="none" stroke="' + UF_K + '" stroke-width="2.6" stroke-linecap="round"/>' +
       '<path d="M-9 -1 l-4 -4 M-5 -4.5 l-2 -5 M0 -6 l0 -5" stroke="' + UF_K + '" stroke-width="2" stroke-linecap="round"/></g>');
   });
-  o.push('<g class="ucg">' + ufTincs(190, 42, 182, 76, 12, 5, s[0], s[2]) + ufTincs(192, 42, 200, 70, 10, -4, s[1], s[2]) + "</g>");
+  o.push('<g class="ucg">' + ufHaj(190, 42, 182, 76, 12, 5, s[0], s[2], "t") + ufHaj(192, 42, 200, 70, 10, -4, s[1], s[2], "t") + "</g>");
   o.push(csillagSVG(150, 22, 5, sz.szikra[0]), csillagSVG(232, 14, 4, sz.szikra[1]));
   return '<g stroke-linejoin="round" stroke-linecap="round">' + o.join("") + "</g>";
 }
@@ -390,8 +417,8 @@ function ufHatulArt(sz, s) {
     '<path class="uni-szor" d="' + NYAK + '" fill="' + sz.test + '" stroke="' + UF_K + '" stroke-width="3"/><path d="' + NYAK + '" fill="url(#UFXfeny)"/>',
     '<path class="uni-szor" d="M170 70 C164 52 172 36 190 34 C208 36 216 52 210 70 C204 80 176 80 170 70 Z" fill="' + sz.test + '" stroke="' + UF_K + '" stroke-width="3"/>');
   var SR = [[190, 40, 160, 80, 20, 10], [188, 60, 154, 104, 22, 12], [186, 82, 150, 126, 22, 12], [182, 104, 152, 140, 18, 8]], sr = "";
-  for (var i = SR.length - 1; i >= 0; i--) { var m = SR[i]; sr += ufTincs(m[0], m[1], m[2], m[3], m[4], m[5], s[i % 2], s[2]); }
-  o.push('<g class="ucg">' + sr + ufTincs(192, 38, 206, 16, 12, -6, s[1], s[2]) + "</g>");
+  for (var i = SR.length - 1; i >= 0; i--) { var m = SR[i]; sr += ufHaj(m[0], m[1], m[2], m[3], m[4], m[5], s[i % 2], s[2], "s"); }
+  o.push('<g class="ucg">' + sr + ufHaj(192, 38, 206, 16, 12, -6, s[1], s[2], "s") + "</g>");
   o.push(ufNzLab(156, sz, 196, 234, true), ufNzLab(224, sz, 196, 234, true));
   o.push('<path class="uni-szor" d="' + FAR + '" fill="' + sz.test + '"/><path d="' + FAR + '" fill="url(#UFXfeny)"/>' +
     '<g clip-path="url(#UFXnhF)"><g filter="url(#UFXlagy)"><g fill="#fff" opacity=".6"><ellipse cx="162" cy="140" rx="17" ry="13"/><ellipse cx="218" cy="140" rx="17" ry="13"/></g>' +
@@ -400,7 +427,7 @@ function ufHatulArt(sz, s) {
     '<path d="M186 132 C183 160 178 180 172 196 M194 132 C197 160 202 180 208 196" fill="none" stroke="' + UF_K + '" stroke-width="1.8" opacity=".22"/>');
   o.push('<g transform="translate(154 166) scale(.55) translate(-120 -176)" stroke="' + UF_K + '">' + (UNI_JEL[sz.rajz] || UNI_JEL.korall) + "</g>");
   var FR = [[166, 228, 18, 8, 1], [214, 230, 18, -8, 1], [176, 254, 24, 10, 0], [204, 258, 24, -10, 0], [190, 272, 22, 4, 1]];
-  o.push('<g class="ucg">' + FR.map(function (t) { return ufTincs(190, 120, t[0], t[1], t[2], t[3], s[t[4]], s[2]); }).join("") + "</g>");
+  o.push('<g class="ucg">' + FR.map(function (t) { return ufHaj(190, 120, t[0], t[1], t[2], t[3], s[t[4]], s[2], "f"); }).join("") + "</g>");
   o.push('<ellipse cx="190" cy="124" rx="9" ry="12" fill="' + sz.test + '" stroke="' + UF_K + '" stroke-width="2.6"/>');
   o.push(csillagSVG(142, 40, 5, sz.szikra[0]), csillagSVG(240, 30, 4, sz.szikra[1]));
   return '<g stroke-linejoin="round" stroke-linecap="round">' + o.join("") + "</g>";
@@ -410,7 +437,9 @@ function ufNezetArt(nezet, rajz, kinezet, pfx) {
   var f = forgatoSzinek(rajz, kinezet), a = UNI_SZIN[rajz] || UNI_SZIN.korall;
   var sz = { test: f.test, lab: f.lab, pata: f.pata, szarv: f.szarv, szarvCs: f.szarvCs, szem: f.szem, szikra: a.szikra, rajz: rajz }, s = [f.s1, f.s2, f.s3];
   var hatul = nezet === "hatul", nz = hatul ? "fhatul" : "felol", id = (pfx || "nz") + nezet;
+  UF_FRIZ = ufFrizura(kinezet);
   var art = hatul ? ufHatulArt(sz, s) : ufElolArt(sz, s);
+  UF_FRIZ = "egyenes";
   art = festekAlkalmaz(art, kinezet && kinezet.festek, id, nz);
   art = ufBokaFest(art, kinezet && kinezet.festek && kinezet.festek.boka, id);
   art = lakkAlkalmaz(art, kinezet && kinezet.lakk, id, nz);

@@ -1153,8 +1153,8 @@ function boltCsoportok() {
   if (ODU_FUL === "kinezet") {
     var rajz = LENYEK[mentes.leny].rajz;
     return [
-      { kulcs: "soreny", nev: "Sörény színe", fajta: "kinezet", tetelek: (SORENY_SZIN[rajz] || []).map(function (v, i) { return { id: i, nev: v.nev, ar: i === 0 ? 0 : 60 }; }) },
-      { kulcs: "szem", nev: "Szemszín", fajta: "kinezet", tetelek: SZEM_SZIN.map(function (v, i) { return { id: i, nev: v.nev, ar: i === 0 ? 0 : 30 }; }) }
+      { kulcs: "soreny", nev: "Sörény színe", fajta: "kinezet", tetelek: (SORENY_SZIN[rajz] || []).map(function (v, i) { return { id: i, nev: v.nev, ar: i === 0 ? 0 : 60 }; }) }
+      /* 👁️ a szemszín a fodrászatba költözött (szalon.js szalonSzemPolc, a producer 12-06) */
     ];
   }
   return [];
