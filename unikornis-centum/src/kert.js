@@ -100,6 +100,7 @@ window.addEventListener("resize", function () {
 function kertSzinterKlikk(e) {
   var host = $("kert-szinter"); if (!host) return;
   if (KERT_TRUKK_FUT || TVK.allapot) return;                             /* egyszeri trükk, ill. a Tény-kert sétája / közeli képe közben nem történik semmi */
+  buborekZar(host);                                                      /* 💬 a buborék koppintásig marad (buborek.js) */
   if (KERT_MOD === "pakol") {
     var pe = e.target.closest && e.target.closest(".kt-elem");
     if (pe) kertElemPakol(parseInt(pe.getAttribute("data-i"), 10));
@@ -114,6 +115,8 @@ function kertSzinterKlikk(e) {
   /* séta mód (alap) */
   var meglep = e.target.closest && e.target.closest(".kc-meglep");        /* 🎁 a napi meglepetés: a látogató köszön, a kincset felveszi (teny-kert.js) */
   if (meglep) { tenyKertMeglepKlikk(meglep); return; }
+  var tabla = e.target.closest && e.target.closest(".kc-tabla");          /* 🪧 a fatábla: honnan nyílnak itt virágok (teny-kert.js, Kert-ajándék 4.) */
+  if (tabla) { tvkTablaKlikk(tabla); return; }
   if (e.target.closest && e.target.closest(".ln-kert-nagy")) { lenyKertKopp(); return; }   /* 🌈 a nagy sárkány: repül egy kört, aztán együtt táncolnak (leny.js) */
   var agyas = e.target.closest && e.target.closest(".kc-agyas");          /* 🌷 a túlparti ágyásra: átsétál a hídon, és ráközelít (teny-kert.js) */
   if (agyas) { tenyKertBesetal(agyas.getAttribute("data-agy")); return; }
