@@ -420,6 +420,7 @@ function rosszValaszKonyvel(f, cimke) {
   streakLep(false);
   naplozz(f.naplo, false, cimke);
   hangHiba();
+  if (J.palya && J.palya.belso && typeof belsoRossz === "function") belsoRossz();   /* 🐈‍⬛ a ház halk jelzése (a réten Bogyó füle rezzen; nincs csúfolás) */
   sfRossz(f);                                /* 📓 2 rossz válasz egy írásbeli méretű feladaton: a füzet-tárgy egyszer megbillen */
 }
 function ertekel(valasz) {
