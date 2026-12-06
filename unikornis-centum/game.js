@@ -9327,8 +9327,9 @@ function ufJarasSebesseg(nev) {
 }
 
 /* ── A VARÁZSTÜKÖR AZ ODÚBAN (1. kör: csak a pult kapcsolja be; az ajándék-jelenet a 2. körben jön) ── */
+var UF_TUKOR_HELY = [696, 250];   /* 🏠 odú-rendezés (12-06, a producer): a jobb falon, az emlékpolc (odu.js EMLEK_POLC) fölött */
 function ufTukorSVG() {
-  var s = '<g transform="translate(410 190) scale(.78)">';
+  var s = '<g transform="translate(' + UF_TUKOR_HELY[0] + ' ' + UF_TUKOR_HELY[1] + ') scale(.78)">';
   s += '<ellipse cx="0" cy="0" rx="40" ry="54" fill="#ffe9ad" opacity=".22"/>';
   s += '<path d="M0 -50 C26 -50 34 -26 34 0 C34 30 22 48 0 48 C-22 48 -34 30 -34 0 C-34 -26 -26 -50 0 -50 Z" fill="#d6a640" stroke="#9a6f1e" stroke-width="2.4"/>';
   s += '<path d="M0 -42 C20 -42 26 -22 26 0 C26 24 17 40 0 40 C-17 40 -26 24 -26 0 C-26 -22 -20 -42 0 -42 Z" fill="#cfe6f7"/>';
@@ -9339,7 +9340,7 @@ function ufTukorSVG() {
   s += '<g class="uf-tukor-csillog">' + csillagSVG(10, -18, 4, "#fff") + csillagSVG(-8, 20, 3, "#fff") + "</g>";
   return s + "</g>";
 }
-var UF_TUKOR_CEL = { id: "tukor", felirat: "Varázstükör", csakFantasy: true, hit: [380, 140, 60, 96], fx: 410, fy: 134, cx: 410 };
+var UF_TUKOR_CEL = { id: "tukor", felirat: "Varázstükör", csakFantasy: true, hit: [UF_TUKOR_HELY[0] - 30, UF_TUKOR_HELY[1] - 50, 60, 96], fx: UF_TUKOR_HELY[0], fy: UF_TUKOR_HELY[1] - 56, cx: UF_TUKOR_HELY[0] - 70 };
 /* járt-e már varázsalakban valamelyik lova (az első koppintásnál a gyerek választ lovat) */
 function ufVoltAtvaltozas() { return LENY_SORREND.some(function (k) { var p = ufProfil(k); return !!(p && p.alak && p.alak.mikor); }); }
 function ufNevE(p) { return p && p.alak && p.alak.nev ? String(p.alak.nev) : ""; }
@@ -9512,7 +9513,7 @@ function fantasyOduNyit() {
     ufAjandekJelenet();
   }, 1600);
 }
-function ufTukorKicsi() { return '<g transform="translate(0 50) scale(.62) rotate(-6)"><g transform="translate(-410 -190)">' + ufTukorSVG() + "</g></g>"; }
+function ufTukorKicsi() { return '<g transform="translate(0 50) scale(.62) rotate(-6)"><g transform="translate(' + (-UF_TUKOR_HELY[0]) + ' ' + (-UF_TUKOR_HELY[1]) + ')">' + ufTukorSVG() + "</g></g>"; }
 function ufAjandekJelenet() {
   var m = typeof nyitasMenet === "function" ? nyitasMenet() : null;
   if (m) { var nap = nyitasNapja(m.r, m.p); if (m.r.napok[nap] == null) { m.r.napok[nap] = "fantasy"; ment(); } }
