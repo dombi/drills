@@ -4,7 +4,7 @@ var mentes;
 function alapOdu() { return { napszak: "este", ido: "tiszta", van: { napszak: { este: 1 }, ido: { tiszta: 1 } }, szint: alapButorSzint(), vanButor: {}, disz: {}, vanDisz: {}, vitrin: {} }; }
 function alapButorSzint() { return { fal: 1, szonyeg: 1, ablak: 1, fuggony: 1, agy: 1, fuzer: 1, kalyha: 1, polc: 1, asztal: 1 }; }
 function alapOltozet() { return { fej: null, nyak: null, hat: null, lab: null, oldal: null, farok: null, van: {} }; }
-function alapKinezet(k) { var a = (k && LENYEK[k]) || {}; return { sorenySzin: 0, szemSzin: null, vanSoreny: { 0: 1 }, vanSzem: { "0": 1 }, frizura: a.frizura || "egyenes", szemForma: a.szemForma || "pillas", festek: { soreny: null, farok: null, tincs: null }, lakk: [null, null, null, null], szor: null }; }
+function alapKinezet(k) { var a = (k && LENYEK[k]) || {}; return { sorenySzin: 0, szemSzin: null, vanSoreny: { 0: 1 }, vanSzem: { "0": 1 }, frizura: a.frizura || "egyenes", szemForma: a.szemForma || "pillas", festek: { soreny: null, farok: null, tincs: null, szarny: null }, lakk: [null, null, null, null], szor: null }; }
 function alapKapu() { return { nyitvaEddig: 0, kulcsKesz: {} }; }   /* kapu (pultról állítható; + kulcsSig, darab: {szakasz, n} — engine-logic.js) */
 function alapKert() { return { nyitva: 0, trukkok: {}, keszlet: {}, elemek: [] }; }
 function alapBank() { return { nap: "", valtva: {}, jegy: {} }; }   /* 🏦 Tündérbank (bank.js): nap+valtva = aznapi beváltások, jegy = pályával szerzett váltások (megmarad) */
@@ -67,7 +67,7 @@ function profilNormal(p, k) {
   if (!p.kinezet.frizura) p.kinezet.frizura = alapL.frizura || "egyenes";   /* FODRÁSZAT */
   if (!p.kinezet.szemForma) p.kinezet.szemForma = alapL.szemForma || "pillas";   /* Unikornis-fajták */
   if (!p.kinezet.festek || typeof p.kinezet.festek !== "object") p.kinezet.festek = {};   /* FODRÁSZAT 2.: részenkénti festék-id */
-  ["soreny", "farok", "tincs"].forEach(function (r) { if (typeof p.kinezet.festek[r] !== "string") p.kinezet.festek[r] = null; });
+  ["soreny", "farok", "tincs", "szarny"].forEach(function (r) { if (typeof p.kinezet.festek[r] !== "string") p.kinezet.festek[r] = null; });
   var lk0 = p.kinezet.lakk;   /* FODRÁSZAT 2.: patalakk, patánként (UNI_LABAK sorrend); tömb vagy {2:"id"} alak is jöhet */
   p.kinezet.lakk = [0, 1, 2, 3].map(function (i) { return lk0 && typeof lk0[i] === "string" ? lk0[i] : null; });
   if (typeof p.kinezet.szor !== "string") p.kinezet.szor = null;   /* FODRÁSZAT 2.: szőrfesték-id (ismeretlen id → saját szín) */
@@ -92,6 +92,7 @@ function profilNormal(p, k) {
   if (!p.szalon.festekek) p.szalon.festekek = {};   /* FODRÁSZAT 2.: megvett festékek { id: 1 } */
   if (!p.szalon.lakkok) p.szalon.lakkok = {};       /* FODRÁSZAT 2.: megvett patalakkok { id: 1 } */
   if (!p.szalon.szorfestekek) p.szalon.szorfestekek = {};   /* FODRÁSZAT 2.: megvett szőrfestékek { id: 1 } */
+  if (!p.szalon.tollfestekek) p.szalon.tollfestekek = {};   /* 🪽 megvett szárnyfestékek { id: 1 } */
   sorenySzinAtir(p, alapL.rajz);
   if (!p.bank || typeof p.bank !== "object") p.bank = alapBank();   /* 🏦 TÜNDÉRBANK */
   if (typeof p.bank.nap !== "string") p.bank.nap = "";

@@ -170,7 +170,7 @@ function tkKinezet(k) {
   if (typeof k.frizura === "string") r.frizura = k.frizura;   /* hiányzó frizura / szem = a fajta alapja (uniForma) */
   if (k.szemForma === "pillas" || k.szemForma === "hatarozott") r.szemForma = k.szemForma;
   /* FODRÁSZAT 2.: festés — csak ismert festék-id megy át (a hiányzó rész = festetlen) */
-  if (k.festek) { var f = {}, van = false; ["soreny", "farok", "tincs"].forEach(function (x) { if (FESTEK_BY[k.festek[x]]) { f[x] = k.festek[x]; van = true; } }); if (van) r.festek = f; }
+  if (k.festek) { var f = {}, van = false; ["soreny", "farok", "tincs", "szarny"].forEach(function (x) { if (FESTEK_BY[k.festek[x]]) { f[x] = k.festek[x]; van = true; } }); if (van) r.festek = f; }
   /* patalakk: csak ismert lakk-id megy át; a felhőből {2:"id"} alakban is jöhet */
   if (k.lakk) { var l = [0, 1, 2, 3].map(function (i) { return LAKK_BY[k.lakk[i]] ? k.lakk[i] : null; }); if (l.some(function (x) { return x; })) r.lakk = l; }
   if (SZOR_BY[k.szor]) r.szor = k.szor;   /* szőrfesték: csak ismert id megy át */

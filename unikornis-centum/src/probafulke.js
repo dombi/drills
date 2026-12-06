@@ -67,11 +67,12 @@ function pfArCimke(x, y, ar, penz, szoveg) {
                     lap, lapok, villan (bool), cls: a tételek osztálya, lapCls: a lapozóé }
    A tétel-közép: tx = 33 + (j % 2) * 50, ty = 82 + ⌊j / 2⌋ * 42 (a festékszekrény rácsa). */
 function pfSzekreny(o) {
-  var s = '<rect x="8" y="48" width="100" height="214" rx="4" fill="#7a1818" stroke="#5c1010" stroke-width="2"/>';
-  s += '<text x="58" y="61" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffd9a0" font-style="italic">' + o.cim + '</text>';
-  if (o.villan) s += '<rect class="szalon-villan" x="8" y="48" width="100" height="214" rx="4" fill="none" stroke="#f0a800" stroke-width="3.5"/>';
+  var y0 = o.y || 48, h = 262 - y0;   /* o.y: a fodrászatban lejjebb kezdődik (fölötte a szárnyfesték-polc), az alja mindig 262 */
+  var s = '<rect x="8" y="' + y0 + '" width="100" height="' + h + '" rx="4" fill="#7a1818" stroke="#5c1010" stroke-width="2"/>';
+  s += '<text x="58" y="' + (y0 + 13) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffd9a0" font-style="italic">' + o.cim + '</text>';
+  if (o.villan) s += '<rect class="szalon-villan" x="8" y="' + y0 + '" width="100" height="' + h + '" rx="4" fill="none" stroke="#f0a800" stroke-width="3.5"/>';
   o.tetelek.forEach(function (t, j) {
-    var tx = 33 + (j % 2) * 50, ty = 82 + Math.floor(j / 2) * 42;
+    var tx = 33 + (j % 2) * 50, ty = y0 + 34 + Math.floor(j / 2) * 42;
     s += '<g class="' + o.cls + '" ' + t.attr + '>';
     s += '<rect x="' + (tx - 24) + '" y="' + (ty - 18) + '" width="48" height="42" fill="transparent"/>';   /* koppintó-felület */
     if (t.kezben) s += '<circle cx="' + tx + '" cy="' + ty + '" r="23" fill="url(#szalon-ecset-feny)"/>';
