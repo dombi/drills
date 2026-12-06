@@ -791,6 +791,7 @@ function belsoSVG(palya, c) {
     H.cel() + blEstiFeny(H, v) +
     '<g id="bl-ajto2">' + (elo ? blAjto2SVG(H, !L.benezett) : '') + '</g>' +
     '<g id="bl-apro">' + blAproSVG(H, L, H.darabos ? blDarabKihagy(H, L) : -1) + '</g>' +
+    (H.elol ? H.elol() : '') +   /* 🐈‍⬛ a ház saját előtere: az apróságok fölött, a tárgyak alatt (Bogyó a párnáján) */
     '<g id="kamera"><g id="bl-kesz">' + (elo ? (H.targyak || []).map(function (t, i) { return '<g data-targy="' + i + '" transform="translate(' + t.x + ',' + t.y + ')">' + t.rajz("kesz") + '</g>'; }).join('') : '') + '</g><g id="bl-most"></g>' +
     lenyKiserSVG(a[0], a[1]) +
     '<g id="unikornis-hely" transform="translate(' + a[0] + ',' + a[1] + ')">' +
@@ -1717,3 +1718,215 @@ BELSO.ret.szobak = [{
 }];
 
 blSzobak("ret");
+
+/* ═════ 🐈‍⬛ BOGYÓ RÉTJE (Kanyargó utca, erdo-szive) — rajzterv: Matekos\allomasok-kanyargo-utca-attekinto-rajzterv.html, 7. kártya, mind A (11-29) ═════
+   Szabadtéri szoba (mint a rét): napos domboldal a nagy ház mögött, lapos meleg kő, rajta Bogyó összegömbölyödve, körben pipacs.
+   A cél a napfolt a kövön: ahogy a tárgyak a helyükre kerülnek, a felhők elvonulnak a nap elől, a folt egyre nagyobb és melegebb.
+   Bogyó rajza a kint lévő bogyo.svg-é (kepek/osszeado-utca), nem változik (1. döntés A): kérdezéskor (állomásonként) csak a fejét
+   emeli fel és kinyitja a szemét, a szeme a mostani tárgy felé néz (oda szállnak a lepkék); a végén visszagömbölyödik és dorombol
+   (a hangot a felirat és apró hullámvonalak mutatják). A 4 bogár helyett lepke (este a közös szentjánosbogár).
+   5 tárgy: fatönk · szélforgó · locsolókanna · muskátli az ablakpárkányon · szénaágy (fekhely).
+   8 apróság = Bogyó tárgyai, szétszórva: gombolyag · tálka · párna (Bogyó alá) · csengő · kosár · tollas játék · takaró · egérke. */
+var BG_CSS = '<style>#bg-folt{transform-box:fill-box;transform-origin:center;transition:transform 1.4s ease,opacity 1.4s ease}' +
+  '.bg-felho{transition:transform 2.2s ease,opacity 2.2s ease}' +
+  '#bg-fej{transition:transform .7s ease}#bg-bogyo.bg-ebren #bg-fej{transform:translate(-2px,-8px)}' +
+  '#bg-szem-nyit,#bg-zzz,#bg-dorombol{transition:opacity .5s}#bg-szem-nyit{opacity:0}#bg-bogyo.bg-ebren #bg-szem-nyit{opacity:1}#bg-bogyo.bg-ebren #bg-szem-csuk{opacity:0}' +
+  '#bg-bogyo.bg-ebren #bg-zzz,#bg-bogyo.bg-dorombol #bg-zzz{opacity:0}#bg-dorombol{opacity:0}#bg-bogyo.bg-dorombol #bg-dorombol{opacity:1}' +
+  '.bg-pupilla{transition:transform .6s ease}' +
+  '.bg-hullam{animation:bgHul 1.2s ease-in-out infinite}@keyframes bgHul{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}' +
+  '.bg-csapkod{animation:bgCsap 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes bgCsap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.4)}}' +
+  '.bg-porog{animation:bgPor 3.5s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes bgPor{to{transform:rotate(360deg)}}' +
+  '@media (prefers-reduced-motion:reduce){.bg-hullam,.bg-csapkod,.bg-porog{animation:none}}</style>';
+/* az ég, a domboldal, a nagy ház hátsó fala (jobbra), a pipacsok és a lapos meleg kő; a napszakot az ég mutatja (mint a réten) */
+function bgHatter(v) {
+  v = v || { ns: "del", ido: "tiszta" };
+  var ns = v.ns || "del", ido = v.ido || "tiszta", E = RT_EG[ido === "eso" || ido === "ho" ? ido : ns] || RT_EG.del, G = RT_FU[rtEvszak()], mozog = !nyugiMod();
+  var s = '<defs><linearGradient id="bg-eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + E[0] + '"/><stop offset="1" stop-color="' + E[1] + '"/></linearGradient>' +
+    '<filter id="bg-firka" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>' +
+    '<rect width="1200" height="560" fill="url(#bg-eg)"/>';
+  if (ido !== "eso") {   /* a nap (a felhők a cél-rétegben takarják) / este a hold — a bal, szabad égen */
+    if (ns === "este") s += '<circle cx="250" cy="86" r="26" fill="#fffaf2"/><circle cx="262" cy="78" r="23" fill="' + E[0] + '"/>' +
+      [[120, 60], [380, 40], [460, 110], [60, 140], [560, 70]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.6" fill="#fffaf2"/>'; }).join('');
+    else s += '<circle cx="250" cy="92" r="58" fill="#ffe27a" opacity=".35"/><circle cx="250" cy="92" r="36" fill="#ffd94a"/>';
+  }
+  /* a domboldal: hátul magasabb, a ház felé lejt */
+  s += '<path d="M0 196 Q260 150 560 200 T1000 250 L1200 260 L1200 560 L0 560Z" fill="' + G[0] + '"/>' +
+    '<path d="M0 300 Q380 262 760 304 T1200 330 L1200 560 L0 560Z" fill="' + G[1] + '"/>';
+  if (ido === "ho") s += '<path d="M0 196 Q260 150 560 200 T1000 250 L1000 262 Q600 214 0 210Z" fill="#fff" opacity=".85"/><ellipse cx="240" cy="330" rx="120" ry="9" fill="#fff" opacity=".8"/>';
+  /* a nagy ház hátsó fala: vakolat, kőlábazat, gerenda, eresz, ablak párkánnyal (oda kerül a muskátli) */
+  s += '<path d="M940 76 L1200 40 L1200 392 L960 392 L960 92Z" fill="#f3e6cf" stroke="' + BL_K + '" stroke-width="3"/>' +
+    '<path d="M960 340 H1200 V392 H960Z" fill="#cbbfae" stroke="' + BL_K + '" stroke-width="2.5"/>' +
+    [[990, 356], [1040, 372], [1092, 354], [1150, 370], [1010, 378], [1120, 380]].map(function (k) { return '<ellipse cx="' + k[0] + '" cy="' + k[1] + '" rx="16" ry="7" fill="#b5a896" stroke="' + BL_K + '" stroke-width="1.5"/>'; }).join('') +
+    '<path d="M960 112 L1200 84" stroke="#a8764f" stroke-width="10"/><path d="M960 112 L1200 84" stroke="' + BL_K + '" stroke-width="1.5" opacity=".5"/>' +
+    '<path d="M910 82 L1200 34 L1200 4 L900 60Z" fill="#c8664e" stroke="' + BL_K + '" stroke-width="3"/>' +
+    [960, 1010, 1060, 1110, 1160].map(function (x) { var y = 82 - (x - 910) * .165; return '<path d="M' + x + ' ' + y.toFixed(1) + ' l-8 -22" stroke="' + BL_K + '" stroke-width="1.5" opacity=".45"/>'; }).join('') +
+    /* az ablak: üveg, kereszt, zsalugáter, párkány */
+    '<rect x="1018" y="130" width="104" height="96" rx="6" fill="' + (ns === "este" ? "#ffe6a8" : "#cfe6f5") + '" stroke="#8a5e40" stroke-width="7"/>' +
+    '<path d="M1070 130 V226 M1018 178 H1122" stroke="#8a5e40" stroke-width="5"/><rect x="1018" y="130" width="104" height="96" rx="6" fill="none" stroke="' + BL_K + '" stroke-width="2"/>' +
+    '<path d="M994 128 h22 v100 h-22Z M1124 128 h22 v100 h-22Z" fill="#7fae8a" stroke="' + BL_K + '" stroke-width="2.5"/>' +
+    '<path d="M999 142 h12 M999 160 h12 M999 178 h12 M999 196 h12 M999 214 h12 M1129 142 h12 M1129 160 h12 M1129 178 h12 M1129 196 h12 M1129 214 h12" stroke="' + BL_K + '" stroke-width="1.5" opacity=".5"/>' +
+    '<rect x="1004" y="228" width="132" height="12" rx="3" fill="#c99a6a" stroke="' + BL_K + '" stroke-width="2.5"/>';
+  /* fű a lábunk előtt */
+  for (var i = 0; i < 20; i++) { var x = i * 48 + 10, h = 36 + (i * 37 % 46); s += '<path d="M' + x + ' 404 q6 -' + h / 2 + ' ' + (i % 2 ? 10 : -8) + ' -' + h + '" stroke="' + G[2] + '" stroke-width="4" fill="none" stroke-linecap="round"/>'; }
+  /* pipacsok a domboldalon (télen nincs; ősszel kevesebb) */
+  var ev = rtEvszak(), P = [[60, 258, 1], [150, 236, .8], [330, 228, .9], [420, 290, 1], [760, 292, 1], [850, 270, .8], [905, 316, 1], [40, 330, 1.1], [230, 316, 1], [480, 238, .7]];
+  if (ev !== "tel") P.slice(0, ev === "osz" ? 4 : P.length).forEach(function (p, j) {
+    var k = p[2];
+    s += '<g' + (mozog && j % 3 === 0 ? ' class="bl-ring"' : '') + '><path d="M' + p[0] + ' ' + (p[1] + 26 * k) + ' Q' + (p[0] - 3) + ' ' + (p[1] + 12 * k) + ' ' + p[0] + ' ' + p[1] + '" stroke="#6b9a4a" stroke-width="2.5" fill="none"/>' +
+      '<circle cx="' + (p[0] - 4 * k) + '" cy="' + p[1] + '" r="' + 6 * k + '" fill="#e8463e" stroke="' + BL_K + '" stroke-width="1.5"/><circle cx="' + (p[0] + 4 * k) + '" cy="' + p[1] + '" r="' + 6 * k + '" fill="#f05a4a" stroke="' + BL_K + '" stroke-width="1.5"/>' +
+      '<circle cx="' + p[0] + '" cy="' + (p[1] - 3 * k) + '" r="' + 5.5 * k + '" fill="#f26a56" stroke="' + BL_K + '" stroke-width="1.5"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + 2.2 * k + '" fill="' + BL_K + '"/></g>';
+  });
+  /* a lapos meleg kő (Bogyó helye) */
+  s += '<path d="M498 366 Q500 392 600 396 Q704 392 706 366Z" fill="#b8ab98" stroke="' + BL_K + '" stroke-width="3"/>' +
+    '<ellipse cx="602" cy="364" rx="104" ry="24" fill="#d9cdb8" stroke="' + BL_K + '" stroke-width="3"/>' +
+    '<path d="M530 360 q30 -10 64 -8 M630 370 q24 2 44 -6" stroke="#fffaf2" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>';
+  /* hulló dolgok a szabad ég alatt (a ház elé nem) */
+  var hull = function (db, dur, dx, rajz) {
+    for (var j = 0; j < db; j++) { var hx = 10 + (j * 97) % 880, hy = 20 + (j * 53) % 330;
+      s += '<g pointer-events="none">' + (mozog ? '<animateTransform attributeName="transform" type="translate" from="' + (-dx / 2) + ' -60" to="' + (dx / 2) + ' 60" dur="' + dur + 's" begin="-' + (j * dur / db).toFixed(2) + 's" repeatCount="indefinite"/>' : '') + rajz(hx, hy, j) + '</g>'; }
+  };
+  if (ido === "eso") hull(34, .9, -12, function (hx, hy) { return '<path d="M' + hx + ' ' + hy + ' l-5 16" stroke="#8fa8c2" stroke-width="2.5" stroke-linecap="round"/>'; });
+  if (ido === "ho") hull(22, 6, 18, function (hx, hy) { return '<circle cx="' + hx + '" cy="' + hy + '" r="4" fill="#fff" stroke="#c9d3e0" stroke-width="1"/>'; });
+  if (ido === "level" || ido === "szirom") hull(6, 7, 60, function (hx, hy, j) {
+    var c = ido === "level" ? ["#e88a4a", "#f2c14e", "#d9555f"][j % 3] : ["#f59bb0", "#fffaf2", "#f7c6d4"][j % 3];
+    return '<path d="M' + hx + ' ' + hy + ' q8 -10 14 0 q-6 10 -14 0z" fill="' + c + '" stroke="' + BL_K + '" stroke-width="1.5"/>'; });
+  return s;
+}
+/* Bogyó (a kint lévő bogyo.svg rajza, ugyanazokkal a vonalakkal): test, farok, fej (fülekkel, szemmel), és ami körülötte mozdul */
+function bgBogyoSVG() {
+  var K = "#2e2936", zz = '';
+  if (!nyugiMod()) [0, 1.2, 2.4].forEach(function (b, i) {
+    zz += '<text x="-6" y="-30" font-size="' + (12 + 3 * i) + '" fill="#7a6f93" font-family="Fredoka,sans-serif" opacity="0">z<animate attributeName="y" values="-30;-62" dur="3.6s" begin="' + b + 's" repeatCount="indefinite"/>' +
+      '<animate attributeName="x" values="-6;8" dur="3.6s" begin="' + b + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="3.6s" begin="' + b + 's" repeatCount="indefinite"/></text>'; });
+  return '<g id="bg-bogyo" transform="translate(606 356) scale(2.1)"><g filter="url(#bg-firka)" stroke="' + K + '" stroke-width="2" stroke-linejoin="round">' +
+    '<path d="M18,-2 Q34,-4 30,-18 Q28,-26 20,-24" fill="none" stroke-width="8" stroke-linecap="round"/><path d="M18,-2 Q34,-4 30,-18 Q28,-26 20,-24" fill="none" stroke="#4f4858" stroke-width="5" stroke-linecap="round"/>' +
+    '<g><ellipse cx="2" cy="-10" rx="24" ry="13" fill="#4f4858"/>' + (nyugiMod() ? '' : '<animateTransform attributeName="transform" type="scale" values="1,1;1.02,1.06;1,1" dur="3.2s" repeatCount="indefinite" additive="sum"/>') + '</g>' +
+    '<ellipse cx="2" cy="-6" rx="13" ry="6" fill="#a99fb6" stroke="none"/>' +
+    '<g id="bg-fej"><circle cx="-18" cy="-12" r="11" fill="#4f4858"/><path d="M-27,-18 L-28,-30 L-19,-22 Z M-14,-22 L-8,-31 L-8,-19 Z" fill="#4f4858"/><path d="M-26,-20 L-26.5,-27 L-21,-22 Z" fill="#e8b4c8" stroke="none"/>' +
+      '<path id="bg-szem-csuk" d="M-24,-12 q3,2 6,0 M-15,-12 q3,2 6,0" fill="none" stroke="#e8e2f0" stroke-width="1.4"/>' +
+      '<g id="bg-szem-nyit" stroke="none"><ellipse cx="-21" cy="-12.5" rx="2.8" ry="2.4" fill="#b8e07a"/><ellipse cx="-12" cy="-12.5" rx="2.8" ry="2.4" fill="#b8e07a"/>' +
+        '<g class="bg-pupilla"><ellipse cx="-21" cy="-12.5" rx=".9" ry="2" fill="' + K + '"/><ellipse cx="-12" cy="-12.5" rx=".9" ry="2" fill="' + K + '"/></g></g>' +
+      '<path d="M-19,-7 l-1,1.4 l2,0 z" fill="#e8b4c8" stroke="none"/></g></g>' +
+    '<g id="bg-zzz">' + zz + '</g>' +
+    '<g id="bg-dorombol" stroke="#7a6f93" stroke-width="1.6" fill="none" stroke-linecap="round">' +
+      '<path class="bg-hullam" d="M28,-30 q3,-3 6,0 q3,3 6,0"/><path class="bg-hullam" style="animation-delay:-.4s" d="M32,-20 q3,-3 6,0 q3,3 6,0"/><path class="bg-hullam" style="animation-delay:-.8s" d="M-40,-24 q3,-3 6,0 q3,3 6,0"/></g></g>';
+}
+/* a cél: a napfolt a kövön + a nap előtti felhők */
+function bgCelSVG() {
+  var mozog = !nyugiMod(), felho = function (cx, cy, m, id, dur) {
+    return '<g id="' + id + '" class="bg-felho"><g>' + (mozog ? '<animateTransform attributeName="transform" type="translate" values="0 0;10 0;0 0" dur="' + dur + 's" repeatCount="indefinite"/>' : '') +
+      '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + 2.2 * m + '" ry="' + .72 * m + '" fill="#fffaf2" stroke="#d9d2e6" stroke-width="2"/><circle cx="' + (cx - .5 * m) + '" cy="' + (cy - .42 * m) + '" r="' + .8 * m + '" fill="#fffaf2"/>' +
+      '<circle cx="' + (cx + .6 * m) + '" cy="' + (cy - .3 * m) + '" r="' + .62 * m + '" fill="#fffaf2"/></g></g>';
+  };
+  return BG_CSS + '<g id="bg-cel" pointer-events="none">' +
+    '<ellipse id="bg-folt" cx="604" cy="372" rx="300" ry="64" fill="#fff1a8" opacity=".15" style="transform:scale(.3)"/>' +
+    felho(250, 104, 46, "bg-felho1", 11) + felho(196, 78, 34, "bg-felho2", 14) + '</g>';
+}
+/* Bogyó és a vége-felirat az előtérben (H.elol): a párna-apróság fölött */
+function bgElolSVG() {
+  return '<g pointer-events="none">' + bgBogyoSVG() +
+    '<g id="bg-felirat" style="display:none"><rect x="500" y="214" width="300" height="48" rx="22" fill="#fffaf2" stroke="#c9a8e6" stroke-width="3"/>' +
+      '<text x="650" y="246" font-size="24" font-family="Fredoka,sans-serif" fill="#6a4a8a" text-anchor="middle">Rrr… Bogyó dorombol.</text></g></g>';
+}
+/* 0 = felhős, kis folt … 1 = tiszta nap, nagy meleg folt (folyamatosan, nem megszámolható) */
+function bgCelAllit(f, azonnal) {
+  var fo = blEl("bg-folt"), f1 = blEl("bg-felho1"), f2 = blEl("bg-felho2"); if (!fo) return;
+  var el = [fo, f1, f2].filter(Boolean);
+  if (azonnal) el.forEach(function (e) { e.style.transition = "none"; });
+  fo.style.transform = "scale(" + (0.3 + 0.7 * f).toFixed(3) + ")";
+  fo.setAttribute("opacity", (0.15 + 0.5 * f).toFixed(3));
+  if (f1) { f1.style.transform = "translate(" + (-380 * f).toFixed(0) + "px," + (-16 * f).toFixed(0) + "px)"; f1.style.opacity = (1 - 0.4 * f).toFixed(2); }
+  if (f2) { f2.style.transform = "translate(" + (-300 * f).toFixed(0) + "px," + (-40 * f).toFixed(0) + "px)"; f2.style.opacity = (1 - 0.4 * f).toFixed(2); }
+  if (azonnal) setTimeout(function () { el.forEach(function (e) { e.style.transition = ""; }); }, 30);
+}
+/* kérdezéskor (állomásonként): Bogyó felemeli a fejét, kinyitja a szemét, és a mostani tárgy felé néz — oda szállnak a lepkék */
+function bgAllomasra(ti) {
+  var b = blEl("bg-bogyo"), t = blT(ti); if (!b || !t) return;
+  b.classList.remove("bg-dorombol"); b.classList.add("bg-ebren");
+  var p = b.querySelector(".bg-pupilla"); if (!p) return;
+  var dx = t.x < 560 ? -1.3 : t.x > 650 ? 1.3 : 0, dy = t.y < 300 ? -.8 : .4;
+  p.style.transform = "translate(" + dx + "px," + dy + "px)";
+}
+/* PÁLYA VÉGE: tiszta nap, Bogyó visszagömbölyödik a napfoltban és dorombol (felirat + hullámvonalak) */
+function bgVege() {
+  var gy = blGyors(), b = blEl("bg-bogyo"); if (!b) return;
+  setTimeout(function () {
+    if (!b.isConnected) return;
+    b.classList.remove("bg-ebren"); b.classList.add("bg-dorombol");
+    var f = blEl("bg-felirat"); if (f) { f.style.display = ""; f.classList.add("bl-be"); }
+    hangCsilla();
+  }, gy ? 0 : 900);
+}
+/* nappal lepke (kerülőnél lilás), este nincs saját (a közös szentjánosbogár jön) */
+function bgLepke(x, y, van) {
+  if (rtEste()) return null;
+  var c = van === "lila" ? "#c9a8e6" : (Math.round(x + y) % 2 ? "#f7b84a" : "#f59bb0");
+  return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')"><g class="bl-bogar-fenylik"><g class="bg-csapkod" style="animation-duration:' + (1.3 + (Math.round(x) % 5) * .2).toFixed(1) + 's">' +
+    '<path d="M0 0 C-18 -18 -24 4 -3 5 C-19 12 -9 24 0 7 C9 24 19 12 3 5 C24 4 18 -18 0 0Z" fill="' + c + '" stroke="' + BL_K + '" stroke-width="1.8"/>' +
+    '<circle cx="-9" cy="-3" r="2.4" fill="#fffaf2"/><circle cx="9" cy="-3" r="2.4" fill="#fffaf2"/></g><path d="M0 -6 V10" stroke="' + BL_K + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M0 -6 l-4 -6 M0 -6 l4 -6" stroke="' + BL_K + '" stroke-width="1.3"/></g></g>';
+}
+var BG_LAPAT = ["#f59bb0", "#8fc4f0", "#f7d36a", "#9fd98a"];
+BELSO.bogyoret = {
+  szabad: true,   /* szabadtéri: nincs ablak, az ég maga a napszak (a ház ablaka a háttér része) */
+  fal: "#dcecf6", padlo: "#bfe3a0",
+  hideg: ["#7f93b8", 0.16], meleg: ["#ffd27a", 0.12],   /* felhős árnyékból mézszínű napsütés */
+  hatter: bgHatter,
+  ajto: [1080, 386], kint: [1195, 380],   /* a ház sarka mögül jön; a hosszú úton a sarok mögé, ki */
+  esoAlatt: [1040, 386],                  /* esőben az eresz alatt, a fal mellett */
+  lampa: [604, 330], feny: { x: 604, y: 340, r: 280, sk: 0.25 },
+  cel: bgCelSVG, elol: bgElolSVG, celAllit: bgCelAllit, vege: bgVege, allomasra: bgAllomasra, bogarRajz: bgLepke,
+  ablakok: [],
+  targyak: [
+    { nev: "fatönk", x: 170, y: 350, rx: 42, ry: 34, all: [320, 386], rajz: function (m) {
+      return '<path d="M-38 -14 V20 Q0 36 38 20 V-14Z" ' + blAttr(m, "#b07a4e") + '/><ellipse cy="-14" rx="38" ry="12" ' + blAttr(m, "#e6c08a") + '/>' + (m === "korv" ? '' :
+        '<ellipse cy="-14" rx="24" ry="7" fill="none" stroke="#b07a4e" stroke-width="2"/><ellipse cy="-14" rx="11" ry="3.5" fill="none" stroke="#b07a4e" stroke-width="2"/>' +
+        '<path d="M-26 -2 v18 M-8 2 v22 M14 0 v20 M30 -4 v16" stroke="' + BL_K + '" stroke-width="1.6" opacity=".45"/>' +
+        '<path d="M-38 16 q10 -10 20 0 q-10 6 -20 0Z" fill="#8fcd78" stroke="' + BL_K + '" stroke-width="1.5"/>'); } },
+    { nev: "szélforgó", x: 450, y: 232, rx: 36, ry: 36, all: [330, 386], rajz: function (m) {
+      var lap = [0, 90, 180, 270].map(function (a, i) { return '<path transform="rotate(' + a + ')" d="M0 0 L0 -32 Q20 -30 22 -8Z" ' + blAttr(m, BG_LAPAT[i]) + '/>'; }).join('');
+      return '<rect x="-3" y="4" width="6" height="148" rx="2" ' + blAttr(m, "#c99a6a") + '/>' +
+        '<g' + (m !== "korv" && !blGyors() ? ' class="bg-porog"' : '') + '>' + lap + '</g><circle r="5" ' + blAttr(m, "#fffaf2") + '/>'; } },
+    { nev: "locsolókanna", x: 840, y: 352, rx: 48, ry: 30, all: [960, 386], rajz: function (m) {
+      return '<path d="M-26 -22 L-30 26 Q0 34 30 26 L26 -22Z" ' + blAttr(m, "#8fb8d8") + '/>' +
+        '<path d="M-26 6 L-58 -26 L-52 -32 L-20 -6Z" ' + blAttr(m, "#8fb8d8") + '/>' +
+        (m === "korv" ? '' : '<path d="M-60 -24 l-6 -6 l10 -8 l6 6Z" fill="#6f98b8" stroke="' + BL_K + '" stroke-width="2"/>' +
+          '<path d="M24 -18 Q50 -16 44 10 Q40 20 28 16" fill="none" stroke="' + BL_K + '" stroke-width="7" stroke-linecap="round"/><path d="M24 -18 Q50 -16 44 10 Q40 20 28 16" fill="none" stroke="#8fb8d8" stroke-width="4" stroke-linecap="round"/>' +
+          '<ellipse cy="-22" rx="26" ry="6" fill="#6f98b8" stroke="' + BL_K + '" stroke-width="2"/><path d="M-20 -8 h40 M-22 12 h44" stroke="#fffaf2" stroke-width="2" opacity=".6"/>'); } },
+    { nev: "muskátli", x: 1070, y: 206, rx: 42, ry: 32, all: [990, 386], rajz: function (m) {
+      var s = '<path d="M-26 2 L-20 24 H20 L26 2Z" ' + blAttr(m, "#d9825a") + '/>';
+      if (m === "korv") return s + '<ellipse cy="-14" rx="38" ry="18" ' + blAttr(m, "#7fbf6a") + '/>';
+      s += '<rect x="-28" y="-2" width="56" height="7" rx="2" fill="#c66e48" stroke="' + BL_K + '" stroke-width="2"/>';
+      [[-24, -8], [-6, -14], [14, -10], [28, -4]].forEach(function (l) { s += '<ellipse cx="' + l[0] + '" cy="' + l[1] + '" rx="12" ry="9" fill="#7fbf6a" stroke="' + BL_K + '" stroke-width="2"/>'; });
+      [[-16, -26], [6, -32], [24, -22]].forEach(function (v) { for (var a = 0; a < 5; a++) { var r = a * 2 * Math.PI / 5; s += '<circle cx="' + (v[0] + 5.5 * Math.cos(r)).toFixed(1) + '" cy="' + (v[1] + 5.5 * Math.sin(r)).toFixed(1) + '" r="4.6" fill="#e8463e" stroke="' + BL_K + '" stroke-width="1.2"/>'; }
+        s += '<circle cx="' + v[0] + '" cy="' + v[1] + '" r="2.4" fill="#ffd36a"/>'; });
+      return s; } },
+    { nev: "szénaágy", x: 330, y: 374, rx: 90, ry: 24, all: [190, 386], fekhely: true,   /* a fatönk elé áll, ne Bogyó elé */ rajz: function (m) {
+      return '<ellipse rx="90" ry="24" ' + blAttr(m, "#e8cf7a") + '/>' + (m === "korv" ? '' :
+        '<path d="M-80 -4 q12 -16 24 -4 q12 -18 26 -2 q12 -16 28 -2 q14 -16 28 0 q14 -14 26 2 q12 -10 22 8" stroke="#c9a94a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+        '<path d="M-60 6 l14 -6 M-20 8 l16 -8 M24 6 l14 -6 M58 4 l12 -6" stroke="#c9a94a" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<circle cx="-34" cy="-12" r="4.5" fill="#f3c6d8" stroke="' + BL_K + '" stroke-width="1.5"/><circle cx="40" cy="-10" r="4" fill="#fffaf2" stroke="' + BL_K + '" stroke-width="1.5"/>'); } }
+  ],
+  /* 8 apróság: Bogyó tárgyai, szétszórva (teljes végigjátszásonként 1 marad meg): gombolyag · tálka · párna · csengő · kosár · tollas játék · takaró · egérke */
+  aprosagok: [
+    { nev: "gombolyag", x: 520, y: 398, rajz: function () { return '<path d="M532 404 q20 6 34 -2 q10 -6 22 2" stroke="#f59bb0" stroke-width="2.5" fill="none"/><circle cx="520" cy="396" r="13" ' + blKesz("#f59bb0") + '/>' +
+        '<path d="M510 390 q10 -6 20 4 M508 398 q12 -4 22 6 M514 386 q8 8 4 20" stroke="#d9708e" stroke-width="1.8" fill="none"/>'; } },
+    { nev: "tálka", x: 726, y: 398, rajz: function () { return '<ellipse cx="726" cy="406" rx="22" ry="4" fill="#3c2a50" opacity=".1"/><path d="M706 392 Q708 406 726 406 Q744 406 746 392Z" ' + blKesz("#8fc4f0") + '/>' +
+        '<ellipse cx="726" cy="392" rx="20" ry="5" fill="#fffaf2" stroke="' + BL_K + '" stroke-width="2"/><path d="M714 398 h24" stroke="#fffaf2" stroke-width="2" opacity=".7"/>'; } },
+    { nev: "párna", x: 604, y: 352, rajz: function () { return '<path d="M548 356 Q546 336 572 338 Q604 332 636 338 Q662 336 660 356 Q660 368 604 368 Q548 368 548 356Z" ' + blKesz("#c9a8e6") + '/>' +
+        '<path d="M560 350 q44 -8 88 0" stroke="#fffaf2" stroke-width="2" fill="none" opacity=".6"/><circle cx="548" cy="340" r="3" fill="#a07ac8"/><circle cx="660" cy="340" r="3" fill="#a07ac8"/>'; } },
+    { nev: "csengő", x: 1166, y: 270, rajz: function () { return '<path d="M1166 240 v10" stroke="' + BL_K + '" stroke-width="2.5"/><circle cx="1166" cy="238" r="3.5" fill="#8a5e40" stroke="' + BL_K + '" stroke-width="1.5"/>' +
+        '<g class="bl-leng"><path d="M1160 250 q6 4 12 0 l-2 6 h-8Z" fill="#e8463e" stroke="' + BL_K + '" stroke-width="1.5"/><circle cx="1166" cy="268" r="10" ' + blKesz("#f2c14e") + '/>' +
+        '<path d="M1158 272 h16" stroke="' + BL_K + '" stroke-width="1.5"/><circle cx="1166" cy="276" r="2.2" fill="' + BL_K + '"/></g>'; } },
+    { nev: "kosár", x: 70, y: 380, rajz: function () { return '<ellipse cx="70" cy="398" rx="44" ry="6" fill="#3c2a50" opacity=".1"/><path d="M30 370 Q32 398 70 398 Q108 398 110 370Z" ' + blKesz("#d9a86a") + '/>' +
+        '<path d="M36 380 q34 8 68 0 M40 390 q30 6 60 0" stroke="#a8764f" stroke-width="2" fill="none"/><ellipse cx="70" cy="370" rx="40" ry="9" fill="#e9d3e6" stroke="' + BL_K + '" stroke-width="2.5"/>' +
+        '<path d="M44 368 q26 -8 52 0" stroke="#c9a8e6" stroke-width="2" fill="none"/>'; } },
+    { nev: "tollas játék", x: 716, y: 330, rajz: function () { return '<path d="M700 372 L728 300" stroke="#a8764f" stroke-width="4" stroke-linecap="round"/><path d="M728 300 q10 -6 12 -16" stroke="' + BL_K + '" stroke-width="1.5" fill="none"/>' +
+        '<g class="bl-leng"><path d="M740 284 q-12 -14 -2 -30 q12 12 2 30Z" ' + blKesz("#8fc4f0") + '/><path d="M740 284 q12 -10 16 -26 q-16 4 -16 26Z" ' + blKesz("#f7d36a") + '/></g>'; } },
+    { nev: "takaró", x: 372, y: 306, rajz: function () { return '<path d="M330 300 L408 292 L414 316 L336 324Z" ' + blKesz("#f2a04a") + '/>' +
+        '<path d="M346 298 l6 24 M366 296 l6 24 M386 294 l6 24 M333 312 l78 -8" stroke="#fffaf2" stroke-width="2.5" opacity=".75"/>'; } },
+    { nev: "egérke", x: 790, y: 398, rajz: function () { return '<path d="M806 400 q16 2 20 -8" stroke="#a99fb6" stroke-width="2" fill="none"/><ellipse cx="792" cy="398" rx="15" ry="9" ' + blKesz("#c9c0da") + '/>' +
+        '<circle cx="780" cy="390" r="4.5" fill="#f3c6d8" stroke="' + BL_K + '" stroke-width="1.5"/><circle cx="778" cy="398" r="1.6" fill="' + BL_K + '"/><circle cx="772" cy="400" r="1.8" fill="#e8b4c8"/>'; } }
+  ]
+};
+blSzobak("bogyoret");

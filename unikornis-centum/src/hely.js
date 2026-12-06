@@ -996,7 +996,7 @@ function kozelKoppint(id) {
   var h = helyKeres(M.H, id), j = M.jel[id] || {}, nev = helyNevOf(id);
   if (h && h.dz && typeof dzTablaKopp === "function" && dzTablaKopp(M, h)) return;   /* 🛶 érintés: az 1. koppintás a krétatáblát hajtja le (dolgozatok.js) */
   if (!(h && h.dz)) helyNevTabla(M, nev);
-  if (!M.halo.lathato[id] || j.ny === "alszik") { mondd(h.cel.palyak ? NYITAS_MONDAT.palyaAlszik : NYITAS_MONDAT.alszik); helySetal(M, id); return; }
+  if (!M.halo.lathato[id] || j.ny === "alszik") { mondd(h.miau || (h.cel.palyak ? NYITAS_MONDAT.palyaAlszik : NYITAS_MONDAT.alszik)); helySetal(M, id); return; }   /* 🐈‍⬛ Bogyó: zárva csak „Miau” */
   if (h.posta === "duc" && !h.cel.palyak.length) { mondd(POSTA_NINCS); helySetal(M, id); return; }   /* 7. kör: a galamb a dúcban ül */
   if (h.cel.palyak) { helyPalyaKoppint(M, h, j); return; }
   mondd(j.alszik ? zarvaMondat() : nev + "!");
@@ -1014,7 +1014,7 @@ function helyPalyaKoppint(M, h, j) {
   if (!pas.length) return;
   if (pas.length === 1 && h.posta !== "lada") {   /* a láda mindig tárgy-nézet (a levelek legyezőben) */
     var pa = pas[0], nem = palyaNemIndulMondat(pa, palyaJelek(pa));
-    if (nem) { mondd(nem); helySetal(M, h.id); return; }
+    if (nem) { mondd(h.miau || nem); helySetal(M, h.id); return; }
     mondd(nev + "!");
     helySetal(M, h.id, function () {
       postaAtad(M, h, function () {   /* 7. kör: a levél lerepül / a galamb hozza — a többi helyen azonnal */

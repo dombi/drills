@@ -170,6 +170,7 @@ var PALYAK = [
   },
   {
     id: "erdo-szive", nev: "Erdő szíve", ikon: "🌲",
+    belso: "bogyoret",   /* 🐈‍⬛ 16a: Bogyó rétje a nagy ház mögött (belso.js, napfolt + lepkék); ha kiveszed, a régi ösvény jön vissza */
     szint: 8,
     palcim: "Kétjegyű ± kétjegyű — tízesátlépéssel",
     alap: { tipus: "osszeadas", eredmeny_max: 100, atlepes: "kell", a_min: 13, a_max: 88, b_min: 13, b_max: 79 },
