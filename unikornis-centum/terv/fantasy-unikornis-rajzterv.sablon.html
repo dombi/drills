@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fantasy unikornis-forma — rajzterv</title>
+<style>
+  body { margin: 0; background: #fbf5ec; color: #3a2f2a; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  h2 { margin: 36px 0 8px; font-size: 21px; border-bottom: 2px solid #ead9c4; padding-bottom: 4px; }
+  .al { color: #7a6a5e; margin: 0 0 16px; }
+  .sor { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .sor.ket { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .lap { background: #fffdf9; border: 2px solid #ead9c4; border-radius: 14px; padding: 10px 10px 12px; text-align: center; }
+  .lap.java { border-color: #e6a92e; box-shadow: 0 0 0 3px #ffe6a0; }
+  .lap svg { width: 100%; height: auto; display: block; background: linear-gradient(#f7efe4 0 80%, #e9dcc6 80%); border-radius: 10px; }
+  .lap b { display: block; margin-top: 6px; font-size: 17px; }
+  .lap small { color: #7a6a5e; }
+  .megj { background: #fff7e0; border-left: 4px solid #e6a92e; padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .dontes { background: #fffdf9; border: 2px solid #ead9c4; border-radius: 14px; padding: 6px 18px 6px 36px; }
+  .dontes li { margin: 8px 0; }
+  .festett svg * { stroke-width: 1.6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fantasy unikornis-forma</h1>
+  <p class="al">Rajzterv, 2026-12-05/06 · a régi rajz a valódi játékrajz · az új test még prototípus · bármelyik ló átalakítható, a gyerek dönt</p>
+
+  <div class="megj"><b>Mi más, mint a régi:</b> ívelt, hosszú „hattyúnyak” · kisebb, nemesebb fej nagy szemmel · hosszú, vékony lábak
+    bokabojttal · tincsekből álló, hátrafelé lobogó sörény és farok · csavart szarv · egybefüggő körvonal, a hajlatokban nincsenek körök.
+    <b>Ami marad:</b> a ló saját színei (UNI_SZIN), a far jele, a szem formája és színe, a fodrászat festékei.</div>
+
+  <h2>1. Ragyogás: a régi és az új alak</h2>
+  <p class="al">Ugyanabban a keretben, ugyanazon a talajvonalon. Az új alak kb. ugyanolyan magas, de karcsúbb és lábasabb, és a teste egy valódi ló felépítését követi.</p>
+  <div class="sor ket" id="regiuj"></div>
+
+  <h2>1b. Festett próba (Lili kérésére: „mint amilyeneket az AI szokott generálni”)</h2>
+  <p class="al">Ugyanaz a ló, ugyanazokkal az ízületekkel, csak másképp festve: fekete körvonal helyett a szőr sötétebb árnyalata,
+    gömbölyű fények és árnyékok, szőr-textúra, peremfény a háton, ragyogó sörény és szarv, lebegő fénypöttyök.
+    Minden ugyanúgy működik tovább: mozgás, öt szín, fodrászat, holmik.</p>
+  <div class="sor ket" id="festett1"></div>
+  <div class="sor festett" id="festett5" style="margin-top:14px"></div>
+  <div class="sor ket festett" id="festett3" style="margin-top:14px"></div>
+
+  <h2>2. Mind az öt ló új alakban</h2>
+  <p class="al">Egy közös test, a ló saját színeivel. A sörény és a farok színe a fodrászatban ugyanúgy festhető, mint most.</p>
+  <div class="sor" id="ot"></div>
+
+  <h2>3. Mozgásban</h2>
+  <p class="al">Az új test ugyanúgy ízületekből áll (váll/csípő, térd/csánk), ezért a pózok és a járás átvihetők.</p>
+  <div class="sor ket" id="pozok"></div>
+
+  <h2>4. Közelről: fej és bokabojt</h2>
+  <div class="sor ket" id="kozel"></div>
+
+  <h2>5. Szemből és hátulról (2026-12-06)</h2>
+  <p class="al">Fordulás közben ezt látja a gyerek egy pillanatra, mint most a régi lónál. A sörény a ló bal oldalára omlik
+    (oldalról is ezt látjuk), ezért szemből jobbra, hátulról balra esik. A bokaszőr hátul lóg: szemből a két szélén kandikál ki, hátulról szemben van.</p>
+  <div class="sor ket" id="nezetek"></div>
+  <div class="sor" id="nezetek5" style="margin-top:14px"></div>
+
+  <h2>6. Ül, fekszik, alszik, hajol (2026-12-06)</h2>
+  <p class="al">Az új testnek a nyaka is ízület lett (a marnál hajlik), ezért le tudja hajtani a fejét: alváskor a mellkasa elé, evéskor és szagoláskor a tál vagy a virág fölé.
+    A lábak ugyanúgy hajlanak, mint a játékban a régi lónál.</p>
+  <div class="sor ket" id="pozok2"></div>
+
+  <h2>7. Döntések</h2>
+  <ol class="dontes">
+    <li><b>Szemből és hátulról</b> (5. pont): így jó? Javaslatom: igen. A sörény egy oldalra omlik, mint egy igazi lónál.</li>
+    <li><b>Ülés:</b> a mellső láb függőlegesen kitámaszt, a hátsó lábszár előre fekszik a földön. Javaslatom: így maradjon, mert így ül egy igazi ló is.</li>
+    <li><b>Alvás:</b> fekve, a fej a mellkas elé hajlik, a szem csukva. Javaslatom: igen, mint a régi lónál.</li>
+    <li><b>Ami már eldőlt:</b> rajzolt stílus · szarv, farok, sörény, bokaszőr és szem nem változik · a far jele marad.</li>
+  </ol>
+</main>
+
+<script>/*__RENDERER__*/</script>
+<script>
+/* ═══ FANTASY TEST — PROTOTÍPUS (a kódkörben kerül a renderer.js-be) ═══
+   Keret: 0..380 × 0..300, mint a régi rajz; a talp y≈289, jobbra néz. Minden rész útvonal (path), a lábak két
+   részből állnak (felső + alsó, ízülettel), a hajlatokban nincs kör. */
+var K = "#222";
+function f1(n) { return +n.toFixed(1); }
+function pt(x, y) { return f1(x) + " " + f1(y); }
+/* egy tincs: a b tőtől a t csúcsig, w szélességű, h-val kihajló levél-forma + egy világos szál */
+function tincs(bx, by, tx, ty, w, h, fill, szal) {   /* S-ívű, hullámos tincs */
+  var dx = tx - bx, dy = ty - by, l = Math.sqrt(dx * dx + dy * dy), nx = -dy / l, ny = dx / l;
+  var q1x = bx + dx * .33 + nx * h, q1y = by + dy * .33 + ny * h, q2x = bx + dx * .68 - nx * h * .5, q2y = by + dy * .68 - ny * h * .5;
+  return '<path d="M' + pt(bx + nx * w / 2, by + ny * w / 2) + " C" + pt(q1x + nx * w * .45, q1y + ny * w * .45) + " " + pt(q2x + nx * w * .25, q2y + ny * w * .25) + " " + pt(tx, ty) +
+    " C" + pt(q2x - nx * w * .25, q2y - ny * w * .25) + " " + pt(q1x - nx * w * .45, q1y - ny * w * .45) + " " + pt(bx - nx * w / 2, by - ny * w / 2) + ' Z" fill="' + fill + '" stroke="' + K + '" stroke-width="2.6"/>' +
+    (FESTETT ? '<path d="M' + pt(bx + nx * w / 2, by + ny * w / 2) + " C" + pt(q1x + nx * w * .45, q1y + ny * w * .45) + " " + pt(q2x + nx * w * .25, q2y + ny * w * .25) + " " + pt(tx, ty) +
+    " C" + pt(q2x - nx * w * .25, q2y - ny * w * .25) + " " + pt(q1x - nx * w * .45, q1y - ny * w * .45) + " " + pt(bx - nx * w / 2, by - ny * w / 2) + ' Z" fill="url(#ufTincs)" stroke="none"/>' : "") +
+    '<path d="M' + pt(bx + nx * w * .1, by + ny * w * .1) + " C" + pt(q1x + nx * w * .12, q1y + ny * w * .12) + " " + pt(q2x + nx * w * .05, q2y + ny * w * .05) + " " + pt(tx - dx * .1, ty - dy * .1) + '" fill="none" stroke="' + szal + '" stroke-width="2.6" opacity=".9"/>';
+}
+/* a láb alsó része (életszerű): vékony, egyenes lábszár; hátul kidomborodó csüdízület, rajta HÁTRAFELÉ lógó
+   bokaszőr-tincsek (a sörény tincs-formájával); előre dőlő csüd, ferde pata */
+function alsoResz(c, ky, sz, hatso) {
+  var t0 = hatso ? 8 : 6.5,
+      b = "M" + pt(c - t0, ky) + " C" + pt(c - (hatso ? 6 : 5.5), ky + 8) + " " + pt(c - 4.5, 244) + " " + pt(c - 4.5, 254) +
+          " C" + pt(c - 9, 258) + " " + pt(c - 9.5, 268) + " " + pt(c - 4, 272) + " L" + pt(c - 2, 278),
+      jv = " L" + pt(c + 10, 277) + " C" + pt(c + 7, 268) + " " + pt(c + 5, 262) + " " + pt(c + 4.5, 256) +
+           " C" + pt(c + 4.5, 246) + " " + pt(c + (hatso ? 4.5 : 8), ky + 5) + " " + pt(c + 6.5, ky),
+      j = "M" + pt(c + 6.5, ky) + " C" + pt(c + (hatso ? 4.5 : 8), ky + 5) + " " + pt(c + 4.5, 246) + " " + pt(c + 4.5, 256) +
+          " C" + pt(c + 5, 262) + " " + pt(c + 7, 268) + " " + pt(c + 10, 277);
+  var fill = b + jv + " Z";
+  return '<path d="' + fill + '" fill="' + sz.lab + '"/><path d="' + fill + '" fill="url(#ufLab)"/>' +
+    '<path d="' + b + " " + j + '" fill="none" stroke="' + K + '" stroke-width="2.6"/>' +
+    '<path d="M' + pt(c - 1.5, ky + 8) + " L" + pt(c - 2, 252) + '" stroke="' + K + '" stroke-width="1.3" opacity=".2"/>' +
+    '<path d="M' + pt(c - 3, 277) + " L" + pt(c + 11, 277) + " L" + pt(c + 14, 289) + " Q" + pt(c + 5, 291) + " " + pt(c - 5, 289) + ' Z" fill="' + sz.pata + '" stroke="' + K + '" stroke-width="2.6"/>' +
+    tincs(c - 5, 255, c - 25, 279, 14, 6, sz.lab, "#fff") +
+    tincs(c - 6, 261, c - 19, 288, 14, 4, sz.lab, "#fff") +
+    tincs(c - 4, 267, c - 9, 291, 11, -2, sz.lab, "#fff");
+}
+/* egy láb. A közeli lábak külső éle a test körvonalából folytatódik (far → comb → csánk; mellkas → alkar → térd),
+   ezért a felső rész a test színével készül, a térd alatti rész a láb színével (mint egy valódi ló „harisnyája”).
+   a = a felső rész szöge, b = a térd/csánk szöge (fok; + = a pata hátrafelé) */
+function fLab(cx, elso, sz, tavol, a, b) {
+  var felso, ky, kx, fb, fj, zar, piv, izom;
+  if (elso) {   /* alkar: elöl a mellkasból induló domború izom, hátul a könyök; lapos térd */
+    ky = 234; kx = cx; piv = [cx + 2, 180];
+    fj = "M" + pt(cx + 18, 190) + " C" + pt(cx + 17, 204) + " " + pt(cx + 10, 220) + " " + pt(cx + 7, ky);
+    fb = "M" + pt(cx - 10, 199) + " C" + pt(cx - 8, 212) + " " + pt(cx - 7, 226) + " " + pt(cx - 7, ky);
+    zar = " L" + pt(cx + 7, ky) + " C" + pt(cx + 10, 220) + " " + pt(cx + 17, 204) + " " + pt(cx + 18, 190) + " L" + pt(cx + 10, 176) + " L" + pt(cx - 10, 186) + " Z";
+    izom = "M" + pt(cx + 8, 198) + " C" + pt(cx + 9, 210) + " " + pt(cx + 6, 220) + " " + pt(cx + 3, 226);
+  } else {      /* comb + lábszár: a far íve fut le a csánkig, elöl a térd (kanca-térd) íve */
+    ky = 236; kx = cx - 6; piv = [cx - 4, 172];
+    fb = "M" + pt(cx - 26, 178) + " C" + pt(cx - 22, 194) + " " + pt(cx - 16, 216) + " " + pt(cx - 15, ky);
+    fj = "M" + pt(cx + 22, 188) + " C" + pt(cx + 16, 206) + " " + pt(cx + 4, 222) + " " + pt(cx + 1, ky);
+    zar = " L" + pt(cx + 1, ky) + " C" + pt(cx + 4, 222) + " " + pt(cx + 16, 206) + " " + pt(cx + 22, 188) + " L" + pt(cx + 10, 170) + " L" + pt(cx - 20, 170) + " Z";
+    izom = "M" + pt(cx - 12, 196) + " C" + pt(cx - 12, 208) + " " + pt(cx - 10, 220) + " " + pt(cx - 9, 230);
+  }
+  felso = '<path d="' + fb + zar + '" fill="' + sz.test + '"/><path d="' + fb + zar + '" fill="url(#ufLab)"/>' +
+          '<path d="' + fb + " " + fj + '" fill="none" stroke="' + K + '" stroke-width="2.6"/>' +
+          '<path d="' + izom + '" fill="none" stroke="' + K + '" stroke-width="1.6" opacity=".22"/>';
+  var also = '<g transform="rotate(' + (b || 0) + " " + kx + " " + ky + ')">' + alsoResz(kx, ky, sz, !elso) + "</g>";
+  var arny = tavol ? '<g opacity=".08">' + also.replace(/fill="[^"]+"/g, 'fill="#000"').replace(/stroke="[^"]+"/g, 'stroke="none"') + "</g>" +
+                     '<path d="' + fb + zar + '" fill="#000" opacity=".08"/>' : "";
+  return '<g transform="rotate(' + (a || 0) + " " + piv[0] + " " + piv[1] + ')">' + also + felso + arny + "</g>";
+}
+/* PÓZOK — ugyanazok az ízületek, mint a játékban (UNI_POZ): l = [hátsó-távoli, mellső-távoli, hátsó-közeli, mellső-közeli]
+   lábak [felső szög, térd szög]; test = [eltolás x, y, billenés a csípő (112,172) körül]; nyak = a nyak+fej a mar
+   (240,120) körül; fej = a fej a tarkó (278,60) körül; farok = a farok a tövénél; alszik = csukott szem */
+var F_POZ = {
+  all:     { l: [[0, 0], [0, 0], [0, 0], [0, 0]] },
+  uget:    { l: [[-22, 30], [8, 0], [12, 0], [-34, 80]] },
+  ul:      { l: [[-24, -24], [42, 0], [-22, -26], [42, 0]], test: [28, 89, -42], nyak: 28, fej: 14, farok: -24 },   /* a far a földön, a mellső láb függőleges, a csánk a földön, a lábszár előre fekszik */
+  fekszik: { l: [[-85, 165], [92, -172], [-70, 150], [-75, 165]], test: [0, 82, 0], farok: -20 },   /* a közeli mellső térd a mellkas előtt */
+  alszik:  { l: [[-85, 165], [92, -172], [-70, 150], [-75, 165]], test: [0, 82, 0], farok: -20, nyak: 40, fej: 30, alszik: true },
+  hajol:   { l: [[0, 0], [-14, 30], [0, 0], [-18, 36]], test: [0, 6, 7], nyak: 46, fej: 26, farok: -6 }   /* evés, szagolás (mint a játék UNI_POZ.hajol): az elülső térd rogy, a nyak és a fej lehajol */
+};
+/* A TEST (életszerű ló-anatómia): mar, enyhén nyergelt hát, ágyék, kerek far; előreálló vállcsúcs, mély mellkas,
+   hordó-has, lágyék. A körvonal darabokból áll: ahol a közeli láb kinő (mellkas alja, comb alja), ott nincs vonal,
+   a láb éle folytatja. A térfogatot lágy (elmosott) fények és árnyékok adják a test alakjára vágva. */
+var F_TEST = [
+  [1, "C112 108 140 104 160 112"], [1, "C176 118 192 122 204 120"], [1, "C214 118 222 112 228 104"],
+  [0, "C238 112 252 116 264 124"],   /* a nyak töve (a nyak külön ízület, ez takarja) */
+  [1, "C261 140 268 158 266 172"], [1, "C265 180 262 186 258 190"], [0, "C252 194 242 198 230 199"],
+  [1, "C210 202 182 202 162 196"], [1, "C152 193 144 190 136 188"], [0, "C118 190 98 188 88 178"],
+  [1, "C83 170 81 164 82 156"], [1, "C84 142 90 132 100 126"]
+];
+/* A NYAK külön rész (ízület a marnál): a töve mélyen a testbe nyúlik, így lehajolva is takarja a varratot */
+var F_NYAK = "M216 124 L228 104 C236 92 240 82 246 72 C254 56 266 46 280 44 L296 76 C280 86 268 102 264 124 C262 132 262 140 262 146 L240 150 Z";
+function fNyakSVG(sz) {
+  return '<path class="uni-szor" d="' + F_NYAK + '" fill="' + sz.test + '"/><path d="' + F_NYAK + '" fill="url(#ufNyakFeny)"/>' +
+    '<g clip-path="url(#ufNyak)"><g filter="url(#ufLagy)">' +
+      '<path d="M264 128 C252 112 254 94 268 80 C262 100 260 114 264 128 Z" fill="#000" opacity=".13"/>' +
+      '<path d="M236 98 C246 106 252 118 254 134 C246 124 240 112 236 98 Z" fill="#000" opacity=".1"/>' +
+      '<ellipse cx="252" cy="94" rx="7" ry="20" transform="rotate(32 252 94)" fill="#fff" opacity=".55"/>' +
+    '</g></g>' +
+    '<path d="M228 104 C236 92 240 82 246 72 C254 56 266 46 280 44 M296 76 C280 86 268 102 264 124 C262 132 262 138 262 142" fill="none" stroke="' + K + '" stroke-width="3"/>';
+}
+function fTestD() { return "M100 126 " + F_TEST.map(function (t) { return t[1]; }).join(" ") + " Z"; }
+function fTestVonal() {   /* csak a látható körvonal-darabok */
+  var x = 100, y = 126, d = "";
+  F_TEST.forEach(function (t) {
+    var n = t[1].match(/-?[\d.]+/g).map(Number);
+    if (t[0]) d += "M" + x + " " + y + " " + t[1] + " ";
+    x = n[n.length - 2]; y = n[n.length - 1];
+  });
+  return d;
+}
+var F_DEFS = '<defs><clipPath id="ufTest"><path d="' + fTestD() + '"/></clipPath>' +
+  '<filter id="ufLagy" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>' +
+  '<linearGradient id="ufFeny" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>' +
+  '<linearGradient id="ufLab" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".14"/><stop offset=".55" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient>' +
+  '<linearGradient id="ufNyakFeny" gradientUnits="userSpaceOnUse" x1="0" y1="44" x2="0" y2="150"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>' +
+  '<clipPath id="ufNyak"><path d="' + F_NYAK + '"/></clipPath>' +
+  '<clipPath id="ufFej"><path d="M266 60 C270 44 288 38 302 46 C314 56 326 72 336 88 C342 96 343 104 338 108 C334 112 328 112 324 110 C322 114 316 114 312 110 C304 104 298 100 292 98 C280 98 268 90 266 76 C265 70 265 64 266 60 Z"/></clipPath></defs>';
+function fTestSVG(sz) {
+  var D = fTestD();
+  return F_DEFS + '<path class="uni-szor" d="' + D + '" fill="' + sz.test + '"/>' +
+    '<path d="' + D + '" fill="url(#ufFeny)"/>' +
+    '<g clip-path="url(#ufTest)"><g filter="url(#ufLagy)">' +
+      /* árnyékok: a lapocka mögött (a bordák előtt), a nyak alján (a torkolat-árok), a lágyék mélyedése, a far és a comb között, a has alja */
+      '<g fill="#000" opacity=".13">' +
+        '<path d="M222 116 C238 140 242 170 236 200 C224 182 220 150 212 124 Z"/>' +
+        '<ellipse cx="146" cy="164" rx="6" ry="18" transform="rotate(-18 146 164)"/>' +
+        '<path d="M82 160 C86 180 100 190 120 190 C104 182 96 172 94 154 Z"/>' +
+        '<ellipse cx="196" cy="201" rx="52" ry="8"/>' +
+        '<path d="M214 150 C224 166 226 184 222 198 C214 186 210 168 214 150 Z"/>' +
+        '<path d="M100 150 C108 162 110 176 106 190 C100 178 98 164 100 150 Z"/>' +
+        '<path d="M262 170 C256 178 252 188 248 196 C256 192 262 182 262 170 Z"/>' +
+        '<path d="M236 98 C246 106 252 118 254 134 C246 124 240 112 236 98 Z"/>' +
+      '</g>' +
+      /* fények: a far domborulata, a lapocka, a hordó-has, a nyak íve, a mellkas */
+      '<g fill="#fff" opacity=".55">' +
+        '<ellipse cx="118" cy="140" rx="24" ry="16"/>' +
+        '<ellipse cx="238" cy="140" rx="10" ry="22" transform="rotate(-22 238 140)"/>' +
+        '<ellipse cx="186" cy="150" rx="30" ry="12"/>' +
+        '<ellipse cx="258" cy="168" rx="5" ry="10"/>' +
+        '<ellipse cx="230" cy="176" rx="7" ry="12"/>' +
+        '<ellipse cx="134" cy="160" rx="9" ry="14"/>' +
+      '</g></g>' +
+      /* finom anatómiai vonalak: a lapocka éle, a vállcsúcs, a csípő–far íve, a térd (kanca-térd) */
+      '<path d="M224 114 C236 138 244 162 250 182 M250 182 C246 190 240 194 234 194 M146 116 C128 126 112 146 106 168 M144 168 C148 178 146 186 140 190" fill="none" stroke="' + K + '" stroke-width="1.8" opacity=".22"/>' +
+    '</g>' +
+    '<path d="' + fTestVonal() + '" fill="none" stroke="' + K + '" stroke-width="3"/>';
+}
+/* ═══ FESTETT MÓD (próba, 2026-12-05 — Lili: „mint amilyeneket az AI szokott generálni”) ═══
+   Ugyanaz a test és ugyanazok az ízületek, csak másképp festve: fekete körvonal helyett a szőr sötétebb árnyalata,
+   gömbölyítő fény-árnyék, szőr-textúra, peremfény, ragyogó sörény és szarv, lebegő fénypöttyök. */
+var FESTETT = false;
+function keverd(a, b, t) {
+  var h = function (c) { c = c.replace("#", ""); return [0, 2, 4].map(function (i) { return parseInt(c.substr(i, 2), 16); }); };
+  var x = h(a), y = h(b);
+  return "#" + x.map(function (v, i) { return ("0" + Math.round(v + (y[i] - v) * t).toString(16)).slice(-2); }).join("");
+}
+var F_DEFS_FEST = '<defs>' +
+  '<linearGradient id="ufTincs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>' +
+  '<radialGradient id="ufGomb" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>' +
+  '<linearGradient id="ufSzarv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".45" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient>' +
+  '<filter id="ufFenyes" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>' +
+  '<filter id="ufPotty" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>';
+function fVeletlen(mag) { var r = mag; return function () { r = (r * 1103515245 + 12345) % 2147483648; return r / 2147483648; }; }
+function szorTextura() {   /* rövid, a szőr irányába dőlő szálak: a nyakon lefelé-előre, a törzsön lefelé-hátra */
+  var rnd = fVeletlen(4242), v = "", s = "";
+  for (var y = 100; y < 208; y += 7) for (var x = 84; x < 272; x += 7) {
+    var jx = x + rnd() * 4, jy = y + rnd() * 4, sz = (jx > 226 ? 62 + rnd() * 22 : 98 + rnd() * 28) * Math.PI / 180, l = 3 + rnd() * 3;
+    var ex = jx + Math.cos(sz) * l, ey = jy + Math.sin(sz) * l, d = "M" + pt(jx, jy) + " Q" + pt((jx + ex) / 2 + 1, (jy + ey) / 2) + " " + pt(ex, ey) + " ";
+    if (rnd() < .5) v += d; else s += d;
+  }
+  return '<g clip-path="url(#ufTest)" fill="none"><path d="' + v + '" stroke="#fff" opacity=".13" style="stroke-width:.8px"/><path d="' + s + '" stroke="' + K + '" opacity=".07" style="stroke-width:.8px"/></g>';
+}
+function fenyPottyok(sz) {   /* lebegő, elmosott fénypöttyök a ló körül */
+  var rnd = fVeletlen(777), o = "";
+  for (var i = 0; i < 22; i++) {
+    var x = 20 + rnd() * 340, y = 10 + rnd() * 250, r = 1.2 + rnd() * 3.2;
+    o += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r) + '" fill="' + sz.szikra[i % 3] + '" opacity="' + f1(.35 + rnd() * .5) + '"/>';
+  }
+  return '<g filter="url(#ufPotty)">' + o + "</g>";
+}
+function festettArt(rajz, poz) {
+  var regiK = K, sz = UNI_SZIN[rajz] || UNI_SZIN.korall;
+  K = keverd(sz.test, "#2a1420", .62); FESTETT = true;
+  try { return fantasyArt(rajz, poz); } finally { K = regiK; FESTETT = false; }
+}
+function fantasyArt(rajz, poz) {
+  var sz = UNI_SZIN[rajz] || UNI_SZIN.korall, s = sz.s, PZ = F_POZ[poz || "all"], P = PZ.l, T = PZ.test || [0, 0, 0], o = [], F = FESTETT;
+  if (F) o.push(F_DEFS_FEST, '<ellipse cx="200" cy="140" rx="150" ry="110" fill="' + sz.szikra[0] + '" opacity=".16" filter="url(#ufFenyes)"/>', '<ellipse cx="186" cy="290" rx="120" ry="9" fill="#000" opacity=".16" filter="url(#ufPotty)"/>', fenyPottyok(sz));
+  if (T[1]) o.push('<ellipse cx="' + (190 + T[0]) + '" cy="288" rx="' + (T[2] ? 70 : 110) + '" ry="6" fill="#000" opacity=".1"/>');   /* árnyék a földön, ha a ló lent van */
+  o.push('<g transform="translate(' + T[0] + " " + T[1] + ") rotate(" + T[2] + ' 112 172)">');
+  /* farok: a tőtől ívben hátra, majd lefelé omló tincsek */
+  var fr = [[26, 206, 20, 26, 0], [20, 240, 22, 30, 1], [38, 262, 22, 26, 0], [58, 276, 20, 20, 1], [76, 262, 16, 12, 0]];
+  var farok = '<g transform="rotate(' + (PZ.farok || 0) + ' 94 136)">' + fr.map(function (t) { return tincs(94, 136, t[0], t[1], t[2], t[3], s[t[4] % 2], s[2]); }).join("") + "</g>";
+  if (F) o.push('<g filter="url(#ufFenyes)" opacity=".5">' + farok + "</g>");
+  o.push(farok);
+  /* távoli lábak, aztán a közeliek (a test fedi a tövüket, a közeliek éle a test körvonalából folytatódik) */
+  o.push(fLab(136, false, sz, true, P[0][0], P[0][1]), fLab(222, true, sz, true, P[1][0], P[1][1]),
+         fLab(114, false, sz, false, P[2][0], P[2][1]), fLab(240, true, sz, false, P[3][0], P[3][1]));
+  o.push(fTestSVG(sz));
+  if (F) o.push('<path d="' + fTestD() + '" fill="url(#ufGomb)"/>', szorTextura(),
+    '<g clip-path="url(#ufTest)" filter="url(#ufLagy)" fill="#fff"><ellipse cx="122" cy="132" rx="20" ry="8" opacity=".75" transform="rotate(-14 122 132)"/><ellipse cx="236" cy="132" rx="6" ry="18" opacity=".7" transform="rotate(-24 236 132)"/><ellipse cx="190" cy="134" rx="26" ry="6" opacity=".55"/><ellipse cx="254" cy="88" rx="5" ry="16" opacity=".65" transform="rotate(32 254 88)"/></g>',
+    '<g clip-path="url(#ufTest)"><path d="M100 126 C112 108 140 104 160 112 C176 118 192 122 204 120 C214 118 222 112 228 104 C236 92 240 82 246 72 C254 56 266 46 280 44" fill="none" stroke="#fff" opacity=".75" filter="url(#ufPotty)" style="stroke-width:6px"/></g>');
+  /* far jele: a régi jel, a csípőre tolva */
+  o.push('<g transform="translate(122 150) scale(.82) translate(-120 -176)" stroke="' + K + '">' + (UNI_JEL[rajz] || UNI_JEL.korall) + "</g>");
+  /* NYAK-ÍZÜLET: a nyak, a sörény és a fej együtt hajlik a marnál; benne a FEJ-ízület a tarkónál */
+  o.push('<g transform="rotate(' + (PZ.nyak || 0) + ' 240 120)">', fNyakSVG(sz));
+  /* sörény: a tarkótól a marig, hátrafelé lobogó tincsek (a mar felőliek alul) */
+  var SR = [[278, 46, 236, 74, 22, 14], [264, 54, 214, 92, 24, 16], [252, 68, 198, 112, 24, 16], [244, 84, 194, 136, 24, 14], [236, 100, 196, 158, 22, 12], [224, 112, 200, 172, 18, 10]];
+  var sorj = "";
+  for (var i = SR.length - 1; i >= 0; i--) { var m = SR[i]; sorj += tincs(m[0], m[1], m[2], m[3], m[4], m[5], s[i % 2], s[2]); }
+  sorj += tincs(276, 46, 240, 26, 16, -10, s[1], s[2]);
+  if (F) o.push('<g filter="url(#ufFenyes)" opacity=".5">' + sorj + "</g>");
+  o.push(sorj);
+  /* fej + fül */
+  o.push('<g transform="rotate(' + (PZ.fej || 0) + ' 278 60)">','<path d="M270 54 C267 40 271 28 278 20 C285 30 287 42 283 53 Z" fill="' + sz.test + '" stroke="' + K + '" stroke-width="3"/>',
+    '<path d="M274 48 C273 39 276 32 278 27 C281 35 281 43 279 49 Z" fill="#f4a6c6" opacity=".55"/>',
+    '<path class="uni-szor" d="M266 60 C270 44 288 38 302 46 C314 56 326 72 336 88 C342 96 343 104 338 108 C334 112 328 112 324 110 C322 114 316 114 312 110 C304 104 298 100 292 98 C280 98 268 90 266 76 C265 70 265 64 266 60 Z" fill="' + sz.test + '"/>',
+    '<g clip-path="url(#ufFej)"><g filter="url(#ufLagy)"><g fill="#000" opacity=".15"><ellipse cx="280" cy="92" rx="16" ry="9"/><ellipse cx="318" cy="104" rx="14" ry="6"/></g>' +
+      '<g fill="#fff" opacity=".55"><ellipse cx="312" cy="62" rx="20" ry="6" transform="rotate(45 312 62)"/><ellipse cx="282" cy="72" rx="10" ry="9"/></g></g></g>',
+    '<path d="M266 60 C270 44 288 38 302 46 C314 56 326 72 336 88 C342 96 343 104 338 108 C334 112 328 112 324 110 C322 114 316 114 312 110 C304 104 298 100 292 98 C280 98 268 90 266 76" fill="none" stroke="' + K + '" stroke-width="3"/>',
+    '<path d="M286 96 C298 94 302 84 297 76" fill="none" stroke="' + K + '" stroke-width="1.8" opacity=".35"/>',
+    '<path d="M330 92 C336 92 339 98 334 102" fill="none" stroke="' + K + '" stroke-width="2.2"/>',
+    '<path d="M324 110 q5 -2 11 -3 M316 84 C322 90 326 94 330 92" fill="none" stroke="' + K + '" stroke-width="1.5" opacity=".4"/>');
+  if (F) o.push('<g clip-path="url(#ufFej)"><path d="M266 60 C270 44 288 38 302 46 C314 56 326 72 336 88" fill="none" stroke="#fff" opacity=".8" filter="url(#ufPotty)" style="stroke-width:5px"/></g>');
+  /* nagy mandulaszem (a régi szemszín), pillákkal */
+  if (PZ.alszik) o.push('<g transform="rotate(28 300 66)"><path d="M290 65 Q300 72 311 64" fill="none" stroke="' + K + '" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M293 68 l-3 4 M298 70 l-1 5 M303 69.5 l1 5" stroke="' + K + '" stroke-width="2" stroke-linecap="round"/></g>');
+  else o.push('<g transform="rotate(28 300 66)"><path d="M290 66 Q300 56 311 64 Q302 74 290 66 Z" fill="#fff" stroke="' + K + '" stroke-width="1.8"/>' +
+    '<circle cx="301" cy="65.4" r="4.6" fill="' + sz.szem + '"/><circle cx="301.4" cy="65.6" r="2.7" fill="#222"/><circle cx="299.6" cy="63.6" r="1.5" fill="#fff"/>' + (F ? '<circle cx="303" cy="67.4" r=".9" fill="#fff" opacity=".9"/><path d="M291.5 66 Q300 60 309.5 64.4" fill="none" stroke="#fff" opacity=".35" style="stroke-width:1px"/>' : "") + '' +
+    '<path d="M289 66 Q300 54 312 63" fill="none" stroke="' + K + '" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M291 63 l-4 -4 M295 60 l-2 -5 M300 58.5 l0 -5" stroke="' + K + '" stroke-width="2" stroke-linecap="round"/></g>');
+  /* homloktincs + csavart szarv + szikrák */
+  o.push(tincs(284, 42, 300, 64, 12, 6, s[0], s[2]));
+  var hl = [288, 45], hr = [300, 48], hc = [322, 3], cs = "";
+  for (var k = 1; k <= 5; k++) {
+    var a1 = k / 6.4, a2 = a1 + .09;
+    cs += "M" + pt(hl[0] + (hc[0] - hl[0]) * a1, hl[1] + (hc[1] - hl[1]) * a1) + " L" + pt(hr[0] + (hc[0] - hr[0]) * a2, hr[1] + (hc[1] - hr[1]) * a2) + " ";
+  }
+  var szarvD = "M" + pt(hl[0], hl[1]) + " L" + pt(hr[0], hr[1]) + " L" + pt(hc[0], hc[1]) + " Z";
+  if (F) o.push('<ellipse cx="306" cy="24" rx="16" ry="28" transform="rotate(28 306 24)" fill="' + sz.szikra[0] + '" opacity=".45" filter="url(#ufFenyes)"/>');
+  o.push('<path d="' + szarvD + '" fill="' + sz.szarv + '" stroke="' + K + '" stroke-width="3" stroke-linejoin="round"/>',
+    F ? '<path d="' + szarvD + '" fill="url(#ufSzarv)"/>' : "",
+    '<path d="' + cs + '" stroke="' + sz.szarvCs + '" stroke-width="2.6" stroke-linecap="round"/>',
+    PZ.alszik ? "" : csillagSVG(340, 26, 6, sz.szikra[0]) + csillagSVG(306, 10, 4, sz.szikra[1]) + csillagSVG(348, 52, 3.6, sz.szikra[2]));
+  o.push("</g></g></g>");   /* fej · nyak · test */
+  return '<g stroke-linejoin="round" stroke-linecap="round">' + o.join("") + "</g>";
+}
+/* ═══ SZEMBŐL / HÁTULRÓL (a fordulás köztes képe, mint a játékban: unikornisFrontArt / unikornisBackArt) ═══
+   Ugyanaz a keret és talajvonal; a sörény a ló BAL oldalára omlik (oldalról ezt látjuk), ezért szemből jobbra,
+   hátulról balra esik. A bokaszőr a csüd mögött lóg: szemből a két szélén kandikál ki, hátulról szemben van. */
+function nzLab(c, sz, felso, also, hatul, op) {   /* egy láb szemből/hátulról: felső rész testszínű, alatta „harisnya” */
+  var r = '<g' + (op ? ' style="filter:brightness(.86)"' : "") + ">";   /* a túlsó pár sötétebb, nem átlátszó */
+  r += '<path d="M' + pt(c - 8, also) + " L" + pt(c - 6, 262) + " C" + pt(c - 8, 266) + " " + pt(c - 8, 272) + " " + pt(c - 6, 277) + " L" + pt(c + 6, 277) +
+       " C" + pt(c + 8, 272) + " " + pt(c + 8, 266) + " " + pt(c + 6, 262) + " L" + pt(c + 8, also) + ' Z" fill="' + sz.lab + '" stroke="' + K + '" stroke-width="2.6"/>';
+  r += '<path d="M' + pt(c - 8, 277) + " L" + pt(c + 8, 277) + " L" + pt(c + 11, 289) + " Q" + pt(c, 291) + " " + pt(c - 11, 289) + ' Z" fill="' + sz.pata + '" stroke="' + K + '" stroke-width="2.6"/>';
+  if (hatul) r += tincs(c - 1, 258, c - 7, 285, 10, 3, sz.lab, "#fff") + tincs(c + 1, 258, c + 7, 286, 10, -3, sz.lab, "#fff") + tincs(c, 262, c, 289, 8, 1, sz.lab, "#fff");
+  else r += tincs(c - 5, 260, c - 15, 283, 9, 3, sz.lab, "#fff") + tincs(c + 5, 260, c + 15, 283, 9, -3, sz.lab, "#fff");
+  r += '<path d="M' + pt(c - 13, felso) + " C" + pt(c - 12, also - 18) + " " + pt(c - 10, also - 4) + " " + pt(c - 8, also + 2) + " L" + pt(c + 8, also + 2) +
+       " C" + pt(c + 10, also - 4) + " " + pt(c + 12, also - 18) + " " + pt(c + 13, felso) + ' Z" fill="' + sz.test + '" stroke="' + K + '" stroke-width="2.6"/>';
+  return r + "</g>";
+}
+function nzSzarv(sz, x, alap, csucs, w) {
+  var d = "M" + pt(x - w, alap) + " L" + pt(x + w, alap) + " L" + pt(x, csucs) + " Z", cs = "";
+  for (var k = 1; k <= 4; k++) { var y = alap + (csucs - alap) * k / 5.2, ww = w * (1 - k / 5.2); cs += "M" + pt(x - ww, y + 2) + " L" + pt(x + ww, y - 2) + " "; }
+  return '<path d="' + d + '" fill="' + sz.szarv + '" stroke="' + K + '" stroke-width="3" stroke-linejoin="round"/><path d="' + cs + '" stroke="' + sz.szarvCs + '" stroke-width="2.4" stroke-linecap="round"/>';
+}
+function fantasyElolArt(rajz) {
+  var sz = UNI_SZIN[rajz] || UNI_SZIN.korall, s = sz.s, o = [];
+  var TORZS = "M162 92 C153 116 151 132 153 146 C145 162 145 184 155 198 C167 210 213 210 225 198 C235 184 235 162 227 146 C229 132 227 116 218 92 Z";
+  var FEJ = "M170 46 C158 52 156 72 162 86 C168 102 172 116 172 128 C172 142 180 148 190 148 C200 148 208 142 208 128 C208 116 212 102 218 86 C224 72 222 52 210 46 C202 40 178 40 170 46 Z";
+  o.push('<defs><clipPath id="nzT"><path d="' + TORZS + '"/></clipPath><clipPath id="nzF"><path d="' + FEJ + '"/></clipPath></defs>');
+  /* farok: a hátsó láb mögül kandikál ki (balra) */
+  o.push(tincs(156, 186, 126, 258, 20, 8, s[0], s[2]), tincs(158, 190, 140, 268, 16, -4, s[1], s[2]));
+  /* hátsó pár (mögötte, halványabb), a hordó-has, a mellső pár */
+  o.push(nzLab(152, sz, 196, 232, true, ".75"), nzLab(228, sz, 196, 232, true, ".75"));
+  o.push('<ellipse cx="190" cy="174" rx="52" ry="30" fill="' + sz.test + '" stroke="' + K + '" stroke-width="2.6"/><ellipse cx="190" cy="174" rx="52" ry="30" fill="#000" opacity=".12"/>');
+  o.push(nzLab(170, sz, 188, 230), nzLab(210, sz, 188, 230));
+  /* nyak + mellkas egy körvonalban; lágy fények a mellizmokon, árok középen */
+  o.push('<path class="uni-szor" d="' + TORZS + '" fill="' + sz.test + '"/><path d="' + TORZS + '" fill="url(#ufFeny)"/>' +
+    '<g clip-path="url(#nzT)"><g filter="url(#ufLagy)"><g fill="#fff" opacity=".55"><ellipse cx="172" cy="170" rx="12" ry="20"/><ellipse cx="208" cy="170" rx="12" ry="20"/></g>' +
+    '<g fill="#000" opacity=".14"><ellipse cx="190" cy="140" rx="30" ry="12"/><ellipse cx="150" cy="176" rx="7" ry="26"/><ellipse cx="230" cy="176" rx="7" ry="26"/></g></g>' +
+    '<path d="M190 160 C189 178 190 194 190 208" fill="none" stroke="' + K + '" stroke-width="1.8" opacity=".25"/></g>' +
+    '<path d="' + TORZS + '" fill="none" stroke="' + K + '" stroke-width="3"/>');
+  /* sörény: a jobb oldalra (a ló bal oldalára) omlik, a túloldalon csak a vége kandikál ki */
+  o.push(tincs(172, 58, 150, 96, 14, 6, s[1], s[2]), tincs(168, 80, 148, 120, 12, 4, s[0], s[2]));
+  var SR = [[208, 50, 234, 92, 22, -12], [214, 66, 240, 120, 22, -12], [220, 88, 244, 148, 22, -10], [224, 112, 242, 174, 20, -8], [226, 134, 236, 194, 16, -6]];
+  for (var i = SR.length - 1; i >= 0; i--) { var m = SR[i]; o.push(tincs(m[0], m[1], m[2], m[3], m[4], m[5], s[i % 2], s[2])); }
+  /* fülek, szarv, fej (hosszú, keskeny orr szemből), oldalt ülő mandulaszemek */
+  o.push('<path d="M172 50 C165 38 164 26 168 14 C177 22 182 34 181 46 Z" fill="' + sz.test + '" stroke="' + K + '" stroke-width="3"/><path d="M173 44 C170 36 170 29 171 22 C175 28 177 35 177 42 Z" fill="#f4a6c6" opacity=".55"/>',
+    '<path d="M208 50 C215 38 216 26 212 14 C203 22 198 34 199 46 Z" fill="' + sz.test + '" stroke="' + K + '" stroke-width="3"/><path d="M207 44 C210 36 210 29 209 22 C205 28 203 35 203 42 Z" fill="#f4a6c6" opacity=".55"/>',
+    nzSzarv(sz, 190, 44, 0, 7),
+    '<path class="uni-szor" d="' + FEJ + '" fill="' + sz.test + '"/>' +
+    '<g clip-path="url(#nzF)"><g filter="url(#ufLagy)"><g fill="#fff" opacity=".55"><ellipse cx="190" cy="78" rx="12" ry="22"/></g><g fill="#000" opacity=".13"><ellipse cx="164" cy="104" rx="6" ry="22"/><ellipse cx="216" cy="104" rx="6" ry="22"/><ellipse cx="190" cy="146" rx="18" ry="6"/></g></g></g>' +
+    '<path d="' + FEJ + '" fill="none" stroke="' + K + '" stroke-width="3"/>',
+    '<path d="M182 132 C177 136 178 142 183 143 M198 132 C203 136 202 142 197 143" fill="none" stroke="' + K + '" stroke-width="2.2"/>',
+    '<path d="M184 148 Q190 151 196 148" fill="none" stroke="' + K + '" stroke-width="1.5" opacity=".4"/>');
+  [[1, 170], [-1, 210]].forEach(function (e) {   /* a két szem: tükörképek */
+    var k = e[0], x = e[1];
+    o.push('<g transform="translate(' + x + ' 74) scale(' + k + ' 1) rotate(-12)"><path d="M-10 2 Q0 -9 10 -1 Q1 9 -10 2 Z" fill="#fff" stroke="' + K + '" stroke-width="1.8"/>' +
+      '<circle cx="1" cy="0.6" r="4.4" fill="' + sz.szem + '"/><circle cx="1.3" cy="0.8" r="2.6" fill="#222"/><circle cx="-0.3" cy="-1.1" r="1.4" fill="#fff"/>' +
+      '<path d="M-11 2 Q0 -11 11 -2" fill="none" stroke="' + K + '" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M-9 -1 l-4 -4 M-5 -4.5 l-2 -5 M0 -6 l0 -5" stroke="' + K + '" stroke-width="2" stroke-linecap="round"/></g>');
+  });
+  /* homloktincs a szemek közé */
+  o.push(tincs(190, 42, 182, 76, 12, 5, s[0], s[2]), tincs(192, 42, 200, 70, 10, -4, s[1], s[2]));
+  o.push(csillagSVG(150, 22, 5, sz.szikra[0]), csillagSVG(232, 14, 4, sz.szikra[1]));
+  return '<g stroke-linejoin="round" stroke-linecap="round">' + o.join("") + "</g>";
+}
+function fantasyHatulArt(rajz) {
+  var sz = UNI_SZIN[rajz] || UNI_SZIN.korall, s = sz.s, o = [];
+  var FAR = "M134 150 C130 120 160 106 190 114 C220 106 250 120 246 150 C248 176 242 194 232 208 L216 208 C210 198 202 192 190 190 C178 192 170 198 164 208 L148 208 C138 194 132 176 134 150 Z";
+  var NYAK = "M172 66 C166 88 164 108 160 130 L220 130 C216 108 214 88 208 66 Z";
+  o.push('<defs><clipPath id="nhF"><path d="' + FAR + '"/></clipPath></defs>');
+  /* mellső pár a hátsók között (mögöttük, halványabb) */
+  o.push(nzLab(176, sz, 196, 230, false, ".75"), nzLab(204, sz, 196, 230, false, ".75"));
+  /* szarv hegye, fej hátulról, fülek hátoldala, nyak */
+  o.push(nzSzarv(sz, 190, 40, 2, 5),
+    '<path d="M174 44 C166 32 166 20 170 10 C178 18 182 30 182 40 Z" fill="' + sz.test + '" stroke="' + K + '" stroke-width="3"/>',
+    '<path d="M206 44 C214 32 214 20 210 10 C202 18 198 30 198 40 Z" fill="' + sz.test + '" stroke="' + K + '" stroke-width="3"/>',
+    '<path class="uni-szor" d="' + NYAK + '" fill="' + sz.test + '" stroke="' + K + '" stroke-width="3"/><path d="' + NYAK + '" fill="url(#ufFeny)"/>',
+    '<path class="uni-szor" d="M170 70 C164 52 172 36 190 34 C208 36 216 52 210 70 C204 80 176 80 170 70 Z" fill="' + sz.test + '" stroke="' + K + '" stroke-width="3"/>');
+  /* sörény: hátulról balra omlik (a ló bal oldala); a tarkón egy tincs előre bukik */
+  var SR = [[190, 40, 160, 80, 20, 10], [188, 60, 154, 104, 22, 12], [186, 82, 150, 126, 22, 12], [182, 104, 152, 140, 18, 8]];
+  for (var i = SR.length - 1; i >= 0; i--) { var m = SR[i]; o.push(tincs(m[0], m[1], m[2], m[3], m[4], m[5], s[i % 2], s[2])); }
+  o.push(tincs(192, 38, 206, 16, 12, -6, s[1], s[2]));
+  /* hátsó lábak: csánk alatt harisnya, a bokaszőr szemben lóg */
+  o.push(nzLab(156, sz, 196, 234, true), nzLab(224, sz, 196, 234, true));
+  /* a far: két domború fél, középen a farok töve */
+  o.push('<path class="uni-szor" d="' + FAR + '" fill="' + sz.test + '"/><path d="' + FAR + '" fill="url(#ufFeny)"/>' +
+    '<g clip-path="url(#nhF)"><g filter="url(#ufLagy)"><g fill="#fff" opacity=".6"><ellipse cx="162" cy="140" rx="17" ry="13"/><ellipse cx="218" cy="140" rx="17" ry="13"/></g>' +
+    '<g fill="#000" opacity=".15"><ellipse cx="190" cy="176" rx="10" ry="30"/><ellipse cx="140" cy="178" rx="7" ry="22"/><ellipse cx="240" cy="178" rx="7" ry="22"/></g></g></g>' +
+    '<path d="' + FAR + '" fill="none" stroke="' + K + '" stroke-width="3"/>' +
+    '<path d="M186 132 C183 160 178 180 172 196 M194 132 C197 160 202 180 208 196" fill="none" stroke="' + K + '" stroke-width="1.8" opacity=".22"/>');
+  o.push('<g transform="translate(154 166) scale(.55) translate(-120 -176)" stroke="' + K + '">' + (UNI_JEL[rajz] || UNI_JEL.korall) + "</g>");
+  /* farok: a tőtől lefelé omló, széles tincsek */
+  var FR = [[166, 228, 18, 8, 1], [214, 230, 18, -8, 1], [176, 254, 24, 10, 0], [204, 258, 24, -10, 0], [190, 272, 22, 4, 1]];
+  FR.forEach(function (t) { o.push(tincs(190, 120, t[0], t[1], t[2], t[3], s[t[4]], s[2])); });
+  o.push('<ellipse cx="190" cy="124" rx="9" ry="12" fill="' + sz.test + '" stroke="' + K + '" stroke-width="2.6"/>');
+  o.push(csillagSVG(142, 40, 5, sz.szikra[0]), csillagSVG(240, 30, 4, sz.szikra[1]));
+  return '<g stroke-linejoin="round" stroke-linecap="round">' + o.join("") + "</g>";
+}
+var NEV = { rozsa: "Ragyogás", korall: "Tűz", kek: "Csillámharmat", ej: "Éjfény", vihar: "Vihar" };
+function lap(svg, cim, al, java, vb) {
+  return '<div class="lap' + (java ? " java" : "") + '"><svg viewBox="' + (vb || "0 0 380 300") + '">' + svg + '</svg><b>' + cim + "</b><small>" + al + "</small></div>";
+}
+document.getElementById("regiuj").innerHTML =
+  lap(uniAlapArt("rozsa"), "Most", "a mostani Ragyogás (a gyerekek rajzából)") +
+  lap(fantasyArt("rozsa"), "Új: fantasy alak", "ugyanaz a ló, átváltozva", true);
+document.getElementById("ot").innerHTML = ["rozsa", "korall", "kek", "ej", "vihar"].map(function (r) {
+  return lap(fantasyArt(r), NEV[r], "", r === "rozsa");
+}).join("");
+document.getElementById("festett1").innerHTML =
+  lap(fantasyArt("rozsa"), "Rajzolt", "az eddigi változat") +
+  '<div class="festett">' + lap(festettArt("rozsa"), "Festett", "a próba", true) + "</div>";
+document.getElementById("festett5").innerHTML = ["korall", "kek", "ej", "vihar"].map(function (r) { return lap(festettArt(r), NEV[r], "festett"); }).join("");
+document.getElementById("festett3").innerHTML =
+  lap(festettArt("korall", "uget"), "Üget, festve", "") +
+  lap(festettArt("kek"), "Fej, festve", "", false, "236 0 130 120");
+document.getElementById("pozok").innerHTML =
+  lap(fantasyArt("korall", "all"), "Áll", "alapállás") +
+  '<div class="ugeto">' + lap(fantasyArt("korall", "uget"), "Üget", "átlós lábpár emelve, mint a mintán") + "</div>";
+document.getElementById("nezetek").innerHTML =
+  lap(fantasyElolArt("rozsa"), "Szemből", "Ragyogás", true) + lap(fantasyHatulArt("rozsa"), "Hátulról", "Ragyogás", true);
+document.getElementById("nezetek5").innerHTML = ["korall", "kek", "ej", "vihar"].map(function (r, i) {
+  return lap(i % 2 ? fantasyHatulArt(r) : fantasyElolArt(r), NEV[r], i % 2 ? "hátulról" : "szemből");
+}).join("");
+document.getElementById("pozok2").innerHTML =
+  lap(fantasyArt("korall", "ul"), "Ül", "a csípőjén, mellső lábak kitámasztva") +
+  lap(fantasyArt("kek", "fekszik"), "Fekszik", "lábak maga alá húzva, fej fent") +
+  lap(fantasyArt("ej", "alszik"), "Alszik", "a fej lehajlik, a szem csukva") +
+  lap(fantasyArt("vihar", "hajol"), "Hajol", "eszik, szagol (kert): a térd rogy, a nyak lehajlik");
+document.getElementById("kozel").innerHTML =
+  lap(fantasyArt("kek"), "Fej", "nagy mandulaszem, csavart szarv, homloktincs", false, "236 0 130 120") +
+  lap(fantasyArt("ej"), "Bokabojt", "hátul lógó bokaszőr-tincsek, elöl a pata (patalakk ide jön)", false, "176 236 96 60");
+</script>
+</body>
+</html>

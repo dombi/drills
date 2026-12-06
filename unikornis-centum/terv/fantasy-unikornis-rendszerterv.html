@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fantasy unikornis-forma — rendszerterv</title>
+<style>
+  body { margin: 0; background: #fbf5ec; color: #3a2f2a; font: 16px/1.55 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  h2 { margin: 32px 0 8px; font-size: 21px; border-bottom: 2px solid #ead9c4; padding-bottom: 4px; }
+  .al { color: #7a6a5e; margin: 0 0 16px; }
+  .doboz { background: #fffdf9; border: 2px solid #ead9c4; border-radius: 14px; padding: 6px 18px; margin: 10px 0; }
+  .megj { background: #fff7e0; border-left: 4px solid #e6a92e; padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .dontes li { margin: 10px 0; }
+  .jav { color: #2e7d4f; font-weight: 600; }
+  code { background: #f3e9db; padding: 0 4px; border-radius: 4px; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  td, th { border: 1px solid #ead9c4; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f6ecdf; }
+</style>
+</head>
+<body>
+<main>
+<h1>🦄 Fantasy unikornis-forma — rendszerterv</h1>
+<p class="al">2026-12-06 · Lili kérésére, de mindenkinek · rajz: <code>terv/fantasy-unikornis-rajzterv.html</code> (rajzolt stílus, ✅ jóváhagyva) ·
+  kód még nincs · ✅ jóváhagyva 2026-12-06, mind a 7 javaslattal</p>
+
+<h2>1. Mi dőlt el (a producer, 12-05 – 12-06)</h2>
+<div class="doboz"><ul>
+  <li><b>Egy közös fantasy test</b>, a ló saját színeivel. Bármelyik ló átalakítható, mind az öt (Tűz, Csillámharmat, Ragyogás, Éjfény, Vihar).</li>
+  <li><b>A gyerek dönt.</b> Lehetőséget kap, és ő választja ki, melyik lovát alakítja át. Semmi nem változik magától.</li>
+  <li><b>Ugyanaz a ló marad</b>: ugyanaz a profil, a haladás, a csillámpor és a pályák. Csak az alakja változik.</li>
+  <li><b>Ajándék-jelenet + névadás:</b> a gyerek nevet ad az új alaknak.</li>
+  <li><b>Visszaváltozás:</b> az odúban, a tükörnél bármikor. A régi holmi a régi alakon marad.</li>
+  <li><b>Kölcsönadás:</b> a régi holmit kölcsön lehet adni a gyerek egy másik unikornisának, egy kis átadás-jelenettel. Ha visszaváltozik, visszakérheti. Nem lesz belőle kettő.</li>
+  <li><b>Nincs kezdő ruhakészlet.</b> Az új testre a holmit a gyerek maga szerzi meg, a szokásos vásárlással.</li>
+  <li><b>Saját öltöztető és saját fodrászat</b> az utcán. A mostani fodrászatból átvesszük, amit lehet.</li>
+  <li><b>Megnyílás:</b>
+    <ul>
+      <li><b>Aki már játszik</b> (Lili, Fanni és a többiek), az most kapja meg, osztálytól függetlenül.</li>
+      <li><b>Új játékosnál</b> szeptember 1. a váltás. Aki 3. osztályt ad meg (vagy kisebbet), az azon a szeptember 1-jén kapja meg, amikor 4.-es lesz. Aki 4.-es vagy nagyobb, az a 30. játéknapja után.</li>
+    </ul></li>
+  <li><b>Stílus:</b> rajzolt (a 4. változat). Szarv, farok, sörény, bokaszőr és szem nem változik. A far jele marad.</li>
+</ul></div>
+
+<h2>2. Ami a kódban már megvan (12-06-án megnéztem)</h2>
+<div class="doboz"><ul>
+  <li>Mind az öt ló <b>külön profil</b> (<code>mentes.profilok[ló]</code>): saját holmik (<code>oltozet.van</code>), saját kinézet (<code>kinezet</code>), saját fodrászat-vásárlások (<code>szalon</code>), saját ✨. <b>Ezért a kölcsönadás megoldható</b>: egy holmi egyik profilból a másikba „vándorol”.</li>
+  <li>A <b>játéknapot</b> a játék már számolja: <code>gyakNap()</code> (gyakorlós nap, egy végigjátszott pálya = a nap számít). Az újonc-menet is ezt használja.</li>
+  <li>Az <b>osztályt</b> az újonc-menet tudja: <code>P().uj.o</code>, a pult felülírhatja (<code>nyitas.osztaly</code>). A kezdés ideje: <code>P().uj.t</code>.</li>
+  <li><b>„Újonc”</b> = akinek még egyik lovánál sincs végigjátszott pálya (<code>nyitas.js</code>). Lili és Fanni nem újonc. <b>Ezzel dől el, ki számít „már játszónak”.</b></li>
+  <li>Az odúban van már egy <b>megvehető tükör</b> (bútor, 45 ✨). A varázstükör ettől külön tárgy lesz (lásd 4. pont).</li>
+  <li>A pózok és a járás <b>CSS-osztályokra</b> épülnek (<code>UNI_POZ</code>, ízületenként). Ha az új test ugyanazokat az osztályokat kapja, akkor a járás, az ülés, a fekvés és az alvás mindenhol magától működik.</li>
+  <li>Az utca (<code>szalon.js</code>) házai: fodrászat, Szabóság, bolt, bank. Ide jön a két új hely.</li>
+</ul></div>
+
+<h2>3. Adatok (mentés)</h2>
+<table>
+  <tr><th>Hol</th><th>Mi</th><th>Miért</th></tr>
+  <tr><td><code>mentes.fantasy</code><br>(a gyereké)</td>
+      <td><code>{ nyitva: dátum|0, latta: true|false }</code></td>
+      <td>A lehetőség a gyerekhez tartozik, nem egy lóhoz. <code>latta</code> = az ajándék-jelenet lement.</td></tr>
+  <tr><td><code>P().alak</code><br>(lovanként)</td>
+      <td><code>{ forma: "regi"|"fantasy", nev: "…", mikor: dátum }</code></td>
+      <td>Melyik alakban van most, és mi az új alak neve. <code>forma</code> nélkül = régi.</td></tr>
+  <tr><td><code>P().fOltozet</code>, <code>P().fKinezet</code><br>(lovanként)</td>
+      <td>Ugyanaz a forma, mint <code>oltozet</code> és <code>kinezet</code>, csak az új testre.</td>
+      <td>A régi holmi a régi alakon marad. Visszaváltozáskor minden ott van, ahol volt.</td></tr>
+  <tr><td><code>mentes.kolcson</code><br>(a gyereké)</td>
+      <td><code>{ holmiId: { tol: "ragyogas", nal: "tuz" } }</code></td>
+      <td>A holmi a gazdájánál marad nyilvántartva, a kölcsönvevő ruhatára „látja”. Visszakéréskor lekerül róla, ha épp viseli. Így nem lesz belőle kettő.</td></tr>
+</table>
+<div class="megj">A felhőmentés (<code>sync.js</code>) ugyanígy viszi ezeket. A <code>profilNormal</code> pótolja a hiányzó mezőket, ezért a régi mentéseken semmi nem romlik el.</div>
+
+<h2>4. A gyerek útja</h2>
+<div class="doboz"><ol>
+  <li><b>Megnyílik</b> (lásd 5. pont). A következő odúba lépéskor jön az <b>ajándék-jelenet</b>: a lila bagoly behoz egy ragyogó <b>varázstükröt</b>, és felakasztja a falra. A felirat kimondja, mit tegyen: „Koppints a tükörre!”</li>
+  <li><b>A tükörben</b> a gyerek lovai látszanak. Kiválasztja, melyik változzon át. Felül: „Melyik lovad változzon át?” Lehet nemet is mondani („Most nem”); a tükör ott marad, és bármikor újra lehet próbálni.</li>
+  <li><b>Átváltozás:</b> szikrafelhő, a régi alak elhalványul, az új kirajzolódik. Kb. 2 mp, nyugodt módban csak áttűnés.</li>
+  <li><b>Névadás:</b> „Mi legyen a neve?” (lásd 8. pont, 2. kérdés).</li>
+  <li><b>Utána:</b> az új alak mindenhol ebben jelenik meg (térkép, odú, kert, utca, pályák). Az utcán kinyílik az öltöztető és a fodrászat. Felirat: „Nézd, valami kinyílt az utcán!” (ez a meglévő mondat).</li>
+  <li><b>Tükör később:</b> oda-vissza vált a két alak között, ingyen. Régi alakban jön a kérdés: „Kölcsönadod a holmidat egy másik lovadnak?” (a kölcsönadás helye). Fantasy alakban ugyanitt lehet visszakérni.</li>
+</ol></div>
+
+<h2>5. Megnyílás-szabály (pontosan)</h2>
+<div class="doboz">
+<p>Egy függvény dönti el (<code>fantasyNyitva()</code>), és a pult felülírhatja egyénenként (be/ki), mint minden mást (alap &lt; csoport &lt; egyéni).</p>
+<ol>
+  <li><b>Már játszó gyerek</b>: aki a kód élesítésekor <b>nem újonc</b>, annak azonnal nyílik. A dátum az első betöltéskor beíródik (<code>mentes.fantasy.nyitva</code>), így később sem vész el.</li>
+  <li><b>Új gyerek, 1–3. osztály</b> (<code>P().uj.o</code> ≤ 3): a kezdés utáni első szeptember 1., plusz annyi év, ahány osztály még hiányzik a 4.-ig.
+    <br>Példa: 3.-osként kezd 2027 októberében → 2028. szept. 1. · 2.-osként kezd 2027 márciusában → 2028. szept. 1. · 1.-esként kezd 2027 októberében → 2030. szept. 1.</li>
+  <li><b>Új gyerek, 4. osztálytól</b>: a 30. játéknap után, azaz a 31. játéknapon (lásd 8. pont, 4. kérdés).</li>
+  <li><b>Új gyerek osztály nélkül</b> (nincs menet): lásd 8. pont, 5. kérdés.</li>
+</ol>
+<p>Megnyíláskor mindig a következő odúba lépéskor jön a jelenet. Nem a pálya közepén, és nem azon a napon, amikor a sárkány kikel vagy elröppen (az újonc-menet szabálya: naponta egy új dolog).</p>
+</div>
+
+<h2>6. Az új test a játékban</h2>
+<div class="doboz"><ul>
+  <li>A rajzterv prototípusa (<code>fantasyArt</code>, <code>fantasyElolArt</code>, <code>fantasyHatulArt</code>) átkerül a <code>renderer.js</code>-be. A <code>uniAlapArt</code> az <code>alak.forma</code> szerint az egyiket vagy a másikat rajzolja.</li>
+  <li>Az ízületek <b>ugyanazokat az osztályokat</b> kapják, mint a régi testen (comb, lábszár, test, fej, farok), és egy újat: <b>nyak</b>. A <code>UNI_POZ</code> táblába a fantasy testhez saját szögsor kerül, mert a lábai hosszabbak (a rajzterv <code>F_POZ</code>-ja a minta).</li>
+  <li>Fordulás: a szemből és hátulról nézet (<code>unikornisNezetArt</code>).</li>
+  <li>A fodrászat festékei (sörény, farok, homloktincs, szőr, pata, szemszín) a tincsekre és a testre kerülnek, ugyanúgy, mint most.</li>
+  <li>A régi holmik a fantasy alakon <b>nem látszanak</b> (nem illenek rá). Csak az új testre rajzolt holmik.</li>
+  <li>A sárkány-kölyök, a fotógép és az album ugyanúgy működik. A fotón az az alak látszik, amelyik épp van.</li>
+</ul></div>
+
+<h2>7. Öltöztető és fodrászat az utcán</h2>
+<div class="doboz"><ul>
+  <li><b>Fodrászat:</b> a mostani fodrászat menete (felvesz–letesz, próba, vétel). Rögtön átjön: festékek, szőrfestékek. Kis igazítással: patalakk, szemszín. Újra kell rajzolni: kefék és frizurák (az új sörény tincsekből áll). Ezek egy későbbi kör.</li>
+  <li><b>Öltöztető:</b> a Szabóság menete (Próbafülke-elemek: polc, szekrény, árcímke). A <b>holmikat az új testre</b> külön rajzterv rajzolja meg. Javaslat: először 6 holmi, minden helyre egy (fej, nyak, hát, láb, farok, oldal).</li>
+  <li>A régi alakú ló ide is bemehet nézelődni, de próbálni és venni csak fantasy alakban tud. Felirat: „Ez a holmi a varázsalakra való.”</li>
+  <li>Mindkét hely az utcán, a fodrászat és a Szabóság mellett. Amíg nincs megnyitva, nem látszik.</li>
+</ul></div>
+
+<h2>8. Kérdések — ✅ mind a 7 javaslat elfogadva (a producer, 2026-12-06)</h2>
+<ol class="dontes">
+  <li><b>Hogyan tudja meg a gyerek?</b>
+    <span class="jav">Javaslat: a lila bagoly hozza a varázstükröt az odúba.</span> A bagolyt már ismeri (ő hozta a kalandtérképet). Másik lehetőség: levél a postaládában.</li>
+  <li><b>Névadás:</b>
+    <span class="jav">Javaslat: 6 név közül választ, vagy maga ír be egyet.</span> Lili maga akar nevet adni, egy kicsinek viszont az írás nehéz. Másik lehetőség: csak beírás, vagy csak választás.</li>
+  <li><b>Átalakíthat-e később egy másik lovat is?</b>
+    <span class="jav">Javaslat: igen, mindegyik lovát külön, a saját odújában lévő tükörnél.</span></li>
+  <li><b>Mi számít a 30 játéknapba?</b>
+    <span class="jav">Javaslat: a gyakorlós nap</span>, amikor legalább egy pályát végigjátszott. Az újonc-menet is ezt számolja. Ha csak benézett az odúba, az nem számít.</li>
+  <li><b>Új gyerek osztály nélkül</b> (a pult nem adott meg osztályt):
+    <span class="jav">Javaslat: mint a 4. osztálytól, a 30. játéknap után.</span> Másik lehetőség: azonnal.</li>
+  <li><b>Az első holmikészlet:</b>
+    <span class="jav">Javaslat: 6 holmi, minden helyre egy, külön rajztervben.</span> Ugyanazon az áron, mint a régi holmik.</li>
+  <li><b>Két külön ház, vagy egy ház két szobával?</b>
+    <span class="jav">Javaslat: két kis ház egymás mellett</span>, mint a régi fodrászat és a Szabóság. Így a gyerek ugyanazt a mintát ismeri fel.</li>
+</ol>
+
+<h2>9. Kódkörök (mindegyik végén élő megnézés)</h2>
+<table>
+  <tr><th>Kör</th><th>Mi készül</th><th>Mire jó önmagában</th></tr>
+  <tr><td>0.</td><td>Stabil tag a kezdés előtt (<code>v7.8-stabil</code>), a rajzterv commitolása.</td><td>Visszatérési pont.</td></tr>
+  <tr><td>1.</td><td>Az új test a <code>renderer.js</code>-ben: minden nézet, póz, járás, alvás, festékek. <code>P().alak</code>, a varázstükör az odúban. Egyelőre csak a pult kapcsolja be.</td><td>A producer élőben megnézheti mindenhol, mielőtt a gyerek látja.</td></tr>
+  <tr><td>2.</td><td>Megnyílás-szabály, ajándék-jelenet (bagoly + tükör), lóválasztás, átváltozás, névadás.</td><td>Lili és Fanni megkapja.</td></tr>
+  <tr><td>3.</td><td>Fodrászat az utcán (festékek, szőr, pata, szem).</td><td>Lili festheti az új lovát.</td></tr>
+  <tr><td>4.</td><td>Holmik rajzterve, aztán öltöztető az utcán + kölcsönadás a tükörnél.</td><td>Teljes kör.</td></tr>
+  <tr><td>később</td><td>Kefék és frizurák az új sörényre. Az onboardingban a lehetőség helye.</td><td></td></tr>
+</table>
+<div class="megj"><b>Méret:</b> nagy munka. Az 1. kör a legnehezebb (minden helyszínen meg kell jelennie a testnek), de utána a többi kör már a meglévő mintákat követi. A programozást a <code>HANDOVER-belso-haz.md</code> receptje szerint Sonnet-subagent is végezheti, Opus-átnézéssel.</div>
+
+<p class="al">Felvételi-csíra: nincs (ez jutalom-rész, nem feladat).</p>
+</main>
+</body>
+</html>
