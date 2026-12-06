@@ -23990,7 +23990,7 @@ function lnNevTabla(nev) {
 /* ════════════ AZ ODÚBAN: fészek az ágy előtt, benne a tojás; mellette a fióka ════════════
    Odú-koordinátában (oduSVG). A réteg az unikornis és az ágy pereme UTÁN jön: a fészek a padlón elöl áll. */
 var LENY_ODU = { feszek: [188, 510], s: 0.86, helyek: [[122, 512], [262, 530], [160, 540]],   /* a 0. hely = ahová a kikelés után kilép */
-                 kolyok: 0.6, kHelyek: [[106, 522], [300, 536], [150, 540]], album: [262, 530] };
+                 kolyok: 0.6, kHelyek: [[106, 522], [300, 536], [150, 540]], album: [666, 339] };   /* album: az emlékpolcon (odu.js EMLEK_POLC) */
 var _lnIdo = [], _lnFut = false;
 function lnIdo(ms, fn) { _lnIdo.push(setTimeout(fn, ms)); }
 /* egy fedőlapos jelenet ne ugorjon rá a már nyitott odú-lapra / -panelre (szekrény, jelvények…): megvárja, míg bezárja */
@@ -24060,14 +24060,17 @@ function lenyTekercs(x, y) {
     '<path d="M-12 -4h30M-12 3h24" stroke="#c9a87a" stroke-width="1.4" stroke-dasharray="2 4"/><path d="M4 -9v18" stroke="#e07aa3" stroke-width="4"/>' +
     '<rect x="-42" y="-28" width="84" height="56" fill="transparent"/></g>';
 }
-/* 📒 az album (a képeslapok + a pikkelyek): kis rózsaszín könyv a fészek mellett, ha már van benne valami */
+/* 📒 az album (a képeslapok + a pikkelyek): kis rózsaszín könyv az emlékpolcon (odu.js EMLEK_POLC), ha már van benne valami */
+function lenyPolcLapok(l) { return (l.kepeslap || []).filter(function (id) { return !erkezoVar("lap", id); }); }   /* ami még az érkező polcon vár, az nincs a könyvben */
 function lenyAlbumKonyv(l) {
-  if (!(l.kepeslap && l.kepeslap.length) && !(l.pikkely && l.pikkely.length)) return "";
+  var n = lenyPolcLapok(l).length;
+  if (!n && !(l.pikkely && l.pikkely.length)) return "";
   var a = LENY_ODU.album;
-  return '<g id="ln-album" transform="translate(' + a[0] + " " + a[1] + ') rotate(-7)" role="button" aria-label="Képeslapok">' +
+  return '<g id="ln-album" transform="translate(' + a[0] + " " + a[1] + ') scale(.95)" role="button" aria-label="Képeslapok">' +
     '<ellipse cx="0" cy="3" rx="22" ry="4" fill="#3b2f66" opacity=".14"/><rect x="-18" y="-26" width="36" height="28" rx="3" fill="#f7b8d0" stroke="#c0567f" stroke-width="2"/>' +
     '<rect x="-18" y="-26" width="6" height="28" rx="2" fill="#e99bb9"/><rect x="-6" y="-20" width="18" height="13" rx="2" fill="#fffaf0" stroke="#c0567f" stroke-width="1"/>' +
     '<path d="M3 -10.5c-4 -2.6 -4 -6 -1.5 -6c1 0 1.5 1 1.5 1.4c0 -.4 .5 -1.4 1.5 -1.4c2.5 0 2.5 3.4 -1.5 6z" fill="#e0417a"/>' +
+    (n ? '<g transform="translate(-15 -9)"><circle r="7.5" fill="#fffaf0" stroke="#c0567f" stroke-width="1.6"/><text y="3.4" text-anchor="middle" font-size="10" font-weight="700" fill="#c0567f" font-family="Fredoka, sans-serif">' + n + '</text></g>' : "") +   /* a gerincén: hány képeslap van már benne */
     '<rect x="-26" y="-34" width="52" height="42" fill="transparent"/></g>';
 }
 /* ✨ a fényes pikkelyek a Kincsvitrinen (odu.js hívja): szalagon lógnak a felső polc alatt, a kristályok között */
@@ -26861,7 +26864,7 @@ function shTablaSVG(a, opt) {
 }
 
 /* ════════════ AZ ODÚBAN (odú-koordinátában; leny.js lenyOduBelso hívja) ════════════ */
-var SH_ODU = { agy: [180, 518, 0.8], agyUj: [690, 532, 0.66], tabla: [-80, 446, 0.27], kupac: [296, 534], gondolat: [238, 470], hazjel: [204, 350], uniKupac: 360, lada: [52, 544, 0.8] };
+var SH_ODU = { agy: [180, 518, 0.8], agyUj: [604, 540, 0.6], tabla: [-80, 446, 0.27], kupac: [296, 534], gondolat: [238, 470], hazjel: [204, 350], uniKupac: 360, lada: [-38, 542, 0.78] };   /* 🏠 odú-rendezés (12-06): a láda a bal sarokban, nem takarja a kölyök ágyát; az épülő új ágy a kályha előtt, a szekrény már a jobb sarokban áll */
 var SH_LADA_NYIT = false;   /* a ruhaláda nyitva van (nem mentődik) */
 var SH_ALSZIK = false;   /* a kölyök épp az ágyában alszik (kész pillanat, koppintás, az unikornis is alszik) — nem mentődik */
 var _shFut = false;      /* felrakás / beugrás közben nincs új koppintás */
@@ -36541,11 +36544,11 @@ function fotoGepIkon() {
 
 /* 📸 a könyv az odúban: menta vászonkönyv, a borítóján a gyerek borítója kicsiben (boritoKep = a borító SVG belseje 420×315-ben).
    Odú-koordinátában (x, y) a talppont. A képeslap-albumnál (36 × 28) nagyobb: 56 × 44. */
-function fotoKonyvSVG(x, y, v, boritoBelso, ures) {
+function fotoKonyvSVG(x, y, v, boritoBelso, ures, tf) {
   /* az alap-borító (még üres): egy fehér fotó-hely és egy csillag, mint a rajzterven — hogy könyvnek látsszon, ne doboznak */
   var alap = ures ? '<g transform="translate(-10 -36) rotate(-6)"><rect width="28" height="30" fill="#fff" stroke="#cfd8d0" stroke-width=".8"/><rect x="3" y="3" width="22" height="18" fill="#bfe0f7"/></g>' +
     '<g transform="translate(20 -8) scale(.55)"><polygon points="0,-11 2.7,-3.72 10.46,-3.4 4.37,1.42 6.47,8.9 0,4.6 -6.47,8.9 -4.37,1.42 -10.46,-3.4 -2.7,-3.72" fill="#fcd34d" stroke="#e0a800" stroke-width="1.4"/></g>' : "";
-  return '<g id="foto-konyv" transform="translate(' + x + ' ' + y + ') rotate(4)" role="button" aria-label="Fotóalbum">' +
+  return '<g id="foto-konyv" transform="translate(' + x + ' ' + y + ') ' + (tf || "rotate(4)") + '" role="button" aria-label="Fotóalbum">' +
     '<ellipse cx="0" cy="3" rx="32" ry="5" fill="#3b2f66" opacity=".14"/>' +
     '<rect x="-28" y="-42" width="56" height="44" rx="4" fill="' + v.szin + '" stroke="' + v.szel + '" stroke-width="2.2"/>' +
     '<svg x="-28" y="-42" width="56" height="44" viewBox="0 0 ' + ALBUM_W + ' ' + ALBUM_H + '" preserveAspectRatio="none">' + boritoBelso + '</svg>' +
@@ -36978,7 +36981,7 @@ function ktFuj(id, dir) {
   /* mentés AZONNAL: ami kitisztult, soha nem felhősödik vissza (akkor sem, ha a gyerek közben bezárja) */
   T.tiszta.push(id); T.jog = Math.max(0, T.jog - 1); napiHatar(T, KALAND_FELHO_NAP);
   var D = KALAND_TAJ[id];
-  if (D.ny === "lap" && l.kepeslap.indexOf(id) < 0) l.kepeslap.push(id);
+  if (D.ny === "lap" && l.kepeslap.indexOf(id) < 0) { l.kepeslap.push(id); erkezoBe("lap", id); }   /* 🎁 az odúban az érkező polcon várja (odú-rendezés 12-06) */
   if (D.ny === "pik" && l.pikkely.indexOf(id) < 0) l.pikkely.push(id);
   if (id === KALAND_BARLANG) { l.fazis = "kolyok"; l.t = gyakNap(); l.megtalalt = Date.now(); T.hol = "k"; esemeny("leny_megtalalt", { nev: l.nev, leny: mentes.leny }); }
   ment();
@@ -37082,7 +37085,7 @@ function kalandLapMutat(id, uj) {
 }
 /* az album: a megtalált képeslapok + a fényes pikkelyek (az odúból is nyílik: a fészek melletti kis könyv) */
 function kalandAlbum() {
-  var l = lenyTar(), lapok = KALAND_IDK.filter(function (id) { return l.kepeslap.indexOf(id) >= 0 && KALAND_LAP[id]; });
+  var l = lenyTar(), lapok = KALAND_IDK.filter(function (id) { return l.kepeslap.indexOf(id) >= 0 && !erkezoVar("lap", id) && KALAND_LAP[id]; });
   var osszLap = Object.keys(KALAND_LAP).length, osszPik = KALAND_IDK.filter(function (id) { return KALAND_TAJ[id].ny === "pik"; }).length;
   var pik = l.pikkely.length ? '<div class="kt-album-pik">' + l.pikkely.map(function () { return '<svg viewBox="-14 -14 28 28" width="34" height="34">' + KT_PIKKELY_DEF + ktPikkelyRajz() + "</svg>"; }).join("") +
     "<span>Fényes pikkely " + l.pikkely.length + "/" + osszPik + " · a Kincsvitrinen is ragyog</span></div>" : "";
@@ -40037,7 +40040,17 @@ function oduIdoSVG(ido, W, H, db) {
 }
 
 /* --- 🧺 a Szekrény a szobában, a régi bolt-stand helyén (Térkép mint központ, 3. kör): pasztell ruhásszekrény
-   csillagos koronával; a jobb ajtó résnyire nyitva, kilóg egy csíkos sál, bent egy csillag ragyog --- */
+   csillagos koronával; mindkét ajtó csukva (a producer, 12-06: ne lógjon ki belőle semmi). A jobb sarokban áll, hogy ne takarja a kályhát --- */
+var SZEKRENY_X = 642;
+var EMLEK_POLC = { x: 628, w: 136, y: 340 };   /* a szekrény fölött; a könyvek talppontja: LENY_ODU.album, ALB_KONYV */
+function emlekPolcSVG() {
+  var l = lenyTar(), f = P().foto;
+  if (!((l.kepeslap && l.kepeslap.length) || (l.pikkely && l.pikkely.length) || (f && f.gep))) return "";   /* az első képeslappal / pikkellyel / fotógéppel jön */
+  var X = EMLEK_POLC.x, W = EMLEK_POLC.w, Y = EMLEK_POLC.y;
+  return '<g class="odu-emlek-polc"><rect x="' + X + '" y="' + Y + '" width="' + W + '" height="9" rx="3" fill="#c98d5a"/><rect x="' + X + '" y="' + Y + '" width="' + W + '" height="3" rx="1.5" fill="#e3ad7c"/>' +
+    '<path d="M' + (X + 14) + ' ' + (Y + 9) + ' l7 13 M' + (X + W - 14) + ' ' + (Y + 9) + ' l-7 13" stroke="#a86f42" stroke-width="3.6" stroke-linecap="round"/>' +
+    '<g fill="#7fb872"><path d="M' + (X + 2) + ' ' + (Y + 4) + ' q-6 4 -4 12 q5 -5 4 -12Z"/><path d="M' + (X + W - 2) + ' ' + (Y + 4) + ' q6 4 4 12 q-5 -5 -4 -12Z"/></g></g>';
+}
 function szekrenySVG(cx, cy) {
   var s = '<g transform="translate(' + cx + ',' + cy + ')">';
   s += '<ellipse cx="0" cy="16" rx="40" ry="8" fill="#3b2f66" opacity="0.16"/>';
@@ -40047,11 +40060,8 @@ function szekrenySVG(cx, cy) {
   s += '<g stroke="#a88fce" stroke-width="1.4" stroke-linejoin="round">' + csillagSVG(0, -64, 5.5, "#ffd878") + '</g>';
   s += '<rect x="-29" y="-48" width="27" height="52" rx="4" fill="#f7d6ea" stroke="#c197bf" stroke-width="1.8"/>';   /* bal ajtó */
   s += '<path d="M-15.5 -32c-3 -4 -8 -1 -5 3l5 5l5 -5c3 -4 -2 -7 -5 -3z" fill="#f6a5c0"/><circle cx="-6" cy="-14" r="2.2" fill="#ffd24d" stroke="#c9a06a" stroke-width="1"/>';
-  s += '<rect x="2" y="-48" width="27" height="52" rx="4" fill="#5e4a8a"/>';   /* a résnyire nyitott jobb ajtó mögött */
-  s += csillagSVG(18, -30, 5, "#ffe9ad");
-  s += '<path d="M6 -40q6 8 2 18q-3 8 2 16" stroke="#f6a5c0" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M6 -40q6 8 2 18q-3 8 2 16" stroke="#fce49a" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="4 5"/>';
-  s += '<path d="M14 -49L31 -53V7L14 5Z" fill="#f7d6ea" stroke="#c197bf" stroke-width="1.8"/><circle cx="18" cy="-16" r="2" fill="#ffd24d" stroke="#c9a06a" stroke-width="1"/>';
-  s += '<path d="M23 -36c-2 -3 -6 -1 -4 2l4 4l4 -4c2 -3 -2 -5 -4 -2z" fill="#f6a5c0"/>';
+  s += '<rect x="2" y="-48" width="27" height="52" rx="4" fill="#f7d6ea" stroke="#c197bf" stroke-width="1.8"/>';   /* jobb ajtó — csukva: nem lóg ki semmi (odú-rendezés 12-06) */
+  s += '<path d="M15.5 -32c-3 -4 -8 -1 -5 3l5 5l5 -5c3 -4 -2 -7 -5 -3z" fill="#f6a5c0"/><circle cx="6" cy="-14" r="2.2" fill="#ffd24d" stroke="#c9a06a" stroke-width="1"/>';
   s += '<g class="odu-bolt-szikra" fill="#fff2c4">' + csillagSVG(-40, -24, 2.6, "#fff2c4") + csillagSVG(40, -40, 2.2, "#fff2c4") + '</g>';   /* „nyomj rám” */
   return s + '</g>';
 }
@@ -40145,7 +40155,8 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
   /* 🐚 a Kincsvitrin új polca a bal falon (az ablak mellett, a patkó-zóna fölött): a kertben talált part menti apróságok (teny-kert.js) */
   s += tenyKertKincsPolc(6, 112, 232);
   s += tenyKertRitkaPolc(6, 112, 276);   /* 🌰 alatta a Ritka virágok polca: a dombon kinyílt ritka virágok kis cserépben (teny-kert.js, 6. kör) */
-  if (!elonezet) s += erkezoPolcSVG();   /* 🎁 alatta az ÉRKEZŐ POLC: az új holmi itt vár, amíg rá nem koppint (Kert-ajándék 6., lent) */
+  if (!elonezet) s += erkezoPolcSVG();
+  if (!elonezet) s += emlekPolcSVG();   /* 📒 a jobb falon, a szekrény fölött: rajta áll a képeslap-könyvecske (leny.js) és a fotóalbum (album.js) */   /* 🎁 alatta az ÉRKEZŐ POLC: az új holmi itt vár, amíg rá nem koppint (Kert-ajándék 6., lent) */
 
   /* ── ABLAK (napszak + időjárás) ── */
   s += '<g id="odu-t-ablak" class="odu-targy">';   /* koppintható: innen nő ki a szivárványhíd az ösvényekre (6. lépés) */
@@ -40242,7 +40253,7 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
   s += '<rect x="' + (F.L - 20) + '" y="' + (F.T - 20) + '" width="' + (F.W + 40) + '" height="' + (F.H + 40) + '" fill="' + tint[0] + '" opacity="' + tint[1] + '" pointer-events="none" class="odu-tint"/>';
 
   /* ── 🧺 SZEKRÉNY a szőnyegtől jobbra (a régi bolt-stand helyén) — MINDIG legfelül, hogy biztosan kattintható legyen (előnézetben nincs) ── */
-  if (!elonezet) s += '<g id="odu-szekreny" class="odu-targy"><rect x="508" y="430" width="96" height="98" fill="transparent"/>' + szekrenySVG(556, 506) + '</g>';
+  if (!elonezet) s += '<g id="odu-szekreny" class="odu-targy"><rect x="' + (SZEKRENY_X - 48) + '" y="430" width="96" height="98" fill="transparent"/>' + szekrenySVG(SZEKRENY_X, 506) + '</g>';
 
   if (!elonezet) s += '<g id="odu-hid-szikra" pointer-events="none"></g>';
 
@@ -40322,7 +40333,7 @@ var ODU_CELOK = [
   { id: "osveny", felirat: VILAG_NEV, hit: [126, 116, 128, 128], fx: 190, fy: 268, cx: 60 },   /* az ablak: szivárványhíd (6. lépés) */
   { id: "jelveny", felirat: "Jelvények", hit: [256, 140, 72, 62], fx: 292, fy: 136, cx: 300 },
   { id: "gyujt", felirat: "Gyűjtemény", csakTag: true, hit: [406, 238, 40, 62], fx: 428, fy: 232, cx: 420 },
-  { id: "szekreny", felirat: "Szekrény", hit: [508, 424, 96, 106], fx: 556, fy: 426, cx: 472 },
+  { id: "szekreny", felirat: "Szekrény", hit: [SZEKRENY_X - 48, 424, 96, 106], fx: SZEKRENY_X, fy: 426, cx: SZEKRENY_X - 84 },
   UF_TUKOR_CEL   /* 🦄 varázstükör (fantasy.js) */
 ];
 var ODU_CEL_RAJZ = { tetoablak: "odu-t-teto", agy: "odu-t-agy", lampa: "", osveny: "odu-t-ablak", jelveny: "odu-t-jelveny", gyujt: "odu-t-gyujt", szekreny: "odu-szekreny", tukor: "odu-t-tukor" };
@@ -40563,7 +40574,7 @@ window.addEventListener("resize", function () {
    A végleges helyén a tárgyra koppintva bármikor elmondja, honnan van (7.).
    Mentés: P().erkezo = [{ f: fajta, id }] (amíg benne van, a végleges helyén nem rajzolódik). Új fajta = egy sor az ERKEZO_FAJTA-ban
    + a végleges helyén data-fajta / data-id (.odu-honnan) + egy erkezoBe() hívás ott, ahol a gyerek megkapja.
-   Ma: kincs (a kert partja), ritka (a kert dombja). Következő: képeslap, kristály-dísz (② odú-rendezés). */
+   Ma: kincs (a kert partja), ritka (a kert dombja), lap (képeslap, kaland.js; célja a könyvecske: cel). Következő: kristály-dísz. */
 function erkezoTar() { var p = P(); if (!Array.isArray(p.erkezo)) p.erkezo = []; return p.erkezo; }
 function erkezoVar(f, id) { return erkezoTar().some(function (x) { return x.f === f && x.id === id; }); }
 function erkezoBe(f, id) { if (!erkezoVar(f, id)) erkezoTar().push({ f: f, id: id }); }
@@ -40572,13 +40583,19 @@ function erkezoRitkaF(id) { for (var f = 0; f < RITKA_VIRAGOK.length; f++) if (R
 var ERKEZO_FAJTA = {
   kincs: { rajz: function (id) { return '<g transform="scale(1.3)">' + tvMeglepRajz(id) + '</g>'; },
            nev: function (id) { return TVK_KINCS_NEV[id] || ""; },
-           var: "Ezt a kertben találtad. Koppints rá, és a helyére teszem!", hol: "a kertben találtad." },
+           var: "Ezt a kertben találtad. Koppints rá, és a helyére teszem!", hol: "a kertben találtad.", sk: 1.3 },
   ritka: { rajz: function (id) {
              var f = erkezoRitkaF(id), n = ((P().tenyKert || {}).ritka || {})[id] || 1;
              return tvRitkaDefs() + '<g transform="scale(.3)">' + ritkaRajz(f, 4, n - 1) + '</g><path d="M-7 -3 H7 L5 4 H-5Z" fill="#e0a77a" stroke="#b97a4a" stroke-width=".7"/>';
            },
            nev: function (id) { return "🌸 " + RITKA_VIRAGOK[erkezoRitkaF(id)].nev; },
-           var: "Ez a ritka virág a kert dombján nyílt ki. Koppints rá, és a helyére teszem!", hol: "a kert dombján nyílt ki." }
+           var: "Ez a ritka virág a kert dombján nyílt ki. Koppints rá, és a helyére teszem!", hol: "a kert dombján nyílt ki.", sk: .3 },
+  /* 💌 képeslap (kaland.js): a polcon kis lap; a végleges helye a könyvecske az emlékpolcon (cel), nem egy saját .odu-honnan */
+  lap:   { rajz: function () { return '<g transform="rotate(-8)"><rect x="-13" y="-20" width="26" height="18" rx="2" fill="#fffaf0" stroke="#c0567f" stroke-width="1.4"/>' +
+             '<rect x="4" y="-18" width="7" height="8" rx="1" fill="#f7b8d0" stroke="#c0567f" stroke-width=".7"/><path d="M-9 -14h10M-9 -10h8M-9 -6h10" stroke="#c9a8e6" stroke-width="1.2"/></g>'; },
+           nev: function () { return "💌 Képeslap"; },
+           var: "Ezt a képeslapot a kissárkány küldte a kalandjáról. Koppints rá, és a helyére teszem!", hol: "a kissárkány küldte a kalandjáról.",
+           sk: 1, cel: function (svg) { return svg.querySelector("#ln-album"); } }
 };
 function erkezoPolcSVG() {
   var l = erkezoTar().filter(function (x) { return ERKEZO_FAJTA[x.f]; }).slice(0, ERKEZO_POLC.db); if (!l.length) return "";
@@ -40631,7 +40648,7 @@ function erkezoHelyere(i) {
   var t = erkezoTar(); t.splice(t.indexOf(x), 1); ment();
   renderOdu();
   svg = document.querySelector("#odu-szoba svg");
-  var cel = svg && svg.querySelector('.odu-honnan[data-fajta="' + x.f + '"][data-id="' + x.id + '"]');
+  var F = ERKEZO_FAJTA[x.f], cel = svg && (F.cel ? F.cel(svg, x.id) : svg.querySelector('.odu-honnan[data-fajta="' + x.f + '"][data-id="' + x.id + '"]'));
   if (!cel || nyugiMod()) { if (cel) { erkezoCsillan(cel); hangCsilla(); } return; }
   var b = svg.getCTM().inverse().multiply(cel.getCTM());   /* a végleges hely */
   var rep = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -40640,8 +40657,7 @@ function erkezoHelyere(i) {
   svg.appendChild(rep);
   cel.style.opacity = "0";
   var ido = window.__UC_GYORS ? 200 : 900, t0 = performance.now(), cx = (a.e + b.e) / 2, cy = Math.min(a.f, b.f) - 70;
-  var sk0 = 1, sk1 = b.a / 1.3;   /* az érkező polcon 1.3-szoros (kincs) — a végén a végleges mérete */
-  if (x.f === "ritka") sk1 = b.a / .3;   /* ritka: a polcon .3, a virágládában .27 / .31 */
+  var sk0 = 1, sk1 = b.a / (F.sk || 1);   /* a polcon F.sk-szoros (kincs 1.3, ritka .3, lap 1) — a végén a végleges mérete */
   (function lep(most) {
     var u = Math.min(1, (most - t0) / ido), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, v = 1 - e;
     var px = v * v * a.e + 2 * v * e * cx + e * e * b.e, py = v * v * a.f + 2 * v * e * cy + e * e * b.f, sk = sk0 + (sk1 - sk0) * e;
@@ -47031,7 +47047,7 @@ var ALB_FULEK = [
   { id: "disz", nev: "⭐ Díszek" }, { id: "felirat", nev: "Aa Felirat" }, { id: "hatter", nev: "🎨 Háttér" }
 ];
 var ALB_FELIRAT = { szoveg: "", szin: ALBUM_FELIRAT_SZIN[0], meret: 2 };
-var ALB_KONYV = [316, 536];   /* a könyv helye az odúban (talppont): a 📒 Képeslapok (LENY_ODU.album, x 262) jobbján, mint a rajzterven */
+var ALB_KONYV = [730, 339];   /* 🏠 az emlékpolcon, a képeslapok mellett (odu.js EMLEK_POLC, odú-rendezés 12-06) */   /* a könyv helye az odúban (talppont): a 📒 Képeslapok (LENY_ODU.album, x 262) jobbján, mint a rajzterven */
 
 function albumAlap(f) {
   if (!f.lapok.length) f.lapok = [{ borito: 1, hatter: "menta", elemek: [] }, { hatter: "potty", elemek: [] }];
@@ -47118,7 +47134,7 @@ function fotoOduKonyv(svg) {
   var b = f.lapok[0], kep = {}, hiany = [];
   albumLapKepIdk(b).forEach(function (id) { var d = fotoKepCache(id); if (d) kep[id] = d; else hiany.push(id); });
   var regi = svg.querySelector("#foto-konyv"); if (regi) regi.remove();
-  svg.insertAdjacentHTML("beforeend", fotoKonyvSVG(ALB_KONYV[0], ALB_KONYV[1], albumVaszon(b.hatter), albumIdEgyedi(albumLapBelso(b, kep), "ok-"), !b.elemek.length));
+  svg.insertAdjacentHTML("beforeend", fotoKonyvSVG(ALB_KONYV[0], ALB_KONYV[1], albumVaszon(b.hatter), albumIdEgyedi(albumLapBelso(b, kep), "ok-"), !b.elemek.length, "scale(.9) rotate(-3)"));
   svg.querySelector("#foto-konyv").addEventListener("click", function (e) { e.stopPropagation(); hangGomb(); albumNyit(); });
   if (hiany.length) fotoKepekKer(hiany, function (m) { if (Object.keys(m).length && svg.isConnected) fotoOduKonyv(svg); });
 }
@@ -47271,7 +47287,7 @@ function albumTalca() {
     albumKartyak().forEach(function (k) { s += tetel("kartya", k.ref, '<svg viewBox="-32 -42 64 84">' + albumIdEgyedi(albumKartyaRajz(k.ref), "t" + k.ref.replace(/\W/g, "") + "-") + "</svg>", k.nev); });
     ures = "Itt lesznek a kártyáid: a holmik, a kristályok és a jelvények, amiket már megszereztél.";
   } else if (ALB.ful === "lap") {
-    (lenyTar().kepeslap || []).forEach(function (id) { s += tetel("lap", id, kalandLapSVG(id)); });
+    lenyPolcLapok(lenyTar()).forEach(function (id) { s += tetel("lap", id, kalandLapSVG(id)); });
     ures = "Még nincs képeslapod. A kissárkány nyomában találsz majd.";
   } else if (ALB.ful === "disz") {
     ALBUM_DISZ.forEach(function (id) { s += tetel("disz", id, '<svg viewBox="-26 -18 52 36"><defs>' + ALBUM_DEFS + "</defs>" + albumDiszRajz(id) + "</svg>"); });

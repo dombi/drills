@@ -17,7 +17,7 @@ var ALB_FULEK = [
   { id: "disz", nev: "⭐ Díszek" }, { id: "felirat", nev: "Aa Felirat" }, { id: "hatter", nev: "🎨 Háttér" }
 ];
 var ALB_FELIRAT = { szoveg: "", szin: ALBUM_FELIRAT_SZIN[0], meret: 2 };
-var ALB_KONYV = [316, 536];   /* a könyv helye az odúban (talppont): a 📒 Képeslapok (LENY_ODU.album, x 262) jobbján, mint a rajzterven */
+var ALB_KONYV = [730, 339];   /* 🏠 az emlékpolcon, a képeslapok mellett (odu.js EMLEK_POLC, odú-rendezés 12-06) */   /* a könyv helye az odúban (talppont): a 📒 Képeslapok (LENY_ODU.album, x 262) jobbján, mint a rajzterven */
 
 function albumAlap(f) {
   if (!f.lapok.length) f.lapok = [{ borito: 1, hatter: "menta", elemek: [] }, { hatter: "potty", elemek: [] }];
@@ -104,7 +104,7 @@ function fotoOduKonyv(svg) {
   var b = f.lapok[0], kep = {}, hiany = [];
   albumLapKepIdk(b).forEach(function (id) { var d = fotoKepCache(id); if (d) kep[id] = d; else hiany.push(id); });
   var regi = svg.querySelector("#foto-konyv"); if (regi) regi.remove();
-  svg.insertAdjacentHTML("beforeend", fotoKonyvSVG(ALB_KONYV[0], ALB_KONYV[1], albumVaszon(b.hatter), albumIdEgyedi(albumLapBelso(b, kep), "ok-"), !b.elemek.length));
+  svg.insertAdjacentHTML("beforeend", fotoKonyvSVG(ALB_KONYV[0], ALB_KONYV[1], albumVaszon(b.hatter), albumIdEgyedi(albumLapBelso(b, kep), "ok-"), !b.elemek.length, "scale(.9) rotate(-3)"));
   svg.querySelector("#foto-konyv").addEventListener("click", function (e) { e.stopPropagation(); hangGomb(); albumNyit(); });
   if (hiany.length) fotoKepekKer(hiany, function (m) { if (Object.keys(m).length && svg.isConnected) fotoOduKonyv(svg); });
 }
@@ -257,7 +257,7 @@ function albumTalca() {
     albumKartyak().forEach(function (k) { s += tetel("kartya", k.ref, '<svg viewBox="-32 -42 64 84">' + albumIdEgyedi(albumKartyaRajz(k.ref), "t" + k.ref.replace(/\W/g, "") + "-") + "</svg>", k.nev); });
     ures = "Itt lesznek a kártyáid: a holmik, a kristályok és a jelvények, amiket már megszereztél.";
   } else if (ALB.ful === "lap") {
-    (lenyTar().kepeslap || []).forEach(function (id) { s += tetel("lap", id, kalandLapSVG(id)); });
+    lenyPolcLapok(lenyTar()).forEach(function (id) { s += tetel("lap", id, kalandLapSVG(id)); });
     ures = "Még nincs képeslapod. A kissárkány nyomában találsz majd.";
   } else if (ALB.ful === "disz") {
     ALBUM_DISZ.forEach(function (id) { s += tetel("disz", id, '<svg viewBox="-26 -18 52 36"><defs>' + ALBUM_DEFS + "</defs>" + albumDiszRajz(id) + "</svg>"); });
