@@ -332,7 +332,7 @@ function tkUniSVG(kulcs, a) {
   var c = LENYEK[a.leny] || LENYEK[mentes.leny];
   var idk = "tk-" + String(kulcs).replace(/[^A-Za-z0-9_-]/g, "");
   return '<div class="tk-bob"><div class="kert-uni-flip"><svg class="kert-uni-svg" viewBox="-100 -150 200 176" xmlns="http://www.w3.org/2000/svg">' +
-    unikornisSVG(idk, c, 1, a.olt || {}, tkKinezet(a.kin)) + '</svg></div></div>';
+    unikornisSVG(idk, c, 1, a.olt || {}, tkKinezet(a.kin), "regi") + '</svg></div></div>';
 }
 function tkPoz(d, x, y) {
   d.style.left = x + "%";

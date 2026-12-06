@@ -616,11 +616,11 @@ function szalonSVG() {
   s += '<g transform="translate(208,207)"><g id="szalon-uni-forg" style="transform:scale(var(--dir,1),1)"><g id="szalon-uni-razo">';
   if (SZALON_SOPRES) {
     var kinR = {}; for (k in kinM) kinR[k] = kinM[k]; kinR.szor = SZALON_SOPRES.regi;
-    s += unikornisSVG("szalon-uni-regi", c, 1.12, P().oltozet, kinR) +
+    s += unikornisSVG("szalon-uni-regi", c, 1.12, P().oltozet, kinR, "regi") +
       '<clipPath id="szalon-sopres" clipPathUnits="userSpaceOnUse"><rect x="90" y="-160" width="0" height="200">' +
       '<animate attributeName="x" from="90" to="-100" dur="1s" fill="freeze"/><animate attributeName="width" from="0" to="190" dur="1s" fill="freeze"/></rect></clipPath>' +
-      '<g clip-path="url(#szalon-sopres)">' + unikornisSVG("szalon-uni", c, 1.12, P().oltozet, kinM) + '</g>';
-  } else s += unikornisSVG("szalon-uni", c, 1.12, P().oltozet, kinM);
+      '<g clip-path="url(#szalon-sopres)">' + unikornisSVG("szalon-uni", c, 1.12, P().oltozet, kinM, "regi") + '</g>';
+  } else s += unikornisSVG("szalon-uni", c, 1.12, P().oltozet, kinM, "regi");
   s += '</g></g></g>';
   if (SZALON_PROBA && !SZALON_DLG) s += pfProbaFelirat();
 
