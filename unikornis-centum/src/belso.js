@@ -1805,7 +1805,7 @@ var BC_CICI = { test: "#fffdf8", kont: "#6f6874", tav: "#f1edf3", szem: "#8fc9e6
 var BC_DEFS = '<defs><linearGradient id="bc-feny" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a2140" stop-opacity=".18"/></linearGradient>' +
   '<radialGradient id="bc-pofa" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
 var BC_CSS = '<style>.bc-m{transform-box:view-box}' +
-  '.bc-jar .bc-lab{animation:bcLep .6s ease-in-out infinite}.bc-jar .bc-lab2{animation-delay:-.3s}@keyframes bcLep{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}' +
+  '.bc-jar .bc-lab{animation:bcLep .84s ease-in-out infinite}.bc-jar .bc-lab2{animation-delay:-.42s}@keyframes bcLep{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}' +
   '.bc-farok{animation:bcFarA 1.4s ease-in-out infinite}@keyframes bcFarA{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(8deg)}}' +
   '.bc-farok-ul{animation:bcFarU 1.8s ease-in-out infinite}@keyframes bcFarU{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}' +
   '.bc-farok-les{animation:bcFarL .5s ease-in-out infinite}@keyframes bcFarL{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}' +
@@ -1818,7 +1818,7 @@ var BC_CSS = '<style>.bc-m{transform-box:view-box}' +
   '#bg-bogyo.bg-ebren .bc-fej{transform:translate(-4px,-16px)}#bg-bogyo.bg-orr .bc-fej{transform:translate(-10px,-14px)}' +
   '.bc-nyit,.bc-csuk{transition:opacity .4s}.bc-nyit{opacity:0}.bg-ebren .bc-nyit,.bg-orr .bc-nyit{opacity:1}.bg-ebren .bc-csuk,.bg-orr .bc-csuk{opacity:0}' +
   '.bc-pup{transition:transform .6s ease}' +
-  '.bc-nyujt{animation:bcNyujt .38s ease-in-out}@keyframes bcNyujt{0%,100%{transform:scale(1,1)}50%{transform:scale(1.12,.86)}}' +
+  '.bc-nyujt{animation:bcNyujt .8s ease-in-out}@keyframes bcNyujt{0%,100%{transform:scale(1,1)}50%{transform:scale(1.12,.86)}}' +
   '.bc-orr-be{animation:bcOrr 1.4s ease-in-out}@keyframes bcOrr{0%,100%{transform:translate(0,0)}40%,60%{transform:translate(-9px,-2px)}}' +
   '#bg-cici-lepke{transition:transform 1.1s ease-out,opacity 1.1s ease-out}#bg-cici-lepke.bc-elszall{transform:translate(-60px,-170px);opacity:0}' +
   '@media (prefers-reduced-motion:reduce){.bc-lab,.bc-farok,.bc-farok-ul,.bc-farok-les,.bc-risz,.bc-farok-fek,.bc-legzik,.bc-ful,.bc-nyujt,.bc-orr-be{animation:none!important}}</style>';
@@ -1961,12 +1961,12 @@ function bgMiau(p, kicsi) {
 function bgKorUt(t, hon, tav) {
   var K = t.kor, gx = K[0], gy = K[1], r = K[2] + (tav || 0), o = gx < BG_KO[0] ? 1 : -1;
   var A = [gx + o * (r + 30), gy + 10], B = [gx - o * (r + 30), gy - 4];
-  var ido = function (a, b) { return Math.max(520, Math.min(950, Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])) * 1.6)); };
-  var S = [{ d: 380, a: hon, b: hon, cls: "bc-nyujt" },                                   /* felkel, nyújtózik */
-    { d: ido(hon, A), a: hon, b: A, jar: 1 },                                              /* odaüget */
-    { d: 650, a: A, b: A, dir: o, cls: K[3] ? "bc-felnez" : "bc-szagol", miau: 1 }];     /* megszagolja (a párkánynál felnéz): „Miau!” */
-  if (!K[3]) S.push({ d: 650, a: A, m: [gx, gy - 30], b: B, jar: 1, reteg: "h" },          /* a tárgy mögött el */
-    { d: 650, a: B, m: [gx, gy + 34], b: A, jar: 1 });                                      /* elöl vissza */
+  var ido = function (a, b) { return Math.max(900, Math.min(2600, Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])) * 5.5)); };   /* nyugodt séta, nem rohanás (producer, 12-11) */
+  var S = [{ d: 800, a: hon, b: hon, cls: "bc-nyujt" },                                   /* felkel, nyújtózik */
+    { d: ido(hon, A), a: hon, b: A, jar: 1 },                                              /* odasétál */
+    { d: 1300, a: A, b: A, dir: o, cls: K[3] ? "bc-felnez" : "bc-szagol", miau: 1 }];     /* megszagolja (a párkánynál felnéz): „Miau!” */
+  if (!K[3]) S.push({ d: 1300, a: A, m: [gx, gy - 30], b: B, jar: 1, reteg: "h" },          /* a tárgy mögött el */
+    { d: 1300, a: B, m: [gx, gy + 34], b: A, jar: 1 });                                      /* elöl vissza */
   S.push({ d: ido(A, hon), a: A, b: hon, jar: 1 });                                         /* vissza a helyére */
   return S;
 }
@@ -2001,20 +2001,29 @@ function bgCiciAlap() {
   c.setAttribute("transform", bgCiciAll());
   blEl("bg-cici-ul").style.display = ""; blEl("bg-cici-les").style.display = "none"; blEl("bg-cici-fek").style.display = "none";
 }
-/* 2A. JÓ VÁLASZ UTÁN (a tárgy a helyén, H.lerakva): Bogyó felkel, nyújtózik, odaüget, megszagolja („Miau!”), körbejárja (mögötte el),
-   és visszafekszik a kövére, kb. 3 mp; Cici utána szalad, tágabb körön. A következő feladat közben már indulhat, nem vár rá. */
+/* 2A. JÓ VÁLASZ UTÁN (a tárgy a helyén, H.lerakva): a cica felkel, nyújtózik, odasétál, megszagolja („Miau!”), körbejárja (mögötte el),
+   és visszamegy a helyére, kb. 7–9 mp, nyugodt séta. Ha Cici már megjött, FELVÁLTVA vezetnek (egyenrangúak, producer 12-11): egyszer Bogyó megy elöl
+   és nyávog, egyszer Cici; a másik utána, tágabb körön. A következő feladat közben már indulhat, nem vár rájuk.
+   A fekhelynél (utolsó tárgy) nem indulnak el: onnan nyávognak, mert jön a pálya vége és a dorombolás. */
 function bgLerakva(t) {
-  if (!t.kor || window.__UC_GYORS) return;
+  if (!t.kor && !t.fekhely || window.__UC_GYORS) return;
   if (!BG) BG = {};
-  if (BG.jar || BG.vege || !blEl("bg-bogyo")) return;
-  if (nyugiMod()) { bgMiau([BG_KO[0] - 20 * BG_SK, BG_KO[1] - 30 * BG_SK - 24]); return; }   /* mozgás nélkül: csak a „Miau!” */
+  if (BG.jar || BG.ciciJar || BG.vege || !blEl("bg-bogyo")) return;
+  var c = blEl("bg-cici"), ketten = !!(c && bgCiciVan() && c.style.display !== "none");
+  var cv = ketten && !!BG.ciciJon;   /* most Cici vezet */
+  BG.ciciJon = !cv;
+  if (nyugiMod() || !t.kor) {   /* mozgás nélkül: csak a „Miau!” */
+    var h = cv ? BG_CH : BG_KO, m = cv ? BG_CSK : BG_SK;
+    bgMiau([h[0] - (cv ? -8 : 20 * m), h[1] - (cv ? 54 : 30) * m - (cv ? 16 : 24)], cv); return;
+  }
+  var miau = function (sk, kicsi) { return function (p, d) { bgMiau([p[0] - d * 20 * sk, p[1] - 54 * sk - 16], kicsi); }; };   /* a buborék a fülek fölött */
   BG.jar = true;
-  bgFut({ e: blEl("bg-jb-e"), h: blEl("bg-jb-h"), sk: BG_SK, el: blEl("bg-bogyo"), miau: function (p, d) { bgMiau([p[0] - d * 20 * BG_SK, p[1] - 54 * BG_SK - 16]); } }   /* a buborék a fülek fölött */,
-    bgKorUt(t, BG_KO, 0), 0, function () { BG.jar = false; });
-  var c = blEl("bg-cici");
-  if (c && bgCiciVan() && c.style.display !== "none") {
+  bgFut({ e: blEl("bg-jb-e"), h: blEl("bg-jb-h"), sk: BG_SK, el: blEl("bg-bogyo"), miau: cv ? null : miau(BG_SK) },
+    bgKorUt(t, BG_KO, cv ? 46 : 0), cv ? 1100 : 0, function () { BG.jar = false; });
+  if (ketten) {
     bgCiciAlap(); BG.ciciJar = true;
-    bgFut({ e: blEl("bg-jc-e"), h: blEl("bg-jc-h"), sk: BG_CSK, el: c }, bgKorUt(t, BG_CH, 46), 450, function () { BG.ciciJar = false; });
+    bgFut({ e: blEl("bg-jc-e"), h: blEl("bg-jc-h"), sk: BG_CSK, el: c, miau: cv ? miau(BG_CSK, true) : null },
+      bgKorUt(t, BG_CH, cv ? -8 : 46), cv ? 0 : 1100, function () { BG.ciciJar = false; });
   }
 }
 /* 3A. rossz válasznál Bogyó nem kel fel, csak a füle rezzen (nincs csúfolás) */
@@ -2040,7 +2049,7 @@ function bgCiciVadasz(elso) {
       var t0 = performance.now();
       requestAnimationFrame(function lep(most) {
         if (!c.isConnected || !BG.vadasz) return;
-        var u = Math.min(1, (most - t0) / 700), h = Math.sin(Math.PI * u);
+        var u = Math.min(1, (most - t0) / 1100), h = Math.sin(Math.PI * u);
         c.setAttribute("transform", "translate(" + (BG_CH[0] - 22 * h).toFixed(1) + " " + (BG_CH[1] - 40 * h).toFixed(1) + ") scale(" + (-BG_CSK) + " " + BG_CSK + ")");
         if (u < 1) { requestAnimationFrame(lep); return; }
         setTimeout(function () { if (c.isConnected && BG.vadasz) bgCiciAlap(); }, 400);
@@ -2115,8 +2124,9 @@ function bgAllomasra(ti) {
 function bgVege() {
   var gy = blGyors(), b = blEl("bg-bogyo"); if (!b) return;
   if (BG) BG.vege = true;
-  setTimeout(function () {
+  setTimeout(function bujj() {
     if (!b.isConnected) return;
+    if (BG && (BG.jar || BG.ciciJar)) { setTimeout(bujj, 150); return; }   /* előbb hazaérnek a kőre */
     b.classList.remove("bg-ebren"); b.classList.add("bg-dorombol");
     var c = blEl("bg-cici"), ketten = !!(c && bgCiciVan());
     if (ketten) {
