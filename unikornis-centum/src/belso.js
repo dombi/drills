@@ -519,7 +519,7 @@ var TOLGY_CS = [[360, 110], [860, 100], [540, 100], [260, 160], [990, 195], [420
 function tlCsillag(x, y) { return '<g class="bl-pislog" style="animation-delay:-' + ((x * 7 + y) % 35 / 10).toFixed(1) + 's"><circle cx="' + x + '" cy="' + y + '" r="11" fill="#fff3b0" opacity=".55"/><circle cx="' + x + '" cy="' + y + '" r="4.5" fill="#fcd24a"/></g>'; }
 var TOLGY_URES = 'M40 395 Q20 230 200 110 Q420 -20 600 -20 Q780 -20 1000 110 Q1180 230 1160 395Z';
 BELSO.tolgy = {
-  darabos: true,
+  darabos: true, bontasos: true,   /* bontasos: a felmondás bogarai a boltozatra (a réten nincs, ott a szokásos bogarak) */
   fal: "#f0d6ac", padlo: "#b07a50",
   hideg: ["#3c2f5e", 0.30], meleg: ["#ffd27a", 0.16],
   hatter: function () {   /* a törzs ürege: kéreg-ív körben, világos belső fa, sötét boltozat fönt, gyökér-moha padló, boltíves ajtó, kész mohás fészek */
@@ -842,7 +842,7 @@ function blFenyAllit(azonnal) {
 /* szakasz eleje: a mostani tárgy halvány körvonala + n bogár-hely; az unikornis rövid, egyenes sétával mellé megy */
 function belsoAllomasra(i, n, kesz) {
   var ti = blTargyIdx(i), t = blT(ti);
-  BL.t = ti; BL.bogar = 0; BL.bogarN = BL.darabos ? 0 : n; BL.var = null; BL.lila = {}; BL.bontas = null; BL.lilaDarab = false;
+  BL.t = ti; BL.bogar = 0; BL.bogarN = BL.darabos && BL.haz.bontasos ? 0 : n; BL.var = null; BL.lila = {}; BL.bontas = null; BL.lilaDarab = false;
   if (BL.haz.allomasra) BL.haz.allomasra(ti);   /* 📝 a bódé: új lakat → új értékelés */
   blMostRajz();
   osvenyMegy([[OSV.x, OSV.y], blAll(t)], null, function () { blFelem(); if (kesz) kesz(); });
@@ -874,7 +874,7 @@ function blRepit(el, a, b, ms, kesz, sk) {
 /* JÓ VÁLASZ (ertekel, a J.feladatKesz++ után): egy szentjánosbogár beröppen a következő helyre és felragyog.
    Hibás válaszra a képen semmi (tervlap 2A). */
 function belsoBogar(k, lila) {
-  if (BL && BL.darabos) { if (lila) blBontasLila(); return; }   /* 🌳 kerülő: a bogarak lilák, nem röppennek át */
+  if (BL && BL.darabos && BL.haz.bontasos) { if (lila) blBontasLila(); return; }   /* 🌳 kerülő: a bogarak lilák, nem röppennek át */
   if (!BL || BL.t == null || k < 1 || k > BL.bogarN) return;
   var t = blT(), h = blBogarHely(t, k - 1, BL.bogarN), rep = blEl("bl-repul"), v = lila ? "lila" : true;
   BL.bogar = k; if (lila) BL.lila[k - 1] = true;
@@ -888,7 +888,7 @@ function belsoBogar(k, lila) {
    „Tedd a helyére!” — EGY koppintás a tárgyra vagy a helyére, és a tárgy magától a helyére röppen (producer, 11-28;
    előtte felvesz – letesz, két koppintás). Nincs időkorlát (8A). */
 function belsoKesz(kesz) {
-  if (BL.darabos) { blBontasBoltozatra(function () { blTargyLebeg(BL.lilaDarab ? "lila" : "kesz", kesz); }); return; }   /* 🌳 a bogarak a boltozatra, a darab kész */
+  if (BL.darabos && BL.haz.bontasos) { blBontasBoltozatra(function () { blTargyLebeg(BL.lilaDarab ? "lila" : "kesz", kesz); }); return; }   /* 🌳 a bogarak a boltozatra, a darab kész */
   var t = blT(), most = blEl("bl-most"), mp = blMostPont(t);
   [].forEach.call(most.querySelectorAll("[id^=bl-bog-] > g"), function (g) {   /* a bogarak a tárgyba szállnak */
     var m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute("transform") || ""); if (!m) return;
@@ -1051,7 +1051,7 @@ function blDarabKihagy(H, L) { return blAproSzam(H, L) >= H.darabTargyak.length 
 /* egy darab a motor szemével: középpont, méret, hol áll mellette az unikornis; a rajz a tárgy közös origójához igazítva */
 function blDarabCel(o, d) {
   var ox = o.ox || 0;
-  return { nev: o.nev, x: o.x + ox, y: o.y + o.oy, rx: o.w / 2, ry: o.h / 2, all: o.all,
+  return { nev: o.nev, x: o.x + ox, y: o.y + o.oy, rx: o.w / 2, ry: o.h / 2, all: o.all, kor: o.kor,   /* kor: a réten a cicák ezt járják körbe */
     rajz: function (m) { return '<g transform="translate(' + (-ox) + ',' + (-o.oy) + ')">' + o.d[d](m) + '</g>'; } };
 }
 function blDarabIndul(H) {
@@ -2012,7 +2012,7 @@ function bgLerakva(t) {
   var c = blEl("bg-cici"), ketten = !!(c && bgCiciVan() && c.style.display !== "none");
   var cv = ketten && !!BG.ciciJon;   /* most Cici vezet */
   BG.ciciJon = !cv;
-  if (nyugiMod() || !t.kor) {   /* mozgás nélkül: csak a „Miau!” */
+  if (nyugiMod() || !t.kor || (BL && BL.darabos && BL.t === BL.n - 1)) {   /* mozgás nélkül: csak a „Miau!” (a holmi utolsó darabjánál is: jön a pálya vége) */
     var h = cv ? BG_CH : BG_KO, m = cv ? BG_CSK : BG_SK;
     bgMiau([h[0] - (cv ? -8 : 20 * m), h[1] - (cv ? 54 : 30) * m - (cv ? 16 : 24)], cv); return;
   }
