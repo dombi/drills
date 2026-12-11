@@ -139,6 +139,7 @@ var PALYAK = [
   /* 🌿 MI BÚJT EL? — pótlás százig: Cincin a levél mögött (4. kör, 2026-10-07) */
   {
     id: "szazas-bujocska", nev: "Százas bújócska", ikon: "🍂", bujocska: true,
+    belso: "bokroskert",   /* 🌿 Kanyargó utca: a Bokros kert, alkonyi varázskert (bokros-kert.js, darabos: 8 kert-holmi, majd Holdkert); ha kiveszed, a régi ösvény jön vissza */
     szint: 6,
     palcim: "Mi bújt el? Pótlás a kerek tízesig és százig",
     alap: { tipus: "hianyzo", takaro: "level", hol: "b" },

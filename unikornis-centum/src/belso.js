@@ -646,7 +646,7 @@ function blAproSVG(H, L, kihagy) {   /* kihagy: 🌳 a most újraépülő tárgy
   return s;
 }
 function blCsillanGyuru(x, y) {
-  return '<g class="bl-csillan" pointer-events="none" transform="translate(' + x + ',' + y + ')"><circle r="62" fill="none" stroke="#fff3b0" stroke-width="10" opacity=".75"/><circle r="62" fill="none" stroke="#f2c14e" stroke-width="2.5" stroke-dasharray="4 8"/></g>';
+  return '<g class="bl-csillan" pointer-events="none" transform="translate(' + x + ',' + y + ')"><g class="bl-csillan-a"><circle r="62" fill="none" stroke="#fff3b0" stroke-width="10" opacity=".75"/><circle r="62" fill="none" stroke="#f2c14e" stroke-width="2.5" stroke-dasharray="4 8"/></g></g>';   /* az animáció a belső g-n: a CSS-transform nem írja felül a helyét (eddig a bal felső sarokban villant) */
 }
 /* belépéskor: a legújabb apróság egyszer megcsillan („megmaradt!”) */
 function blBelepCsillan() {
@@ -732,7 +732,7 @@ var BL_CSS = '<style>' +
   '.bl-bogar-fenylik{animation:blBog 2.4s ease-in-out infinite}@keyframes blBog{0%,100%{opacity:.75}50%{opacity:1}}' +
   '.bl-ugrik{animation:blUgr .45s ease-out;transform-box:fill-box;transform-origin:center}@keyframes blUgr{0%{transform:translateY(0)}40%{transform:translateY(-14px)}100%{transform:translateY(0)}}' +
   '.bl-felirat{animation:blBe .4s ease-out}.bl-nyilik{animation:blBe 1.6s ease-out}' +
-  '.bl-csillan{animation:blCs 1.2s ease-in-out 2;transform-box:fill-box;transform-origin:center}@keyframes blCs{0%{opacity:0;transform:scale(.6)}40%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2)}}' +
+  '.bl-csillan-a{animation:blCs 1.2s ease-in-out 2;transform-box:fill-box;transform-origin:center}@keyframes blCs{0%{opacity:0;transform:scale(.6)}40%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2)}}' +
   '.bl-leng{animation:blLeng 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}@keyframes blLeng{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}' +
   '.bl-ring{animation:blRing 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes blRing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}' +
   '.bl-goz{animation:blGoz 2.6s ease-in-out infinite}@keyframes blGoz{0%,100%{opacity:.25}50%{opacity:.9}}' +
@@ -790,7 +790,7 @@ function belsoSVG(palya, c) {
     '<circle id="bl-feny" cx="' + F.x + '" cy="' + F.y + '" r="' + F.r + '" fill="url(#bl-feny-g)" opacity=".5" style="transform:scale(' + F.sk + ')"/>' +
     H.cel() + blEstiFeny(H, v) +
     '<g id="bl-ajto2">' + (elo ? blAjto2SVG(H, !L.benezett) : '') + '</g>' +
-    '<g id="bl-apro">' + blAproSVG(H, L, H.darabos ? blDarabKihagy(H, L) : -1) + '</g>' +
+    '<g id="bl-apro">' + blAproSVG(H, L, H.darabos && !elo ? blDarabKihagy(H, L) : -1) + '</g>' +
     (H.elol ? H.elol() : '') +   /* 🐈‍⬛ a ház saját előtere: az apróságok fölött, a tárgyak alatt (Bogyó a párnáján) */
     '<g id="kamera"><g id="bl-kesz">' + (elo ? (H.targyak || []).map(function (t, i) { return '<g data-targy="' + i + '" transform="translate(' + t.x + ',' + t.y + ')">' + t.rajz("kesz") + '</g>'; }).join('') : '') + '</g><g id="bl-most"></g>' +
     (H.felso ? H.felso() : '') +   /* 🐈‍⬛ a ház saját rétege a tárgyak ELŐTT, az unikornis mögött (a körbejáró cica elöl halad el) */
@@ -1014,13 +1014,13 @@ function belsoLefekves(kesz) {
   var hely = BL.haz.allva ? t.all : [t.x + 10, t.y - 4];
   osvenyMegy([[OSV.x, OSV.y], hely], null, function () {
     if (!u.el || !u.el.isConnected) return;
-    if (BL.haz.allva) { blFelem(); setTimeout(function () { blUjApro(kesz); }, nyugiMod() || window.__UC_GYORS ? 100 : 2600); return; }   /* 📝 a bódéban nem fekszik le: a láda mellett áll, nézi */
+    if (BL.haz.allva) { blFelem(); setTimeout(function () { blVegeUtan(kesz); }, nyugiMod() || window.__UC_GYORS ? 100 : 2600); return; }   /* 📝 a bódéban nem fekszik le: a láda mellett áll, nézi */
     var ks = (typeof _ks !== "undefined" && _ks && _ks.el.isConnected) ? _ks : null;
     if (ks) ks.oduba = { x: hely[0] + 96, y: hely[1] - 6, t0: Infinity };   /* mellé száll a földre, és ott marad */
     uniFordul(u.el, -1);   /* fejjel a párna felé */
     setTimeout(function () { if (u.el.isConnected) u.el.classList.add("fekszik-all"); }, 350);
     setTimeout(function () { if (u.el.isConnected) u.el.classList.add("uni-alszik"); }, 1500);
-    if (nyugiMod() || window.__UC_GYORS) { if (ks) blKolyokAlszik(ks); setTimeout(function () { blUjApro(kesz); }, 200); return; }
+    if (nyugiMod() || window.__UC_GYORS) { if (ks) blKolyokAlszik(ks); setTimeout(function () { blVegeUtan(kesz); }, 200); return; }
     /* a jutalomkép csak akkor jön, ha a kölyök is leszállt és összegömbölyödött (producer, 11-28: eddig közbevágott) */
     var t0 = performance.now();
     (function var1() {
@@ -1028,13 +1028,15 @@ function belsoLefekves(kesz) {
       var ott = !ks || (Math.abs(ks.x - ks.oduba.x) < 5 && Math.abs(ks.y - ks.oduba.y) < 5);
       if (ott || performance.now() - t0 > 4000) {
         if (ks) blKolyokAlszik(ks);
-        setTimeout(function () { blUjApro(kesz); }, ks ? 2200 : Math.max(0, 2600 - (performance.now() - t0)));   /* 16a: előbb az új apróság, csak utána a jutalomkép */
+        setTimeout(function () { blVegeUtan(kesz); }, ks ? 2200 : Math.max(0, 2600 - (performance.now() - t0)));   /* 16a: előbb az új apróság, csak utána a jutalomkép */
         return;
       }
       setTimeout(var1, 100);
     })();
   });
 }
+/* 🌿 a ház saját vége-jelenete a lefekvés után (H.vegeVar, pl. a Bokros kertben „Megvagy, Cincin!”): maga hívja k-t; utána az apróság + jutalomkép */
+function blVegeUtan(kesz) { var H = BL && BL.haz; if (H && H.vegeVar) H.vegeVar(function () { blUjApro(kesz); }); else blUjApro(kesz); }
 /* a kísérő kölyök összegömbölyödik és alszik (a fióka alvó pózával, LENY_RAJZ.fAlvo), nem lebeg tovább */
 function blKolyokAlszik(ks) {
   var r = ks.el.querySelector("#kiser-rebben"), l = ks.el.querySelector(".kiser-lebeg");
@@ -1157,7 +1159,8 @@ function blAjtoNyilik(kesz) {
     if (!g.isConnected) return;
     g.innerHTML = '<g class="bl-nyilik">' + blAjto2SVG(BL.haz, false) + '</g>' + blCsillanGyuru(D.x, D.y + 10);
     hangCsilla();
-    setTimeout(function () { var c = g.querySelector(".bl-csillan"); if (c) c.remove(); if (kesz) kesz(); }, blGyors() ? 200 : 2600);
+    if (D.felirat) { blFelirat(true, D.felirat); mondd(D.felirat); }   /* 🌿 pl. „Kinyílt a holdkapu!” */
+    setTimeout(function () { var c = g.querySelector(".bl-csillan"); if (c) c.remove(); if (D.felirat) blFelirat(false); if (kesz) kesz(); }, blGyors() ? 200 : D.felirat ? 3000 : 2600);
   }, blGyors() ? 0 : 500);
 }
 /* az engine-logic hívja az „Induljunk!” előtt: ha van újabb szoba, előbb átbújik (k = utána) */
@@ -1224,7 +1227,7 @@ function blAtValt() {
   sz.innerHTML = belsoSVG(J.palya, LENYEK[mentes.leny]);
   sz.style.background = blSzinpadHatter(kulcs);
   belsoIndul();
-  osvenyMegy([[OSV.x, OSV.y], H2.ajto], null, function () { if (A.k) A.k(); });
+  osvenyMegy([[OSV.x, OSV.y], H2.ajto], null, function () { if (!A.k) return; if (BL && BL.haz.bevezet) BL.haz.bevezet(A.k); else A.k(); });   /* 🌿 az új szobában is a ház bevezetője (Cincin elbújik) */
 }
 /* a színpad háttere (fal fölül, padló alul) a most rajzolt szobáé — engine-logic palyaInditas */
 function blSzinpadHatter(kulcs) {
