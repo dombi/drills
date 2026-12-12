@@ -10,7 +10,7 @@
      Virágszekér · Hinta). A 8. után kinyílik a holdkapu (3A) → Holdkert: ugyanaz a 8 holmi más színben, méretben, tükörben, helyen.
    • A közös motorhoz (belso.js) itt kellett: H.vegeVar (a lefekvés után vár a ház saját jelenetére), a 2. szobába átbújás után is
      jön a ház bevezetője, az ajto2 felirata, és a teli előző szobában nem marad ki holmi.
-   A rajzok a rajztervről, átnevezve (bk-/BK_ előtag, ütközés ellen). A játék game.js-ébe injektálva fut (belso.js után). */
+   A rajzok a rajztervről, átnevezve (bk-/BK_ előtag, ütközés ellen). A közös rész (felirat, koppintás, holmi-váz, szoba) a zug.js-ben. A játék game.js-ébe injektálva fut (belso.js után). */
 function bkForg(a,b,x,y,dur,kezd){if(nyugiMod())return "";return '<animateTransform attributeName="transform" type="rotate" values="'+a+' '+x+' '+y+';'+b+' '+x+' '+y+';'+a+' '+x+' '+y+'" dur="'+dur+'s" begin="'+(kezd||0)+'s" repeatCount="indefinite"/>';}
 function bkOssze(c,reszek){
   var o='',f='',v='';
@@ -222,28 +222,7 @@ function bkFaj() {
 
 /* ── a holmi a darabos motor szemével. peld = példányok [dx, dy, méret, tükör]: a Holdkertben egy holmi lehet 3 gomba vagy 2 rózsaív.
    x, y = talp-közép; all = hol áll mellette az unikornis; szuro = szín (bk-kek / bk-ezust / bk-viola). ── */
-function bkHolmiTargy(i, x, y, all, peld, szuro) {
-  var H0 = BK_HOLMI[i], bal = 1e9, jobb = -1e9, fent = 0;
-  peld.forEach(function (p) { bal = Math.min(bal, p[0] - 40 * p[2]); jobb = Math.max(jobb, p[0] + 40 * p[2]); fent = Math.max(fent, 90 * p[2] - p[1]); });
-  var o = { nev: H0.n, x: x, y: y, all: all, i: i, peld: peld, w: Math.round(jobb - bal), h: Math.round(fent), ox: Math.round((bal + jobb) / 2) };
-  o.oy = -o.h / 2;
-  o.kor = [x, y + 4, Math.round(o.w * .42)];
-  var arnyek = '<ellipse cx="' + o.ox + '" cy="2" rx="' + Math.round(o.w * .46) + '" ry="' + Math.max(4, Math.round(o.w * .06)) + '" fill="#1c3028" opacity=".28"/>';
-  o.d = H0.d.map(function (str, k) {
-    return function (m) {
-      var s = peld.map(function (p) { return '<g transform="translate(' + p[0] + ',' + p[1] + ') scale(' + (p[3] ? -p[2] : p[2]) + ',' + p[2] + ') translate(-50,-92)">' + str + '</g>'; }).join('');
-      if (k === 0 && m !== "korv") s = arnyek + s;
-      if (szuro && m !== "lila") s = '<g filter="url(#' + szuro + ')">' + s + '</g>';
-      return m === "korv" ? '<g opacity=".38">' + s + '</g>' : m === "lila" ? '<g filter="url(#bk-lila)">' + s + '</g>' : s;
-    };
-  });
-  return o;
-}
-function bkAprosagok(T) {   /* a kész holmik a motor aprósága-soraként (örökre maradnak) */
-  return T.map(function (o) {
-    return { nev: o.nev, x: o.x + o.ox, y: o.y + o.oy, rajz: function () { return '<g transform="translate(' + o.x + ',' + o.y + ')">' + o.d.map(function (f) { return f("kesz"); }).join('') + '</g>'; } };
-  });
-}
+function bkHolmiTargy(i, x, y, all, peld, szuro) { return zgHolmiTargy(BK_HOLMI, i, x, y, all, peld, szuro); }   /* a közös zug-motorból (zug.js) */
 
 /* ── a futó kert állapota ── */
 var BK = null;   /* { vilagit, var: {…} (a vége-jelenet várakozása) } */
@@ -262,12 +241,12 @@ function bkCelSVG(H) {
   BK = { vilagit: false, megvan: false };   /* minden rajzolásnál tiszta lap (a cél-állapot a rajz után jön) */
   var tabla = '<g transform="translate(' + (b[0] + 128 * b[2]) + ',' + (b[1] + 2) + ')"><path d="M-2 0 V-34" stroke="#6e4a2e" stroke-width="4"/><rect x="-20" y="-58" width="40" height="28" rx="5" fill="#c99a6a" stroke="#6e4a2e" stroke-width="2.5"/>' + bkBogyo(0, -44, f, 1, 8) + '</g>';
   return '<g id="bk-cel" pointer-events="none"><g id="bk-bokor">' + bkBokor(b[0], b[1], b[2], 0, f) + '</g>' + tabla + '</g>' +
-    (elo ? '' : '<g id="bk-cin" transform="translate(' + r.x.toFixed(0) + ',' + r.y.toFixed(0) + ')">' +
+    (elo ? '' : '<g id="bk-cin" transform="translate(' + r.x.toFixed(0) + ',' + r.y.toFixed(0) + ')"><g id="bk-cin-b">' +
       '<g id="bk-cin-farok" style="display:none">' + bkCinFarok(6 * sx, 0, BK_CR, r.tuk) + '</g>' +
       '<g id="bk-cin-ful" style="display:none">' + bkCinFul(-8 * sx, -30, BK_CR) + '</g>' +
       '<g id="bk-cin-kuk" style="display:none">' + bkCinKukucs(-6 * sx, -24, BK_CR) +
         '<circle id="bk-cin-lukt" class="bk-lukt" cx="' + (-6 * sx) + '" cy="-30" r="42" fill="none" stroke="#fff4c8" stroke-width="5" style="display:none"/>' +
-        '<rect x="-70" y="-90" width="140" height="110" fill="transparent" pointer-events="all"/></g></g>');
+        '<rect x="-70" y="-90" width="140" height="110" fill="transparent" pointer-events="all"/></g></g></g>');
 }
 /* mennyi látszik Cincinből: 1–2 kész darab = farok · 3–4 = + fülek · 5 (Odú-küszöb után) = kukucskál */
 function bkCinMutat(d) {
@@ -285,23 +264,13 @@ function bkCelAllit(H, f) {
 }
 /* rossz válasznál Cincin nem mozdul, csak a fülhegye / a farka rezzen (nincs csúfolás) */
 function bkRossz() {
-  var c = blEl("bk-cin"); if (!c) return;
+  var c = blEl("bk-cin-b"); if (!c) return;   /* a belső rétegen rezzen: a bk-cin transform-attribútumát a CSS-animáció felülírná (Cincin elugrana) */
   c.classList.remove("bk-rezzen"); void c.getBBox(); c.classList.add("bk-rezzen");
   setTimeout(function () { c.classList.remove("bk-rezzen"); }, 600);
 }
 /* a felső réteg (a tárgyak előtt, az unikornis mögött): az egész Cincin (integet / szalad / bogyót eszik) + a kert felirata */
-function bkFelsoSVG() {
-  return '<g pointer-events="none"><g id="bk-cin-egesz" style="display:none"></g>' +
-    '<g id="bk-felirat" style="display:none"><rect id="bk-felirat-r" x="400" y="150" width="400" height="50" rx="24" fill="#fffaf2" stroke="#c9a8e6" stroke-width="3"/>' +
-    '<text id="bk-felirat-t" x="600" y="184" font-size="26" font-family="Fredoka,sans-serif" fill="#6a4a8a" text-anchor="middle"></text></g></g>';
-}
-function bkFelirat(szoveg) {
-  var g = blEl("bk-felirat"), r = blEl("bk-felirat-r"), t = blEl("bk-felirat-t"); if (!g) return;
-  if (!szoveg) { g.style.display = "none"; return; }
-  var w = Math.max(220, szoveg.length * 14 + 50);
-  t.textContent = szoveg; r.setAttribute("x", (600 - w / 2).toFixed(0)); r.setAttribute("width", w.toFixed(0));
-  g.style.display = ""; g.classList.remove("bl-be"); void g.getBBox(); g.classList.add("bl-be");
-}
+function bkFelsoSVG() { return zgFelsoSVG('<g id="bk-cin-egesz" style="display:none"></g>'); }
+var bkFelirat = zgFelirat;
 /* az egész Cincin egy pózban, egy ponton (dir: 1 jobbra néz, −1 tükrözve) */
 function bkCinEgesz(poz, p, dir) {
   var e = blEl("bk-cin-egesz"); if (!e) return null;
@@ -310,38 +279,7 @@ function bkCinEgesz(poz, p, dir) {
   e.style.display = "";
   return e;
 }
-/* futás a → b (kis szökdeléssel); gyors módban azonnal */
-function bkSzalad(e, a, b, ms, kesz) {
-  if (!e) { if (kesz) kesz(); return; }
-  var dir = b[0] < a[0] ? -1 : 1, belul = e.firstChild;
-  if (belul) belul.setAttribute("transform", "scale(" + dir + ",1)");
-  if (blGyors()) { e.setAttribute("transform", "translate(" + b[0] + "," + b[1] + ")"); if (kesz) kesz(); return; }
-  var t0 = performance.now();
-  requestAnimationFrame(function lep(most) {
-    if (!e.isConnected) return;
-    var t = Math.min(1, (most - t0) / ms), x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t - Math.abs(Math.sin(t * Math.PI * 4)) * 9;
-    e.setAttribute("transform", "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ")");
-    if (t < 1) requestAnimationFrame(lep); else if (kesz) kesz();
-  });
-}
-/* koppintásra (vagy Enterre) vár; talal: a koppintás célja (null = bárhol); mellé: rossz helyre koppintott */
-function bkVarKopp(talal, tovabb, melle) {
-  var svg = blSvg(), kesz = false;
-  var le = function () { kesz = true; if (svg) svg.removeEventListener("click", kopp); document.removeEventListener("keydown", bill); };
-  var vege = function () { if (kesz) return; le(); tovabb(); };
-  var kopp = function (e) { if (!talal || talal(e)) { hangGomb(); vege(); } else if (melle) melle(); };
-  var bill = function (e) { if ((e.key === "Enter" || e.code === "NumpadEnter") && !e.repeat) { e.preventDefault(); vege(); } };
-  if (window.__UC_GYORS) setTimeout(vege, 0);
-  else setTimeout(function () { if (kesz) return; if (svg) svg.addEventListener("click", kopp); document.addEventListener("keydown", bill); }, 600);
-  return le;
-}
-/* a koppintás a kép koordinátáiban közel van-e p-hez (a holmi takarhatja Cincint: nem az elemet nézzük, hanem a helyet) */
-function bkKozel(e, p, r) {
-  var svg = blSvg(); if (!svg || !svg.getScreenCTM) return true;
-  var m = svg.getScreenCTM(); if (!m) return true;
-  var q = svg.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; q = q.matrixTransform(m.inverse());
-  return Math.abs(q.x - p[0]) < r && Math.abs(q.y - p[1]) < r;
-}
+var bkSzalad = zgSzalad, bkVarKopp = zgVarKopp, bkKozel = zgKozel;   /* a közös zug-motorból */
 
 /* 1A. A PÁLYA ELEJÉN (H.bevezet, az „Induljunk!” előtt): Cincin integet, beszalad a mai rejtekhelyére; „Cincin elbújt. Számolj százig!”
    (olvasható ideig, vagy koppintásig). A kártya ezután nem mondja még egyszer, hogy elbújt (J.cincinVolt). */
@@ -397,24 +335,14 @@ function bkVegeVar(H, k) {
   }, function () { bkRossz(); });   /* máshová koppintott: Cincin fülhegye rezzen („itt vagyok”) */
 }
 
-/* egy kert-szoba összerakása: a közös horgok a szoba saját adataival */
+/* egy kert-szoba összerakása: a közös zug-váz (zug.js) a kert saját horgaival */
 function bkSzoba(o) {
-  var H = o;
-  H.szabad = true; H.ablakok = []; H.targyak = []; H.darabos = true;
-  H.aprosagok = bkAprosagok(H.darabTargyak);
-  H.cel = function () { return bkCelSVG(H); };
-  H.celAllit = function (f) { bkCelAllit(H, f); };
-  H.vege = function () { bkVege(H); };
-  H.vegeVar = function (k) { bkVegeVar(H, k); };
-  H.rossz = bkRossz;
-  H.felso = bkFelsoSVG;
-  H.bevezet = function (k) { bkBevezet(H, k); };
-  return H;
+  return zgSzoba(o, { cel: bkCelSVG, celAllit: bkCelAllit, vege: bkVege, vegeVar: bkVegeVar, rossz: function () { bkRossz(); }, felso: function () { return bkFelsoSVG(); }, bevezet: bkBevezet });
 }
 
 /* ═════ 1. A KERT (alkonyi, sövénnyel zárt varázskert; balra a kapu az utcára) ═════ */
 function bkHatter(v) {
-  var este = v && v.ns === "este", s = BK_CSS + BK_DEFS;
+  var este = v && v.ns === "este", s = BK_CSS + BK_DEFS + ZG_DEFS;
   s += '<rect width="1200" height="560" fill="url(#' + (este ? "bk-eg-este" : "bk-eg") + ')"/>' + bkCsillagok(este ? 70 : 40, 0, 1200, 0, 230);
   s += '<path d="M1030,52 a38,38 0 1 0 32,60 a30,30 0 1 1 -32,-60 z" fill="#fff6d8"/>';
   /* öreg fa jobbra, a sövény mögött magasodik */
@@ -455,7 +383,7 @@ var BK_KERT_T = [
    Éjszakai, kékes-ezüst; ugyanaz a 8 holmi más színben, méretben, tükörben, más helyen, másképp rendezve (nem új rajz).
    Jobbra a visszakapu: onnan jön be az unikornis (kint), és arra megy a hosszú úton. */
 function bkHoldHatter(v) {
-  var s = BK_CSS + BK_DEFS;
+  var s = BK_CSS + BK_DEFS + ZG_DEFS;
   s += '<rect width="1200" height="560" fill="url(#bk-holdeg)"/>' + bkCsillagok(90, 0, 1200, 0, 240);
   s += '<circle class="bk-ragyog" cx="170" cy="96" r="70" fill="#cfdcff" opacity=".35" filter="url(#bk-elmos)"/><circle cx="170" cy="96" r="46" fill="#eef3ff"/><circle cx="156" cy="86" r="8" fill="#dfe6fa"/><circle cx="184" cy="110" r="6" fill="#dfe6fa"/>';
   s += '<path d="M0,252 H1200 V340 H0 Z" fill="#1f3a40"/>' + bkPupok(0, 1200, 250, 30, "#1f3a40") + bkPupok(10, 1200, 264, 19, "#2c4c52");
