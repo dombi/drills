@@ -81,6 +81,61 @@ Helyek a nappali szobában: hátsó sor y ≈ 352 (4 holmi), első sor y ≈ 488
 - **A második szoba: „Holdkorona”** (`szobak: [kfSzoba({...})]`): éjjel; a lomb mélykék-zöld, a levelek közt holdfény és csillagok, hold. A körték **kéken** világítanak (a rajzterv `korte(..., kek)`), a 10 körte ugyanígy gyúl. Pirka ugyanaz (nem kell más színe). Vissza-ajtó jobbra: `ajto: [1030, 392], kint: [1104, 380]` (egy lomb-ív, mögötte a nappali korona fénye, mint az `fkEjHatter` visszakapuja). Fekhely máshol (pl. `x: 480`), a fő ág tükrösen vagy máshogy ível. `ej: true` mező (a körte-szín ebből).
 - **A 8 holmi variálva** (`KF_EJ_T`, mint az `FK_EJ_T`): más hely, más méret, tükör, más szűrő (`zg-kek`, `zg-ezust`, `zg-viola`, `zg-csill`); 1–2 holmi 2–3 példányban (pl. két kisebb makk-füzér, három kis odú-ajtó).
 
+## 4b. ③ UGRÓKÖVEK → KÖDTÓ — `src/kodto.js`, `BELSO.kodto`, pálya: `lepegeto`
+
+(Opus írta 12-12-én. A 4. rész (Körtefa) a minta: a `src/kortefa.js` szerkezetét kövesd. Előtag: `kt-` / `KT_` / `kt…`.)
+
+Rajzterv (a producer jóváhagyta, mind A; szivárvány **sávonként**, minden kész sáv látszik): `C:\Users\Dombi-NyárádiGabriel\Matekos\allomasok-kanyargo-utca-4-zug-rajzterv.html`, a „③ Ködtó” rész: `ko()`, `SZIV`, `szivarvany()`, `jelenet3()`, `cel3()`, holmik: `HOLMI[2]`, `VALT[2]`. **Innen vedd át a rajzokat** `kt`-előtaggal, 800×400 → 1200×560. **Kint az utcán semmi nem változik.**
+
+### A nappali szoba: „Ködtó”
+- **Kép:** hajnal, lila-rózsaszín ég (`#f8d4e0` → `#d8c8f0`), a nap fénye a látóhatár fölött (sugaras fényfolt, mint a `kfFolt`, NE éles korong). A tó víztükre y ≈ 300-tól, halványkék; 2–3 puha ködsáv lebeg rajta (széles, áttetsző fehér görbék, `zg-elmos`, lassú vízszintes lebegés). **Balra a szikla a forrással** (x 0–180, a `jelenet3` sziklája felnagyítva), a lefutó vízben szaggatott csillogás mozog (`stroke-dashoffset` animáció).
+- **Hátul 6 lebegő kő** a köd fölött (`ko()`, x ≈ 300…1080, y ≈ 230…290, w ≈ 70–90), lassan lebegnek (`zg-lebeg`, eltolt késleltetés), alattuk csepeg a víz. Díszek, holmi nem áll rajtuk.
+- **A padló:** a tó elülső része **lapos ugrókövek mezeje**: elöl (y ≈ 470–560) mohás partszegély; a hátsó holmi-sor (y ≈ 352) és az első sor (y ≈ 488) **széles, lapos, mohás tetejű köveken** áll a vízben (minden holmi alatt egy kő, a talpnál szélesebb ellipszis + oldalfal; a kövek közt csillog a víz). A varázsalak `all` pontjai (y ≈ 392–394) alatt is legyen lapos kő (vagy egy kő-sor y ≈ 392 körül, ami ösvénynek látszik). A hátsó kövek a víz szintjén, nem lebegnek.
+- **Bejárat:** `ajto: [178, 392], kint: [80, 384]` — a szikla tövében kőlépcső vezet fel, ki az utcára.
+- `fekhely`: mohapárna egy kerek, lapos kövön, kb. `{ x: 640, y: 468 }` (új rajz: puha zöld moha + 2–3 tavirózsa a szélén). `lampa`, `feny`: a szivárvány közepe felé. `fal`, `padlo`, `hideg`, `meleg`: lila-rózsaszín-kék árnyalatok.
+- `este`: mélyebb lila ég, rózsaszínebb köd, néhány csillag (mint a `kfHatter` este-ága).
+
+### A cél: a szivárvány íve épül (5 sáv, állomásonként egy)
+- A szivárvány **ellipszis-ív (híd)**: bal talp a forrás alján (x ≈ 200, y ≈ 330), jobb talp a legtávolabbi lebegő kövön (x ≈ 1040, y ≈ 300, igazítsd a kőhöz), teteje y ≈ 150. Sávonként ~16 px, 5 sáv (`SZIV`, kívülről befelé). Kis párafelhő mindkét talpnál.
+- `celAllit(H, f)`: `n = Math.round(f * 5)` (0…5). **Minden kész sáv látszik.** `n = 0`: halvány fehér pára-ív dereng (`opacity .3`). Ha `n` nőtt: az új sáv **a forrástól a túlsó kő felé rajzolódik ki** (`stroke-dasharray`/`stroke-dashoffset` a `getTotalLength()`-ből, ~900 ms; gyors / nyugi módban azonnal). Ugyanarra az `n`-re ne rajzold újra; első hívásnál (`KT.n < 0`) animáció nélkül.
+- `rossz`: a legutóbb kész sáv rezzen (`<g id="kt-sav-uj">`); `n = 0`-nál a forrás vize (`<g id="kt-forras-b">`).
+- **Nincs lakó.**
+- **`bevezet`:** felirat **„Építsük meg a szivárványt!”** (`zgMondOlvas`, 3000 ms), közben a pára-ív egyszer felfénylik, `k()`.
+
+### A pálya vége: a varázsalak átsétál a szivárványon
+- **`vege(H)`**: mind az 5 sáv kész, `hangCsilla()`, a szivárvány felragyog (rejtett, széles, áttetsző fehér fény-ív a sávok fölött: `display:none` → látszik, `zg-ragyog`).
+- **`vegeVar(H, k)`** (a varázsalak ekkor már fekszik a mohapárnán): lüktető karika (`zg-lukt`) a szivárvány **bal talpánál**, felirat **„Koppints a szivárványra!”**. Koppintásra (`zgVarKopp(function(e){return zgKozel(e, [200, 330], 90);}, …, null, true)`):
+  1. A varázsalak felébred: `var u = osvenyUni(); u.el.classList.remove("uni-alszik", "fekszik-all");`.
+  2. 400 ms múlva elsétál a bal talphoz, onnan **végig az íven** a túlsó kőre: `osvenyMegy(uniGorbePontok(uniSimaGorbe(pontok)), { seta: true }, kesz)`; `pontok` = [[OSV.x, OSV.y], bal talp, 5–7 pont az ellipszis mentén (a lábak a legbelső sáv tetején), jobb talp]. Az `osvenyKerulo` (`src/osveny.js:103`) a minta; `uniGorbePontok`/`uniSimaGorbe`: `src/renderer.js:445`.
+  3. Közben a lépései nyomán 6 előre beírt, rejtett `zgCsillag` szikrázik fel az ív mentén, időzítve, `bl-be`-vel.
+  4. A túlsó kövön: `hangCsilla()`, felirat **„Átsétáltunk a szivárványon!”**, 1600 ms vagy koppintás, felirat le, `k()`. A varázsalak ott marad állva.
+  - Gyors / nyugi mód: `osvenyAllit(jobb talp)`, `k()` azonnal. Ha nincs varázsalak: `k()`.
+  - ⚠️ Ha a felébresztés nem megy simán, írd a naplóba, ne találgass hosszan; Opus képpel próbálja.
+
+### A 8 holmi (5 darab, 100×100, talaj y = 92)
+4 új, a rajzterv `HOLMI[2]`-ből, öt darabra bontva (váz → … → fény/dísz utoljára); ami „lóg”, kapjon talajt:
+1. **Tavirózsa-tutaj** (a levél alja y ≈ 92), szirmok, sárga közép.
+2. **Kagylópad**: kagyló-háttámla bordákkal, ülőlap, gyöngy.
+3. **Szivárvány-szélforgó**: rúd a földön, 5 színes lapát forog, fehér tengely.
+4. **Ködlámpás-bója**: úszótest, lámpás-ház fénnyel, tető, hullámvonal.
+
+4 variált (`VALT[2]`):
+5. **Kék lámpás-gomba**: `BK_HOLMI[0]` `zg-kek` szűrővel.
+6. **Nádív**: `BK_HOLMI[1]` (Rózsaív), a rózsák helyett nádbugák; ha nehéz: `zg-boros` + az utolsó darabban nádbugák.
+7. **Kagyló-itató**: `BK_HOLMI[3]` (Csillagitató), a tál helyett nyitott gyöngyházkagyló.
+8. **Ezüst forrás-medence**: `BK_HOLMI[2]` (Kút) `zg-ezust` szűrővel, az utolsó darabban felszökő vízsugár.
+
+Helyek: hátsó sor y ≈ 352 (4), első sor y ≈ 488 (4), mint a `KF_NAP_T`; ne a fekhelyre, ne a bejáratra (x < 230), ne a 2. ajtó elé (x ≈ 1050 ± 70, hátul).
+
+### 8 holmi után: az új ajtó → „Csillagtó”
+- `ajto2`: **ködkapu a jobb oldali vízesés mögött**: a jobb szélen (x ≈ 1050) kis vízesés zuhog egy sziklapárkányról (a nappali háttérben ott van, zárt vízfüggöny); 8 holmi után a víz kettéválik, mögötte boltíves ködkapu, benne éjkék ég csillagokkal (`url(#kt-eg-ej)`), fénycsík a vízen. `{ x: 1050, y: 300, felirat: "Kinyílt a ködkapu!", rajz: … }`.
+- **Második szoba: „Csillagtó”** (`szobak: [ktSzoba({...})]`, `ej: true`): éjjel, mélykék ég, hold, csillagok, **csillagok a víz tükrében**, sötétebb lebegő kövek. **Ezüst holdszivárvány** (a rajzterv ezüst színei), sávonként. Tükrös elrendezés: a szikla + forrás jobbra, a túlsó kő balra (talppontok az `ej`-ből, mint a `kfX`). Vissza-ajtó: `ajto: [1030, 392], kint: [1104, 380]` (ha a forrás-szikla jobbra kerül, a vissza-ajtó legyen a szikla tövében; a ködkapu belülről, mögötte a hajnali tó fénye). Fekhely máshol (pl. `x: 520`).
+- **8 holmi variálva** (`KT_EJ_T`): más hely, méret, tükör, szűrő; 1–2 holmi 2–3 példányban (pl. három kis ködlámpás-bója, két tavirózsa-tutaj).
+- A vége-jelenet itt is ugyanaz, az ezüst íven.
+
+### Bekötés
+`constants.js`: a `lepegeto` objektumába `belso: "kodto",` · `build.py`: a `"kortefa.js",` után `"kodto.js",` · `index.html`: `game.js?v=20261212-4`.
+
 ## 5. Ha kész: napló Opusnak (a válaszodban)
 
 | mi | hol (fájl:sor) | megjegyzés |
