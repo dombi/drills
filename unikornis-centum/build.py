@@ -84,6 +84,7 @@ MODULES = [
     "bolt-kep.js",        # 6h2) 🏪 Tüske néni boltja: a bolt képe és játékmenete (① Fizesd ki ② Visszajáró ③ 🦊 Róka blokkja), GEN.bolt, tallér-rajz
     "felvesz.js",         # 6h3b) 🪨 felvesz – letesz: a közös számolás (fvPont, fvLegkozelebbi) — a jelenet-motor és a 📸 album is ezt használja
     "jelenet.js",         # 6h4) 🎬 jelenet-motor: a kép-panel közös váza (tábla + beírás, billentyűzet, 🪨 felvesz–letesz, unikornis, jó/rossz) — JELENETEK
+    "tetoablak.js",       # 6h2b) 🪟 tetőablakos házak közös része (Sokablakos ház + Égig érő létra): a jel, a végigjátszás-számláló, koppintás a tetőablakra (12-12)
     "csalad.js",          # 6h5) 🏡 Számcsalád: a ház képe és menete (4 ablak, kavicsok, kakukktojás, két kosár, beírás), GEN.csalad
     "letra.js",           # 6h3) 🪜 Rokon-létra: a létra képe és játékmenete (egy fok = egy tízes; alap · távoli rokon · magától · hiányzók · felmászik), GEN.letra
     "zsib.js",            # 6h6) 🦊 Zsivány zsibvására: a nehezebb bolt (szekér-stand, ≈ becslés a könyv szabálya szerint, maszatos ár, elég lesz?, ravasz blokk), GEN.zsib

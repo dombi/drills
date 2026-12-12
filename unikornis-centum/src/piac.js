@@ -106,8 +106,8 @@ var PIAC_HAZAK = {
   dallam: { x: 62, y: 246, nev: "Dallam-tér", k: .8 },
   vasar:  { x: 136, y: 352, nev: "Tündérvásár", k: 1.15, liget: "vasar" },   /* 🧺 beköltözött (2026-10-24): a sátorban a Vásár pályái (kártyák) */
   zsib:   { x: 548, y: 262, nev: "Zsivány zsibvására", tipus: "zsib", k: 1 },   /* 🦊 a volt üres telken (zsib.js; recept-lap 1A) */
-  csalad: { x: 748, y: 238, nev: "Számcsalád", tipus: "csalad", k: .66 },   /* 🏡 a C körben nyílik (még épül) */
-  letra:  { x: 640, y: 300, nev: "Rokon-létra", tipus: "letra", k: .8, palya: "rokon-letra" },   /* 🪜 Pálya-hely B kör (letra.js) */
+  csalad: { x: 748, y: 238, nev: "Sokablakos ház", tipus: "csalad", k: .66 },   /* 🏡 a C körben nyílik (még épül) */
+  letra:  { x: 640, y: 300, nev: "Égig érő létra", tipus: "letra", k: .8, palya: "rokon-letra" },   /* 🪜 Pálya-hely B kör (letra.js) */
   bolt:   { x: 290, y: 322, nev: "Tüske néni boltja", tipus: "bolt", k: 1.1, palya: "tuske-bolt", ceger: .7 },   /* a cégér kisebb (11-10): ne takarja a dombon Garas tornyát */   /* a cégér óta kicsit jobbra (a sátor cégére ne lógjon rá) */
   irasbeli: { x: 238, y: 134, nev: "Garas tornya", tipus: "irasbeli", k: .5 },   /* ✍️ a domboldalon, a Déli vásár mellett (irasbeli.js; recept-lap 7. döntés A) — a dombság csírája */
   szalag: { x: 408, y: 152, nev: "Szalagműhely", tipus: "szalag", k: .5 },   /* 🎀 a Piactér közepén fent, a domb lábánál (szalag.js; tervlap 3. döntés A) */

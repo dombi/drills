@@ -837,6 +837,7 @@ function palyaVege() {
 
   /* ── darabkorlát: ez a végigvitel számít (a kapunyitás előtt, így nyitáskor tiszta lappal indul) ── */
   korlatSzamol(id);
+  taPalyaVege(id);   /* 🪟 tetőablakos házak (tetoablak.js): +1 végigjátszás → a ház egy lépéssel jobban él */
   /* ── kapu: kulcs-pálya kerülő nélkül → élesítés; ha mind éles → nyílik ── */
   var kapuMostNyilt = false;
   if (teljes && kapuKulcsPalya(id)) kapuMostNyilt = kapuKulcsTeljesult(id);

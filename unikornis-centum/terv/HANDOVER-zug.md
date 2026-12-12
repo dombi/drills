@@ -264,6 +264,26 @@ Helyek (`LP_NAP_T`): **hátsó sor y ≈ 352 (3 holmi): a lép két oldalán** (
 ### Bekötés
 `build.py`: a `"tunderlegelo.js",` után `"lepespince.js",` + komment (a `belso.js` UTÁN kell töltődnie — a sorrend így jó) · `index.html`: `game.js?v=20261212-7` → `20261212-8` · `constants.js`: nincs teendő (az `erdo-melye` már `belso: "pince"`).
 
+## 4e. 🪟 TETŐABLAKOS JÁTSZÓSZOBA a JELENET-motoron (nem zug!) — minta: `src/csalad.js` + `src/letra.js` + `src/tetoablak.js`
+
+Opus írta 12-12-én a Sokablakos ház (`szamcsalad` → Lámpásház) és az Égig érő létra (`rokon-letra` → üreges fa) kész kódjából (rajzterv: `Matekos\allomasok-kanyargo-utca-ket-haz-rajzterv.html`, mind A). **Ez akkor kell, ha egy pálya NEM a belső-motoron (`belso:`), hanem a jelenet-motoron fut** (`JELENETEK.<név>`, `csalad: "jelenet"`): a gyerek a képen dolgozik (kavicsot rak, fokot tölt), és mi csak a kép köré teszünk fantasy belsőt + célt + maradandót. A pálya menete, a kezelés, a hiba-lépcső, a kiskapu-őrök **nem változnak**.
+
+**Mit ad a `tetoablak.js` (csak hívod):**
+- `taTetoablak(cx, cy, r, nyitva, fenyes, eg)` — a közös jel; `taGyuru(cx, cy, r)` — a „koppints ide” karika; `taFenyfolt(…)`; `TA_DEFS` + `TA_CSS` (ezt a kép `rajz`-a elejére tedd; osztályok: `ta-ragyog`, `ta-lebeg`, `ta-lukt`, szűrő: `ta-elmos`, `ta-kek`). ⚠️ A `zg-…` szűrők a jelenet-képen NINCSENEK meg (a zug-defs nincs benne) → `zgFenyfolt` helyett `taFenyfolt`, `zg-kek` helyett `ta-kek`. A `zgForg`, `zgCsillag` mehet (nincs szűrőjük).
+- `taLakas(pid).lakott` — a teljes végigjátszások száma (`P().lakas[TA_HAZ[pid]]`); az első olvasáskor beszámítja a meglévőket a megfigyelő naplóból (`P().mf`, 60 nap). **Új háznál: egy sor a `TA_HAZ`-ba** (`pálya-id: "kulcs"`); a `palyaVege` már hívja a `taPalyaVege(id)`-t.
+- `taAllomasVege()` — ez a jó válasz zárja-e az állomást (a `jlJo` `elotte`-jében hívd, az `ertekel` előtt) · `taUtolso()` — ez az utolsó állomás (a pálya vége).
+- `taVar(cx, cy, r, tovabb)` — koppintásra vár a képen egy kör körül (vagy Enter; gyors módban azonnal) · `taRepit(el, a, b, ms, ivmag, kesz)` — egy SVG-elem repítése · `taVar_ms(ms)` (gyors / nyugi módban 0).
+
+**A kép oldalán (a mintában így):**
+1. **Belső:** a régi ház-rajzot (`csHazRajz` / `rlHaz`) cseréld a fantasy belsőre. A kezelt tárgyak HELYE marad (a kavics-helyek ugyanott, a fokok ugyanott), a keret-rajz lehet új (a Lámpásházban a `kfAblak` helyett `cslSzoba`: ugyanazok a `.jl-hely` / `.jl-fog` jelölések). Ha a tetőablak nem fér a képbe, a `kep()` `vb`-jét bővítsd fölfelé (a létránál `0 -64 800 584`), és nézd meg telefonon is (`JL.keskeny`): ott a kivágás legyen szűk, a feladat olvasható maradjon.
+2. **Cél (5 állomás):** a cél állapotát a `J.allomasIdx`-ből rajzold (kész = `J.allomasIdx − 1`, + 1, ha a mostani animáció már lement: `JL.<x>Fel` / `JL.rlInda`). Így a kerülővel lezárt állomás is látszik. Csak a meglévő + a soron következő halványan.
+3. **Állomás vége:** a `jlJo(…, elotte)` `elotte`-jében: animáció (felszálló holdkövek / felkúszó inda), utána `taUtolso()` ? vége-jelenet : `tovabb()`. A régi kérdés-feliratot töröld (`" "`, NEM üres szóköz: az üres sor összecsukja a buborékot, és a kép felugrik).
+4. **Vége:** felirat „Koppints a tetőablakra!” + `mondd`, karika, `taVar` → az ablak kinyílik, felirat nélkül, 1,5 mp múlva `tovabb()`. A vége alatt a **tábla és a Kész gomb rejtve** (`kep()`: `tabla: JL.<vege> ? null : …`). Ami ott állhat, ne takarja az ablakot (a létrán a varázsalak előbb félreáll, a végén csak az ablak MELLÉ lép).
+5. **Maradandó (8):** `taLakas(pid).lakott` lépés látszik mindig (a pálya alatt is). A vége-jelenetben a most járó (`lakott`-adik) már látszik, és `ta-lukt`-tal lüktet. A 8. után (`lakott === 7` a végén): „Kinyílt a …padlás!” felirat, 1,8 mp. **`lakott >= 8`: variált hely** — más ég/fal-szín, a holmik tükrözve + `ta-kek`, MÁS HELYEN (sorrend megfordítva / szobát cserélnek).
+6. **Kint:** a ház 5 állapot-SVG-jére (`kepek/<liget>/<hely>-*.svg`) a `</svg>` elé egy `<g class="tetoablak" transform="(a ház transzformja)">` a tető világos lapjára; utána `helyek.js` `kep.v` léptetése.
+
+**Gépi próba (Opus):** a `window.UC` fogantyúi: `UC.JL`, `UC.jlRajz()`, `UC.taLakas(pid)`, `UC.cslVege` / `UC.rlVege` (a vége-jelenet önmagában is lejátszható: `UC.rlVege(UC.JL, function(){})`). A helyes bevitelt a kép `gepi(JL)`-je adja (`katt`: szelektorok → kattintás a közepükre; `gepel`: a tábla). A vége-képernyőig: `#kepernyo-vege.aktiv`.
+
 ## 5. Ha kész: napló Opusnak (a válaszodban)
 
 | mi | hol (fájl:sor) | megjegyzés |
