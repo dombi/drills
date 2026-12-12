@@ -78,6 +78,7 @@ var PALYAK = [
   },
   {
     id: "tizesek", nev: "Tízesek ösvénye", ikon: "🔟",
+    belso: "fenykeve",   /* 🪵 Kanyargó utca: a Fénykéve-tisztás (fenykeve.js, darabos: 8 holmi, majd Csillagtisztás); ha kiveszed, a régi ösvény jön vissza */
     szint: 3,
     palcim: "Csak kerek tízesek — százig",
     alap: { tipus: "osszeadas", eredmeny_max: 100, csak_tizes: true, atlepes: "lehet", a_min: 10, a_max: 90, b_min: 10, b_max: 60 },
