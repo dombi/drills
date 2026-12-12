@@ -159,7 +159,7 @@ var PALYAK = [
   },
   {
     id: "erdo-melye", nev: "Erdő mélye", ikon: "🌲",
-    belso: "pince",   /* 🏠 16a: a nagy ház pincéje (belso.js); ha kiveszed, a régi ösvény jön vissza */
+    belso: "pince",   /* 🍯 Kanyargó utca: a Lépes-pince a présház mögött (lepespince.js, zug-motor: 8 holmi, majd Csillagméz-terem); ha kiveszed, a régi ösvény jön vissza */
     szint: 7,
     palcim: "Kétjegyű ± kétjegyű — átlépés nélkül",
     alap: { tipus: "osszeadas", eredmeny_max: 100, atlepes: "nincs", a_min: 11, a_max: 88, b_min: 11, b_max: 70 },

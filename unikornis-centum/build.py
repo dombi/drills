@@ -99,6 +99,7 @@ MODULES = [
     "kortefa.js",         # 6k2f) 🍐 Körtefa korona (aprok): lámpás-körték, Pirka a mókus, 8 holmi, Holdkorona (12-12)
     "kodto.js",           # 6k2g) 🌈 Ködtó (lepegeto): szivárvány-ív épül, a varázsalak átsétál rajta, 8 holmi, Csillagtó (12-12)
     "tunderlegelo.js",    # 6k2h) 🌸 Tündérlegelő (atlepo): kosár telik → polcra, a virágkapu kivirágzik, a varázsalak belép rajta, 8 holmi, Holdlegelő (12-12)
+    "lepespince.js",      # 6k2i) 🍯 Lépes-pince (erdo-melye, kulcs: pince): a lép soronként megtelik, a varázsalak megérinti, 8 holmi, Csillagméz-terem (12-12; a belso.js UTÁN töltődik, felülírja a régi pincét)
     "sarkany-holmi.js",   # 6k3) 🐉 sárkány-holmi: 12 holmi × 10 részlet, kívánság-tábla, odú-réteg (ágy, kupac, felrakás), kérés
     "kolyok-mozdul.js",   # 6k4) 🐉 kölyök-mozdulatok: a kölyök egész alakban (KolyokFig — pózok, bolti mancs, séta, pislogás); először a boltban
     "terkep.js",          # 6j) 🗺️ közös térkép-modul (helyek, utak, útkereső, séta) + a festett ligettérkép + az unikornis a liget-belsőben

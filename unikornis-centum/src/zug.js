@@ -78,8 +78,9 @@ function zgFelsoSVG(belul) {
 function zgFelirat(szoveg) {
   var g = blEl("zg-felirat"), r = blEl("zg-felirat-r"), t = blEl("zg-felirat-t"); if (!g) return;
   if (!szoveg) { g.style.display = "none"; return; }
-  var w = Math.max(220, szoveg.length * 14 + 50);
+  var w = Math.max(220, szoveg.length * 14 + 50), y = (typeof BL !== "undefined" && BL && BL.haz && BL.haz.feliratY) || 150;   /* feliratY: a szoba kérheti máshová (a Lépes-pincében a lép fölé, ne takarja) */
   t.textContent = szoveg; r.setAttribute("x", (600 - w / 2).toFixed(0)); r.setAttribute("width", w.toFixed(0));
+  r.setAttribute("y", y); t.setAttribute("y", y + 34);
   g.style.display = ""; g.classList.remove("bl-be"); void g.getBBox(); g.classList.add("bl-be");
 }
 /* felirat (+ kimondva), tovább olvasható idő után vagy koppintásra (szabály: a továbblépés ne a felolvasásra várjon) */

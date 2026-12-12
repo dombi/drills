@@ -2475,6 +2475,67 @@ def u_nagyhaz():
     h["defs"] = ""
     return h
 
+def u_preshaz(M):
+    """🍯 a présház a domboldalban (12-12, a nagy ház helyére; rajzterv: Matekos/allomasok-kanyargo-utca-pince-ujra-rajzterv.html 1A):
+    kis meszelt homlokzat a dombnak dőlve, boltíves fa ajtó, mögötte füves domb kürtővel és méhkasokkal; bor nincs, a szőlő helyett lonc.
+    Nem épül (12-12): minden állapotban a kész, virágos bejárat. Ugyanaz a doboz és talppont, mint a régi nagy házé (a koppintás, az ajtó-ráközelítés és Brumi helye marad)."""
+    bx, by = U_NAGY
+    vb = (1226, 74, 308, 348)
+    defs = FIRKA + '<radialGradient id="psFeny"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient>'
+    S = "#6e472c"
+    domb = (arnyek(-12, 2, 150, 12) +
+            fok('<path d="M-168,0 C-166,-70 -140,-150 -70,-196 C-20,-226 50,-230 96,-196 C118,-174 126,-136 126,-90 C126,-46 122,-18 112,0 Z" fill="#a9d79a"/>'
+                '<path d="M-150,-60 C-140,-130 -100,-180 -40,-204 C0,-218 40,-218 70,-206" stroke="#fff" stroke-width="7" fill="none" opacity=".25"/>'
+                '<path d="M60,0 C70,-60 90,-120 110,-164 C122,-130 126,-60 112,0 Z" fill="#3c2f5e" opacity=".07" stroke="none"/>', 1.8) +
+            fok('<path d="M-130,-96 l4,-10 l3,9 M-100,-150 l4,-10 l3,9 M-40,-196 l4,-10 l3,9 M104,-150 l4,-10 l3,9 M114,-60 l4,-10 l3,9" fill="none" stroke="#5f8f4a"/>', 1.3))
+    def kurto(on):
+        return fok('<path d="M44,-200 V-234 H66 V-205 Z" fill="#fbf4ea"/><path d="M40,-236 h30 v6 h-30 z" fill="#c4664a"/>'
+                   '<path d="M48,-226 h14" stroke-width="1" opacity=".5"/>', 1.6) if on else ""
+    lyuk = (fok('<path d="M-28,0 V-62 C-28,-98 44,-98 44,-62 V0 Z" fill="#4a3c52"/>', 1.8) +
+            fok('<path d="M-36,-26 L52,-46 M-34,-8 L54,-22" stroke="#bd8759" stroke-width="8"/>'
+                '<path d="M-36,-26 L52,-46 M-34,-8 L54,-22" stroke="#d9a878" stroke-width="3"/>', 1.6))
+    keret = fok('<path d="M-36,0 V-64 C-36,-112 52,-112 52,-64 V0" fill="none" stroke="#b8aa98" stroke-width="13"/>'
+                '<path d="M-36,0 V-64 C-36,-112 52,-112 52,-64 V0" fill="none" stroke="#d6cbbb" stroke-width="5"/>'
+                '<path d="M-42,-34 h12 M-42,-64 h12 M46,-34 h12 M46,-64 h12 M-20,-100 l6,10 M30,-102 l-5,10 M5,-108 v12" stroke-width="1.2" opacity=".6"/>', 1.6)
+    nyilas = fok('<path d="M-28,0 V-62 C-28,-98 44,-98 44,-62 V0 Z" fill="#4a3c52"/>', 1.6)
+    # 12-12, a producer: „ne legyen ennyire házszerű a bejárata” → nincs oromfal, tető, kerek ablak: alacsony, íves, meszelt pincetorok
+    # a dombba vájva, fölötte fű hajlik rá (a domb része, nem ház)
+    homlok = (fok('<path d="M-66,0 V-58 C-66,-122 82,-122 82,-58 V0 Z" fill="#fbf4ea"/>'
+                  '<path d="M-58,-8 Q-60,-50 -50,-84" stroke="#fff" stroke-width="6" fill="none" opacity=".45"/>'
+                  '<path d="M52,-1 V-96 C70,-86 82,-74 82,-58 V-1 Z" fill="#3c2f5e" opacity=".08" stroke="none"/>'
+                  '<path d="M-66,0 H82 V-8 H-66 Z" fill="#c9bba8" stroke-width="1.4"/>', 2) +
+              fok('<path d="M-76,-56 C-76,-136 92,-136 92,-56 C80,-118 -64,-118 -76,-56 Z" fill="#9ccf8c"/>'
+                  '<path d="M-60,-96 l-3,10 M-30,-116 l-2,10 M8,-124 v10 M44,-118 l2,10 M74,-98 l3,10" stroke="#5f8f4a" stroke-width="1.4"/>', 1.6))
+    kerek_feny = ('<g><circle cx="8" cy="-136" r="6" fill="#ffd46a" opacity=".85"/>'
+                  '<animate attributeName="opacity" values=".55;1;.7;1;.55" dur="3.4s" repeatCount="indefinite"/></g>')
+    ajto = fok('<path d="M-26,0 V-62 C-26,-96 42,-96 42,-62 V0 Z" fill="#bd8759"/>'
+               '<path d="M-9,-84 V0 M8,-89 V0 M25,-84 V0" stroke-width="1" opacity=".7"/>'
+               '<path d="M-24,-56 h28 M-24,-22 h28" stroke="#5a4a7a" stroke-width="2.4"/><circle cx="32" cy="-36" r="3" fill="#5a4a7a"/>', 1.8)
+    lampas = ('<circle cx="66" cy="-74" r="20" fill="url(#psFeny)"><animate attributeName="r" values="18;22;19;21;18" dur="2.8s" repeatCount="indefinite"/></circle>' +
+              fok('<path d="M58,-90 h10 v6" fill="none"/><rect x="60" y="-84" width="13" height="18" rx="3" fill="#ffe7a0"/><path d="M60,-84 h13" stroke-width="1.2"/>', 1.4))
+    pad = fok('<rect x="54" y="-26" width="38" height="6" rx="2" fill="#bd8759"/><path d="M58,-20 V0 M88,-20 V0" stroke-width="2.4"/>', 1.4)
+    def meh(cx, cy, d):
+        return ('<g><circle cx="%s" cy="%s" r="2.6" fill="#f2c14e" stroke="%s" stroke-width=".8"/>'
+                '<animateTransform attributeName="transform" type="translate" values="0,0;10,-6;16,2;6,8;0,0" dur="%ss" repeatCount="indefinite"/></g>') % (f(cx), f(cy), INK, f(d))
+    def kas(cx, cy):
+        return (fok('<path d="M%s,%s q16,-40 32,0 z" fill="#e8b860"/><path d="M%s,%s h26 M%s,%s h18" fill="none" stroke-width="1.2"/>'
+                    '<circle cx="%s" cy="%s" r="3" fill="%s"/>' % (f(cx - 16), f(cy), f(cx - 13), f(cy - 10), f(cx - 9), f(cy - 21), f(cx), f(cy - 5), S), 1.4) +
+                meh(cx + 18, cy - 28, 3.2) + meh(cx - 20, cy - 22, 4.1))
+    kasok = kas(-112, -116) + kas(104, -150)
+    lonc = (fok('<path d="M-74,0 Q-80,-40 -66,-70 Q-56,-92 -64,-112" stroke="#5f8f4a" stroke-width="2" fill="none"/>'
+                '<path d="M-70,-30 q-8,-4 -10,2 M-66,-72 q8,-6 10,0 M-62,-96 q-8,-4 -9,3" stroke="#5f8f4a" stroke-width="1.6" fill="#8cc685"/>', 1.4) +
+            "".join('<circle cx="%s" cy="%s" r="4" fill="#fff3b0" stroke="#e8a64a" stroke-width="1"/>' % (f(x), f(y)) for x, y in ((-70, -18), (-66, -50), (-60, -80), (-66, -104), (-76, -36))) +
+            fok('<rect x="-56" y="-12" width="22" height="12" fill="#c4664a"/>', 1.4) +
+            '<circle cx="-50" cy="-16" r="4.4" fill="#f59bb0" stroke="%s" stroke-width=".8"/><circle cx="-40" cy="-17" r="4.4" fill="#d9555f" stroke="%s" stroke-width=".8"/>' % (INK, INK))
+    brumi = leleg(figura("brumi", -122, 6, .46), 1.4, 2.8)
+    # 12-12, a producer: „nem szokott épülni, ne térj el az általános módszerektől” → nincs építkezés: minden állapot-fájl ugyanaz a kész kép
+    # (rejtve a közös köd takarja, utána egyszerűen látszik). Az 5 fájl csak azért marad, mert a motor a ház-állapot nevét kéri.
+    for a in ALLAPOTOK:
+        rnd = Rnd(83)
+        t = domb + kurto(True) + kasok + homlok + keret + ajto + lampas + pad + lonc + viragsor((-66, -124, 82, 0), rnd) + taj_csillam(((-120, -150), (20, -200), (110, -90)))
+        irj(M, "nagyhaz-" + a, vb, defs, '<g transform="translate(%s,%s)">%s</g>' % (f(bx), f(by), t + brumi))
+    return vb
+
 def u_kut():
     """⛲ a kút a kúttéren: a vödör lemegy és feljön (koppintásra: „Csobb! Friss víz a kútból.”)"""
     x, y = U_KUT
@@ -2667,8 +2728,9 @@ def osszeado_utca():
         dob[nev] = vb
 
     # házak (5 állapot) és helyek (3 állapot)
-    for nev, fn, alap, sd in (("letra", u_letra, U_LETRA, 81), ("csalad", u_csalad, U_CSALAD, 82), ("nagyhaz", u_nagyhaz, U_NAGY, 83)):
+    for nev, fn, alap, sd in (("letra", u_letra, U_LETRA, 81), ("csalad", u_csalad, U_CSALAD, 82)):
         dob[nev] = haz_fajlok(M, nev, alap, fn(), sd)
+    dob["nagyhaz"] = u_preshaz(M)   # 🍯 12-12: a nagy ház helyén a présház (a régi u_nagyhaz megmaradt, de nem hívjuk)
     kereg = '<linearGradient id="kereg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b48460"/><stop offset="1" stop-color="#8a5e40"/></linearGradient>'
     alapr, bere, virag, lako = u_favago()
     dob["favago"] = hely3_fajlok(M, "favago", U_FAVAGO, (-170, -150, 176, 46), "", alapr, bere, virag, lako, 91)
