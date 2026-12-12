@@ -28692,11 +28692,11 @@ function ktUtPontok(ej) {
   P.push(ktPt(4, 1, ej, -6)); P.push([ktX(ej, 925), KT_YR + 2]);
   return P;
 }
-/* a varázsalak felébred, átsétál a szivárványon; a szikrák a lépései nyomán gyúlnak; a túlsó kövön felirat → k */
+/* a varázsalak felébred, átsétál a szivárványon; a szikrák a lépései nyomán gyúlnak; a túlsó kövön csilingel → k */
 function ktSetal(H, k) {
   var ej = H.ej, u = osvenyUni(), csp = ktCsPoz(ej), si = null;
   var mind = function () { csp.forEach(function (p, j) { ktCsMutat(j); }); };
-  var ert = function () { if (si) clearInterval(si); mind(); hangCsilla(); zgMondOlvas("Átsétáltunk a szivárványon!", 1600, k); };
+  var ert = function () { if (si) clearInterval(si); mind(); hangCsilla(); setTimeout(k, nyugiMod() ? 0 : 1400); };   /* felirat nélkül (producer, 12-12): a kép mondja el */
   if (u.el) u.el.classList.remove("uni-alszik", "fekszik-all");
   if (blGyors() || !u.el) { var ve = ktUtPontok(ej); ve = ve[ve.length - 1]; osvenyAllit(ve[0], ve[1]); mind(); k(); return; }
   setTimeout(function () {
