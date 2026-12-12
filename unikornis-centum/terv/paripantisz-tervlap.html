@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paripantisz — tervlap</title>
+<style>
+:root{--bg:#f2f8fb;--panel:#fff;--ink:#1f2a40;--muted:#5f6b80;--violet:#2a7f9e;--violet-soft:#dcf0f6;--green:#3f9e6a;--green-soft:#dff3e7;--line:#e0ecf1;--warn:#b86a00;--warn-soft:#fff3dc}
+@media (prefers-color-scheme: dark){:root{--bg:#141d28;--panel:#1d2938;--ink:#eaf3fb;--muted:#a9b8c9;--line:#2c3b4f;--violet-soft:#1d3a48;--green-soft:#1f3a2b;--warn-soft:#3d2f14}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;padding:22px 16px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header{background:linear-gradient(120deg,#2a7f9e,#7b5cc4 60%,#e0a43a);color:#fff;border-radius:20px;padding:20px 22px}
+header h1{margin:0 0 4px;font-size:25px}
+.chip{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;margin:8px 6px 0 0}
+h2{font-size:18px;margin:26px 0 8px;padding-left:10px;border-left:5px solid var(--violet)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.ok{background:var(--green-soft)} .warn{background:var(--warn-soft)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.n{font-weight:800;color:var(--violet);white-space:nowrap}
+.opt{margin:4px 0 10px 0;padding-left:18px} .opt li{margin:2px 0}
+.jav{font-weight:700;color:var(--green)}
+small,.muted{color:var(--muted)}
+code{background:var(--violet-soft);padding:1px 5px;border-radius:5px;font-size:13px}
+</style>
+</head>
+<body><div class="wrap">
+
+<header>
+  <h1>🌊 Paripantisz — a víz alól emelkedő lóváros</h1>
+  <div>Tiszta jutalom-tér: a gyerek a megszerzett 💧 tündérharmatból és ✨ csillámporból romokat épít újjá. Mindenkinek saját városa van, benne 1–2 közös épület, amit a csapat együtt épít.</div>
+  <span class="chip">tervlap · 2026-12-12</span><span class="chip">nagy · kb. 5–6 kör</span><span class="chip">⚠️ KÓD csak az egész Kanyargó utca liget lezárása után</span>
+</header>
+
+<h2>Miért</h2>
+<div class="panel">
+  A valuta ma gyorsan elfogy: a kert-trükkök, a fodrászat és a holmik után nincs nagy, hosszú cél, amire érdemes gyűjteni.
+  Paripantisz ez a cél: évekig tartó gyűjtőhely, ahol minden befizetésnek látszik a nyoma (egy kő a helyére emelkedik, a víz lejjebb húzódik).
+  Fanninak gyűjtemény és építés, Lilinek „kész lett” élmény.
+  A közös épület az első dolog a játékban, ahol a gyerek <b>a csapatért</b> is tesz valamit, verseny nélkül.
+</div>
+
+<h2>Elfogadott döntések (a producer, 12-12)</h2>
+<div class="panel ok">
+<table>
+<tr><th>#</th><th>Döntés</th></tr>
+<tr><td class="n">Név</td><td><b>Paripantisz</b> (Atlantisz, lovas szójátékkal). Külön terület, mint a kert.</td></tr>
+<tr><td class="n">Matek</td><td><b>Nincs benne matek</b>, tiszta jutalom-tér. A táj nem mutat számot, műveletet.</td></tr>
+<tr><td class="n">Valuta</td><td>A romok <b>💧 + ✨</b> árán épülnek újjá, <b>csak megszerzett valutából</b>: nincs ingyenes előrelépés, nincs kiskapu.</td></tr>
+<tr><td class="n">Emelkedés</td><td>A város a víz alól emelkedik: <b>minden helyreállítás után kicsit több látszik</b> (a kirakott tárgy megmarad és változik). Egy épület <b>3 állapota</b>: rom → felépítve → lakott, világít.</td></tr>
+<tr><td class="n">Lakók</td><td><b>Csikóhal-lovacskák</b> a meglévő alapfigurából (alap-váz → fajta), nem új rajzolt főszereplő. Normálisan beszélnek, becézés nélkül.</td></tr>
+<tr><td class="n">Rajz</td><td>Belső tér, ezért <b>fantasy</b>, varázsalak-stílus (rajzolt, nem papírmasé).</td></tr>
+<tr><td class="n">Saját város</td><td>Mindenkinek a <b>saját Paripantisza</b> van; úgy néz ki, ahogy ő fejleszti.</td></tr>
+<tr><td class="n">Közös épület</td><td><b>1–2 közös épület</b>, mindenkinél ugyanazon a helyen áll. Egy közös számláló van a felhőben (Firebase): <b>mindenki befizetése mindenkinél elszámolódik</b>, mindenki ugyanazt a haladást látja.</td></tr>
+<tr><td class="n">Ki mennyit</td><td><b>Egyforma fények</b>, akármennyit adott valaki. Mindenki <b>csak a saját összegét</b> látja („Eddig 40 💧-t adtál.”). Ez magánügy.</td></tr>
+<tr><td class="n">Ki vesz részt</td><td><b>Látszik, ki vesz részt</b> („a csapatot építi”): a résztvevők <b>az unikornisukkal és az unikornis nevével</b> látszanak, <b>véletlen sorrendben</b>, nem összeg szerint. A gyerek valódi neve <b>soha</b>.</td></tr>
+<tr><td class="n">Nyomás</td><td><b>Nincs értesítés, visszaszámláló, határidő.</b> Semmi nem romlik vissza.</td></tr>
+<tr><td class="n">Jelzés</td><td>① magán az épületen (állvány, fények) · ② <b>a térképen</b> halvány fény a bejárat fölött, ha a legutóbbi látogatás óta nőtt (koppintásra odavisz) · ③ <b>az odúban</b> egy kis <b>makett</b> a polcon, a közös épülettel együtt nő, koppintásra odavisz.</td></tr>
+<tr><td class="n">Sorrend</td><td>Tervlap → rajzterv most is mehet (a kódhoz nem nyúl). <b>A kód csak az egész Kanyargó utca liget lezárása után jön.</b></td></tr>
+</table>
+</div>
+
+<h2>Mit csinál a gyerek a képen</h2>
+<div class="panel">
+<table>
+<tr><th>#</th><th>Hol</th><th>Mit lát, mit csinál</th></tr>
+<tr><td class="n">1</td><td>Érkezés</td><td>Egy türkiz lagúna; a vízből romok csúcsai, oszlopcsonkok, egy patkó alakú kapu látszik ki. Az unikornis a parton áll. Az első alkalommal egy csikóhal-lovacska kibukkan: „Valaha itt állt a városunk. Segítesz felhozni?” (koppintásig marad).</td></tr>
+<tr><td class="n">2</td><td>Rom</td><td>Minden rom halványan lüktet. Koppintásra buborék a rom fölött: a kész épület kis rajza + az ár (pl. „🐚 Kagyló-istálló · 8 💧 + 400 ✨”) + <b>Felépítem</b> gomb. Ha nincs elég: a gomb halvány, a buborék megmondja, mennyi hiányzik, és <b>honnan jön</b> (💧: végigjárt ösvény; ✨: pályák) → koppintásra odavisz.</td></tr>
+<tr><td class="n">3</td><td>Építés</td><td>A valuta az unikornistól a romhoz repül, a kövek egyenként a helyükre emelkednek, a víz körülötte lejjebb húzódik. Az épület a 2. állapotban áll: kész, de üres, sötét ablakokkal.</td></tr>
+<tr><td class="n">4</td><td>Beköltözés</td><td>A 3. lépést (lakott, világít) ugyanúgy megveszi. Egy csikóhal-lovacska beköltözik, az ablak kigyúl. Itt a gyerek <b>díszt vagy színt választ</b> (2–3 változat, lásd P5): ettől lesz az ő városa más, mint a testvéréé.</td></tr>
+<tr><td class="n">5</td><td>Lakók</td><td>A lakott épület lakójára koppintva egy rövid mondat a saját életéről („Ma végre száraz az istálló.”). Néha átúszik a szomszédhoz.</td></tr>
+<tr><td class="n">6</td><td>8 után új ajtó</td><td>A 4+4 saját épület közül az első rész 4 épülete után a víz egy szinttel lejjebb megy, előbukkan egy új negyed (új romok), és egy új kapu nyílik. A második rész tárgyai variálva jönnek (más szín, hely, méret), nem mindig új tárgy.</td></tr>
+<tr><td class="n">7</td><td>Közös épület</td><td>A város közepén, mindenkinél ugyanott. Állvány, rajta apró fények. Koppintásra buborék: a résztvevők unikornisai, nevükkel, véletlen sorrendben („Építik: Holdfény, Szikra, Bogáncs …”), a saját összeg („Eddig 40 💧-t adtál.”) és egy <b>Hozzáteszek</b> gomb (ő választ összeget: 5 / 10 / 20 💧, illetve ✨). Befizetés után a saját fénye felvillan az állványon.</td></tr>
+<tr><td class="n">8</td><td>Odú</td><td>A polcon a közös épület kis makettje; ha nőtt a legutóbbi látogatás óta, egyszer felcsillan. Koppintásra odavisz.</td></tr>
+<tr><td class="n">9</td><td>Térkép</td><td>A Paripantisz-bejárat fölött halvány fény, ha a közös épület nőtt a legutóbbi látogatás óta. Koppintásra odavisz. Nincs szám, nincs visszaszámlálás.</td></tr>
+</table>
+<p class="muted">Minden mondat felirat (buborék), hang nélkül is érthető; tovább = koppintás. Az irányítás a fodrászat-minta (koppint → buborék ár → megvesz), egy közös vásárló-sablon, nem új.</p>
+</div>
+
+<h2>Épületek (javaslat a rajztervhez)</h2>
+<div class="panel">
+<table>
+<tr><th>Rész</th><th>Épület</th><th>Rom → kész → lakott</th></tr>
+<tr><td class="n">Kapu</td><td>🐴 Patkó-kapu</td><td>Az első, legolcsóbb: kibukkanó ív → ép kapu → lámpások. Ez a „Felépítem” első élménye.</td></tr>
+<tr><td class="n">1. rész</td><td>🐚 Kagyló-istálló</td><td>Kagylóhéj-tető; lakott: csikóhal-lovacska alszik a jászolban.</td></tr>
+<tr><td></td><td>⛲ Gyöngy-szökőkút</td><td>Lakott: a szökőkút gyöngyöket pöttyent, buborékok szállnak.</td></tr>
+<tr><td></td><td>🪸 Korallkert</td><td>Lakott: a korallok kinyílnak, apró halak.</td></tr>
+<tr><td></td><td>🌀 Hullámfürdő</td><td>Sörény-fürdő; lakott: valaki hullámot vet benne.</td></tr>
+<tr><td class="n">2. rész</td><td>🔭 Csillagjós-kupola</td><td>Lakott: a kupola kinyílik, távcső.</td></tr>
+<tr><td></td><td>🎭 Hullám-színház</td><td>Félkör lépcsők; lakott: kis előadás (két lovacska).</td></tr>
+<tr><td></td><td>🌉 Szivárványkő-híd</td><td>A két negyedet köti össze; lakott: lámpás-sor.</td></tr>
+<tr><td></td><td>🏛️ Kristálypalota</td><td>A saját város csúcsa; lakott: a csúcsán kristály ragyog.</td></tr>
+<tr><td class="n">Közös</td><td>🗼 Csillagfény-torony (világítótorony)</td><td>Állvány-fokozatok (5 lépcső) → kész → fénye a lagúnán körbejár. A fény maga a térkép-fény metaforája.</td></tr>
+</table>
+<p class="muted">8 saját épület × 3 állapot + kapu + közös torony. A rajzterv csak ezeket az új elemeket rajzolja; az unikornis, a buborék, a csikóhal-lovacska váza meglévő.</p>
+</div>
+
+<h2>Eldöntendő (javasolt elöl)</h2>
+<div class="panel warn">
+<p><b>P1) Hol a bejárat a világképen?</b></p>
+<ol class="opt">
+  <li><span class="jav">(javasolt)</span> A világkép szélén egy új öböl (tópart / tengerpart), messziről látszó kibukkanó kapuval. Új külső, de csak egy part-darab, a meglévő külső nem változik.</li>
+  <li>A kertből nyíló vízi kapu (mint a kertkapu az odúból).</li>
+</ol>
+<p><b>P2) Hogyan nyílik meg?</b></p>
+<ol class="opt">
+  <li><span class="jav">(javasolt)</span> Ha kész a kód, mindenkinek megjelenik az öböl, a belépés ingyen; az első lépés a Patkó-kapu (olcsó). Nincs külön kulcs-vásárlás.</li>
+  <li>Kagyló-kulcs a boltban, mint a Kertkapu kulcsa.</li>
+</ol>
+<p><b>P3) Kik a „csapat” a közös épületnél?</b></p>
+<ol class="opt">
+  <li><span class="jav">(javasolt)</span> A pult-csoport (amit a producer a pulton beállít). Idegen gyerekek nem látszanak egymásnak; egyetlen gyerekkel is működik.</li>
+  <li>Mindenki, aki a játékot használja.</li>
+</ol>
+<p><b>P4) Árak</b></p>
+<ol class="opt">
+  <li><span class="jav">(javasolt)</span> Sávok, a kódkörben a bolt mai gazdaságához igazítva: kapu ≈ 3 💧; saját épület lépésenként ≈ 8–20 💧 + néhány száz ✨, a második részben drágább. Közös torony: ≈ 60 💧 × a csoport létszáma, így a teher fejenként mindig hasonló.</li>
+  <li>Csak 💧, a ✨ nem kell.</li>
+</ol>
+<p><b>P5) Mitől néz ki mindenkinél másképp a saját városa?</b></p>
+<ol class="opt">
+  <li><span class="jav">(javasolt)</span> Kettőtől: ① szabad sorrend (a gyerek választja, melyik romot hozza fel), ② a 3. állapotnál díszt/színt választ (2–3 változat), és később átfestheti.</li>
+  <li>Csak a sorrend.</li>
+</ol>
+<p><b>P6) Mi történik, ha kész a közös torony?</b></p>
+<ol class="opt">
+  <li><span class="jav">(javasolt)</span> Kigyúl, fénye körbejár; a torony tövében egy kőtábla a résztvevők unikornisaival és nevével (véletlen sorrend) marad. Utána nyílik a 2. közös épület (később, külön kör). Nem ad valutát vagy tárgyat: a jutalom a látvány és a „mi csináltuk”.</li>
+  <li>Minden résztvevő kap egy kis tárgyat az odúba.</li>
+</ol>
+<p><b>P7) Mi látszik a résztvevők listájában, ha valaki régen nem játszott?</b></p>
+<ol class="opt">
+  <li><span class="jav">(javasolt)</span> Benne marad (aki egyszer tett hozzá, az építette). Nincs „aktív / inaktív” jelzés.</li>
+  <li>Csak a legutóbbi 30 napban befizetők.</li>
+</ol>
+</div>
+
+<h2>Biztonság, kiskapu, nyomás</h2>
+<div class="panel">
+<ul>
+  <li><b>Kiskapu:</b> csak a megszerzett valuta fizet; a közös épület elkészülése nem ad valutát vissza, ezért mások befizetése nem helyettesíti a gyerek saját feladatmegoldását.</li>
+  <li><b>Valódi név soha</b>, csak unikornis + unikornis-név, és csak a csoporton belül. Az unikornis nevét a gyerek adta (fantasy-unikornis névadás); a csoport ismert gyerekekből áll, ezért külön szűrő most nem kell. Nyilvános megjelenés előtt újra megnézzük.</li>
+  <li><b>Nincs</b> ranglista, összeg-sorrend, „x napja nem segítettél”, értesítés, visszaszámláló. A saját összeg csak a gyereknek látszik.</li>
+  <li><b>Offline:</b> a saját befizetés azonnal levonódik, és a saját fénye felvillan; a közös számlálóba akkor kerül be, amikor újra van net. A haladás sosem megy vissza.</li>
+  <li><b>Pult:</b> a producer látja a közös épület haladását és a csoportot; a gyereknek nincs szülői/tanári felület.</li>
+</ul>
+</div>
+
+<h2>Körök (becslés)</h2>
+<div class="panel">
+<table>
+<tr><th>#</th><th>Kör</th><th>Méret</th></tr>
+<tr><td class="n">0</td><td>Tervlap (ez) → döntések P1–P7</td><td>kicsi</td></tr>
+<tr><td class="n">1</td><td>Rajzterv: lagúna, kapu, 8 épület × 3 állapot, közös torony fokozatai, csikóhal-lovacska fajta, odú-makett, térkép-fény</td><td>közepes</td></tr>
+<tr><td class="n">2</td><td>1. kódkör: öböl a világképen, lagúna, közös építő-motor (a Kanyargó utca zug-motorja mintájára: adat = épületek listája), kapu + 4 épület</td><td>közepes</td></tr>
+<tr><td class="n">3</td><td>2. kódkör: emelkedő víz, 8 után új negyed + 4 épület, díszválasztás</td><td>közepes</td></tr>
+<tr><td class="n">4</td><td>3. kódkör: közös torony — Firebase-számláló, résztvevők, odú-makett, térkép-fény, pult-sor</td><td>közepes</td></tr>
+<tr><td class="n">5</td><td>Csikóhal-lovacskák élete (mondatok, átúszás)</td><td>közepes</td></tr>
+</table>
+<p class="muted">Minden kódkör előtt stabil tag; rendszerterv-sor ugyanabban a körben; élő megnézés a végén. Felvételi-csíra: nincs (tiszta jutalom-tér).</p>
+</div>
+
+<h2>Nem ebben a tervben</h2>
+<div class="panel">
+  A 2. közös épület részletei · Paripantisz a Bogyó + Cici / Sárkány-szálhoz kötve · fotógép-album képek innen. Ezek a torony után, külön beszélgetésben.
+</div>
+
+</div></body></html>
