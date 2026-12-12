@@ -292,3 +292,12 @@ Opus írta 12-12-én a Sokablakos ház (`szamcsalad` → Lámpásház) és az É
 |---|---|---|
 
 Írd meg: mit vettél át a rajztervből, mit rajzoltál újra, mi az, amiben bizonytalan vagy (pl. a holmik mérete, Pirka helye az ágon, átfedések), és hogy a `python build.py` hiba nélkül lefutott-e.
+
+## 4f. 🔍 RÁKÖZELÍTÉS a matekra (a „nagy matekos” pályák közös logikája, 12-12) — minta: `src/babhaz.js` (Lámpásház)
+
+A producer döntése: a zug ugyanaz, mint máshol (szoba, holmik, épülés, lefekvés, 8 → új ajtó), a matek pedig a zug egy TÁRGYÁN él; a kép rá-közelít, és állomásonként kihúzódik, hogy lássuk, mi épül. A jelenet-motoron:
+- **Közös:** `zgKozelit({ szoba, matek, vb, keret, be, ms, kesz })` (zug.js) — a szoba-réteget a `keret`-re nagyítja, a matek-réteg előtűnik (`be: false` = vissza).
+- **A kép `rajz`-a** két réteget ad (`bhRajz`): `JL.bhNezet` = `"szoba"` · `"anim"` (mindkettő) · `"matek"` (alap). A `kep()` a táblát elrejti, ha nem matek; az `utan` a motor varázsalakját rejti a szobában (ott a szoba saját varázsalakja áll, mert vele együtt nagyítódik).
+- **`indit`** → `bhBelep`: ha `!J.bhBent`, szoba → 1,2 mp vagy koppintás (állomás után azonnal) → ráközelít → `mondd(f.felolvas)`.
+- **Állomás vége** (`jlJo` `elotte`-je, a cél-animáció után): `bhAllomas` (kihúzódik, az új darab lüktet, csilingel, 1,2 mp/koppintás, `J.bhBent = false`) · utolsó: `bhVege` („Kész a …!”, 8.: babák + „Kinyílt a Csillagpadlás!”) → `bhLefekszik` (taRepit az ágyhoz, `felnez-all` → `uni-alszik`).
+- **Darabszám** a `J.allomasIdx`-ből (a kerülő is számít); a rész = `taLakas(pid).lakott`. Az Égig érő létránál ugyanez a váz: más szoba-rajz, más keret, más 8 rész.
