@@ -94,6 +94,7 @@ var PALYAK = [
   },
   {
     id: "aprok", nev: "Aprók a tízeshez", ikon: "🐜",
+    belso: "kortefa",   /* 🍐 Kanyargó utca: a Körtefa korona (kortefa.js, darabos: 8 holmi, majd Holdkorona); ha kiveszed, a régi ösvény jön vissza */
     szint: 4,
     palcim: "Kétjegyű ± egyjegyű — átlépés nélkül",
     alap: { tipus: "osszeadas", eredmeny_max: 100, atlepes: "nincs", a_min: 11, a_max: 89, b_min: 1, b_max: 8 },
