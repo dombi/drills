@@ -1,4 +1,4 @@
-/* ============ 6h5) 🏡 SZÁMCSALÁD — a ház képe és játékmenete (Pálya-recept C kör 1. menet, 2026-10-25) ============
+/* ============ 6h5) 🪟 SOKABLAKOS HÁZ (volt Számcsalád; bent a Lámpásház, 12-12) — a ház képe és játékmenete (Pálya-recept C kör 1. menet, 2026-10-25) ============
    Az első receptes pálya: a sora a receptek.js-ben, a kép a jelenet-motoron (jelenet.js), a keretek (ablak, kavics, kosár, tábla)
    a közös keret.js-ből, a feladat a szamkor100.js-ből (szamCsalad, csaladBol, csaladKosarak, csaladAblakEll).
    Terv: terv/palya-recept-terv.html 6. + 8. pont · terv/eletszeru-100-as-palyak-terv.html 4. pont · rajz: terv/palyahely-rajzterv.html 6. pont
@@ -98,7 +98,7 @@ function csBeirMondat(st, i) {
 /* ═════════════════ A KÉP (JELENETEK.csalad) ═════════════════ */
 JELENETEK.csalad = {
   kep: function (JL) {
-    var K = csK(), x = JL.f.cs, T = x.mod === "kosar" ? K.tabla : x.mod === "beir" ? K.beirTabla : null;
+    var K = csK(), x = JL.f.cs, T = JL.csFel ? null : x.mod === "kosar" ? K.tabla : x.mod === "beir" ? K.beirTabla : null;   /* a család fölszállt: a tábla (és a Kész) eltűnik */
     return { vb: K.vb, tabla: T, uni: K.uni };
   },
   tablaAll: function (JL) { var k = JL.st.kosar; return JL.f.cs.mod === "kosar" && (k.va == null || k.vb == null) ? "var" : ""; },
@@ -184,29 +184,155 @@ function csJoHarmas(st, i) {
   return jel.filter(function (h) { return !st.kesz.some(function (k, j) { return k && CS_JEL[j] === CS_JEL[i] && st.ab[j][0] === h[0] && st.ab[j][1] === h[1]; }); })[0] || jel[0];
 }
 
-/* ═════════════════ RAJZ ═════════════════ */
-function csHazRajz(JL) {
-  var K = csK(), s = '', A = K.ajto, sz = JL.keskeny;
-  s += '<rect width="' + (sz ? 400 : 800) + '" height="' + (sz ? 820 : 430) + '" fill="url(#lt-gEgA)"/>';
-  s += sz ? '<path d="M0 640Q200 626 400 640V820H0Z" fill="#c4e6bc" stroke="#9fcf98" stroke-width="1.6"/>' : '<path d="M0 356Q400 334 800 356V430H0Z" fill="#c4e6bc" stroke="#9fcf98" stroke-width="1.6"/>';
-  s += sz ? '<g transform="translate(200 640)" filter="url(#lt-firka)"><path d="' + pcFal(186, 556) + '" fill="url(#lt-gFal)" stroke="#8a6a7e" stroke-width="2.4"/></g>' +
-            '<g filter="url(#lt-firka)"><path d="M4 94Q80 46 200 22Q320 46 396 94Q200 84 4 94Z" fill="url(#lt-gTetoM)" stroke="#c9862a" stroke-width="2.4" stroke-linejoin="round"/></g>'
-          : '<g transform="translate(305 352)" filter="url(#lt-firka)"><path d="' + pcFal(292, 262) + '" fill="url(#lt-gFal)" stroke="#8a6a7e" stroke-width="2.4"/></g>' +
-            '<g filter="url(#lt-firka)"><path d="M-4 96Q120 40 305 22Q490 40 614 96Q305 84 -4 96Z" fill="url(#lt-gTetoM)" stroke="#c9862a" stroke-width="2.4" stroke-linejoin="round"/></g>';
-  s += '<g class="cs-ajto" transform="translate(' + A[0] + ' ' + A[1] + ') scale(' + A[2] + ')"><g filter="url(#lt-firka)"><path d="M-17 0V-38Q0 -54 17 -38V0Z" fill="#c99272" stroke="#8a5a3a" stroke-width="2.2"/></g><circle cx="9" cy="-19" r="2.4" fill="#8a5a3a"/></g>';
+/* ═════════════════ RAJZ: 🪟 A LÁMPÁSHÁZ (a Sokablakos ház belseje, 12-12) ═════════════════
+   Rajzterv: Matekos\allomasok-kanyargo-utca-ket-haz-rajzterv.html 2. pont (✅ mind A). Kettévágott tündérház alkonyatkor: a 4 ablak
+   helyén 4 szoba (Tea +, Könyv +, Háló −, Muzsika −), középen csigalépcső, fönt a padlás 5 csillag-hellyel és a kerek tetőablakkal.
+   A kavics-helyek ugyanott, ahol eddig az ablakban (a kezelés nem változott). Jó családnál a szoba meleg fényt kap, és ami benne van,
+   megmozdul. CÉL: az állomás végén a család 3 holdköve a csigalépcsőn fölszáll a padlásra, és csillag-háromszögként ott marad (5).
+   VÉGE: „Koppints a tetőablakra!” → kinyílik, a csillagok kiszállnak az égre, mind a 4 szoba felgyúl (felirat nélkül).
+   MARADANDÓ (taLakas): végigjátszásonként egy szoba kicsit életre kel (CSL_LEPES, 8); 8 után Csillagpadlás: ugyanez éjjel,
+   kék-ezüst fényben, a bútorok tükrözve és más színben (variált, nem új rajz). */
+var CSL_KO = ["#9fd4f5", "#f5c3dc", "#c9b8f0", "#ffe08a", "#a9e6c4"];
+var CSL_LEPES = ["Teaszoba: tűz a kandallóban", "Könyvszoba: olvasólámpa", "Hálószoba: felhőpaplan", "Muzsikaszoba: hárfa",
+  "Teaszoba: gőzölgő kanna, két csésze", "Könyvszoba: magától lapozó könyv", "Hálószoba: lebbenő függöny, csillagos takaró", "Muzsikaszoba: a hárfa magától pendül"];
+/* a padlás (a ház teteje), a csillag-helyek, a tetőablak, a csigalépcső — a két elrendezésben */
+CS_KEP.teljes.lp = { w: 800, h: 430, haz: [18, 102, 592, 356], teto: "M0 106L305 6L610 106Z", padlas: "M58 102L305 22L552 102Z",
+  hely: [[150, 88], [228, 70], [305, 58], [382, 70], [460, 88]], ablak: [305, 46, 14], lepcso: [292, 104, 26, 252], indul: [305, 330] };
+CS_KEP.keskeny.lp = { w: 400, h: 820, haz: [12, 90, 388, 640], teto: "M-6 94L200 6L406 94Z", padlas: "M34 90L200 22L366 90Z",
+  hely: [[86, 80], [143, 64], [200, 54], [257, 64], [314, 80]], ablak: [200, 40, 13], lepcso: null, indul: [200, 600] };
+
+function cslLakott() { return taLakas("szamcsalad").lakott; }
+function cslHaz(JL) {
+  var K = csK(), P0 = K.lp, ej = cslLakott() >= 8, s = TA_DEFS + TA_CSS, H = P0.haz, i;
+  s += '<defs><linearGradient id="csl-eg" x1="0" y1="0" x2="0" y2="1">' + (ej
+      ? '<stop offset="0" stop-color="#0f1a3d"/><stop offset=".7" stop-color="#26407a"/><stop offset="1" stop-color="#4a6aa8"/>'
+      : '<stop offset="0" stop-color="#3d2f6b"/><stop offset=".6" stop-color="#9a78b0"/><stop offset="1" stop-color="#f3c6a5"/>') + '</linearGradient>' +
+    '<linearGradient id="csl-fal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (ej ? '#6d7fb8' : '#9a80bf') + '"/><stop offset="1" stop-color="' + (ej ? '#4d5d96' : '#7a62a3') + '"/></linearGradient></defs>';
+  s += '<rect width="' + P0.w + '" height="' + P0.h + '" fill="url(#csl-eg)"/>';
+  for (i = 0; i < (ej ? 40 : 22); i++) s += '<circle cx="' + ((i * 137) % P0.w) + '" cy="' + ((i * 53) % (ej ? 200 : 90) + 6) + '" r="' + (i % 3 ? 1.1 : 1.9) + '" fill="#fff" opacity="' + (i % 2 ? .5 : .85) + '"' + (i % 5 ? '' : ' class="ta-ragyog"') + '/>';
+  /* a föld: moha, apró fénypöttyök */
+  s += JL.keskeny ? '<path d="M0 640Q200 626 400 640V820H0Z" fill="' + (ej ? '#3f6a6a' : '#5e8a6a') + '"/>' : '<path d="M0 356Q400 336 800 356V430H0Z" fill="' + (ej ? '#3f6a6a' : '#5e8a6a') + '"/>';
+  if (!JL.keskeny) s += '<ellipse cx="710" cy="372" rx="78" ry="14" fill="#7fae6a" opacity=".7"/>';   /* a holdkő-kupac mohája */
+  /* a ház teste: kettévágott tündérház (a vágás vastag, puha körvonal) */
+  s += '<g filter="url(#lt-firka)"><path d="M' + H[0] + ' ' + H[3] + 'V' + H[1] + 'H' + H[2] + 'V' + H[3] + 'Z" fill="url(#csl-fal)" stroke="#3d3060" stroke-width="4" stroke-linejoin="round"/>' +
+       '<path d="' + P0.teto + '" fill="' + (ej ? '#8a9ad0' : '#d98a9a') + '" stroke="#3d3060" stroke-width="4" stroke-linejoin="round"/>' +
+       '<path d="' + P0.padlas + '" fill="' + (ej ? '#2a3466' : '#4a3d70') + '"/></g>';
+  /* a padlás gerendái */
+  s += '<path d="' + P0.padlas.replace(/Z$/, '') + '" fill="none" stroke="#6b5a92" stroke-width="2" opacity=".6"/>';
+  /* csigalépcső (széles képen, a két szobasor között) */
+  if (P0.lepcso) {
+    var L0 = P0.lepcso;
+    s += '<rect x="' + L0[0] + '" y="' + L0[1] + '" width="' + L0[2] + '" height="' + L0[3] + '" rx="6" fill="#5a4a82"/>';
+    for (i = 0; i < 10; i++) s += '<path d="M' + (L0[0] + (i % 2 ? 3 : L0[2] - 3)) + ' ' + (L0[1] + L0[3] - 8 - i * 24) + 'l' + (i % 2 ? L0[2] - 6 : -(L0[2] - 6)) + ' -9" stroke="#e8d7a8" stroke-width="4" stroke-linecap="round"/>';
+  }
+  /* a bejárat: kerek ajtó, fölötte kis lámpás */
+  var A = K.ajto;
+  s += '<g class="cs-ajto" transform="translate(' + A[0] + ' ' + A[1] + ') scale(' + A[2] + ')"><path d="M-20 0V-30Q0 -54 20 -30V0Z" fill="#3d3060"/>' +
+       '<path d="M-15 0V-28Q0 -46 15 -28V0Z" fill="' + (ej ? '#9fb4e8' : '#ffd58a') + '" opacity=".55"/>' + taFenyfolt(0, -58, 9, "#ffe08a", .7) + '<circle cx="0" cy="-58" r="4" fill="#fff3b0"/></g>';
+  s += cslPadlas(JL);
   return s;
 }
+/* a padlás csillag-helyei: a már otthon lévő családok csillag-háromszögként; a többi hely nem látszik (a cél ne mutassa, mennyi van hátra) */
+function cslPadlas(JL) {
+  var P0 = csK().lp, n = JL.csNyit ? 0 : Math.min(5, Math.max(0, J.allomasIdx - 1) + (JL.csFel ? 1 : 0)), s = '<g class="csl-padlas">';
+  P0.hely.forEach(function (h, j) {
+    if (j < n) s += '<g class="csl-csillag" data-i="' + j + '">' + cslCsillagHarom(h[0], h[1], CSL_KO[j], JL.keskeny ? .7 : .85) + '</g>';
+    else if (j === n && !JL.csNyit) s += '<circle cx="' + h[0] + '" cy="' + h[1] + '" r="8" fill="none" stroke="#fff3c4" stroke-dasharray="2 3" opacity=".45"/>';   /* csak a soron következő hely dereng */
+  });
+  s += taTetoablak(P0.ablak[0], P0.ablak[1], P0.ablak[2], !!JL.csNyit, !!JL.csMind, cslLakott() >= 8 ? '#9fb4e8' : '#f6d6e8');
+  if (JL.csNyit) P0.hely.forEach(function (h, j) {   /* kiszálltak: fönt az égen ragyognak */
+    s += '<g class="bl-be" opacity=".95">' + cslCsillagHarom(P0.ablak[0] - 120 + j * 60, 18 + (j % 2) * 12, CSL_KO[j], .5) + '</g>';
+  });
+  return s + '</g>';
+}
+function cslCsillagHarom(x, y, szin, m) {
+  var p = [[x, y - 12 * m], [x - 12 * m, y + 8 * m], [x + 12 * m, y + 8 * m]], s = '';
+  s += '<path d="M' + p[0] + 'L' + p[1] + 'L' + p[2] + 'Z" fill="none" stroke="' + szin + '" stroke-width="1.4" opacity=".75"/>';
+  s += '<circle cx="' + x + '" cy="' + y + '" r="' + (16 * m) + '" fill="' + szin + '" opacity=".25" filter="url(#ta-elmos)"/>';
+  p.forEach(function (q, i) { s += '<circle cx="' + pcF(q[0]) + '" cy="' + pcF(q[1]) + '" r="' + pcF((i ? 4.2 : 5.6) * m) + '" fill="' + szin + '" stroke="#fff" stroke-width="1.2" class="ta-ragyog"/>'; });
+  return s;
+}
+/* egy holdkő (a felszálló család), szám nélkül */
+function cslHoldko(x, y, r, szin) {
+  return '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 1.9) + '" fill="' + szin + '" opacity=".35" filter="url(#ta-elmos)"/><ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + (r * .8) + '" fill="' + szin + '" stroke="#5a4d73" stroke-width="1.5"/>' +
+    '<ellipse cx="' + (x - r * .35) + '" cy="' + (y - r * .3) + '" rx="' + (r * .3) + '" ry="' + (r * .18) + '" fill="#fff" opacity=".85"/>';
+}
+
+/* ── egy szoba bútora (a szoba saját koordinátáiban: −128…128 × −46…42; a bútor a felső sávban, y −44…−8, a kavics-helyek alatta).
+   lepes: 0 · 1 · 2 (a maradandó: CSL_LEPES) · eg: a szoba világít (a mozgás csak ilyenkor) ── */
+function cslButor(fajta, lepes, eg) {
+  var s = '', f = eg ? 1 : .6, F = pcF;
+  if (fajta === 0) {   /* ☕ Teaszoba: kandalló balra, kis asztal jobbra */
+    s += '<path d="M-118 -8V-40H-80V-8" fill="#b98a6a" stroke="#5a3f3a" stroke-width="2" opacity="' + f + '"/><path d="M-110 -8V-28Q-99 -36 -88 -28V-8Z" fill="#3d2a3a" opacity="' + f + '"/>';
+    if (lepes >= 1) s += '<path d="M-106 -9Q-104 -24 -99 -16Q-97 -28 -92 -9Z" fill="#ff9a4a"' + (eg ? ' class="ta-ragyog"' : ' opacity=".6"') + '/><path d="M-102 -9Q-100 -18 -97 -12Q-95 -18 -94 -9Z" fill="#ffe08a"/>';
+    s += '<path d="M72 -8V-22M112 -8V-22" stroke="#6b4f3a" stroke-width="3" opacity="' + f + '"/><ellipse cx="92" cy="-23" rx="26" ry="5" fill="#d9b48a" stroke="#6b4f3a" stroke-width="1.5" opacity="' + f + '"/>';
+    s += '<path d="M84 -26Q86 -40 96 -40Q104 -40 104 -26Z" fill="#f5c3dc" stroke="#6b4f3a" stroke-width="1.5" opacity="' + f + '"/><path d="M104 -34q7 1 6 7" fill="none" stroke="#6b4f3a" stroke-width="1.5" opacity="' + f + '"/>';
+    if (lepes >= 2) {
+      s += '<path d="M70 -27h9v-5h-9zM112 -27h-9v-5h9z" fill="#9fd4f5" stroke="#6b4f3a" stroke-width="1.2" opacity="' + f + '"/>';
+      if (eg) s += '<g class="ta-lebeg"><path d="M93 -44q4 -5 0 -10q-4 -5 0 -10" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/></g>';
+    }
+  } else if (fajta === 1) {   /* 📚 Könyvszoba: polc balra, olvasóállvány jobbra */
+    s += '<path d="M-120 -10H-52M-120 -30H-52" stroke="#6b4f3a" stroke-width="3" opacity="' + f + '"/>';
+    for (var i = 0; i < 7; i++) s += '<rect x="' + (-118 + i * 9) + '" y="' + (-29 + (i % 2) * 3 - 16) + '" width="7" height="' + (16 - (i % 2) * 3) + '" fill="' + CSL_KO[i % 5] + '" stroke="#5a4d73" stroke-width=".8" opacity="' + f + '"/>';
+    for (var j = 0; j < 5; j++) s += '<rect x="' + (-114 + j * 12) + '" y="' + (-24 + (j % 2) * 3) + '" width="9" height="' + (14 - (j % 2) * 3) + '" fill="' + CSL_KO[(j + 2) % 5] + '" stroke="#5a4d73" stroke-width=".8" opacity="' + f + '"/>';
+    if (lepes >= 1) s += taFenyfolt(-40, -36, eg ? 12 : 7, "#ffe08a", eg ? .8 : .4) + '<path d="M-44 -10V-30M-50 -30H-30L-36 -40H-44Z" fill="#f5c3dc" stroke="#6b4f3a" stroke-width="1.5" opacity="' + f + '"/>';
+    s += '<path d="M96 -8L88 -22M96 -8L104 -22" stroke="#6b4f3a" stroke-width="2.5" opacity="' + f + '"/>';
+    if (lepes >= 2) {
+      s += '<path d="M80 -24L96 -30L112 -24L96 -22Z" fill="#fffaf2" stroke="#6b4f3a" stroke-width="1.4" opacity="' + f + '"/>';
+      if (eg) s += '<path d="M96 -30Q104 -44 112 -26" fill="#fff3c4" stroke="#6b4f3a" stroke-width="1"><animateTransform attributeName="transform" type="rotate" values="0 96 -27;-150 96 -27;-150 96 -27;0 96 -27" keyTimes="0;.35;.8;1" dur="3.2s" repeatCount="indefinite"/></path>';
+    } else s += '<rect x="84" y="-32" width="24" height="9" rx="2" fill="' + CSL_KO[0] + '" stroke="#6b4f3a" stroke-width="1.4" opacity="' + f + '"/>';
+  } else if (fajta === 2) {   /* 🛏️ Hálószoba: ágy balra, kis ablak függönnyel jobbra */
+    s += '<path d="M-120 -8V-36H-112V-22H-48V-8" fill="#c9b8f0" stroke="#5a4d73" stroke-width="2" opacity="' + f + '"/><ellipse cx="-102" cy="-26" rx="9" ry="5" fill="#fff" opacity="' + (f * .9) + '"/>';
+    if (lepes >= 1) s += '<path d="M-96 -22Q-90 -34 -80 -26Q-72 -36 -62 -26Q-52 -30 -50 -22Z" fill="#fff" stroke="#c9b8f0" stroke-width="1.5" opacity="' + (eg ? .95 : .55) + '"/>';
+    if (lepes >= 2) s += '<path d="M-92 -22h34" stroke="#ffe08a" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" opacity="' + f + '"/>';
+    s += '<rect x="72" y="-42" width="34" height="28" rx="14" fill="' + (eg ? '#3d4a8a' : '#2e2a50') + '" stroke="#5a4d73" stroke-width="2"/>' + (eg ? zgCsillag(89, -30, 4, "#fff3b0") : '');
+    if (lepes >= 2) s += '<path d="M70 -44Q78 -30 72 -12" fill="none" stroke="#f5c3dc" stroke-width="6" stroke-linecap="round" opacity="' + f + '">' + (eg && !nyugiMod() ? '<animate attributeName="d" values="M70 -44Q78 -30 72 -12;M70 -44Q86 -30 78 -12;M70 -44Q78 -30 72 -12" dur="2.6s" repeatCount="indefinite"/>' : '') + '</path>';
+  } else {   /* 🎵 Muzsikaszoba: kotta-állvány balra, a hárfa jobbra (az 1. lépéstől) */
+    s += '<path d="M-96 -8V-28M-108 -28H-84L-88 -40H-104Z" fill="#fffaf2" stroke="#6b4f3a" stroke-width="2" opacity="' + f + '"/><path d="M-102 -34h12M-102 -31h10" stroke="#5a4d73" stroke-width="1" opacity="' + f + '"/>';
+    if (lepes >= 1) {
+      s += '<path d="M84 -8V-44Q100 -48 112 -30Q104 -18 112 -8Z" fill="none" stroke="#c9953a" stroke-width="3.5" stroke-linejoin="round" opacity="' + f + '"/>';
+      for (var h = 0; h < 5; h++) s += '<path d="M' + (88 + h * 4) + ' ' + (-43 + h * 2) + 'V-9" stroke="#e8d7a8" stroke-width="1" opacity="' + f + '"/>';
+    }
+    if (lepes >= 2 && eg) s += '<g class="ta-lebeg"><text x="64" y="-30" font-size="14" fill="#fff3b0">♪</text><text x="118" y="-38" font-size="12" fill="#fff3b0" style="animation-delay:-1.2s" class="ta-lebeg">♫</text></g>';
+  }
+  return s;
+}
+/* egy szoba: a fülke + a bútor + a három kavics-hely (a kfAblak helyeivel azonos jelölés: a kezelés nem változott).
+   all: "" · "jo" (meleg fény, mozog) · "csalad" (halvány fény: a kakukk-tippnél) · "most" (ezt kérdezzük) */
+function cslSzoba(i, x, y, m, tart, all, helyAttr, kavicsAttr, lepes, ej, lukt) {
+  var F = pcF, eg = all === "jo", s = '<g class="csl-szoba" transform="translate(' + F(x) + ' ' + F(y) + ') scale(' + m + ')">';
+  if (eg) s += '<ellipse rx="150" ry="62" fill="url(#lt-gHalo)" opacity=".5" pointer-events="none"/>';
+  s += '<rect x="-128" y="-46" width="256" height="88" rx="16" fill="' + (eg ? (ej ? '#dfe8ff' : '#ffe9b8') : all === "csalad" ? (ej ? '#7d8cc0' : '#8f7cb0') : (ej ? '#3b4778' : '#5e4f7a')) + '" stroke="' + (all === "most" ? "#e0417a" : "#3d3060") + '" stroke-width="' + (all === "most" ? 4 : 2.6) + '"/>';
+  if (eg) s += '<rect x="-128" y="-46" width="256" height="88" rx="16" fill="url(#ta-mez)" opacity=".55" class="ta-ragyog" pointer-events="none"/>';
+  s += '<path d="M-124 -8H124" stroke="' + (eg ? '#d9b48a' : '#4a3d68') + '" stroke-width="2" opacity=".7"/>';   /* a polc-vonal: fönt a bútor, lent a kövek */
+  var b = cslButor(ej ? (i + 2) % 4 : i, lepes, eg);   /* 🌙 Csillagpadlás: a bútorok szobát cserélnek */
+  if (ej) b = '<g transform="scale(-1 1)" filter="url(#ta-kek)">' + b + '</g>';   /* 🌙 Csillagpadlás: tükrözve, más színben */
+  s += '<g' + (lukt ? ' class="ta-lukt"' : '') + '>' + b + '</g>';
+  [-76, 0, 78].forEach(function (hx, j) {
+    var v = tart[j];
+    s += '<g' + (helyAttr ? helyAttr(j) : '') + ' transform="translate(' + hx + ' 14)"><path d="M-24 0Q-25 -18 0 -19Q25 -19 24 0Q25 18 0 19Q-24 19 -24 0Z" fill="#fff" fill-opacity="' + (v === "?" ? .9 : eg ? .5 : .28) + '" stroke="' + (v === "?" ? "#e0417a" : "#fff3c4") + '" stroke-width="' + (v === "?" ? 2.6 : 1.6) + '"' + (v === "?" ? '' : ' stroke-dasharray="4 3"') + '/>' +
+      (v === "?" ? '<text y="8" text-anchor="middle" font-size="22" ' + KF_FR + ' fill="#e0417a">?</text>' : '') + '</g>';
+    if (typeof v === "number") s += kfKavics(hx, 14, v, 1, kavicsAttr ? kavicsAttr(j) : '');
+  });
+  s += '<text x="-38" y="23" text-anchor="middle" font-size="26" ' + KF_FR + ' fill="' + (eg ? '#4a3b7a' : '#fff3c4') + '">' + CS_JEL[i] + '</text><text x="39" y="23" text-anchor="middle" font-size="26" ' + KF_FR + ' fill="' + (eg ? '#4a3b7a' : '#fff3c4') + '">=</text>';
+  return s + '</g>';
+}
+function csHazRajz(JL) { return cslHaz(JL); }
 function csAblakokRajz(JL) {
-  var K = csK(), st = JL.st, x = JL.f.cs, s = '';
+  var K = csK(), st = JL.st, x = JL.f.cs, s = '', n = cslLakott(), ej = n >= 8;
+  var uj = JL.csMind && !ej ? n : -1, nLat = uj >= 0 ? n + 1 : n;   /* a pálya végén a most járó lépés is látszik, és lüktet */
   st.ab.forEach(function (a, i) {
     var rak = x.mod === "rak" && !st.kesz[i] && !JL.lezart;
     var tart = a.map(function (v) { return v == null && st.beir && !st.kesz[i] ? "?" : v; });
-    var all = st.kesz[i] ? "jo" : st.csaladFeny ? "csalad" : x.mod === "beir" && i === x.ablak ? "most" : "";
+    var all = st.kesz[i] || JL.csMind ? "jo" : st.csaladFeny ? "csalad" : x.mod === "beir" && i === x.ablak ? "most" : "";
     if (x.mod === "kosar" || (x.mod === "beir" && i > x.ablak && !st.kesz[i])) tart = [null, null, null];   /* ami még nem soros, az üres */
-    s += kfAblak(K.ablak[i][0], K.ablak[i][1], K.am, CS_JEL[i], tart, all,
+    if (JL.csFel || JL.csMind) tart = [null, null, null];   /* a család fölszállt: a szobák kiürülnek */
+    var lepes = ej ? 2 : (nLat > i ? 1 : 0) + (nLat > 4 + i ? 1 : 0);
+    s += cslSzoba(i, K.ablak[i][0], K.ablak[i][1], K.am, tart, all,
       function (j) { return rak ? ' class="jl-hely" data-hely="a-' + i + '-' + j + '"' : ''; },
-      function (j) { return rak ? ' class="jl-fog" data-fog="w-' + i + '-' + j + '" data-m="' + K.am + '"' : ''; });
+      function (j) { return rak ? ' class="jl-fog" data-fog="w-' + i + '-' + j + '" data-m="' + K.am + '"' : ''; }, lepes, ej, uj >= 0 && uj % 4 === i);
   });
+  if (JL.csGyuru) { var P0 = K.lp; s += taGyuru(P0.ablak[0], P0.ablak[1], P0.ablak[2] + 22); }
   return s;
 }
 function csKupacRajz(JL) {
@@ -295,14 +421,49 @@ function csLepesenkent(i) {
   var resz = CS_JEL[i] === "+" ? h[0] : h[1], mondat = "Az egész " + csAz(egesz) + ". Bent van " + csAz(resz) + " is. Melyik kavics hiányzik még?";
   jlSzol(mondat, true);
 }
-/* a ház kész: mind a négy ablak világít, az unikornis odasétál, és bekopog */
+/* a ház kész (mind a 4 szoba világít): a család 3 holdköve a csigalépcsőn fölszáll a padlásra, és ott csillag-háromszög lesz.
+   Az utolsó állomáson utána a pálya vége: „Koppints a tetőablakra!” (cslVege). A kerülővel lezárt állomás csillaga is megjelenik
+   (a padlás a J.allomasIdx-ből rajzol), csak a repülés marad el. */
 function csUnnep(tovabb) {
-  var A = csK().ajto, f = JL.f;
-  hangCsilla(); csFelirat("Kopp, kopp!");
-  jlUniSetal(A[0] + 34 * A[2], csK().uni[1], function () {
-    mondd("Kopp, kopp!");
-    var aj = JL.svg.querySelector(".cs-ajto");
-    if (aj) pcRezeg(aj);
-    setTimeout(function () { if (JL && JL.f === f) tovabb(); }, lkCsokkent() || window.__UC_GYORS ? 0 : 900);
+  var L = JL, f = L.f, P0 = csK().lp, k = Math.min(4, Math.max(0, J.allomasIdx - 1)), cel = P0.hely[k];
+  hangCsilla(); csFelirat("\u00a0");   /* a régi kérdés („Még egy ablak sötét.”) ne maradjon kint */
+  var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.innerHTML = cslHoldko(-14, 6, 9, CSL_KO[k]) + cslHoldko(14, 6, 9, CSL_KO[(k + 1) % 5]) + cslHoldko(0, -12, 11, CSL_KO[(k + 2) % 5]);
+  g.setAttribute("pointer-events", "none");
+  L.svg.appendChild(g);
+  var tov = function () { if (JL === L && JL.f === f) tovabb(); };
+  var utana = function () {
+    if (JL !== L) return;
+    L.csFel = true; jlRajz();
+    if (taUtolso()) cslVege(L, tov); else setTimeout(tov, taVar_ms(700));
+  };
+  var fent = P0.lepcso ? [P0.indul[0], P0.lepcso[1] + 6] : null;   /* széles képen előbb föl a lépcsőn, aztán a padlásra */
+  taRepit(g, P0.indul, fent || cel, fent ? 900 : 1300, fent ? 0 : 40, function () {
+    if (!fent) { utana(); return; }
+    taRepit(g, fent, cel, 700, 26, utana);
+  });
+}
+/* 🪟 a pálya vége: koppintás a tetőablakra → kinyílik, a csillagok kiszállnak, mind a 4 szoba felgyúl, és ami most járt, lüktet.
+   Felirat nélkül (csak a „Koppints…” kérés), 1,5 mp múlva tovább. A 8. lépés után: „Kinyílt a Csillagpadlás!” */
+function cslVege(L, tov) {
+  var P0 = csK().lp, n = cslLakott();
+  csFelirat("Koppints a tetőablakra!"); mondd("Koppints a tetőablakra!");
+  L.csGyuru = true; jlRajz();
+  taVar(P0.ablak[0], P0.ablak[1], P0.ablak[2] + 34, function () {
+    if (JL !== L) return;
+    L.csGyuru = false; hangCsilla(); csFelirat("\u00a0");
+    [].forEach.call(L.svg.querySelectorAll(".csl-csillag"), function (c) {   /* a csillag-háromszögek kiszállnak az ablakon */
+      if (c.animate && !lkCsokkent() && !window.__UC_GYORS) c.animate([{ transform: "translate(0px,0px)", opacity: 1 }, { transform: "translate(0px,-90px)", opacity: 0 }], { duration: 900, fill: "forwards" });
+    });
+    setTimeout(function () {
+      if (JL !== L) return;
+      L.csNyit = true; L.csMind = true; jlRajz();
+      csFelirat("\u00a0");
+      setTimeout(function () {
+        if (JL !== L) return;
+        if (n === 7) { csFelirat("Kinyílt a Csillagpadlás!"); mondd("Kinyílt a Csillagpadlás!"); setTimeout(tov, taVar_ms(1800)); return; }
+        tov();
+      }, taVar_ms(1500));
+    }, taVar_ms(700));
   });
 }

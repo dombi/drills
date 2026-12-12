@@ -42,7 +42,7 @@ function receptBekot() {
    A gyerek a képen: a ház oldalán álló létra fokait tölti ki (egy fok = egy tízes: 7 + 5 → 47 + 5); 5 válasz = 1 létra.
    A Piactérrel együtt ébred (2–3. o.), a bolt mellett. Az ösvény sátrai a saját türkiz színek (rl1–rl4, letra.js). */
 RECEPT({
-  id: "rokon-letra", nev: "Rokon-létra", ikon: "🪜", regio: "piac", hely: "letra", osztaly: 2,
+  id: "rokon-letra", nev: "Égig érő létra", ikon: "🪜", regio: "piac", hely: "letra", osztaly: 2,
   palcim: "100-ig · ugyanaz az ugrás, egy tízessel arrébb",
   alap: { tipus: "letra" },
   darabFix: true,
@@ -103,7 +103,7 @@ RECEPT({
    Könyv: OH 2. o. 85. o. (két kosár), 31. o. (kakukktojás) · húzószó-csíra: előbb az egész. A Rokon-létra első végigvitele után ébred
    (2–3. o.), 4. o.-tól nyitva (a Piactérrel). */
 RECEPT({
-  id: "szamcsalad", nev: "Számcsalád", ikon: "🏡", regio: "piac", hely: "csalad",
+  id: "szamcsalad", nev: "Sokablakos ház", ikon: "🪟", regio: "piac", hely: "csalad",
   palcim: "100-ig · előbb az egész, aztán a részei",
   nyit: { utan: "rokon-letra", osztaly: [2, 3] },
   alap: { tipus: "csalad" },
