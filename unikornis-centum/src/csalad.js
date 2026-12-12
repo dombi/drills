@@ -98,12 +98,14 @@ function csBeirMondat(st, i) {
 /* ═════════════════ A KÉP (JELENETEK.csalad) ═════════════════ */
 JELENETEK.csalad = {
   kep: function (JL) {
-    var K = csK(), x = JL.f.cs, T = JL.csFel ? null : x.mod === "kosar" ? K.tabla : x.mod === "beir" ? K.beirTabla : null;   /* a család fölszállt: a tábla (és a Kész) eltűnik */
+    var K = csK(), x = JL.f.cs, T = JL.csFel || (JL.bhNezet && JL.bhNezet !== "matek") ? null : x.mod === "kosar" ? K.tabla : x.mod === "beir" ? K.beirTabla : null;   /* a család fölszállt: a tábla (és a Kész) eltűnik */
     return { vb: K.vb, tabla: T, uni: K.uni };
   },
   tablaAll: function (JL) { var k = JL.st.kosar; return JL.f.cs.mod === "kosar" && (k.va == null || k.vb == null) ? "var" : ""; },
   tablaVarMondat: function () { return "Előbb válassz egy kavicsot mindkét kosárból! Bármelyik jó."; },
-  rajz: function (JL) { return csHazRajz(JL) + csAblakokRajz(JL) + csKupacRajz(JL); },
+  rajz: function (JL) { return bhRajz(JL, csHazRajz(JL) + csAblakokRajz(JL) + csKupacRajz(JL)); },   /* 🏠 a babház-szoba és a ráközelítés: babhaz.js */
+  indit: function (JL) { return bhBelep(JL); },
+  utan: function (JL) { if (JL.uni) JL.uni.style.display = JL.bhNezet && JL.bhNezet !== "matek" ? "none" : ""; },   /* a szobában a varázsalak a szoba saját rajza */
   felvesz: function (JL, id) {
     var st = JL.st, p = id.split("-");
     if (JL.f.cs.mod !== "rak") return null;
@@ -206,8 +208,8 @@ function cslHaz(JL) {
   var K = csK(), P0 = K.lp, ej = cslLakott() >= 8, s = TA_DEFS + TA_CSS, H = P0.haz, i;
   s += '<defs><linearGradient id="csl-eg" x1="0" y1="0" x2="0" y2="1">' + (ej
       ? '<stop offset="0" stop-color="#0f1a3d"/><stop offset=".7" stop-color="#26407a"/><stop offset="1" stop-color="#4a6aa8"/>'
-      : '<stop offset="0" stop-color="#3d2f6b"/><stop offset=".6" stop-color="#9a78b0"/><stop offset="1" stop-color="#f3c6a5"/>') + '</linearGradient>' +
-    '<linearGradient id="csl-fal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (ej ? '#6d7fb8' : '#9a80bf') + '"/><stop offset="1" stop-color="' + (ej ? '#4d5d96' : '#7a62a3') + '"/></linearGradient></defs>';
+      : '<stop offset="0" stop-color="#5e4c94"/><stop offset=".6" stop-color="#b294c8"/><stop offset="1" stop-color="#f6d6bd"/>') + '</linearGradient>' +
+    '<linearGradient id="csl-fal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (ej ? '#6d7fb8' : '#ad95d0') + '"/><stop offset="1" stop-color="' + (ej ? '#4d5d96' : '#8f78b8') + '"/></linearGradient></defs>';
   s += '<rect width="' + P0.w + '" height="' + P0.h + '" fill="url(#csl-eg)"/>';
   for (i = 0; i < (ej ? 40 : 22); i++) s += '<circle cx="' + ((i * 137) % P0.w) + '" cy="' + ((i * 53) % (ej ? 200 : 90) + 6) + '" r="' + (i % 3 ? 1.1 : 1.9) + '" fill="#fff" opacity="' + (i % 2 ? .5 : .85) + '"' + (i % 5 ? '' : ' class="ta-ragyog"') + '/>';
   /* a föld: moha, apró fénypöttyök */
@@ -302,7 +304,7 @@ function cslButor(fajta, lepes, eg) {
 function cslSzoba(i, x, y, m, tart, all, helyAttr, kavicsAttr, lepes, ej, lukt) {
   var F = pcF, eg = all === "jo", s = '<g class="csl-szoba" transform="translate(' + F(x) + ' ' + F(y) + ') scale(' + m + ')">';
   if (eg) s += '<ellipse rx="150" ry="62" fill="url(#lt-gHalo)" opacity=".5" pointer-events="none"/>';
-  s += '<rect x="-128" y="-46" width="256" height="88" rx="16" fill="' + (eg ? (ej ? '#dfe8ff' : '#ffe9b8') : all === "csalad" ? (ej ? '#7d8cc0' : '#8f7cb0') : (ej ? '#3b4778' : '#5e4f7a')) + '" stroke="' + (all === "most" ? "#e0417a" : "#3d3060") + '" stroke-width="' + (all === "most" ? 4 : 2.6) + '"/>';
+  s += '<rect x="-128" y="-46" width="256" height="88" rx="16" fill="' + (eg ? (ej ? '#dfe8ff' : '#ffe9b8') : all === "csalad" ? (ej ? '#7d8cc0' : '#8f7cb0') : (ej ? '#3b4778' : '#7a6a9a')) + '" stroke="' + (all === "most" ? "#e0417a" : "#3d3060") + '" stroke-width="' + (all === "most" ? 4 : 2.6) + '"/>';
   if (eg) s += '<rect x="-128" y="-46" width="256" height="88" rx="16" fill="url(#ta-mez)" opacity=".55" class="ta-ragyog" pointer-events="none"/>';
   s += '<path d="M-124 -8H124" stroke="' + (eg ? '#d9b48a' : '#4a3d68') + '" stroke-width="2" opacity=".7"/>';   /* a polc-vonal: fönt a bútor, lent a kövek */
   var b = cslButor(ej ? (i + 2) % 4 : i, lepes, eg);   /* 🌙 Csillagpadlás: a bútorok szobát cserélnek */
@@ -319,20 +321,17 @@ function cslSzoba(i, x, y, m, tart, all, helyAttr, kavicsAttr, lepes, ej, lukt) 
 }
 function csHazRajz(JL) { return cslHaz(JL); }
 function csAblakokRajz(JL) {
-  var K = csK(), st = JL.st, x = JL.f.cs, s = '', n = cslLakott(), ej = n >= 8;
-  var uj = JL.csMind && !ej ? n : -1, nLat = uj >= 0 ? n + 1 : n;   /* a pálya végén a most járó lépés is látszik, és lüktet */
+  var K = csK(), st = JL.st, x = JL.f.cs, s = '', ej = cslLakott() >= 8;   /* a maradandó most a babház (babhaz.js): a szobák bútora állandó */
   st.ab.forEach(function (a, i) {
     var rak = x.mod === "rak" && !st.kesz[i] && !JL.lezart;
     var tart = a.map(function (v) { return v == null && st.beir && !st.kesz[i] ? "?" : v; });
     var all = st.kesz[i] || JL.csMind ? "jo" : st.csaladFeny ? "csalad" : x.mod === "beir" && i === x.ablak ? "most" : "";
     if (x.mod === "kosar" || (x.mod === "beir" && i > x.ablak && !st.kesz[i])) tart = [null, null, null];   /* ami még nem soros, az üres */
     if (JL.csFel || JL.csMind) tart = [null, null, null];   /* a család fölszállt: a szobák kiürülnek */
-    var lepes = ej ? 2 : (nLat > i ? 1 : 0) + (nLat > 4 + i ? 1 : 0);
     s += cslSzoba(i, K.ablak[i][0], K.ablak[i][1], K.am, tart, all,
       function (j) { return rak ? ' class="jl-hely" data-hely="a-' + i + '-' + j + '"' : ''; },
-      function (j) { return rak ? ' class="jl-fog" data-fog="w-' + i + '-' + j + '" data-m="' + K.am + '"' : ''; }, lepes, ej, uj >= 0 && uj % 4 === i);
+      function (j) { return rak ? ' class="jl-fog" data-fog="w-' + i + '-' + j + '" data-m="' + K.am + '"' : ''; }, 2, ej, false);
   });
-  if (JL.csGyuru) { var P0 = K.lp; s += taGyuru(P0.ablak[0], P0.ablak[1], P0.ablak[2] + 22); }
   return s;
 }
 function csKupacRajz(JL) {
@@ -435,35 +434,11 @@ function csUnnep(tovabb) {
   var utana = function () {
     if (JL !== L) return;
     L.csFel = true; jlRajz();
-    if (taUtolso()) cslVege(L, tov); else setTimeout(tov, taVar_ms(700));
+    setTimeout(function () { if (JL !== L) return; if (taUtolso()) bhVege(L, tov); else bhAllomas(L, tov); }, taVar_ms(500));   /* 🏠 kihúzódik, épül egy darab */
   };
   var fent = P0.lepcso ? [P0.indul[0], P0.lepcso[1] + 6] : null;   /* széles képen előbb föl a lépcsőn, aztán a padlásra */
   taRepit(g, P0.indul, fent || cel, fent ? 900 : 1300, fent ? 0 : 40, function () {
     if (!fent) { utana(); return; }
     taRepit(g, fent, cel, 700, 26, utana);
-  });
-}
-/* 🪟 a pálya vége: koppintás a tetőablakra → kinyílik, a csillagok kiszállnak, mind a 4 szoba felgyúl, és ami most járt, lüktet.
-   Felirat nélkül (csak a „Koppints…” kérés), 1,5 mp múlva tovább. A 8. lépés után: „Kinyílt a Csillagpadlás!” */
-function cslVege(L, tov) {
-  var P0 = csK().lp, n = cslLakott();
-  csFelirat("Koppints a tetőablakra!"); mondd("Koppints a tetőablakra!");
-  L.csGyuru = true; jlRajz();
-  taVar(P0.ablak[0], P0.ablak[1], P0.ablak[2] + 34, function () {
-    if (JL !== L) return;
-    L.csGyuru = false; hangCsilla(); csFelirat("\u00a0");
-    [].forEach.call(L.svg.querySelectorAll(".csl-csillag"), function (c) {   /* a csillag-háromszögek kiszállnak az ablakon */
-      if (c.animate && !lkCsokkent() && !window.__UC_GYORS) c.animate([{ transform: "translate(0px,0px)", opacity: 1 }, { transform: "translate(0px,-90px)", opacity: 0 }], { duration: 900, fill: "forwards" });
-    });
-    setTimeout(function () {
-      if (JL !== L) return;
-      L.csNyit = true; L.csMind = true; jlRajz();
-      csFelirat("\u00a0");
-      setTimeout(function () {
-        if (JL !== L) return;
-        if (n === 7) { csFelirat("Kinyílt a Csillagpadlás!"); mondd("Kinyílt a Csillagpadlás!"); setTimeout(tov, taVar_ms(1800)); return; }
-        tov();
-      }, taVar_ms(1500));
-    }, taVar_ms(700));
   });
 }
