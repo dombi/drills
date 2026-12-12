@@ -57,6 +57,7 @@ window.UC = {
   tkGesztusIndit: tkGesztusIndit, tkGesztusJott: tkGesztusJott, tkPacsiIndit: tkPacsiIndit, tkMasikJott: tkMasikJott, tkGesztussor: tkGesztussor,
   tkDiszLerak: tkDiszLerak, tkTalcaValt: tkTalcaValt, tkDiszKintSajat: tkDiszKintSajat, tkDiszZsak: tkDiszZsak, tkValtozott: tkValtozott, tkVisszaJott: tkVisszaJott,
   get J() { return J; }, get mentes() { return mentes; },
+  get JL() { return JL; }, taLakas: taLakas, TA_HAZ: TA_HAZ, cslVege: cslVege, rlVege: rlVege, jlRajz: jlRajz,   /* 🪟 tetőablakos házak (tetoablak.js, 12-12) */
   BELSO: BELSO, blLakas: blLakas, blSzobaIdx: blSzobaIdx, blToldalek: blToldalek, belsoElore: belsoElore, get BL() { return BL; },   /* 🍄 16a ház belseje: próba-fogantyúk (belso.js) */
   ertekel: ertekel, felmondErtekel: felmondErtekel, bontasFelmondOk: bontasFelmondOk,
   bontasEloFogyaszt: bontasEloFogyaszt, szorzoEloFogyaszt: szorzoEloFogyaszt, palyaInditas: palyaInditas,
