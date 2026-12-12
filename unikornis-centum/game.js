@@ -24655,7 +24655,7 @@ function lenyKiserLep(ks, most) {
   else { var k = 1 - Math.exp(-dt / KISER.tau); ks.x += (tx - ks.x) * k; ks.y += (ty - ks.y) * k; }
   ks.x = Math.max(36, Math.min(1164, ks.x)); ks.y = Math.max(64, ks.y);
   /* merre néz: amerre repül; ha már a helyén van, amerre az unikornis */
-  var dx = tx - ks.x, nez = Math.abs(dx) > KISER.halo ? (dx < 0 ? -1 : 1) : dir;
+  var dx = tx - ks.x, nez = Math.abs(dx) > KISER.halo ? (dx < 0 ? -1 : 1) : (ks.oduba && ks.oduba.nez) || dir;   /* oduba.nez: a helyén erre nézzen (pl. a tűz felé) */
   if (nez !== ks.nez) { ks.nez = nez; lenyFordul(ks.el.querySelector("#kiser-flip"), nez); }   /* felénk fordul, nem lapul össze */
   ks.el.setAttribute("transform", "translate(" + ks.x.toFixed(1) + "," + ks.y.toFixed(1) + ")" + (sk < 1 ? " scale(" + sk.toFixed(3) + ")" : ""));
   if (ks.oduba) ks.el.setAttribute("opacity", op.toFixed(3));
@@ -27979,22 +27979,60 @@ function fkGyujt(H, kesz) {
     if (u < 1) requestAnimationFrame(lep); else kesz2();
   });
 }
-/* a lángcsóva a kissárkánytól a tűzrakóig (néhány lánggömb száll) */
+/* a lángcsóva a kissárkány szájából a tűzrakóig: kinyúlik, lobog, közben lánggömbök gurulnak benne, aztán visszahúzódik */
 function fkFuj(a, b, kesz) {
   var g = blEl("fk-fuj"); if (!g || blGyors() || nyugiMod()) { if (kesz) kesz(); return; }
-  var n = 6; g.innerHTML = '';
-  for (var i = 0; i < n; i++) g.innerHTML += '<g data-i="' + i + '"><circle r="9" fill="#ffb04a" opacity=".85"/><circle r="5" fill="#ffe27a"/></g>';
-  var gs = g.querySelectorAll("g"), t0 = performance.now();
+  var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy), sz = Math.atan2(dy, dx) * 180 / Math.PI;
+  var gomb = '';
+  for (var i = 0; i < 5; i++) gomb += '<g data-i="' + i + '"><circle r="8" fill="#ffb04a" opacity=".9"/><circle r="4.5" fill="#fff0a0"/></g>';
+  g.innerHTML = '<g transform="translate(' + a[0].toFixed(1) + ',' + a[1].toFixed(1) + ') rotate(' + sz.toFixed(1) + ')">' +
+    '<path id="fk-cs1" fill="#ff7a2e" opacity=".9"/><path id="fk-cs2" fill="#ffb84a"/><path id="fk-cs3" fill="#fff3b8"/>' + gomb + '</g>';
+  var c1 = blEl("fk-cs1"), c2 = blEl("fk-cs2"), c3 = blEl("fk-cs3"), gs = g.querySelectorAll("g[data-i]"), t0 = performance.now(), T = 1300;
+  /* egy csóva-réteg: a szájnál keskeny, a végén kiszélesedik, a hegye lekerekített; w = félszélesség a végén */
+  var csova = function (h, w, r) {
+    if (h < 2) return "";
+    return "M0 " + (-r) + "Q" + (h * .55).toFixed(1) + " " + (-w * .7).toFixed(1) + " " + (h * .9).toFixed(1) + " " + (-w).toFixed(1) +
+      "Q" + (h + w * .9).toFixed(1) + " 0 " + (h * .9).toFixed(1) + " " + w.toFixed(1) +
+      "Q" + (h * .55).toFixed(1) + " " + (w * .7).toFixed(1) + " 0 " + r + "Z";
+  };
   requestAnimationFrame(function lep(most) {
     if (!g.isConnected) return;
-    var u = Math.min(1, (most - t0) / 900);
+    var u = Math.min(1, (most - t0) / T);
+    var ki = Math.min(1, u / .25), vissza = u > .8 ? (u - .8) / .2 : 0;   /* 0–25%: kinyúlik · 80–100%: a szájtól elszakad és elfogy */
+    var h = L * ki * (1 - vissza * .35), lob = 1 + Math.sin(most / 45) * .12 + Math.sin(most / 23) * .06;
+    var tov = L * vissza * .7;   /* visszahúzódáskor a csóva eleje a tűz felé csúszik */
+    [[c1, 1, 22], [c2, .86, 14], [c3, .66, 7]].forEach(function (c) {
+      c[0].setAttribute("d", csova(Math.max(0, h * c[1] - tov), c[2] * lob * (1 - vissza * .5), c[2] * .25));
+      c[0].setAttribute("transform", "translate(" + tov.toFixed(1) + ",0)");
+    });
     Array.prototype.forEach.call(gs, function (e, i) {
-      var v = Math.max(0, Math.min(1, u * 1.6 - i * .12)), x = a[0] + (b[0] - a[0]) * v, y = a[1] + (b[1] - a[1]) * v - Math.sin(v * Math.PI) * 40;
-      e.setAttribute("transform", "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ") scale(" + (0.6 + v * .7).toFixed(2) + ")");
-      e.setAttribute("opacity", v <= 0 || v >= 1 ? "0" : "1");
+      var v = ((most - t0) / 420 + i / 5) % 1, x = Math.min(h, L) * v + tov;
+      e.setAttribute("transform", "translate(" + x.toFixed(1) + "," + (Math.sin(v * 7 + i * 2) * 6).toFixed(1) + ") scale(" + (0.5 + v * .8).toFixed(2) + ")");
+      e.setAttribute("opacity", u < .1 || vissza > .7 ? "0" : "1");
     });
     if (u < 1) requestAnimationFrame(lep); else { g.innerHTML = ''; if (kesz) kesz(); }
   });
+}
+/* a kissárkány felébred (a lefekvéskor összegömbölyödött): újra a röptében rajzolt alakja, lebeg */
+function fkKsEbred(ks) {
+  var r = ks.el.querySelector("#kiser-rebben"), fl = ks.el.querySelector("#kiser-flip > g");
+  if (fl) fl.classList.add("kiser-lebeg");
+  if (r && typeof lenyRajz === "function") r.innerHTML = '<g transform="scale(' + KISER.meret + ')">' +
+    (lenyKolyokAlak() === "fioka" ? shKolyokRajz(lenyPal(), { cls: "kiser" }) : lenyRajz(lenyKolyokAlak(), lenyPal(), { cls: "kiser" })) + '</g>';
+}
+/* a kissárkány a tűzrakó mellé repül (onnan, ahol most van), a tűz felé fordul; ha odaért: kesz(száj-pont) */
+function fkKsOdarepul(ks, t, kesz) {
+  var old = ks.x < t[0] ? -1 : 1, cel = { x: t[0] + old * 205 * t[2] / 1.4, y: t[1] - 58, t0: Infinity, nez: -old };
+  fkKsEbred(ks);
+  ks.oduba = cel;
+  var szaj = function () { return [ks.x - old * 24, ks.y - 30]; };
+  if (blGyors() || nyugiMod()) { ks.x = cel.x; ks.y = cel.y; kesz(szaj()); return; }
+  var t0 = performance.now();
+  (function var1() {
+    if (!ks.el.isConnected) return;
+    if ((Math.abs(ks.x - cel.x) < 4 && Math.abs(ks.y - cel.y) < 4) || performance.now() - t0 > 3000) { setTimeout(function () { kesz(szaj()); }, 250); return; }
+    setTimeout(var1, 60);
+  })();
 }
 /* a lefekvés után, az új holmi megmaradása ELŐTT (H.vegeVar): „Koppints a kissárkányra!” → belefúj → ég a tábortűz, szikrákból csillag → k */
 function fkVegeVar(H, k) {
@@ -28013,7 +28051,7 @@ function fkVegeVar(H, k) {
       var tov = function () { zgFelirat(null); k(); };
       fkGyujt(H, function () { setTimeout(function () { var le = zgVarKopp(null, function () { clearTimeout(ido); tov(); }); var ido = setTimeout(function () { le(); tov(); }, 1600); }, blGyors() ? 0 : 400); });
     };
-    if (ks) fkFuj([ks.x + (t[0] > ks.x ? 20 : -20), ks.y - 34], [t[0], t[1] - 24], gyujt); else gyujt();
+    if (ks) fkKsOdarepul(ks, t, function (szaj) { fkFuj(szaj, [t[0], t[1] - 22], gyujt); }); else gyujt();   /* producer (12-12): odarepül, és a szájából fúj tüzet */
   }, function () { zgRezzen("fk-lukt"); }, true);   /* elkapó fázis: a kissárkány a saját kattintását nem engedi tovább */
 }
 
