@@ -59,6 +59,7 @@ code{background:var(--violet-soft);padding:1px 5px;border-radius:5px;font-size:1
 <tr><td class="n">Felhők</td><td><b>Új (12-12):</b> a város egésze látszik, de nagy része <b>felhőbe burkolózik</b>. Ha a szabad részen minden kész, <b>egy felhő eloszlik</b>, és mögötte új romok bukkannak elő. Így egy képen sosem zsúfolt, és évekig bővíthető.</td></tr>
 <tr><td class="n">Építőnap</td><td><b>Új (12-12):</b> a közös építés <b>nem mindig van</b>, a játék különleges része. <b>A játék állítja</b>: pénteken és szombaton lehet a közösbe építeni, a többi napon a torony áll, és vár.</td></tr>
 <tr><td class="n">Pályával is</td><td><b>Új (12-12):</b> a motor legyen kész arra, hogy a közösbe <b>pályák megoldásával</b> is be lehessen szállni: pl. 15 pályát kell megcsinálni, mindenki maga választ, és a többiek látják, melyik pálya van még hátra.</td></tr>
+<tr><td class="n">Közös tér</td><td><b>Új (12-12):</b> a saját város és a közös építés <b>két külön sín</b>. A közös épületek <b>soha nem állnak saját felhő mögött</b>, hanem egy külön képen, a <b>közös téren</b> (a főcsatorna végén), ami az első naptól mindenkinek nyitva van. Képenként legfeljebb 3 közös épület. A közös tér felhői <b>közösen, mindenkinél egyszerre</b> oszlanak, ha a csapat befejez egy közös épületet. Részletek lent.</td></tr>
 <tr><td class="n">Ki mennyit</td><td><b>Egyforma fények</b>, akármennyit adott valaki. Mindenki <b>csak a saját összegét</b> látja („Eddig 40 💧-t adtál.”). Ez magánügy.</td></tr>
 <tr><td class="n">Ki vesz részt</td><td><b>Látszik, ki vesz részt</b> („a csapatot építi”): a résztvevők <b>az unikornisukkal és az unikornis nevével</b> látszanak, <b>véletlen sorrendben</b>, nem összeg szerint. A gyerek valódi neve <b>soha</b>.</td></tr>
 <tr><td class="n">Nyomás</td><td><b>Nincs értesítés, visszaszámláló, határidő.</b> Semmi nem romlik vissza.</td></tr>
@@ -77,7 +78,7 @@ code{background:var(--violet-soft);padding:1px 5px;border-radius:5px;font-size:1
 <tr><td class="n">4</td><td>Beköltözés</td><td>A 3. lépést (lakott, világít) ugyanúgy megveszi. Egy póni-család hazaköltözik (csónakon érkezik a csatornán), az ablak kigyúl. Itt a gyerek <b>díszt vagy színt választ</b> (2–3 változat, lásd P5): ettől lesz az ő városa más, mint a testvéréé.</td></tr>
 <tr><td class="n">5</td><td>Lakók</td><td>A lakott épület lakójára koppintva egy rövid mondat a saját életéről („Nagyapám ebben az istállóban született.”). Néha átsétál a hídon a szomszédhoz, vagy csónakkal átevez.</td></tr>
 <tr><td class="n">6</td><td>Felhő oszlik</td><td>Ha a látható rész 4 épülete kész és lakott (4 × 2 = <b>8 vásárlás</b>, a „8 után új ajtó” szabály), a szomszéd felhő lassan eloszlik, a víz ott is lejjebb húzódik, és 4 új rom bukkan elő. Az új rész tárgyai variálva jönnek (más szín, hely, méret), nem mindig új tárgy. A felhő mögül halványan kilátszik egy-egy toronycsúcs: a gyerek tudja, hogy van ott valami.</td></tr>
-<tr><td class="n">7</td><td>Közös torony, építőnapon</td><td>A szabad rész közepén, mindenkinél ugyanott. Állvány, rajta apró fények. Koppintásra buborék: a résztvevők unikornisai, nevükkel, véletlen sorrendben („Építik: Holdfény, Szikra, Bogáncs …”), a saját része, és a <b>Hozzáteszek</b> gomb (lásd lent: valutával vagy pályával). Befizetés után a saját fénye felvillan az állványon.</td></tr>
+<tr><td class="n">7</td><td>Közös torony, építőnapon</td><td>A <b>közös téren</b>, mindenkinél ugyanott. Állvány, rajta apró fények. Koppintásra buborék: a résztvevők unikornisai, nevükkel, véletlen sorrendben („Építik: Holdfény, Szikra, Bogáncs …”), a saját része, és a <b>Hozzáteszek</b> gomb (lásd lent: valutával vagy pályával). Befizetés után a saját fénye felvillan az állványon.</td></tr>
 <tr><td class="n">7b</td><td>Közös torony, más napon</td><td>A torony ugyanúgy áll, a fények és a résztvevők listája is látszanak. A gomb helyén: „Pénteken és szombaton építünk tovább.” Nincs visszaszámláló.</td></tr>
 <tr><td class="n">8</td><td>Odú</td><td>A polcon a közös épület kis makettje; ha nőtt a legutóbbi látogatás óta, egyszer felcsillan. Koppintásra odavisz.</td></tr>
 <tr><td class="n">9</td><td>Térkép</td><td>A Paripantisz-bejárat fölött halvány fény, ha a közös épület nőtt a legutóbbi látogatás óta. Koppintásra odavisz. Nincs szám, nincs visszaszámlálás.</td></tr>
@@ -103,9 +104,21 @@ code{background:var(--violet-soft);padding:1px 5px;border-radius:5px;font-size:1
 <tr><td></td><td>🌿 Hínár-labirintus</td><td>Lakott: két csikó bújócskázik benne.</td></tr>
 <tr><td></td><td>🌙 Holdkagyló-tér</td><td>Lakott: este kagylólámpák gyúlnak.</td></tr>
 <tr><td class="n">Később</td><td>☁️ Távoli felhők</td><td>Fent, a távolban, ugyanígy 4-esével (évek múlva, külön kör).</td></tr>
-<tr><td class="n">Közös</td><td>🗼 Csillagfény-torony (világítótorony)</td><td>A szabad rész közepén. Állvány-fokozatok → kész → fénye a lagúnán körbejár. A fény maga a térkép-fény metaforája.</td></tr>
+<tr><td class="n">Közös</td><td>🗼 Csillagfény-torony (világítótorony)</td><td>A közös téren; a saját városból a háttérben látszik. Állvány-fokozatok → kész → fénye a lagúnán körbejár. A fény maga a térkép-fény metaforája.</td></tr>
 </table>
 <p class="muted"><b>Nagyságrend:</b> egy képen legfeljebb 5 épület (4 saját + kapu vagy torony). Induláskor 12 saját épület (3 rész × 4) × 3 állapot + kapu + torony; ennyit rajzol a rajzterv. A távoli felhők később jönnek. A rajzterv csak az új elemeket rajzolja; az unikornis, a buborék és a pónik váza (az unikornis- és kölyök-figura) meglévő.</p>
+</div>
+
+<h2>Közös tér: senki ne maradjon ki</h2>
+<div class="panel">
+<ul>
+  <li><b>Két sín:</b> a saját haladás személyes (saját felhők, egyenként oszlanak), a közös tér a csoporté (közös felhők, mindenkinél egyszerre oszlanak). Az újonc ugyanazt a közös teret látja, mint a haladó.</li>
+  <li><b>Külön kép:</b> a közös tér a saját lagúnától külön képernyő, a főcsatornán át. A saját városban a torony csak a háttérben magasodik, nem foglal helyet a 4 saját épület mellett.</li>
+  <li><b>Nem zsúfolt:</b> a közös téren egyszerre legfeljebb 3 épület látszik (az épülő + 1–2 kész). Induláskor csak a torony. Egy közös épület több építőnapig tart (pálya-módban 15 kő = 1 emelet, a toronynak 3 emelete lehet), így évente csak néhány készül.</li>
+  <li><b>Építőnapon mindenki a közös téren érkezik</b>, a haladók is; onnan lehet továbbmenni a saját részekre. Így a torony útba esik. Építőnapon a torony fénylik, minden részről látszik.</li>
+  <li><b>Az újonc is hozzá tud tenni:</b> pálya-módban a 15 kő között mindig van könnyű, nála is nyitott pálya (P9); valuta-módban a legkisebb összeg 1–2 💧; minden fény egyforma.</li>
+  <li><b>Onboarding:</b> ha az újonc első látogatása építőnapra esik, az öreg póni a közös téren fogadja: „Ma mindenki a tornyot építi. Rakod te is egy követ?” Az első élménye: tagja a csapatnak. Utána jön a saját város.</li>
+</ul>
 </div>
 
 <h2>Közös építőnap (péntek–szombat)</h2>
@@ -187,7 +200,7 @@ code{background:var(--violet-soft);padding:1px 5px;border-radius:5px;font-size:1
 <table>
 <tr><th>#</th><th>Kör</th><th>Méret</th></tr>
 <tr><td class="n">0</td><td>Tervlap (ez) → döntések P1–P7</td><td>kicsi</td></tr>
-<tr><td class="n">1</td><td>Rajzterv: velencei lagúna csatornákkal, kapu, 12 épület × 3 állapot, közös torony fokozatai, póni-fajták (a meglévő vázról), kis csikóhalak, odú-makett, térkép-fény</td><td>közepes</td></tr>
+<tr><td class="n">1</td><td>Rajzterv: velencei lagúna csatornákkal, közös tér (külön kép, közös felhőkkel), kapu, 12 épület × 3 állapot, közös torony fokozatai, póni-fajták (a meglévő vázról), kis csikóhalak, odú-makett, térkép-fény</td><td>közepes</td></tr>
 <tr><td class="n">2</td><td>1. kódkör: öböl a világképen, lagúna, közös építő-motor (a Kanyargó utca zug-motorja mintájára: adat = épületek listája), kapu + 4 épület</td><td>közepes</td></tr>
 <tr><td class="n">3</td><td>2. kódkör: felhők és oszlásuk, 1. és 2. felhő (8 épület), díszválasztás</td><td>közepes</td></tr>
 <tr><td class="n">4</td><td>3. kódkör: közös torony — építőnap (péntek–szombat), Firebase-számláló, résztvevők, odú-makett, térkép-fény, pult-sor; a pálya-mód helye előkészítve</td><td>közepes</td></tr>
