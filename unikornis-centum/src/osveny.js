@@ -93,7 +93,7 @@ function osvenyMegy(p, o, kesz) {
 }
 /* olvasópult-módban (📚 Bagolykönyvtár, 🧰 szerszám-pályák) az ösvény nem látszik (style.css: .op-mod .szinpad) — ott a séta
    azonnal célba ér. Eddig láthatatlanul végigsétált az egész úton (2 állomás = a teljes szélesség, ≈ 5 mp üres képernyő). */
-function osvenyRejtve() { var k = document.getElementById("kepernyo-jatek"); return !!(k && k.classList.contains("op-mod")); }
+function osvenyRejtve() { var k = document.getElementById("kepernyo-jatek"); return !!(k && (k.classList.contains("op-mod") || k.classList.contains("ta-mod"))); }   /* 🪟 ta-mod: a tetőablakos házak (tetoablak.js) */
 /* állomásról állomásra, az út görbéjén */
 function osvenyAllomasra(i, kesz) {
   osvenyMegy(i > 0 ? uniGorbePontok([osvenySzakasz(i)]) : [[OSV.x, OSV.y], [allomasX(0), allomasY(0)]], null, kesz);

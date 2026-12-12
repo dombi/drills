@@ -3664,3 +3664,8 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
   .kbub, .kbub.lat{ transition:opacity .2s; }
   .kc-meglep-var .kc-lukte, .odu-erk-csillan, .kc-tabla-billeg.kc-billen{ animation:none; }
 }
+
+/* 🪟 tetőablakos házak (tetoablak.js taMod, 12-12): nincs ösvény, a pálya végig a ház képén; a háttér a ház színe */
+#kepernyo-jatek.ta-mod .szinpad{ visibility:hidden; pointer-events:none; }
+#kepernyo-jatek.ta-mod.ta-lampashaz{ background:linear-gradient(#3d2f6b, #9a78b0 60%, #5e8a6a 60%); }
+#kepernyo-jatek.ta-mod.ta-egigfa{ background:linear-gradient(90deg, #4a3558, #7a4f5e 30%, #a87268 50%, #7a4f5e 70%, #4a3558); }

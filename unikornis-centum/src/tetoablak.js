@@ -95,3 +95,15 @@ function taRepit(el, a, b, ms, ivmag, kesz) {
   });
 }
 function taVar_ms(ms) { return window.__UC_GYORS || lkCsokkent() ? 0 : ms; }
+
+/* ── 🪟 ta-mod: a két házban nincs ösvény (a producer, 12-12: „megmaradt az eredeti ösvény”). Az ösvény-motor rejtve fut
+   (osvenyRejtve: a séták azonnal célba érnek, nincs odú-séta), a háttér a ház színe (style.css .ta-mod), a kép az állomások
+   között is kint marad (allomasKesz), és nincs „Ügyes! Mehetünk tovább.” — az állomás végét a cél-animáció mutatja. ── */
+function taMod(pa) {
+  var k = $("kepernyo-jatek"); if (!k) return;
+  var h = pa && TA_HAZ[pa.id];
+  k.classList.toggle("ta-mod", !!h);
+  k.classList.toggle("ta-lampashaz", h === "lampashaz");
+  k.classList.toggle("ta-egigfa", h === "egigfa");
+}
+function taModE() { var k = $("kepernyo-jatek"); return !!(k && k.classList.contains("ta-mod")); }
