@@ -28,6 +28,7 @@ A Körtefa koronához készült, de az Ugrókövekhez (`lepegeto`) és a Kerít�
 
 - **Hang nélkül is érthető:** ami történik, azt felirat mondja ki (`zgFelirat` + `mondd`). Rövid, rendes mondatok, nincs negédes becézés.
 - **A továbblépés ne a felolvasásra várjon:** felirat után olvasható idő (`setTimeout`) VAGY koppintás (`zgVarKopp(null, …)`), amelyik előbb jön.
+- **Belépéskor a kép azonnal kint legyen (12-12):** ha egy pályán az ösvény rejtve fut, és a kép csak az első feladattal jelenik meg, a `palyaInditas` ne várjon az „Induljunk!”-ra (a két tetőablakos házban és a könyvtári létrákon/polcokon emiatt 1–2 mp-ig csak az üres háttér látszott). Új rejtett-ösvényes mód → az `osvenyRejtve()`-t bővítsd, és az indítás magától azonnal megy.
 - **A cél-tárgy ne mutassa, mennyi van még hátra:** csak a meglévő látszik, plusz legfeljebb a soron következő halványan.
 - **Rossz válasznál nincs csúfolás:** csak egy elem halkan megrezzen (`zgRezzen`). Ha a rezzenő elemnek `transform` attribútuma van, a rezzenést egy BELSŐ `<g>`-re tedd (a CSS-animáció felülírja a transformot, és az elem elugrik).
 - **Mozgás:** a gyerekek kinevetik a mozdulatlan figurát. A lakó lélegezzen, lengjen a farka (a rajzban `zgForg` / `bkForg`).
