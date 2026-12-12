@@ -105,6 +105,10 @@ function palyaInditas(id) {
   var szil = $("jatek-szilank"); if (szil) { szil.classList.remove("halvany"); szil.hidden = !!pa.egyeni; }   /* egyéni pályán nincs égi szilánk */
   var szB = $("jatek-szorzo"); if (szB) szB.hidden = true;   /* a ✨ sorozat-szorzó megszűnt (7.2) */
   mutat("kepernyo-jatek");
+  /* REJTETT ÖSVÉNY (🪟 tetőablakos házak: ta-mod · 📚 Bagolykönyvtár szerszám-létrái és olvasó-polcai: op-mod): a kép csak az első
+     feladattal jelenik meg → NE várjunk a 400 ms-ra és az „Induljunk!” felolvasására, mert addig csak az üres háttér látszik
+     (a producer, 12-12: „1–2 mp-ig csak a háttér”). Új rejtett-ösvényes mód is ide fusson: az osvenyRejtve()-t bővítsd. */
+  if (osvenyRejtve()) { kovAllomas(); return; }
   /* ösvény-indító szöveg: a gyerekek únták a hosszú bevezetőt → csak ennyi (2026-09-14) */
   setTimeout(function () { (pa.belso ? belsoElore : function (k) { k(); })(function () { mondd("Induljunk!", function () { kovAllomas(); }); }); }, 400);   /* 🍄 16a: ha van újabb szoba, előbb átbújik a kis ajtón (belso.js) */
 }
