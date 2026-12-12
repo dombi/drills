@@ -86,6 +86,7 @@ MODULES = [
     "jelenet.js",         # 6h4) 🎬 jelenet-motor: a kép-panel közös váza (tábla + beírás, billentyűzet, 🪨 felvesz–letesz, unikornis, jó/rossz) — JELENETEK
     "tetoablak.js",       # 6h2b) 🪟 tetőablakos házak közös része (Sokablakos ház + Égig érő létra): a jel, a végigjátszás-számláló, koppintás a tetőablakra (12-12)
     "csalad.js",          # 6h5) 🏡 Számcsalád: a ház képe és menete (4 ablak, kavicsok, kakukktojás, két kosár, beírás), GEN.csalad
+    "babhaz.js",          # 6h5b) 🏠 Lámpásház: babház-műhely, ráközelítés a matekra, 8 babház-rész × 5 darab (12-12)
     "letra.js",           # 6h3) 🪜 Rokon-létra: a létra képe és játékmenete (egy fok = egy tízes; alap · távoli rokon · magától · hiányzók · felmászik), GEN.letra
     "zsib.js",            # 6h6) 🦊 Zsivány zsibvására: a nehezebb bolt (szekér-stand, ≈ becslés a könyv szabálya szerint, maszatos ár, elég lesz?, ravasz blokk), GEN.zsib
     "fizess.js",          # 6h7) 💰 Fizess pontosan: üres a kassza — korlátos erszényből pontosan, vagy bizonyítsd, hogy nem lehet (Zsivány standján, 2. kártya), GEN.fizess

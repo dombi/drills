@@ -143,3 +143,28 @@ function zgSzoba(o, h) {
   if (!H.felso) H.felso = function () { return zgFelsoSVG(''); };
   return H;
 }
+
+/* ── 🔍 RÁKÖZELÍTÉS (közös darab a „nagy matekos” pályákhoz, a producer döntése 12-12: a matek a mini világ egy tárgyán él).
+   A szoba-réteget (o.szoba, SVG <g>) úgy nagyítja, hogy o.keret ([x, y, w, h], a szoba koordinátáiban: pl. a babház ablakai)
+   kitöltse a képet (o.vb = a viewBox [x, y, w, h]); közben a matek-réteg (o.matek) előtűnik. be: false → visszafelé (kihúzódik,
+   a matek elhalványul). Gyors / nyugi módban azonnal a végén. o.kesz mindig lefut. Minta: babhaz.js (Lámpásház). ── */
+function zgKozelit(o) {
+  var V = o.vb, K = o.keret, vc = [V[0] + V[2] / 2, V[1] + V[3] / 2], kc = [K[0] + K[2] / 2, K[1] + K[3] / 2];
+  var S = Math.min(V[2] / K[2], V[3] / K[3]), ms = o.ms || 650;
+  var all = function (t) {   /* t: 0 = a szoba egészben, 1 = ráközelítve */
+    var e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, s = Math.exp(Math.log(S) * e);
+    var cx = vc[0] + (kc[0] - vc[0]) * e, cy = vc[1] + (kc[1] - vc[1]) * e;
+    if (o.szoba) o.szoba.setAttribute("transform", "translate(" + pcF(vc[0]) + " " + pcF(vc[1]) + ") scale(" + s.toFixed(4) + ") translate(" + pcF(-cx) + " " + pcF(-cy) + ")");
+    if (o.matek) o.matek.setAttribute("opacity", Math.max(0, Math.min(1, (t - .6) / .4)).toFixed(3));
+  };
+  var vege = function () { all(o.be ? 1 : 0); if (o.kesz) o.kesz(); };
+  if (window.__UC_GYORS || lkCsokkent() || nyugiMod()) { vege(); return; }
+  var t0 = performance.now(), el = o.szoba || o.matek;
+  all(o.be ? 0 : 1);
+  requestAnimationFrame(function lep(most) {
+    if (el && !el.isConnected) { if (o.kesz) o.kesz(); return; }
+    var t = Math.min(1, (most - t0) / ms);
+    all(o.be ? t : 1 - t);
+    if (t < 1) requestAnimationFrame(lep); else vege();
+  });
+}
