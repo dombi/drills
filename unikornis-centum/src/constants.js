@@ -126,6 +126,7 @@ var PALYAK = [
   },
   {
     id: "atlepo", nev: "Tízes-átlépő", ikon: "🌰",
+    belso: "tunderlegelo",   /* 🌸 Kanyargó utca: a Tündérlegelő (tunderlegelo.js, darabos: 8 holmi, majd Holdlegelő); ha kiveszed, a régi ösvény jön vissza */
     szint: 6,
     palcim: "Kétjegyű ± egyjegyű — tízesátlépéssel",
     alap: { tipus: "osszeadas", eredmeny_max: 100, atlepes: "kell", a_min: 11, a_max: 89, b_min: 2, b_max: 9 },
