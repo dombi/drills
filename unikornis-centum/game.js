@@ -9719,7 +9719,7 @@ function osvenyMegy(p, o, kesz) {
 }
 /* olvasópult-módban (📚 Bagolykönyvtár, 🧰 szerszám-pályák) az ösvény nem látszik (style.css: .op-mod .szinpad) — ott a séta
    azonnal célba ér. Eddig láthatatlanul végigsétált az egész úton (2 állomás = a teljes szélesség, ≈ 5 mp üres képernyő). */
-function osvenyRejtve() { var k = document.getElementById("kepernyo-jatek"); return !!(k && k.classList.contains("op-mod")); }
+function osvenyRejtve() { var k = document.getElementById("kepernyo-jatek"); return !!(k && (k.classList.contains("op-mod") || k.classList.contains("ta-mod"))); }   /* 🪟 ta-mod: a tetőablakos házak (tetoablak.js) */
 /* állomásról állomásra, az út görbéjén */
 function osvenyAllomasra(i, kesz) {
   osvenyMegy(i > 0 ? uniGorbePontok([osvenySzakasz(i)]) : [[OSV.x, OSV.y], [allomasX(0), allomasY(0)]], null, kesz);
@@ -21599,6 +21599,18 @@ function taRepit(el, a, b, ms, ivmag, kesz) {
   });
 }
 function taVar_ms(ms) { return window.__UC_GYORS || lkCsokkent() ? 0 : ms; }
+
+/* ── 🪟 ta-mod: a két házban nincs ösvény (a producer, 12-12: „megmaradt az eredeti ösvény”). Az ösvény-motor rejtve fut
+   (osvenyRejtve: a séták azonnal célba érnek, nincs odú-séta), a háttér a ház színe (style.css .ta-mod), a kép az állomások
+   között is kint marad (allomasKesz), és nincs „Ügyes! Mehetünk tovább.” — az állomás végét a cél-animáció mutatja. ── */
+function taMod(pa) {
+  var k = $("kepernyo-jatek"); if (!k) return;
+  var h = pa && TA_HAZ[pa.id];
+  k.classList.toggle("ta-mod", !!h);
+  k.classList.toggle("ta-lampashaz", h === "lampashaz");
+  k.classList.toggle("ta-egigfa", h === "egigfa");
+}
+function taModE() { var k = $("kepernyo-jatek"); return !!(k && k.classList.contains("ta-mod")); }
 /* ============ 6h5) 🪟 SOKABLAKOS HÁZ (volt Számcsalád; bent a Lámpásház, 12-12) — a ház képe és játékmenete (Pálya-recept C kör 1. menet, 2026-10-25) ============
    Az első receptes pálya: a sora a receptek.js-ben, a kép a jelenet-motoron (jelenet.js), a keretek (ablak, kavics, kosár, tábla)
    a közös keret.js-ből, a feladat a szamkor100.js-ből (szamCsalad, csaladBol, csaladKosarak, csaladAblakEll).
@@ -41760,6 +41772,7 @@ function palyaInditas(id) {
   $("kepernyo-jatek").classList.toggle("vs-mod", !!pa.vasar);
   $("kepernyo-jatek").classList.toggle("bk-mod", !!pa.piac);   /* 🏪 Tüske néni boltja: a bolt képe a buborékban (bolt-kep.js) */
   opMod(!!pa.szerszam || !!pa.polc);               /* 🧰 szerszám-létra + 📚 olvasó-polc: olvasópult-mód (szerszam-palya.js) */
+  taMod(pa);                                         /* 🪟 tetőablakos házak: nincs ösvény, a pálya végig a ház képén (tetoablak.js) */
   esemeny("palya_start", { palyaId: id });
   $("jatek-palyanev").textContent = pa.nev;
   $("jatek-csillampor").textContent = P().csillampor;
@@ -42415,7 +42428,7 @@ function allomasKesz() {
   var pipa = $("pipa-" + J.allomasIdx); if (pipa) { pipa.setAttribute("opacity", "1"); if (J.allomasKerult) { var kr = pipa.querySelector("circle"); if (kr) kr.setAttribute("fill", "#cdbfe0"); } }   /* kerülővel: lila pipa */
   if (J.feladat) J.feladat.tovabbMent = true;   /* a feladat lezárva: egy függőben lévő Tovább (pl. a vásár füzetéé) ne léptessen még egy állomást */
   if (J.palya && J.palya.vasar) { vsTovabbRejt(); var vf = $("ek-fuzet"); if (vf) vf.hidden = true; }   /* 🧺 vásár: az állomás végén a füzet + a Tovább ▶ eltűnik (vasar.js) */
-  $("bagoly-buborek").hidden = true;
+  if (!taModE()) $("bagoly-buborek").hidden = true;   /* 🪟 a ház képe az állomások között is kint marad */
   $("valaszter").style.visibility = "hidden";
   $("kerulo-gomb").style.display = "none";
   hangAllomas();
@@ -42424,7 +42437,8 @@ function allomasKesz() {
   if (J.allomasHibatlan && P().jelvSzam) P().jelvSzam.hibatlanAllomas = 1;   /* jelvény: minden feladat elsőre jó volt */
   jelvenyEllenoriz();
   if (J.palya.belso) { belsoKesz(function () { if (a.cel) belsoLefekves(palyaVege); else kovAllomas(); }); return; }   /* 🍄 „Tedd a helyére!”, utána tovább (belso.js) */
-  if (a.cel) { osvenyOduba(palyaVege); return; }   /* besétál az odúba, aztán a jutalom */
+  if (a.cel) { osvenyOduba(palyaVege); return; }   /* besétál az odúba, aztán a jutalom (🪟 ta-mod: azonnal, osvenyRejtve) */
+  if (taModE()) { kovAllomas(); return; }          /* 🪟 a házban nincs „Mehetünk tovább”: a cél-animáció már lezárta az állomást */
   mondd("Ügyes! Mehetünk tovább.", function () { kovAllomas(); });
 }
 /* HOSSZÚ ÚT („kerülő”): EGY feladatot vált ki, nem az egész állomást (producer, 11-27 — előbb a 🍄 gombaházban, aztán mindenhol).
@@ -42436,7 +42450,8 @@ function keruloUt() {
   hangGomb(); figyelStop();
   J.keruloVolt = true;                 /* teljes ösvény: egyetlen kerülő is elrontja (7.1c) */
   keruloSzilankHalvanyit();
-  $("bagoly-buborek").hidden = true;
+  if (taModE() && JL) JL.lezart = true;   /* 🪟 a házban a kép kint marad, de lezárva: a félbehagyott feladatra már nem lehet felelni */
+  else $("bagoly-buborek").hidden = true;
   $("valaszter").style.visibility = "hidden";
   $("kerulo-gomb").style.display = "none";
   var f = J.feladat; if (f) f.tovabbMent = true;   /* a félbehagyott feladat késleltetett lépése ne fusson */
