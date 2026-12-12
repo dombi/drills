@@ -110,6 +110,7 @@ var PALYAK = [
   },
   {
     id: "lepegeto", nev: "Tízes-lépegető", ikon: "🦶",
+    belso: "kodto",   /* 🌈 Kanyargó utca: a Ködtó (kodto.js, darabos: 8 holmi, majd Csillagtó); ha kiveszed, a régi ösvény jön vissza */
     szint: 5,
     palcim: "Kétjegyű ± kerek tízes — átlépés nélkül",
     alap: { tipus: "osszeadas", eredmeny_max: 100, b_tizes: true, atlepes: "nincs", a_min: 11, a_max: 79, b_min: 10, b_max: 60 },
