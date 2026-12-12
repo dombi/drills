@@ -136,6 +136,71 @@ Helyek: hátsó sor y ≈ 352 (4), első sor y ≈ 488 (4), mint a `KF_NAP_T`; n
 ### Bekötés
 `constants.js`: a `lepegeto` objektumába `belso: "kodto",` · `build.py`: a `"kortefa.js",` után `"kodto.js",` · `index.html`: `game.js?v=20261212-4`.
 
+## 4c. ④ KERÍTÉSEN TÚL → TÜNDÉRLEGELŐ — `src/tunderlegelo.js`, `BELSO.tunderlegelo`, pálya: `atlepo`
+
+(Opus írta 12-12-én. Minta: a `src/kodto.js` (legfrissebb, ugyanilyen vége-séta), szerkezetében szakaszról szakaszra. Előtag: `tl-` / `TL_` / `tl…`. ⚠️ A `src/legelo.js` egy MÁSIK dolog (a belépő legelő) — ne nyúlj hozzá, és ne használd a `lg`/`LEGELO` neveket.)
+
+Rajzterv (a producer jóváhagyta, mind A; **4. döntés A: a teli kosár a polcra kerül, új kosár indul, a teli kosarak sorban ott maradnak**): `C:\Users\Dombi-NyárádiGabriel\Matekos\allomasok-kanyargo-utca-4-zug-rajzterv.html`, a „④ Tündérlegelő” rész: `holdvirag()`, `kosar()`, `viragkapu()`, `polc()`, `jelenet4()`, `cel4()`, holmik: `HOLMI[3]`, `VALT[3]`. **Innen vedd át a rajzokat** `tl`-előtaggal, 800×400 → 1200×560. **Kint az utcán semmi nem változik** (a kecske kint marad).
+
+A pálya: 5 állomás (`atlepo`), a `celAllit(H, f)` állomásonként egyszer lép (`f` = 0, .2, .4 … 1; egy állomás = egy kirakott holmi). Ezért **egy állomás = egy kosár**: az állomás végén a kosár megtelik, a polcra kerül, új üres kosár jön, és a kapun egy inda-szakasz kivirágzik.
+
+### A nappali szoba: „Tündérlegelő”
+- **Kép:** napos dél, világoskék ég (`#cfe8ff` → `#eaf4ff`), balra fent a nap **sugaras fényfolttal** (mint a `kfFolt`, NE éles korong), 2–3 puha felhő lassan úszik. Hátul lila tündérfű-domb (`#c8b4e0`), előtte zöld rét (`#b8d890`). A réten **lila tündérfű-szálak hullámzanak** (a `jelenet4` fűszálai, sűrűbben, csoportokban lassan ringanak: `zgForg`, eltolt késleltetéssel — a mozgás fontos). Szétszórva **holdvirág-harangok** (`holdvirag()`, nappal fehér-krém, enyhén bólogatnak), 2–3 lepke vagy fénypötty száll.
+- **Hátul középen a virágkapu** (`viragkapu()`, talppont kb. `[640, 330]`, méret ~2×: a kapu kb. 200 px magas): fonott ív lila-zöld indákkal, zárt lila szárnyak. Mögötte (a kapu nyílásában, amikor kinyílik) a túlsó rét fénye.
+- **Jobbra a kapu mellett a polc** (`polc()`, kb. `[900, 300]`, felnagyítva; deszka + két láb), ide kerülnek a teli kosarak. A polc elején üres; **csak a már teli kosarak látszanak** (nincs üres hely-jelölés, ne mutassa, mennyi van hátra). 5 kosárnak legyen hely (két sorban vagy szélesebb polc, döntsd el, ne lógjon le).
+- **Az aktuális kosár** a kapu bal oldalán, a fűben (kb. `[470, 330]`, `kosar()` ~2.2-szeres), mellette pár holdvirág-tő.
+- **Bejárat (bal szél):** a kerítés belülről: fakerítés-darab a bal szélen, rajta **átlépő-lépcső** (két-három fafok a kerítés két oldalán — ez az utca-jel „kerítés-lépcső” párja). `ajto: [170, 392], kint: [70, 384]`.
+- **A padló:** a rét elülső része, puha fű; elöl (y ≈ 470–560) virágos szegély holdvirágokkal. A holmik a fűben állnak (alattuk enyhe árnyék-ellipszis).
+- `fekhely`: puha **lila fű-fészek** (tündérfű-kupac, 2–3 holdvirággal a szélén), kb. `{ x: 700, y: 470 }`. `lampa`, `feny`: a kapu felé. `fal`, `padlo`, `hideg`, `meleg`: zöld-lila-krém árnyalatok.
+- `este`: narancs-rózsaszín alkony az égen, a holdvirágok halványan derengeni kezdenek, néhány csillag (mint a `ktHatter` este-ága).
+
+### A cél: kosár telik → polcra, a kapu indái kivirágoznak (5 állomás)
+- `celAllit(H, f)`: `n = Math.round(f * 5)` (0…5); `TL.n` tárolja (első hívásnál `TL.n < 0` → animáció nélkül rajzol).
+- **Állapot `n`-nél:** a polcon `n` teli kosár (`kosar(…, 10)`), a kapun `n` inda-szakasz virágzik (`viragkapu(…, n, false)` virágai), a fűben egy **üres** kosár (n < 5 esetén; n = 5-nél nincs új kosár).
+- **Ha `n` nőtt (animáció, ~1600 ms; gyors / nyugi módban azonnal a végállapot):**
+  1. a fűben álló kosárba 10 holdvirág pottyan egymás után (felülről, `bl-be`-szerűen, ~60 ms-onként),
+  2. a teli kosár átsiklik a polcra, a soron következő helyre (íves pálya, `transform` animáció, ~700 ms),
+  3. a kapun az új inda-szakasz virágai kinyílnak (`bl-be`), halk `hangCsilla()`,
+  4. ha `n < 5`: a fűben megjelenik az új, üres kosár (beúszik).
+  Ugyanarra az `n`-re ne rajzold újra. Animáció-ciklusban `if (!el.isConnected) return;`, és a végállapot MINDIG kirajzolódjon.
+- `rossz`: a fűben álló aktuális kosár rezzen (`<g id="tl-kosar-most">` belső `<g>`-je); ha nincs (n = 5), a kapu (`tl-kapu-b`).
+- **Nincs lakó.**
+- **`bevezet`:** felirat **„Szedjünk holdvirágot!”** (`zgMondOlvas`, 3000 ms), közben az üres kosár egyszer megbillen (vagy felfénylik), `k()`.
+
+### A pálya vége: a kapu kinyílik, a varázsalak átlép
+- **`vege(H)`**: mind az 5 kosár a polcon, mind az 5 inda-szakasz virágzik, `hangCsilla()`, a kapu **kinyílik** (`viragkapu(…, 5, true)`: a szárnyak kitárulnak, a nyílásban meleg sárga fény + fényfolt, mögötte a túlsó rét fénylik; `bl-be` / `zg-ragyog`).
+- **`vegeVar(H, k)`** (a varázsalak ekkor már fekszik a fű-fészekben): lüktető karika (`zg-lukt`) a **nyitott kapu** előtt, felirat **„Koppints a kapura!”**. Koppintásra (`zgVarKopp(function(e){return zgKozel(e, [640, 290], 100);}, …, null, true)`):
+  1. A varázsalak felébred: `var u = osvenyUni(); u.el.classList.remove("uni-alszik", "fekszik-all");` — pontosan úgy, ahogy a `kodto.js` vége-sétája csinálja (onnan másold).
+  2. 400 ms múlva elsétál a kapuhoz, és **belép a kapu fényes nyílásába** (a kapu küszöbéig, a nyílás közepére): `osvenyMegy(uniGorbePontok(uniSimaGorbe(pontok)), { seta: true }, kesz)`, `pontok` = [[OSV.x, OSV.y], 2–3 köztes pont a fűben, a kapu küszöbe]. Ha a varázsalak a kapunál túl nagy a kapuhoz képest, a kapu legyen nagyobb (ne kicsinyítsd a varázsalakot).
+  3. Közben a lépései nyomán 5–6 előre beírt, rejtett `zgCsillag` / holdvirág-szirom villan fel, időzítve, `bl-be`-vel.
+  4. A kapuban: `hangCsilla()`, a fény egyszer felerősödik, **NINCS felirat** (a producer, 12-12: ahol a kép megmutatja, mi történt, ott nincs összefoglaló felirat), 1400 ms múlva `k()`. A varázsalak ott marad.
+  - Gyors / nyugi mód: `osvenyAllit(küszöb)`, `k()` azonnal. Ha nincs varázsalak: `k()`.
+  - ⚠️ Ha valami nem megy simán, írd a naplóba, ne találgass hosszan; Opus képpel próbálja.
+
+### A 8 holmi (5 darab, 100×100, talaj y = 92)
+4 új, a rajzterv `HOLMI[3]`-ból, öt darabra bontva (váz → … → fény/dísz utoljára); ami „lóg”, kapjon talajt:
+1. **Holdvirág-ágyás**: földkupac-ellipszis, 5 holdvirág (darabonként nőnek ki), a végén fénypöttyök.
+2. **Pitypang-lámpasor**: 3 szár, bóbita-gömbök, utolsó darab: a fényfoltok.
+3. **Csillámló szénakazal**: kazal-forma, szalma-vonalak, utolsó darab: csillagok (`zg-ragyog`).
+4. **Szélcsengős kerítés**: lila léc-kerítés, deszkák, a csengők lengenek (`zgForg`).
+
+4 variált (`VALT[3]`, a `BK_HOLMI` indexei: 0 Lámpás-gomba, 1 Rózsaív, 2 Kút, 3 Csillagitató, 4 Pad, 5 Tündérház, 6 Virágszekér, 7 Hinta):
+5. **Kosaras virágszekér**: `BK_HOLMI[6]`, az utolsó darabban a rakomány helyett fonott kosár holdvirágokkal (a `fenykeve.js` „Kéve-szekér” a minta).
+6. **Virágfüzér-hinta**: `BK_HOLMI[7]`, a kötelek mellett virágfüzér (holdvirágok, lila tündérfű-virágok) az utolsó darabban.
+7. **Kőitató**: `BK_HOLMI[2]` (Kút), kőszínű árnyalattal (pl. `zg-ezust` vagy saját szürke szűrő) + az utolsó darabban víz és két holdvirág.
+8. **Fonott pad**: `BK_HOLMI[4]` (Pad), az utolsó darabban fonás-vonalak + lila párna; ha kell: `zg-boros` szűrő.
+
+Helyek (`TL_NAP_T`): hátsó sor y ≈ 352 (4), első sor y ≈ 488 (4), mint a `KT_NAP_T`; ne a fekhelyre (x ≈ 700, elöl), ne a bejáratra (x < 230), ne a kapu elé (x ≈ 640 ± 110, hátul), ne a kosár elé (x ≈ 470, hátul), ne a 2. ajtó elé.
+
+### 8 holmi után: az új ajtó → „Holdlegelő”
+- `ajto2`: **sövénykapu a jobb szélen**: a nappali háttérben a jobb szélen (x ≈ 1110) lila virágos sövény áll, benne egy kis, zárt, indákkal benőtt boltív (csak sövénynek látszik); 8 holmi után az indák szétnyílnak, mögötte éjkék ég csillagokkal és teliholddal (`url(#tl-eg-ej)`), ezüst fénycsík a fűre. `{ x: 1110, y: 300, felirat: "Kinyílt a sövénykapu!", rajz: … }`. (A virágkapu marad a pálya célja, mert minden pályán újra csupaszon indul.) Ha a sövény a polccal ütközik, told a polcot balrább.
+- **Második szoba: „Holdlegelő”** (`szobak: [tlSzoba({...})]`, `ej: true`): éjjel, mélykék ég (`#16204a` → `#2a2a62`), telihold, csillagok, kék-ezüst fű, **a holdvirágok teljesen kinyílnak és világítanak** (a `holdvirag(…, ej)` fényfoltja), szentjánosbogarak (`zgSzentjanos`). A virágkapu itt ezüst-kék. **Tükrös elrendezés:** a sövénykapu (belülről, mögötte a nappali rét fénye) a bal szélen helyett → vissza-ajtó: `ajto: [1030, 392], kint: [1104, 380]`, a sövény jobbra; a polc balra, a kosár jobbra a kaputól. Fekhely máshol (pl. `x: 520`).
+- **8 holmi variálva** (`TL_EJ_T`): más hely, méret, tükör, szűrő (`zg-kek`, `zg-ezust`, `zg-viola`); 1–2 holmi 2–3 példányban (pl. három kis holdvirág-ágyás, két pitypang-lámpasor).
+- A vége-jelenet itt is ugyanaz, az ezüst kapunál.
+
+### Bekötés
+`constants.js`: az `atlepo` objektumába `belso: "tunderlegelo",` + komment (mint a `lepegeto`-nál) · `build.py`: a `"kodto.js",` után `"tunderlegelo.js",` · `index.html`: `game.js?v=20261212-6` → `20261212-7`.
+
 ## 5. Ha kész: napló Opusnak (a válaszodban)
 
 | mi | hol (fájl:sor) | megjegyzés |
