@@ -201,6 +201,69 @@ Helyek (`TL_NAP_T`): hátsó sor y ≈ 352 (4), első sor y ≈ 488 (4), mint a 
 ### Bekötés
 `constants.js`: az `atlepo` objektumába `belso: "tunderlegelo",` + komment (mint a `lepegeto`-nál) · `build.py`: a `"kodto.js",` után `"tunderlegelo.js",` · `index.html`: `game.js?v=20261212-6` → `20261212-7`.
 
+## 4d. 🍯 A NAGY HÁZ PINCÉJE → LÉPES-PINCE — `src/lepespince.js`, `BELSO.pince` (a kulcs MARAD `pince`!), pálya: `erdo-melye`
+
+(Opus írta 12-12-én. Minta: a `src/tunderlegelo.js` és a `src/kodto.js` (vége-séta), szakaszról szakaszra. Előtag: `lp-` / `LP_` / `lp…`.)
+
+Rajzterv (a producer jóváhagyta, mind A, **lakó NINCS**): `C:\Users\Dombi-NyárádiGabriel\Matekos\allomasok-kanyargo-utca-pince-ujra-rajzterv.html`, a szkriptben: `lep()`, `mehek()`, `pince()`, `vegeKep()`, holmik: `H` tömb (4 új + 4 variált). A `brumi()` NEM kell (a lakó kimaradt). **Innen vedd át a rajzokat** `lp`-előtaggal, 800×400 → 1200×560 (x × 1.5, y × 1.4; a padló a játékban y ≈ 320-tól, mint a többi zugnál).
+
+**⚠️ Különbség a többi zughoz képest:** a régi pince (`BELSO.pince` a `src/belso.js`-ben) helyére jön. **A kulcs `pince` marad**, mert a gyerekek gyűjteménye (`P().lakas.pince.lakott`) így magától átjön: akinek 3 apróság volt a régiben, annak 3 holmi áll az újban (5. döntés A). A `belso.js`-hez NE nyúlj: a te fájlod a `tunderlegelo.js` után töltődik, és felülírja a `BELSO.pince`-t; a régi kódot Opus törli. A `constants.js`-ben az `erdo-melye` már `belso: "pince"` → ott **nincs** teendő.
+
+**Kint az utcán:** a pincebejárat képét Opus rajzolja (kép-fájlok; NEM épül, mindig a kész kép — a producer, 12-12) — ehhez NE nyúlj.
+
+### A nappali szoba: „Lépes-pince”
+- **Kép:** boltíves járat a domb belsejében. Meleg mályva-barna fal (`#6b4f62`), sötétebb boltozat (`#56405a`) felül ívben, egy boltív-borda hátul (a `pince()` „boltív-bordák”), néhány halk, lekerekített falkő (csak körvonal, NEM nagy szürke tömbök). A falba nőtt **3 kis világító lép-darab** (hatszög + fényfolt).
+- **A szellőző-lyuk** a boltozat közepén fent (kb. `[600, 42]`, ellipszis rx 50, ry 20): **ebben látszik a napszak** (`v.ns`: reggel/del/delutan → világoskék-krém ég, `este` → narancs-rózsaszín + 1–2 csillag), alatta halvány fénycsík a padlóig (`opacity .14`).
+- **Fénylő gyökerek** lógnak a boltozatról (5–7 db, a `pince()` gyökerei, hosszabbak): a végükön kis mézsárga gyökér-lámpás (`zg-ragyog`, eltolt késleltetés), és a gyökerek lassan lengenek (`zgForg`, kis szög — a mozgás fontos).
+- **Fényméhek** (3 db, a `mehek()`): lassan köröznek a lép körül (saját lassú keringő/lebegő animáció, eltolt fázissal). Mindegyik külön `<g id="lp-meh-0|1|2">`, benne egy belső `<g>` (ez rezzen).
+- **Bal: a nyitott ajtó** (boltíves fa ajtó kitárva, mögötte nappali fény), a beeső fény-trapéz a padlón, pár fűszál a küszöbnél. **Lépcső NINCS**, egyenesen besétál. `ajto: [178, 392], kint: [80, 384]`.
+- **A padló:** döngölt föld (`#9a7e62`), y ≈ 320-tól, felül vonallal; néhány kavics, szalmaszál.
+- **Jobb hátul, a járat végén** (x ≈ 1060, y ≈ 300) egy sima, lekerekített falfelület / árnyékos fülke: itt nyílik majd a lépajtó (8 holmi előtt semmi nem jelzi).
+- `fekhely`: szalmaágy (puha szalmakupac, pár kis virággal), kb. `{ x: 640, y: 468 }`. `lampa`, `feny`: a lép felé (`[600, 210]`). `fal`, `padlo`, `hideg`, `meleg`: mályva-barna / mézszín árnyalatok (a mézzel melegebb lesz).
+- `este` (`v.ns === "este"`): a szellőző-lyukban alkony, a gyökér-lámpások erősebben fénylenek, a beeső ajtófény narancsosabb.
+
+### A cél: a lép soronként megtelik (5 sor, állomásonként egy)
+- **A lép** hátul középen, a boltív alatt: középpont kb. `[600, 215]`, cella-sugár r ≈ 24 (a rajzterv `lep(400,190,17,…)` felnagyítva), 5 sor, oszlopok `[5, 6, 5, 6, 5]`, **alulról fölfelé** telik.
+- `celAllit(H, f)`: `n = Math.round(f * 5)` (0…5); `LP.n` tárolja (első hívásnál `LP.n < 0` → animáció nélkül rajzol).
+- **Állapot `n`-nél:** az alsó `n` sor **arany mézzel teli** (`#f6c445`, fénypötty minden cellán, a sorok halkan lüktetnek: `zg-ragyog` enyhén), a **soron következő sor halványan dereng** (`#f8e3a4`, `opacity .45`), **a fölötte lévő sorok NEM látszanak** (a szabály: a cél ne mutassa, mennyi van hátra — a lép fölfelé épül és telik). A lép mögött a méz-fényfolt `n`-nel nő (`opacity .25 + n * .12`).
+- **Ha `n` nőtt (animáció; gyors / nyugi módban azonnal a végállapot):** az új sor cellái balról jobbra egyenként telnek meg (cellánként ~90 ms, `bl-be`-szerűen), a végén halk `hangCsilla()`, és fölötte megjelenik a következő, derengő sor (ha `n < 5`). Ugyanarra az `n`-re ne rajzold újra. Animáció-ciklusban `if (!el.isConnected) return;`, a végállapot MINDIG kirajzolódjon.
+- `rossz`: **egy fényméh rezzen** (`lp-meh-0` belső `<g>`-je). A lép NEM változik.
+- **`bevezet`:** felirat **„Töltsük meg a lépet!”** (`zgMondOlvas`, 3000 ms), közben a derengő alsó sor egyszer felfénylik, `k()`.
+
+### A pálya vége: a varázsalak megérinti a lépet, az felragyog
+- **`vege(H)`**: mind az 5 sor arany, `hangCsilla()`, a lép körül nagy méz-fényfolt.
+- **`vegeVar(H, k)`** (a varázsalak ekkor fekszik a szalmaágyon): lüktető karika (`zg-lukt`) a **lép körül**, felirat **„Koppints a lépre!”**. Koppintásra (`zgVarKopp(function(e){return zgKozel(e, [600, 215], 140);}, …, null, true)`):
+  1. A felirat eltűnik. A varázsalak felébred: `var u = osvenyUni(); if (u.el) u.el.classList.remove("uni-alszik", "fekszik-all");` — pontosan úgy, ahogy a `kodto.js` / `tunderlegelo.js` vége-sétája csinálja (onnan másold).
+  2. 400 ms múlva odasétál a lép alá, jobbra nézve, úgy, hogy a szarva a lép bal-alsó széléhez érjen: cél kb. `[500, 392]` (ha a szarv nem ér fel, menj közelebb / feljebb a padlón, ne a lépet told le). `osvenyMegy(uniGorbePontok(uniSimaGorbe(pontok)), { seta: true }, kesz)`, `pontok` = [[OSV.x, OSV.y], 1–2 köztes pont, cél].
+  3. Odaérve: a lép **felragyog** (egy előre beírt, rejtett csoport a cél-rétegben: 2–3 nagy, puha arany fényfolt + a cellákon fehér csillanás, `display:none` → látszik, `bl-be`), **minden gyökér-lámpás kigyúl** (nagyobb, fényesebb: a lámpások csoportján egy osztály, vagy egy rejtett, nagyobb fényfolt-sor), a **3 fényméh körtáncot jár** a lép körül (a méhek csoportját egy `animateTransform rotate` körpályára teszed a lép közepe körül), és 5–6 rejtett `zgCsillag` szikrázik fel a lép szélén.
+  4. `hangCsilla()`, **NINCS felirat** (a producer: a kép mondja el), 1500 ms múlva `k()`. A varázsalak ott marad állva.
+  - Gyors / nyugi mód: `osvenyAllit(cél)`, a ragyogás azonnal látszik, `k()` azonnal. Ha nincs varázsalak: a ragyogás + `k()`.
+  - ⚠️ Ha valami nem megy simán, írd a naplóba, ne találgass hosszan; Opus képpel próbálja.
+
+### A 8 holmi (5 darab, 100×100, talaj y = 92)
+4 új, a rajzterv `H[0]`–`H[3]` rajzából, öt darabra bontva (váz → … → fény/dísz utoljára); ami „lóg”, kapjon talajt:
+1. **Fonott méhkas-lámpás**: kas-test, fonás-sávok, ajtónyílás, fényfolt, utolsó darab: 2 kis fényméh / fénypötty.
+2. **Gyökérhinta**: két gyökér-oszlop a földön (a rajzterven lógnak: adj nekik földbe nyúló gyökér-talpat és felül ívet, ami összeköti őket), kötelek, ülőlap, utolsó darab: a gyökér-lámpások (`zg-ragyog`).
+3. **Borostyán-kristály**: kő-talapzat, kristály-test, élek, a benne ülő kis mag/pötty, utolsó darab: fényfolt.
+4. **Mézcsurgató kerék**: állvány-lábak (a földön), kerék, küllők, tengely, utolsó darab: a csurgó méz + a mézes tálka.
+
+4 variált (a `BK_HOLMI` indexei: 0 Lámpás-gomba, 1 Rózsaív, 2 Kút, 3 Csillagitató, 4 Pad, 5 Tündérház, 6 Virágszekér, 7 Hinta):
+5. **Borostyán lámpás-gomba**: `BK_HOLMI[0]` `zg-boros` szűrővel.
+6. **Hordó-pad**: `BK_HOLMI[4]` (Pad) darabjai, de a lábak helyett két kis hordó (a rajzterv „Hordó-pad”); ha túl nehéz: a Pad darabjai `zg-boros` szűrővel + az utolsó darabban két kis hordó a pad két végén.
+7. **Csupor-itató**: `BK_HOLMI[3]` (Csillagitató) első darabjai, a tál helyett mázas csupor (krém, piros szalag), benne méz.
+8. **Szalma-függőágy**: a `KF_HOLMI[4]` (Levél-függőágy, `src/kortefa.js`) darabjai, szalmaszínre (`zg-boros`), az utolsó darabban szalma-fonás vonalak.
+
+Helyek (`LP_NAP_T`): **hátsó sor y ≈ 352 (3 holmi): a lép két oldalán** (pl. x ≈ 320, 860, 960) — **a lép elé NE** (x ≈ 600 ± 190, hátul), ne a 2. ajtó elé (x ≈ 1060 ± 70, hátul); **első sor y ≈ 488 (5 holmi)**, ne a fekhelyre (x ≈ 640 ± 90, elöl), ne a bejáratra (x < 230). Az `all` pontok y ≈ 392–394, oldalt (mint a `TL_NAP_T`).
+
+### 8 holmi után: az új ajtó → „Csillagméz-terem”
+- `ajto2`: **kerek, lépmintás ajtó a járat végén** (jobb hátul): `{ x: 1060, y: 300, felirat: "Kinyílt a lépajtó!", rajz: … }` — kerek arany keret hatszög-mintával, a közepe nyitva, benne kék-ezüst fény + pár csillag (`url(#lp-eg-ej)`), kék fénycsík a padlón.
+- **Második szoba: „Csillagméz-terem”** (`szobak: [lpSzoba({...})]`, `ej: true`): mélyebben a dombban; fal `#3e4a72`, boltozat `#2f3a5e`, padló `#5a6488`. A szellőző-lyukban éjkék ég + csillagok. **Kék-ezüst kristály-lép** (a `lep(…, kek)`: a méz `#9ccaf0`, a derengés `#cfe4f5`), ugyanígy telik soronként. A gyökerek végén **csillagok** fénylenek (`zgCsillag`, halványkék). A fényméhek kékesek. **Tükrös elrendezés:** a vissza-ajtó (a kerek lépajtó belülről, mögötte a meleg nappali pince fénye) jobbra: `ajto: [1030, 392], kint: [1104, 380]`. Fekhely máshol (pl. `x: 520`).
+- **8 holmi variálva** (`LP_EJ_T`): más hely, méret, tükör, szűrő (`zg-kek`, `zg-ezust`, `zg-csill`); 1–2 holmi 2–3 példányban (pl. három kis méhkas-lámpás, két borostyán-kristály).
+- A vége-jelenet itt is ugyanaz, a kék lépnél.
+
+### Bekötés
+`build.py`: a `"tunderlegelo.js",` után `"lepespince.js",` + komment (a `belso.js` UTÁN kell töltődnie — a sorrend így jó) · `index.html`: `game.js?v=20261212-7` → `20261212-8` · `constants.js`: nincs teendő (az `erdo-melye` már `belso: "pince"`).
+
 ## 5. Ha kész: napló Opusnak (a válaszodban)
 
 | mi | hol (fájl:sor) | megjegyzés |
