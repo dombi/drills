@@ -108,7 +108,7 @@ Rajzterv (a producer jóváhagyta, mind A; szivárvány **sávonként**, minden 
   1. A varázsalak felébred: `var u = osvenyUni(); u.el.classList.remove("uni-alszik", "fekszik-all");`.
   2. 400 ms múlva elsétál a bal talphoz, onnan **végig az íven** a túlsó kőre: `osvenyMegy(uniGorbePontok(uniSimaGorbe(pontok)), { seta: true }, kesz)`; `pontok` = [[OSV.x, OSV.y], bal talp, 5–7 pont az ellipszis mentén (a lábak a legbelső sáv tetején), jobb talp]. Az `osvenyKerulo` (`src/osveny.js:103`) a minta; `uniGorbePontok`/`uniSimaGorbe`: `src/renderer.js:445`.
   3. Közben a lépései nyomán 6 előre beírt, rejtett `zgCsillag` szikrázik fel az ív mentén, időzítve, `bl-be`-vel.
-  4. A túlsó kövön: `hangCsilla()`, felirat **„Átsétáltunk a szivárványon!”**, 1600 ms vagy koppintás, felirat le, `k()`. A varázsalak ott marad állva.
+  4. A túlsó kövön: `hangCsilla()`, NINCS felirat (a producer, 12-12: a kép mondja el), 1400 ms múlva `k()`. A varázsalak ott marad állva.
   - Gyors / nyugi mód: `osvenyAllit(jobb talp)`, `k()` azonnal. Ha nincs varázsalak: `k()`.
   - ⚠️ Ha a felébresztés nem megy simán, írd a naplóba, ne találgass hosszan; Opus képpel próbálja.
 
