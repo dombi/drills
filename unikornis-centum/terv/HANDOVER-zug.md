@@ -26,6 +26,8 @@ A Körtefa koronához készült, de az Ugrókövekhez (`lepegeto`) és a Kerít�
 
 ## 3. A szabályok, amik a játékban mindenhol élnek (tartsd be!)
 
+> ⛔ **Előbb olvasd el: `terv/SZABALYOK-mini-vilag.md`** (a mini világ általános szabályai, 2026-12-13). Ha ez a recept bármiben eltér tőle, a szabálylista az érvényes.
+
 - **Hang nélkül is érthető:** ami történik, azt felirat mondja ki (`zgFelirat` + `mondd`). Rövid, rendes mondatok, nincs negédes becézés.
 - **A továbblépés ne a felolvasásra várjon:** felirat után olvasható idő (`setTimeout`) VAGY koppintás (`zgVarKopp(null, …)`), amelyik előbb jön.
 - **Belépéskor a kép azonnal kint legyen (12-12):** ha egy pályán az ösvény rejtve fut, és a kép csak az első feladattal jelenik meg, a `palyaInditas` ne várjon az „Induljunk!”-ra (a két tetőablakos házban és a könyvtári létrákon/polcokon emiatt 1–2 mp-ig csak az üres háttér látszott). Új rejtett-ösvényes mód → az `osvenyRejtve()`-t bővítsd, és az indítás magától azonnal megy.

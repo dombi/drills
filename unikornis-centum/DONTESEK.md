@@ -1019,3 +1019,7 @@ asztalt `translate(115,0)`-val rajzolja), ezért a „hova kerül" tábla is a s
 - A Holmik fülön a nyak-polc 4 tárgyas lett → a lapolás szerint felső polcra kerül
   (1. oldal: Fej · Hát, 2. oldal: Nyak · Láb, 3. oldal: Oldal · Farok).
   `index.html` `?v=` → 20261010-10.
+
+## 2026-12-13
+
+- **Mini világ szabálylista:** `terv/SZABALYOK-mini-vilag.md` az érvényes, minden tervlap, rajzterv, kódkör és átadás ezzel indul és zárul. Benne: kilépés a matekból + építés elemekből MINDEN pályán; bent fantasy = szépen rajzolt (valódi tárgy lehet); közös rajz-építőkockák, de csak ha a készlet már elég gazdag; gépi szabály-őr; „kész” = szabály-őr zöld + 4 képernyőkép a producernek. — *A Csengőkert élő megnézése: a szerkezet jó volt, de a kinti firkás technikával rajzoltam, így nem lett szép.*

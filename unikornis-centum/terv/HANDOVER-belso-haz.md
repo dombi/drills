@@ -1,5 +1,7 @@
 # HANDOVER — új ház-belső bekötése (16a, ösvény → ház-belső)
 
+
+> ⛔ **Előbb olvasd el: `terv/SZABALYOK-mini-vilag.md`** (a mini világ általános szabályai, 2026-12-13). Ha ez a recept bármiben eltér tőle, a szabálylista az érvényes.
 Recept a Sonnet-subagentnek. A fő (Opus) beszélgetés indítja, és utána átnézi.
 Minta: a Kis és a Nagy gombaház (`src/belso.js` eleje, `BELSO.kisgomba` / `BELSO.nagygomba`).
 Ez a recept a **gombaház-módhoz** készült: 5 tárgy, 4 szentjánosbogár állomásonként, 8 apróság.
