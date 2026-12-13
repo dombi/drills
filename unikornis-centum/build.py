@@ -88,6 +88,7 @@ MODULES = [
     "csalad.js",          # 6h5) 🏡 Számcsalád: a ház képe és menete (4 ablak, kavicsok, kakukktojás, két kosár, beírás), GEN.csalad
     "babhaz.js",          # 6h5b) 🏠 Lámpásház: babház-műhely, ráközelítés a matekra, 8 babház-rész × 5 darab (12-12)
     "letra.js",           # 6h3) 🪜 Rokon-létra: a létra képe és játékmenete (egy fok = egy tízes; alap · távoli rokon · magától · hiányzók · felmászik), GEN.letra
+    "gyokerszoba.js",     # 6h3b) 🌳 Égig érő létra: gyökérszoba, ráközelítés az odúra, 8 ág-emelet × 5 darab (12-13; a váz a babhaz.js-é)
     "zsib.js",            # 6h6) 🦊 Zsivány zsibvására: a nehezebb bolt (szekér-stand, ≈ becslés a könyv szabálya szerint, maszatos ár, elég lesz?, ravasz blokk), GEN.zsib
     "fizess.js",          # 6h7) 💰 Fizess pontosan: üres a kassza — korlátos erszényből pontosan, vagy bizonyítsd, hogy nem lehet (Zsivány standján, 2. kártya), GEN.fizess
     "fizess-mozgo.js",    # 6h8) 💰 a ④ „Biztos, lehet, lehetetlen” mozgóképe: bemutató (egyszer) + rossz tál után a feladat számaival
