@@ -117,7 +117,8 @@ MODULES = [
     "keret.js",           # 6j4) 🪧 tárgy-keret: a feladat egy tárgyon a képben (🪜 fok, 🖍️ tábla, ↷ ugrás) — közös készlet, a pálya csak megnevezi
     "irasbeli.js",        # 6j4e) ✍️ Garas tornya: ✖️ írásbeli szorzás (GEN.irszor, JELENETEK.irszor, csigalépcső-kép, a torony a Piactéren)
     "szalag.js",          # 6j4h) 🎀 Szalagműhely: az egyenlet előszobája (szlFeladat, a hód mester, a ház, a mérőléc), GEN.szalag, JELENETEK.szalag
-    "josda.js",           # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
+    "racs.js",            # 6j4i) 🔔 rács-modul: a Dallam-tér megértető pályáinak közös rácsa (racsPalya → GEN + JELENETEK racs-<bőr>); 1. bőr: Csengős lugas
+    "josda.js",          # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
     "josda-emelet.js", 
     "szamzar.js",         # 6m) 🔐 Számzár: a Dolgozat-gyakorló képe + feladatai (tárcsák, kar, lakatok; formák: alak talany sorba valogat szomszed kerekit muvelet)
     "terzar.js",          # 6m2) 📐 Térzár: térgeometriás formák a Számzárban (alaprajz-zár, kockaszám, hiány, nézet, lap–él–csúcs, élpár, szög, háló) — Lili Alakzatok

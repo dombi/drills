@@ -238,3 +238,25 @@ RECEPT({
     { nev: "Odú-küszöb", forma: "vegyes", darab: 2, cel: true, halvany: true }
   ]
 });
+
+/* ══ 🔔 CSENGŐS LUGAS — Kettévágott rács, a Dallam-tér 1. megértető pályája (kép + feladat: racs.js · terv: terv/dallam-ter-tervlap.html ①, ✅ mind A) ══
+   A gyerek a képen: a lugas csengői sorokban lógnak; elforgatja a lugast (3 × 8 = 8 × 3), aztán szalagot köt egy sorközbe, és a két
+   könnyű részből rakja össze a nehezet (7 × 6 = 5 × 6 + 2 × 6). Kint a téren a lugas a tárgy (helyek.js HELYEK["dallam-ter"] lugas).
+   Nyitás (újonc-menet): a Szorzódallam első végigvitele után, 2–3. o.-ban (a tervlap „ha a 2-es, 5-ös, 10-es tábla megy” feltételéhez
+   még nincs állomásonkénti mérés — addig ez a legközelebbi). */
+RECEPT({
+  id: "csengos-lugas", nev: "Csengős lugas", ikon: "🔔", regio: "szorzo",
+  palcim: "szorzás · két könnyű részből a nehéz",
+  nyit: { utan: "szorzo-dallam", osztaly: [2, 3] },
+  alap: { tipus: "racs-lugas", mod: "vagas" },
+  darabFix: true,
+  segit: ["kep", "lepcso"],
+  allomasok: [
+    { nev: "Rajt" },
+    { nev: "Forgasd meg!", forma: "forgat", darab: 4 },
+    { nev: "Vágás az ötösnél", forma: "vag5", darab: 4 },
+    { nev: "Te vágsz", forma: "vag", darab: 4 },
+    { nev: "Van más vágás?", forma: "mas", darab: 4 },
+    { nev: "Odú-küszöb", forma: "kuszob", darab: 4, cel: true }
+  ]
+});
