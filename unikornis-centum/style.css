@@ -3686,11 +3686,12 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 #kepernyo-jatek.ta-mod.ta-lampashaz{ background:linear-gradient(#f6e6f0 72%, #d4a574 72%); }   /* 🏠 a babház-műhely fala és padlója (babhaz.js) */
 /* 🏠 a babház-szoba TELJES KÉPERNYŐN (babhaz.js, 12-13): a saját réteg a buborék alatt; a felirat a szoba tetején */
 .bh-vilag{ position:absolute; inset:0; width:100%; height:100%; display:none; z-index:0; }   /* 0: a válaszsáv (tovább megoldás nélkül, MRZS) fölötte maradjon */
-#kepernyo-jatek.ta-lampashaz .bh-vilag, #kepernyo-jatek.ta-egigfa .bh-vilag{ display:block; }
-#kepernyo-jatek.ta-lampashaz .valaszter, #kepernyo-jatek.ta-egigfa .valaszter{ background:transparent; border-top:none; }
-#kepernyo-jatek.ta-lampashaz .tovabb-link, #kepernyo-jatek.ta-egigfa .tovabb-link{ background:rgba(253,244,216,.92); border-radius:999px; padding:5px 14px; color:#6a4a8a; }   /* a szoba fölött is olvasható (MRZS, 12-13) */
+#kepernyo-jatek.ta-lampashaz .bh-vilag, #kepernyo-jatek.ta-egigfa .bh-vilag, #kepernyo-jatek.ta-csengokert .bh-vilag{ display:block; }
+#kepernyo-jatek.ta-lampashaz .valaszter, #kepernyo-jatek.ta-egigfa .valaszter, #kepernyo-jatek.ta-csengokert .valaszter{ background:transparent; border-top:none; }
+#kepernyo-jatek.ta-lampashaz .tovabb-link, #kepernyo-jatek.ta-egigfa .tovabb-link, #kepernyo-jatek.ta-csengokert .tovabb-link{ background:rgba(253,244,216,.92); border-radius:999px; padding:5px 14px; color:#6a4a8a; }   /* a szoba fölött is olvasható (MRZS, 12-13) */
 .bh-felirat{ position:absolute; left:50%; top:10px; transform:translateX(-50%); z-index:6; pointer-events:none; white-space:nowrap;
   background:#fdf4d8; border:3px solid #d9b8e0; border-radius:999px; padding:6px 24px; box-shadow:0 8px 20px rgba(74,59,122,.16);
   font-family:Fredoka,sans-serif; font-weight:600; font-size:clamp(20px,3.6vw,30px); color:#6a4a8a; }
-.bh-felirat[hidden], #kepernyo-jatek:not(.ta-lampashaz):not(.ta-egigfa) .bh-felirat{ display:none; }
+.bh-felirat[hidden], #kepernyo-jatek:not(.ta-lampashaz):not(.ta-egigfa):not(.ta-csengokert) .bh-felirat{ display:none; }
 #kepernyo-jatek.ta-mod.ta-egigfa{ background:linear-gradient(#f0dcbc 86%, #d9b98c 86%); }   /* 🌳 a gyökérszoba fala és padlója (gyokerszoba.js, 12-13) */
+#kepernyo-jatek.ta-mod.ta-csengokert{ background:linear-gradient(#dfeafc, #fdf2e4 62%, #bfe0a8 62%); }   /* 🔔 a Csengőkert ege és pázsitja (csengokert.js, 12-13) */
