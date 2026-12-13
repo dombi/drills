@@ -5562,13 +5562,16 @@ function kuldFelrak() {
   esemeny("kuld_kesz", { holmi: a.id });
   return "kesz";
 }
-/* a megszerzett ágyak (kisházak) között vált (koppintás rá, ha több is van). Visszaadja az új kint lévőt. */
-function kuldValt(tip) {
-  var k = kuldTar(), l = k.holmi[tip];
-  if (!l || l.length < 2) return k.kint[tip] || null;
-  k.kint[tip] = l[(l.indexOf(k.kint[tip]) + 1) % l.length];
+/* 🧰 a ládában (a producer, 12-06 / 12-13): egy megszerzett ágyat (kisházat) kitesz, vagy ha épp az van kint, elrakja.
+   Semmi sem kötelezően kint: ágy nélkül a régi fészek jön vissza, ház nélkül üres a hely a szikla mellett, ott játszik a kölyök.
+   Visszaad: true = most kint van, false = elrakta, null = nincs ilyen */
+function kuldKintValt(id) {
+  var k = kuldTar(), h = SH_HOLMI_BY[id];
+  if (!h || (h.tip !== "agy" && h.tip !== "haz") || k.holmi[h.tip].indexOf(id) < 0) return null;
+  if (k.kint[h.tip] === id) delete k.kint[h.tip]; else k.kint[h.tip] = id;
   ment();
-  return k.kint[tip];
+  esemeny("kuld_lada", { holmi: id, kint: k.kint[h.tip] === id });
+  return k.kint[h.tip] === id;
 }
 
 /* a ruhaládánál: fel- vagy leveszi (helyenként egy lehet rajta). Visszaad: true = most rajta van, false = levette, null = nincs ilyen */
@@ -31382,14 +31385,14 @@ function kuldOduExtra() {
       '<circle r="20" fill="#fff" stroke="#e6d8f0" stroke-width="2"/><circle cx="-14" cy="24" r="5" fill="#fff" stroke="#e6d8f0" stroke-width="2"/>' +
       '<text y="8" text-anchor="middle" font-size="20">💭</text><rect x="-26" y="-26" width="52" height="58" fill="transparent"/></g>';
   }
-  if (k.holmi.ruha.length) s += shLadaSVG(k);
+  if (k.holmi.ruha.length || k.holmi.agy.length || k.holmi.haz.length) s += shLadaSVG(k);   /* 🧰 az első kész holmival jön: ruhák, ágyak, kisházak (12-13) */
   return s;
 }
-/* 👕 a ruhaláda (rajzterv 8.): az első ruhával jön, a fészek mellett. Koppintásra a fedél hátrabillen, belül dereng,
+/* 👕 a láda (rajzterv 8.): az első kész holmival jön, a fészek mellett. Koppintásra a fedél hátrabillen, belül dereng,
    és nagyban nyílik az öltöző (kuldOltozo) — a ruhák ott gyerekujjnyi gombok (a tábla is így nyílik nagyban) */
 function shLadaSVG(k) {
   var L = SH_ODU.lada;
-  return '<g id="sh-lada" class="sh-lada' + (SH_LADA_NYIT ? " hr-lada-nyit" : "") + '" transform="translate(' + L[0] + " " + L[1] + ") scale(" + L[2] + ')" role="button" aria-label="Ruhaláda">' +
+  return '<g id="sh-lada" class="sh-lada' + (SH_LADA_NYIT ? " hr-lada-nyit" : "") + '" transform="translate(' + L[0] + " " + L[1] + ") scale(" + L[2] + ')" role="button" aria-label="Láda">' +
     '<ellipse cx="0" cy="4" rx="66" ry="8" fill="#3b2f66" opacity=".14"/>' +
     '<g class="hr-lada-belso"><ellipse cx="0" cy="-50" rx="50" ry="22" fill="#fff3b0" opacity=".75"/>' + shCsillag(-22, -66, 5, "#ffd24d") + shCsillag(18, -74, 4, "#f6a5c0") + shCsillag(2, -86, 3.5, "#9ec9f0") + "</g>" +
     '<rect x="-56" y="-46" width="112" height="48" rx="6" fill="#c98f6a" stroke="#7c5636" stroke-width="2.6"/><path d="M-56 -26h112" stroke="#a8794c" stroke-width="2"/>' +
@@ -31438,29 +31441,62 @@ function kuldOduKot(svg) {
     lnIdo(nyugiMod() ? 0 : 550, function () { _shFut = false; if (oduAktiv()) kuldOltozo(); });
   });
 }
-/* 👕 az öltöző (a nyitott láda nagyban): fent a kölyök abban, ami rajta van, alatta a megszerzett ruhák.
-   Egy ruhára koppintva felveszi (megpördül), újra koppintva leveszi; helyenként egy lehet rajta. */
+/* 🧰 a láda nagyban (öltöző): fent a kép, alatta soronként a megszerzett holmik (a producer, 12-06 / 12-13).
+   👕 Ruhák: koppintva felveszi (megpördül), újra koppintva leveszi; helyenként egy lehet rajta.
+   🛏️ Ágyak, 🏡 Kisházak: koppintva kiteszi (a régi kint lévő visszakerül a ládába), újra koppintva elrakja —
+   semmi sem kötelezően kint: ágy nélkül a régi fészek jön vissza, ház nélkül a szikla mellett játszik.
+   A fenti kép mindig azt mutatja, amihez épp nyúlt: a kölyköt a ruháiban, vagy a kitett ágyat / házat vele együtt. */
+var SH_LADA_SOR = [["ruha", "👕"], ["agy", "🛏️"], ["haz", "🏡"]];
 function kuldOltozo() {
-  var k = kuldTar(), p = lenyPal(), nev = lenyTar().nev || "A kölyök", valtott = false;
-  var ruhak = SH_HOLMI.filter(function (h) { return k.holmi.ruha.indexOf(h.id) >= 0; });
+  var k = kuldTar(), p = lenyPal(), nev = lenyTar().nev || "A kölyök", valtott = false, agyValt = false;
+  function gomb(h) {
+    var kep = h.tip === "ruha" ? '<svg viewBox="-20 -20 40 40" xmlns="http://www.w3.org/2000/svg">' + shRuhaKep(h, p) :
+      '<svg viewBox="' + SH_VB[h.tip] + '" xmlns="http://www.w3.org/2000/svg">' + shHolmiSVG(h, KULD_RESZ, {});
+    return '<button class="kuld-ruha kuld-lada-' + h.tip + '" data-id="' + h.id + '" aria-label="' + htmlVed(h.nev) + '">' + kep + "</svg><span>" + htmlVed(h.nev) + "</span></button>";
+  }
+  var sorok = SH_LADA_SOR.map(function (t) {
+    var l = SH_HOLMI.filter(function (h) { return h.tip === t[0] && k.holmi[t[0]].indexOf(h.id) >= 0; });
+    return l.length ? '<div class="kuld-lada-sor"><span class="kuld-lada-jel" aria-hidden="true">' + t[1] + '</span><div class="kuld-ruhak">' + l.map(gomb).join("") + "</div></div>" : "";
+  }).join("");
   var d = lenyFedo('<div class="leny-fogo"></div><div class="kuld-tabla-lap kuld-oltozo"><svg class="kuld-oltozo-kep" viewBox="-80 -112 160 124" xmlns="http://www.w3.org/2000/svg"></svg>' +
-    '<div class="kuld-ruhak">' + ruhak.map(function (h) {
-      return '<button class="kuld-ruha" data-id="' + h.id + '" aria-label="' + htmlVed(h.nev) + '"><svg viewBox="-20 -20 40 40" xmlns="http://www.w3.org/2000/svg">' + shRuhaKep(h, p) + "</svg><span>" + htmlVed(h.nev) + "</span></button>";
-    }).join("") + '</div><p class="kuld-tabla-mondat" id="kuld-oltozo-mondat">🔊 Koppints egy ruhára!</p><button class="kuld-tabla-zar">✓ Kész</button></div>');
-  function rajzol(porog) {
+    sorok + '<p class="kuld-tabla-mondat" id="kuld-oltozo-mondat">🔊 Koppints valamire!</p><button class="kuld-tabla-zar">✓ Kész</button></div>');
+  function jelol() {
+    Array.prototype.forEach.call(d.querySelectorAll(".kuld-ruha"), function (b) {
+      var h = SH_HOLMI_BY[b.getAttribute("data-id")];
+      b.classList.toggle("rajta", h.tip === "ruha" ? k.rajta[h.hely] === h.id : k.kint[h.tip] === h.id);
+    });
+  }
+  /* mit: null = a kölyök a ruháiban; egy ágy / ház = az, a kölyökkel benne */
+  function rajzol(porog, mit) {
     var kep = d.querySelector(".kuld-oltozo-kep");
-    kep.innerHTML = '<ellipse cx="0" cy="2" rx="34" ry="6" fill="#3b2f66" opacity=".14"/><g class="sh-oltozo-nezo" style="transform:scale(1,1)"><g>' + shKolyokRajz(p) + "</g></g>";
-    Array.prototype.forEach.call(d.querySelectorAll(".kuld-ruha"), function (b) { var h = SH_HOLMI_BY[b.getAttribute("data-id")]; b.classList.toggle("rajta", k.rajta[h.hely] === h.id); });
-    if (porog) lenyPorog(kep.querySelector(".sh-oltozo-nezo"), 1600);   /* körbefordul: szemből, oldalról, hátulról is megmutatja */
+    if (mit) {
+      kep.setAttribute("viewBox", SH_VB[mit.tip]);
+      kep.innerHTML = '<g class="sh-lada-kivesz">' + shHolmiSVG(mit, KULD_RESZ, mit.tip === "agy" ? { alvo: 1 } : { kukucs: 1 }) + "</g>";
+    } else {
+      kep.setAttribute("viewBox", "-80 -112 160 124");
+      kep.innerHTML = '<ellipse cx="0" cy="2" rx="34" ry="6" fill="#3b2f66" opacity=".14"/><g class="sh-oltozo-nezo" style="transform:scale(1,1)"><g>' + shKolyokRajz(p) + "</g></g>";
+      if (porog) lenyPorog(kep.querySelector(".sh-oltozo-nezo"), 1600);   /* körbefordul: szemből, oldalról, hátulról is megmutatja */
+    }
+    jelol();
   }
   rajzol(false);
-  mondd(nev + ": Ezek az én ruháim! Koppints egyre, és felveszem.");
+  mondd(nev + ": Ezek az én kincseim! Koppints valamire, és kiveszem.");
   Array.prototype.forEach.call(d.querySelectorAll(".kuld-ruha"), function (b) {
     b.addEventListener("click", function () {
-      var h = SH_HOLMI_BY[b.getAttribute("data-id")], on = kuldRuhaValt(h.id); if (on === null) return;
-      valtott = true; hangGomb();
-      rajzol(on);
-      var m = on ? h.nev + "! Jól áll?" : "Leveszem, és visszateszem a ládába.";
+      var h = SH_HOLMI_BY[b.getAttribute("data-id")], m, on;
+      if (h.tip === "ruha") {
+        on = kuldRuhaValt(h.id); if (on === null) return;
+        valtott = true;
+        rajzol(on, null);
+        m = on ? h.nev + "! Jól áll?" : "Leveszem, és visszateszem a ládába.";
+      } else {
+        on = kuldKintValt(h.id); if (on === null) return;
+        if (h.tip === "agy") { agyValt = true; SH_ALSZIK = false; }   /* ha épp aludt, felkel: az ágya cserélődik */
+        rajzol(false, on ? h : null);
+        m = h.tip === "agy" ? (on ? h.nev + "! Ma ebben alszom." : "Elrakom. Addig a fészkemben alszom.") :
+          (on ? h.nev + "! Kiviszem a kertbe, a szikla mellé." : "Elrakom. A szikla mellett addig játszom.");
+      }
+      hangGomb();
       $("kuld-oltozo-mondat").textContent = "🐉 „" + m + "”";
       if (on) hangCsilla();
       mondd(nev + ": " + m);
@@ -31470,7 +31506,13 @@ function kuldOltozo() {
     hangGomb(); lenyFedoZar();
     SH_LADA_NYIT = false;
     var ld = document.querySelector("#odu-szoba #sh-lada"); if (ld) ld.classList.remove("hr-lada-nyit");
-    lnIdo(nyugiMod() ? 0 : 500, function () { if (!oduAktiv()) return; lenyOduFrissit(); if (valtott) kuldPorog(); });
+    lnIdo(nyugiMod() ? 0 : 500, function () {
+      if (!oduAktiv()) return;
+      lenyOduFrissit();
+      var s = agyValt && document.querySelector("#odu-szoba #sh-agy");   /* az új ágy (vagy a fészek) a helyén: csillám */
+      if (s) s.insertAdjacentHTML("beforeend", shSzikra(0, -50, 40) + shSzikra(-40, -30, 26) + shSzikra(40, -70, 26));
+      if (valtott) kuldPorog();
+    });
   });
 }
 /* a kölyök megpördül (a ruha felvételekor) */
@@ -31719,21 +31761,13 @@ function shBuborek(g, x, y, t, sc, ido) {
   g.appendChild(b);
   ido(3600, function () { if (b.parentNode) b.parentNode.removeChild(b); });
 }
-/* koppintás az ágyra: alszik → felébred; több ágy → vált (csillámfelhő); egy ágy → beleugrik */
+/* koppintás az ágyra: alszik → felébred; különben beleugrik és elalszik. Ágyat cserélni a ládában lehet (a producer, 12-06:
+   a koppintásos csere miatt nem lehetett lefektetni) */
 function kuldAgyKopp() {
   var ag = kuldOduAgy(); if (!ag) return;
   hangGomb();
   if (ag.epul) { kuldTablaNagy(); return; }
   if (SH_ALSZIK) { SH_ALSZIK = false; lenyOduFrissit(); var f = document.querySelector("#odu-szoba #ln-fioka-poz"); if (f) lenyTusszent(f); mondd("Jó reggelt, " + (lenyTar().nev || "kicsi") + "!"); return; }
-  var k = kuldTar();
-  if (k.holmi.agy.length > 1) {
-    var uj = SH_HOLMI_BY[kuldValt("agy")];
-    lenyOduFrissit();
-    var s = document.querySelector("#odu-szoba #sh-agy");
-    if (s) s.insertAdjacentHTML("beforeend", shSzikra(0, -50, 40) + shSzikra(-40, -30, 26) + shSzikra(40, -70, 26));
-    mondd(uj.nev + "!");
-    return;
-  }
   _shFut = true;
   kuldBeugrik(function () { _shFut = false; });
 }
@@ -31772,7 +31806,7 @@ var _shKFut = false, _shKGen = 0;   /* jelenet a kertben; a gen minden teljes ú
 function kuldKertVan() {
   if (!kuldVan()) return false;
   var k = kuldTar();
-  return !!((k.akt && k.akt.tip === "haz") || (k.kint.haz && SH_HOLMI_BY[k.kint.haz]));
+  return !!((k.akt && k.akt.tip === "haz") || (k.kint.haz && SH_HOLMI_BY[k.kint.haz]) || k.holmi.haz.length);   /* elrakott ház: a kölyök ott játszik */
 }
 /* mi áll a szikla mellett: a kint lévő kész ház, vagy (ha még nincs kész ház) az épülő (akt) — vagy semmi */
 function kuldKertHaz() {
@@ -31793,7 +31827,7 @@ function kuldKertTorol() {
   SH_KERT_KINT = false;
 }
 function kuldKertSVG() {
-  var hz = kuldKertHaz(); if (!hz) return "";
+  var hz = kuldKertHaz(); if (!hz) return kuldKertJatszikSVG();
   var L = SH_KERT[KERT_ORIENT], H = L.haz, kint = SH_KERT_KINT && !hz.epul, s = '<g id="sh-kert">';
   s += '<g id="sh-haz" class="sh-kert-kopp" transform="translate(' + H[0] + " " + H[1] + ") scale(" + H[2] + ')" role="button" aria-label="' + htmlVed(hz.h.nev) + '">' +
     '<ellipse cx="0" cy="4" rx="96" ry="12" fill="#3c2a50" opacity=".12"/>' + shHolmiSVG(hz.h, hz.n, { kukucs: !hz.epul && !kint }) +
@@ -31814,6 +31848,27 @@ function kuldKertSVG() {
   }
   return s + "</g>";
 }
+/* hol labdázik: széles képen a ház helyén; álló képen (telefon) ott az unikornis takarná → elöl a fűben (az új ház helye) */
+function shJatszikHely() { var L = SH_KERT[KERT_ORIENT]; return KERT_ORIENT === "a" ? [L.hazUj[0], L.hazUj[1], 0.42] : L.haz; }
+/* 🧰 a ház a ládában van (12-13): a szikla mellett üres a hely, ott labdázik a kölyök. Koppintásra felugrik és köszön. */
+function kuldKertJatszikSVG() {
+  if (!kuldTar().holmi.haz.length) return "";
+  var H = shJatszikHely();
+  return '<g id="sh-kert"><g id="sh-jatszik" class="sh-kert-kopp" transform="translate(' + H[0] + " " + H[1] + ") scale(" + H[2] + ')" role="button" aria-label="' + htmlVed(lenyTar().nev || "A kölyök") + '">' +
+    '<ellipse cx="-14" cy="2" rx="34" ry="6" fill="#3c2a50" opacity=".14"/><ellipse cx="62" cy="2" rx="18" ry="4" fill="#3c2a50" opacity=".12"/>' +
+    '<g transform="translate(-14 0)"><g id="sh-jflip" style="transform:scale(-1,1)"><g class="sh-jatszik-ugral">' + shKolyokRajz(lenyPal()) + "</g></g></g>" +
+    '<g transform="translate(62 0)"><g class="sh-labda"><circle cy="-19" r="18" fill="#ff9fb8" stroke="#c45c7c" stroke-width="2.4"/>' +
+    '<path d="M-17 -24Q0 -12 17 -24M-6 -36Q2 -19 -6 -2" fill="none" stroke="#fff4c2" stroke-width="4" stroke-linecap="round"/></g></g>' +
+    '<rect x="-70" y="-120" width="160" height="130" fill="transparent"/></g></g>';
+}
+function kuldJatszikKopp() {
+  hangGomb();
+  var gen = _shKGen, nev = lenyTar().nev || "A kölyök", H = shJatszikHely(), g = $("sh-kert");
+  lenyFelenk($("sh-jflip"), 0);
+  if (g) shBuborek(g, H[0] + 10 * H[2], H[1] - 120 * H[2], "Szia! Labdázol velem?", KERT_ORIENT === "f" ? 1.2 : 0.9, lkIdo);
+  mondd(nev + ": Szia! Labdázol velem?");
+  lkIdo(2600, function () { if (gen === _shKGen) lenyFordul($("sh-jflip"), -1); });
+}
 /* koppintások (a réteg maga átengedi a kattintást, csak ezek fognak) */
 function kuldKertKot(svg) {
   var g = svg && svg.querySelector("#sh-kert"); if (!g) return;
@@ -31827,6 +31882,7 @@ function kuldKertKot(svg) {
     });
   }
   kot("sh-haz", kuldHazKopp);
+  kot("sh-jatszik", kuldJatszikKopp);
   kot("sh-haz-uj", function () { hangGomb(); kuldTablaNagy(); });
   kot("sh-ktabla", function () { hangGomb(); kuldTablaNagy(); });
   kot("sh-kkupac", kuldKertFelrakJelenet);
@@ -31919,19 +31975,11 @@ function kuldKertBeszalad(kesz) {
   f.animate([{ transform: "translate(84px,0px)", opacity: 1 }, { transform: "translate(6px,0px)", opacity: 1, offset: 0.85 }, { transform: "translate(0px,0px) scale(.85)", opacity: 0 }],
     { duration: 1000, easing: "ease-in", fill: "forwards" }).onfinish = be;
 }
-/* koppintás a házra: épül → a tábla; több ház → vált (csillámfelhő); egy ház → a kölyök kiszalad és köszön */
+/* koppintás a házra: épül → a tábla; kész → a kölyök kiszalad és köszön. Házat cserélni a ládában lehet (az odúban) */
 function kuldHazKopp() {
   var hz = kuldKertHaz(); if (!hz) return;
   hangGomb();
   if (hz.epul) { kuldTablaNagy(); return; }
-  var k = kuldTar();
-  if (k.holmi.haz.length > 1) {
-    var uj = SH_HOLMI_BY[kuldValt("haz")];
-    kuldKertFrissit();
-    var s = $("sh-haz"); if (s) s.insertAdjacentHTML("beforeend", shSzikra(0, -90, 70) + shSzikra(-60, -50, 44) + shSzikra(60, -130, 44));
-    mondd(uj.nev + "!");
-    return;
-  }
   var gen = _shKGen, nev = lenyTar().nev || "A kölyök";
   _shKFut = true; KERT_TRUKK_FUT = true;
   SH_KERT_KINT = true; kuldKertFrissit();
