@@ -27,6 +27,7 @@ window.__KK = (function () {
     if (f.kartyak) return lat("#valasz-kartyak .ek-tk");   /* 📚 olvasó-polc: „Kiről kérdeznek?” kártyák */
     if (f.polc && G("oeKeresFut() && OE.keres && !OE.keres.o.lagy")) return false;   /* a 🔎 kérdés-keret vár (a polcZar-t NEM hívjuk: beszél és keretet nyit) */
     if (document.querySelector("#buborek-feladat .eg-kartya.szabad")) return lat("#buborek-feladat .eg-kartya.szabad");   /* 👆 🧺 csere koppintással */
+    if (document.querySelector("#kepernyo-jatek.kv-mod")) return lat("#beiro-mezo");   /* ⬜ 12-06 óta a válasz a kártyán, a „?” helyén (engine-logic.js kv-mod): az alsó beíró doboz rejtve */
     return lat("#beiro-doboz");
   }
   function allapot() {
@@ -125,7 +126,8 @@ window.__KK = (function () {
   /* ami a válasz előtt koppintást kér: a 🔎 kérdés-keret (olvasó-polc), a vásár „Tovább ▶” gombja,
      a mozgókép (mérés / könyvtár bemutató, hiba utáni magyarázat) „Tovább” gombja, a kész felmondás gombja */
   function akadaly() {
-    var l = ["#mk-reteg .mk-tovabb", "#buborek-feladat .oe-keret", "#vs-tovabb", "#bontas-kesz-gomb", '#bk-gombok [data-g="vissza"]'];   /* 🏪 hibás ✓ után: „Vissza a blokkhoz” */
+    var l = ["#mk-reteg .mk-tovabb", "#buborek-feladat .oe-keret", "#vs-tovabb", "#bontas-kesz-gomb", '#bk-gombok [data-g="vissza"]',   /* 🏪 hibás ✓ után: „Vissza a blokkhoz” */
+             '[data-bl="targy"]', "#bh-vilag .bh-lebego-in"];   /* 🍄 a ház-belső „Tedd a helyére!” tárgya · 🏠 a mini világok lebegő darabja (12-13) */
     for (var i = 0; i < l.length; i++) { var e = document.querySelector(l[i]); if (e && !e.hidden && e.getClientRects().length) return l[i]; }
     return null;
   }
