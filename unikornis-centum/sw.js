@@ -30,7 +30,7 @@ var KOZEL_V = "20261127-1", KOZEL_KEPEK = { ter: ["eg", "tavoli", "kozep", "elot
  ["osszeado-utca", ["letra", "csalad", "nagyhaz"]], ["dallam-ter", ["kerekhaz", "holdfeny", "kamra", "harangjatek"]]].forEach(function (m) {
   m[1].forEach(function (h) { ["epul", "teto", "ajto", "kesz", "viragos"].forEach(function (a) { KOZEL_KEPEK[m[0]].push(h + "-" + a); }); });
 });
-[["erdoszel", ["tolgy", "ret"]], ["osszeado-utca", ["favago", "korte", "kovek", "kerites", "bokroskert"]], ["dallam-ter", ["harang", "kut"]]].forEach(function (m) {   /* 5. kör: a nem-ház helyek 3 állapota */
+[["erdoszel", ["tolgy", "ret"]], ["osszeado-utca", ["favago", "korte", "kovek", "kerites", "bokroskert"]], ["dallam-ter", ["harang", "kut", "lugas"]]].forEach(function (m) {   /* 5. kör: a nem-ház helyek 3 állapota */
   m[1].forEach(function (h) { ["kopar", "berendezett", "viragos"].forEach(function (a) { KOZEL_KEPEK[m[0]].push(h + "-" + a); }); });
 });
 var LEALL = false;   /* ?friss vészfék jött: ez a worker már semmit nem tesz el (az oldal közben üríti a tárat és leiratkoztatja) */

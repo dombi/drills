@@ -39,7 +39,7 @@ HELYEK.vilag = {
     { id: "osszeado-utca", x: 0.70, y: 0.71, w: 0.15, h: 0.26, all: [0.78, 0.725], jel: [0.70, 0.42], kep: "osszeado-utca", doboz: [0.6031, 0.4356, 0.1850, 0.2800], cel: { kozelkep: "osszeado-utca" },   /* 5. kör (2026-11-24): végleges közelkép; táj-kép: taj_osszeado_utca, 11-25 óta 1,7-szeres (alig látszott), a házai magukban is 1,6-szorosak (még mindig elveszett); a megálló a jobb oldalán */
       palyak: ["rokon-letra", "szamcsalad", "tizesek", "aprok", "lepegeto", "atlepo", "szazas-bujocska", "erdo-melye", "erdo-szive"] },
     { id: "dallam-ter",    x: 0.872, y: 0.765, w: 0.13, h: 0.29, all: [0.795, 0.76], jel: [0.866, 0.49], kep: "dallam-ter", doboz: [0.8025, 0.4778, 0.1388, 0.2933], cel: { kozelkep: "dallam-ter" },   /* 6. kör (2026-11-25): saját közelkép; táj-kép: taj_dallam_ter (222×264 px; 11-25: a házak 1,7-szeresek, a harangláb 1,15-szörös — elveszett a tájon) */
-      palyak: ["szorzo-dallam", "egy-szam", "osztas-100", "holdfeny-bujocska", "mi-maradt", "vegyes-szorzo"] },
+      palyak: ["szorzo-dallam", "egy-szam", "osztas-100", "holdfeny-bujocska", "mi-maradt", "vegyes-szorzo", "csengos-lugas"] },
     { id: "kezmuvesek",    x: 0.28, y: 0.655, w: 0.125, h: 0.11, all: [0.348, 0.668], jel: [0.285, 0.545], kep: "kezmuvesek", doboz: [0.2112, 0.5311, 0.1313, 0.1333], cel: { kozelkep: "kezmuvesek" } },   /* táj-kép 2026-11-24: a mini utca kicsinyített mása (terv/kozelkep-export.py taj_kezmuvesek) */
     { id: "domboldal",     x: 0.40, y: 0.50, w: 0.10, h: 0.13, all: [0.485, 0.468], jel: [0.385, 0.35], kep: "domboldal", doboz: [0.3475, 0.3622, 0.1075, 0.1511],  cel: { kozelkep: "domboldal" },   /* táj-kép 2026-11-24: szerpentin, Garas tornya, Jósda, Déli vásár (taj_domboldal) */
       palyak: ["vasar-4", "irasbeli-szorzas", "irasbeli-osztas", "josda-eloszoba", "josda-1em"] },
@@ -268,11 +268,15 @@ HELYEK["dallam-ter"] = {
     { id: "kamra",       x: 0.68,   y: 0.615, w: 0.14,  h: 0.24, all: [0.625, 0.687],  jel: [0.68, 0.36],  kep: "kamra", rk: 2.4, doboz: [0.5337, 0.3378, 0.2263, 0.3200], cel: { palyak: ["mi-maradt"] } },
     { id: "harangjatek", x: 0.8125, y: 0.83,  w: 0.12,  h: 0.27, all: [0.7475, 0.831], jel: [0.8125, 0.54], kep: "harangjatek", rk: 2.4, doboz: [0.7288, 0.5156, 0.1575, 0.3422], cel: { palyak: ["vegyes-szorzo"] } },
     { id: "kut",         x: 0.725,  y: 0.96,  w: 0.15,  h: 0.17, all: [0.631, 0.922],  jel: [0.695, 0.76], kep: "kut", lepes: 3, rk: 2.0, doboz: [0.6550, 0.7444, 0.1650, 0.2400], cel: { palyak: ["osztas-100"] } },
-    { id: "harang",      x: 0.50,   y: 0.745, w: 0.12,  h: 0.50, all: [0.545, 0.791],  jel: [0.50, 0.19],  kep: "harang", lepes: 3, rk: 3.0, doboz: [0.4062, 0.2022, 0.1688, 0.5600], cel: { palyak: ["szorzo-dallam"] } }
+    { id: "harang",      x: 0.50,   y: 0.745, w: 0.12,  h: 0.50, all: [0.545, 0.791],  jel: [0.50, 0.19],  kep: "harang", lepes: 3, rk: 3.0, doboz: [0.4062, 0.2022, 0.1688, 0.5600], cel: { palyak: ["szorzo-dallam"] } },
+    /* 🔔 Csengős lugas (2026-12-13, Dallam-tér 1. kódkör; terv: terv/dallam-ter-tervlap.html ①): a Harangjátékos ház mögött jobbra, a pódium
+       fölött (a 4:3-as nézetben is látszik). Nem ház: kopar / berendezett / viragos (lepes: 3). Rajz: terv/dallam-lugas-export.py */
+    { id: "lugas",       x: 0.895,  y: 0.609, w: 0.07,  h: 0.17, all: [0.89, 0.668],  jel: [0.895, 0.415], kep: "lugas", lepes: 3, rk: 1.8, doboz: [0.8500, 0.4289, 0.0938, 0.1911], cel: { palyak: ["csengos-lugas"] } }
   ],
   utak: [["kapu", "bej", [[0.2225, 0.928]]], ["bej", "kerekhaz", []], ["bej", "rsw", []], ["kerekhaz", "rw", []],
          ["rw", "rsw", []], ["rsw", "rs", []], ["rs", "rse", []], ["rse", "re", []], ["re", "rne", []], ["rne", "rn", []], ["rn", "rnw", []], ["rnw", "rw", []],
-         ["rnw", "holdfeny", []], ["rne", "kamra", []], ["re", "harangjatek", []], ["rse", "kut", []], ["rse", "harang", []]],
+         ["rnw", "holdfeny", []], ["rne", "kamra", []], ["re", "harangjatek", []], ["rse", "kut", []], ["rse", "harang", []],
+         ["re", "lugas", [[0.79, 0.845], [0.875, 0.76]]]],   /* a lugashoz a Harangjátékos ház előtt, a pódium mellett */
   jarhato: [
     [[0.770, 0.791], [0.763, 0.827], [0.743, 0.861], [0.711, 0.891], [0.668, 0.916], [0.617, 0.935], [0.560, 0.947], [0.500, 0.951], [0.440, 0.947], [0.383, 0.935],
      [0.332, 0.916], [0.289, 0.891], [0.257, 0.861], [0.237, 0.827], [0.230, 0.791], [0.237, 0.756], [0.257, 0.722], [0.289, 0.691], [0.332, 0.666], [0.383, 0.647],
@@ -329,7 +333,7 @@ var HELY_NEV = {
   "osszeado-liget": "Összeadó liget", letra: "Égig érő létra", csalad: "Sokablakos ház", nagyhaz: "A pince", favago: "Favágó-udvar", korte: "Körtefa",
   kovek: "Ugrókövek", kerites: "Kerítés-lépcső", bokroskert: "Bokros kert", bogyo: "Bogyó rétje",
   kisgomba: "Kis gombaház", nagygomba: "Nagy gombaház", ret: "Rét", tolgy: "Öreg tölgy",
-  kerekhaz: "Kerek ház", holdfeny: "Holdfény-ház", kamra: "Répás kamra", harangjatek: "Harangjátékos ház", kut: "Kút", harang: "Harangláb",
+  kerekhaz: "Kerek ház", holdfeny: "Holdfény-ház", kamra: "Répás kamra", harangjatek: "Harangjátékos ház", kut: "Kút", harang: "Harangláb", lugas: "Csengős lugas",
   duc: "Galambdúc", lada: "Levelesláda"   /* a levelek neve: a pálya neve (helyNevOf → postafa) */
 };
 /* „hol?” alak a közelképekhez (8. hullám: a vers-hívás mondja — nyitas.js nyitasVersHivas) */
