@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dallam-tér — tervlap: 7 új megértető pálya és a közös rács-modul</title>
+<style>
+:root{--bg:#fbf6ec;--panel:#fff;--ink:#3c2f5e;--muted:#7a6c94;--acc:#6a4a9a;--acc-soft:#efe6fa;--green:#2f7a4a;--green-soft:#e0f2e6;--line:#e6dcc8;--warn:#9a6200;--warn-soft:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;padding:22px 16px 60px}
+.wrap{max-width:900px;margin:0 auto}
+header{background:linear-gradient(120deg,#6a4a9a,#c2557a);color:#fff;border-radius:20px;padding:20px 22px}
+header h1{margin:0 0 4px;font-size:24px} header .sub{opacity:.95}
+.chip{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;margin:8px 6px 0 0}
+h2{font-size:19px;margin:28px 0 8px;padding-left:10px;border-left:5px solid var(--acc)}
+h3{font-size:16px;margin:16px 0 4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:8px 0}
+.ok{background:var(--green-soft);border-color:transparent} .warn{background:var(--warn-soft);border-color:transparent}
+.palya{border:2px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 18px;margin:14px 0}
+.palya h3{margin-top:2px}
+ul,ol{margin:.3em 0;padding-left:22px} li{margin:.25em 0}
+table{border-collapse:collapse;width:100%;font-size:14px} .tbl{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top} th{color:var(--muted);font-weight:600}
+code{background:var(--acc-soft);border-radius:5px;padding:0 5px;font-size:13px}
+.kicsi{font-size:13px;color:var(--muted)}
+.dont{border:2px solid var(--acc-soft);border-radius:12px;padding:8px 14px;margin:8px 0;background:var(--panel)}
+.dont b{display:block}
+.jav{color:var(--green);font-weight:700}
+svg.abra{display:block;width:100%;max-width:620px;margin:6px auto}
+</style>
+</head>
+<body><div class="wrap">
+
+<header>
+  <h1>🔔 Dallam-tér: tervlap a 7 új pályáról és a közös rács-modulról</h1>
+  <div class="sub">A hét új tárgy a téren megértető pálya: a gyerek a szorzótábla <b>szerkezetét</b> látja és alakítja (vág, tükröz, sort tesz hozzá, letakar, kirak), nem csak a tényeket mondja fel. Öt pálya egy közös rácson él, kettő (Verkli, Kréta-körök) a saját képén.</div>
+  <span class="chip">2026-12-13</span><span class="chip">13 pálya: 6 meglévő + 7 új</span><span class="chip">egy tárgy = egy pálya</span><span class="chip">könyvek: OH 2TC, 3TC, 3TB · Varga · Pósa · Dienes · szingapúri, kínai</span>
+</header>
+
+<h2>0. Miért kellenek, mit old meg</h2>
+<div class="panel">
+  <ul>
+    <li>A liget mostani 6 pályája <b>gyakoroltat</b> (felmondás, ×/÷, hiányzó szám, maradék). Ha egy tény nem jut eszébe, a gyereknek nincs eszköze, csak a találgatás.</li>
+    <li>A 7 új pálya ezt az eszközt adja: <b>a nem tudott tényt a tudottból rakja össze</b> (7×6 = 5×6 + 2×6; 9×7 = 70 − 7; 8×6 a 4×6 duplája). Ez a disztributivitás, a gyerek nyelvén. Kutatás (Dickson 1984, NCETM): a 8–9 évesek ritkán találják ki maguktól, ezért kell rá külön pálya.</li>
+    <li>Közös gondolat a hagyományokból: <b>tevékenységből a fogalom</b> (Varga, Neményi: hajtogató, pálcika), <b>számpár a szorzásban</b> (szingapúri: 7 = 5 + 2), <b>egyszerre egy dolog változik</b> (kínai bianshi), <b>„van más út?”</b> (kínai 一题多解, Pósa), <b>téglalap-kirakás</b> (Dienes).</li>
+  </ul>
+</div>
+
+<h2>1. A közös rács-modul: <code>src/racs.js</code></h2>
+
+<div class="panel">
+  <p><b>Mi ez?</b> Egy rajzolt rács (sor × oszlop, legfeljebb 10 × 10), amelyen a darabok „bőre” pályánként más: csengő a lugason, csillámkő a tavacskán, galamb a dúcban, mézeskalács a tepsin, szék a pódium előtt. A feladat a rácson él (közös tárgy-keret), a válasz a mondat négyzetébe kerül. Öt pálya használja, mindegyik egy-egy <b>mozdulatot</b> kapcsol be.</p>
+  <svg class="abra" viewBox="0 0 620 200" aria-label="7 × 6 csengő-rács, szalag az 5. sor után">
+    <g id="r1"></g>
+    <line x1="40" y1="128" x2="250" y2="128" stroke="#c2557a" stroke-width="5" stroke-linecap="round"/>
+    <text x="262" y="72" font-size="17" fill="#6a4a9a">5 × 6</text><text x="262" y="160" font-size="17" fill="#c2557a">2 × 6</text>
+    <text x="360" y="100" font-size="19" fill="#3c2f5e">7 × 6 = 30 + <tspan fill="#9a6200">□</tspan></text>
+    <text x="360" y="130" font-size="13" fill="#7a6c94">a szalag egy koppintás a sorközre</text>
+  </svg>
+  <script>
+  (function(){var h="";for(var r=0;r<7;r++)for(var c=0;c<6;c++){var y=24+r*20+(r>=5?8:0);h+='<circle cx="'+(60+c*32)+'" cy="'+y+'" r="7.5" fill="'+(r<5?"#f2c14e":"#f7b6c8")+'" stroke="#5a4a7a" stroke-width="1.4"/>';}document.getElementById("r1").innerHTML=h;})();
+  </script>
+</div>
+
+<h3>Mozdulatok (mind koppintás, húzás nincs)</h3>
+<div class="tbl"><table>
+<tr><th>Mozdulat</th><th>Mit csinál a gyerek</th><th>Mit lát</th><th>Melyik pálya</th></tr>
+<tr><td>✂️ vágás</td><td>koppint egy sorközre (vagy oszlopközre)</td><td>szalag kerül oda, a két rész két színben csillog, mindkét rész fölött a saját szorzata (pl. „5 × 6”)</td><td>① Lugas</td></tr>
+<tr><td>🔄 forgatás</td><td>koppint a rács sarkán lévő forgatóra</td><td>a rács negyedet fordul, a darabok a helyükön maradnak: 3 × 8 → 8 × 3</td><td>① Lugas (1. állomás)</td></tr>
+<tr><td>🪞 tükör</td><td>koppint a víz tükrére</td><td>a parti fél rács tükörképe megjelenik, a kettő együtt az egész</td><td>② Tavacska</td></tr>
+<tr><td>➕➖ sor jön / megy</td><td>koppint az érkező vagy a kirepülő sorra</td><td>egy teljes sor beszáll vagy elrepül; a többi sor marad</td><td>③ Galambdúc</td></tr>
+<tr><td>🧺 takarás</td><td>nem mozgat, néz: a kendő a rácson van</td><td>csak a szélső sor és oszlop látszik (később még az sem egészen)</td><td>④ Mézeskalács</td></tr>
+<tr><td>▦ kirakás</td><td>beírja, hány sorba ülnek a székek</td><td>a székek sorban leülnek; ha egyenlő sorok jönnek ki, téglalap; ha nem, a maradék szék áll</td><td>⑥ Pódium</td></tr>
+</table></div>
+
+<h3>Amit a modul minden pályának ad</h3>
+<ul>
+  <li><b>Rajz:</b> a rács a jelenet-motorra épül (<code>JELENETEK</code>, <code>src/jelenet.js</code>): a tábla, a beírás, a Kész gomb, az unikornis, a hiba-lépcső onnan jön. A rács maga egy gyár: <code>racsJelenet({ bor, mozdulat, ... })</code> → egy JELENETEK-bejegyzés pályánként (<code>racs-lugas</code>, <code>racs-to</code>, <code>racs-duc</code>, <code>racs-tepsi</code>, <code>racs-podium</code>).</li>
+  <li><b>Bőrök:</b> egy darab kis SVG-rajza + a keret (lugas-boltív, tópart, dúc-fal, tepsi, pódium). Új bőr = egy rajz-függvény, a többi közös. Fantasy-s, mert a közelkép „belső” (döntés: 3. pont A, áttekintő rajzterv).</li>
+  <li><b>Méret:</b> a darab akkora, amekkora a viewBoxba (800 × 430) fér; telefonon állóban a rács magától elfordul, ha úgy nagyobb (a feladat ugyanaz marad).</li>
+  <li><b>Mondat:</b> nyitott mondat négyzetekkel (Varga): <code>7 × 6 = 30 + □</code>. Egyszerre <b>egy négyzet</b> vár, a többi „?” halványan; jó válasznál a „?” helyén ✅ és a következő négyzet nyílik. Jó válasznál csak „Igaz!”, a magyarázat a mozgás (a rész csengői megszólalnak).</li>
+  <li><b>Hiba-lépcső (közös):</b> 1. hiba: a kérdezett rész lüktet, a sorai végén megjelenik a „lépcső” (6, 12, …). 2. hibától: a motor mostani szabálya (ennek felülvizsgálata külön tétel a teendőlistán: „Alapműveletek: mi történjen 2 hiba után?”).</li>
+  <li><b>Kiskapu ellen:</b> a mozdulat (vágás, tükör, sor) magában nem hoz jutalmat, csak a hozzá tartozó négyzet helyes kitöltése. Vágni csak két valódi részre lehet (a szélső sorközre nem).</li>
+  <li><b>Megmarad és változik:</b> a kész rács nem tűnik el. A tárgy pályánként gyűlik (a lugas sűrűsödik, a dúc benépesül, a tepsik sorakoznak), és a következő feladat mindig <b>másik méretű</b> rács, sosem ugyanaz.</li>
+  <li><b>Gépi próba:</b> <code>gepi(JL)</code> minden mozdulathoz (a helyes vágás/sor + a helyes szám); a kiskapu-próba (<code>probacsapat/gepi/kiskapu.js</code>) azt nézi, hogy mozdulat-koppintgatásból nem jön-e jutalom.</li>
+  <li><b>Feladat-generátor:</b> egy új alaptípus, <code>alap: { tipus: "racs", mod: "vagas" | "tukor" | "sor" | "takar" | "teglalap" }</code>; az állomás adja a méret-tartományt és a kérdés formáját. Egy pálya = egy recept a <code>constants.js</code>-ben, mint a többi.</li>
+</ul>
+
+<h2>2. A 7 új pálya</h2>
+<p class="kicsi">Mind a szokásos szerkezetű: 4 állomás × 4 feladat + Odú-küszöb (4) = 20 feladat. A tárgy kint, a téren áll (áttekintő rajzterv), koppintásra a közelképe nyílik.</p>
+
+<div class="palya">
+  <h3>① 🔔 Csengős lugas — Kettévágott rács</h3>
+  <p><b>Belátás:</b> egy nehéz szorzás két könnyűből áll össze. 7 × 6 = 5 × 6 + 2 × 6. (OH 3TC 29: Zoli pálcikája; szingapúri számpár: 7 = 5 + 2.)</p>
+  <ol>
+    <li><b>Forgasd meg!</b> 3 × 8 rács, a gyerek elforgatja: <code>3 × 8 = 8 × □</code>. A csere a tábla felét megspórolja; ezért az első állomás.</li>
+    <li><b>Vágás az ötösnél:</b> 6–9 sor, a szalag már az 5. sor után van. Mondat lépésenként: <code>5 × 6 = □</code> → <code>2 × 6 = □</code> → <code>7 × 6 = □</code>. Az ötös tábla a horgony.</li>
+    <li><b>Te vágsz:</b> a gyerek maga választja a sorközt, a mondat az ő vágásából készül. Bármelyik valódi vágás jó.</li>
+    <li><b>Van más vágás?</b> (Pósa, kínai „több út”) Ugyanaz a rács, az előző vágás halványan ott marad; a gyereknek <b>másik</b> sorközt kell választania. A két vágás ugyanazt a végeredményt adja: a két rész csengői ugyanazt a dallamot játsszák.</li>
+    <li><b>Odú-küszöb:</b> 6–9 × 6–9, sor- vagy oszlopközre is vághat; csak a végeredmény négyzete kérdez, a vágás a gyerek eszköze.</li>
+  </ol>
+  <p class="kicsi">Cél-tárgy: minden kész rács csengői a lugason maradnak; a végén az egész lugas egyszerre szól.</p>
+</div>
+
+<div class="palya">
+  <h3>② 🪞 Tükrös tavacska — Tükör</h3>
+  <p><b>Belátás:</b> a dupla és a fele. 6 × 4 = 3 × 4 + 3 × 4; a ×4 a ×2 duplája, a ×8 a ×4 duplája. (OH 2TC 164–165: félbehajtás, tükörszámtan.)</p>
+  <ol>
+    <li><b>Fele + fele:</b> a parton a rács fele, a gyerek a vízre koppint, megjelenik a tükörkép. <code>3 × 4 = □</code> → <code>6 × 4 = □ + □ = □</code>.</li>
+    <li><b>Dupla:</b> <code>2 × 7 = □</code>, a tükör után <code>4 × 7 = □</code>. A ×2-ből ×4.</li>
+    <li><b>Dupla duplája:</b> két tükör egymás után (a tó két partja): ×2 → ×4 → ×8. <code>8 × 6</code> három lépésben.</li>
+    <li><b>Visszafelé, fele:</b> az egész rács látszik (<code>8 × 6 = 48</code>), a víz elsimul, csak a fele marad: <code>4 × 6 = □</code>. Ez már az osztás felé mutat.</li>
+    <li><b>Odú-küszöb:</b> vegyesen ×2, ×4, ×8 és felezés, 10-ig.</li>
+  </ol>
+  <p class="kicsi">Cél-tárgy: minden tükrös rács után egy tavirózsa nyílik; a végén a tó tele.</p>
+</div>
+
+<div class="palya">
+  <h3>③ 🕊️ Galambdúc — Egy sorral több, egy sorral kevesebb</h3>
+  <p><b>Belátás:</b> a szomszédos többszörösök különbsége maga a szám. 6 × 7 = 5 × 7 + 7; 9 × 7 = 10 × 7 − 7. (OH 2TC 164: „mennyivel több az ötször 2, mint a négyszer 2”; OH 3TC 30: 10× − 2× = 8×; NCETM.)</p>
+  <ol>
+    <li><b>Tíz és egy:</b> a teli dúc 10 sor (<code>10 × 4 = □</code>), egyetlen sor (<code>1 × 4 = □</code>), az üres dúc (<code>0 × 4 = □</code>). A 0-1-10 külön pálya helyett itt él.</li>
+    <li><b>Megjön egy sor:</b> 5 × 7 látszik (a gyerek tudja), egy sor galamb beszáll: <code>6 × 7 = 35 + □ = □</code>.</li>
+    <li><b>Elrepül egy sor:</b> a teli 10 × 7 dúcból egy sor kirepül: <code>9 × 7 = 70 − □ = □</code>.</li>
+    <li><b>Mennyivel több?</b> két dúc egymás mellett (5 × 8 és 4 × 8): <code>□-cal több</code>. A kérdés formája váltakozik, hogy ne a minta (mindig az oszlopszám) feleljen, hanem a kép: néha két sorral több, néha a kisebbiket kérdezi.</li>
+    <li><b>Odú-küszöb:</b> a gyerek választ: érkezzen egy sor vagy repüljön el (6 × 8: 5-ről fel vagy 10-ről két sor le). Mindkét út jó.</li>
+  </ol>
+  <p class="kicsi">Cél-tárgy: a dúc benépesül; a végén a galambok a harangláb körül körözve repülnek.</p>
+</div>
+
+<div class="palya">
+  <h3>④ 🍪 Mézeskalács-bódé — Letakart rács</h3>
+  <p><b>Belátás:</b> a rács sorokból áll, nem egyenként számoljuk. A kendő alatt a süti nem számolható, csak kiszámolható. (OH 3TB 33: letakart formák.) Ez a „szorzás = téglalap” alapja; a többi rácsos pálya erre épít.</p>
+  <ol>
+    <li><b>Szélek:</b> a tepsin a kendő, kilóg a felső sor és a bal oszlop: <code>□ sor, mindegyikben □ → □ süti</code>.</li>
+    <li><b>Csak a sarok:</b> a kendő nagyobb, csak a felső sor és az oszlop egy része látszik; a többit a tepsi rovátkái mutatják (a peremen a jelek).</li>
+    <li><b>Hiányzik néhány:</b> a kendő félrecsúszik, a tepsiből pár süti már elfogyott. <code>Hány hiányzik?</code> = egész − ami ott van.</li>
+    <li><b>Két tepsi:</b> két letakart tepsi egymás mellett, ugyanannyi sorral: összesen? (Előkészíti a Lugast: 3 × 5 + 3 × 4 = 3 × 9.)</li>
+    <li><b>Odú-küszöb:</b> vegyesen, 10 × 10-ig.</li>
+  </ol>
+  <p class="kicsi">Hiba-lépcső: 1. hiba után a kendő egy pillanatra fellebben, majd visszaesik. Cél-tárgy: a kész tepsik a bódé polcára kerülnek.</p>
+</div>
+
+<div class="palya">
+  <h3>⑥ 🪑 Pódium — Hányféle téglalap?</h3>
+  <p><b>Belátás:</b> egy szám több téglalapba is kirakható, és ezek a szám osztópárjai; van, amelyik csak egy hosszú sorba ül (prím). (Dienes: téglalap-kirakás; Pósa: „találtál mindet?”.)</p>
+  <ol>
+    <li><b>12 szék:</b> a gyerek beírja, hány sorba üljenek (<code>□ sor</code>); a székek sorban leülnek. Ha egyenlő sorok jönnek ki, a széksor megmarad, és a mondat: <code>12 = □ × □</code>. Ha nem, a maradék szék áll (a „Mi maradt?” képe), és újra választhat.</li>
+    <li><b>18 és 20 szék</b> ugyanígy, minden új téglalap megmarad a pódium előtt.</li>
+    <li><b>24 és 36:</b> sok megoldás. Az állomás vége: <code>Hányféle van?</code>, de csak azután kérdez, hogy mind megvan.</li>
+    <li><b>Csak egy sor?</b> 7, 11, 13 szék: bármit választ, marad, aki áll; csak egyetlen hosszú sor jó.</li>
+    <li><b>Odú-küszöb:</b> vegyesen 12–48.</li>
+  </ol>
+  <p class="kicsi">A 3 × 8 és a 8 × 3 egynek számít (forgatás, ①); a második beírásra a már kész széksor megfordul és megmutatja magát (2. döntés). Cél-tárgy: a végén a széksorban ülők koncertet hallgatnak a pódiumon.</p>
+</div>
+
+<div class="palya">
+  <h3>⑦ 🎡 Verkli — Varázsgép szorzással és osztással</h3>
+  <p><b>Belátás:</b> a szorzás és az osztás egy gép két iránya. (Varga: gépjáték; a mostani <code>varazsGep</code>, <code>src/szamkor100.js</code>, csak + és −.)</p>
+  <ol>
+    <li><b>× gép:</b> a gyerek bedob egy dallamkártyát (szám), a verkli kiadja (×2, ×5, ×10). Három próba után: <code>7 → □</code>.</li>
+    <li><b>÷ gép:</b> ugyanígy osztással.</li>
+    <li><b>Mi a szabály?</b> ×3–×9 és ÷3–÷9 vegyesen; a gyerek a próbákból kitalálja, majd beírja a következőt.</li>
+    <li><b>Visszafelé:</b> csak a kimenet látszik, mi ment be? (A ×6 gépből <code>42</code> jött ki.)</li>
+    <li><b>Odú-küszöb:</b> két verkli egymás után (×2, aztán ×2 → ×4), ez a Tavacska tükre gépben.</li>
+  </ol>
+  <p class="kicsi">Kód: a <code>varazsGep</code> bővül <code>op: "×" | "÷"</code>-vel (osztásnál csak maradék nélküli kimenet), és egy <code>lanc</code> mezővel a két géphez. A kép saját jelenet (<code>verkli</code>), nem rács. Cél-tárgy: a verkli minden jó válasszal egy taktussal hosszabban játszik.</p>
+</div>
+
+<div class="palya">
+  <h3>⑧ 🖍️ Kréta-körök — Táblák válogatója</h3>
+  <p><b>Belátás:</b> egy szám több táblában is benne van; a 6-os tábla minden száma benne van a 3-asban is. (OH 3TB 33–34: halmazábra a 3-as, 6-os, 9-es táblával.)</p>
+  <ol>
+    <li><b>Két külön kör:</b> 2-es és 5-ös tábla; a gyerek felvesz egy számkövet és leteszi a körébe. A 10, 20 a közös részbe kerül. A „kívül” is hely.</li>
+    <li><b>Kör a körben:</b> 3-as és 6-os: a 6-os kör a 3-asban fekszik. Mindig, a gyerek felfedezi.</li>
+    <li><b>Három kör:</b> 3-as, 6-os, 9-es (a könyv ábrája); 2-es, 3-as, 6-os (ami a 2-esben és a 3-asban is benne van, az a 6-osban is).</li>
+    <li><b>Mi hiányzik?</b> a körök majdnem tele, a gyerek mondja meg, melyik szám nincs még ott (<code>□</code>), és hová kerül.</li>
+    <li><b>Odú-küszöb:</b> vegyes körpárok, 100-ig.</li>
+  </ol>
+  <p class="kicsi">Felvesz–letesz koppintással (közös <code>src/felvesz.js</code>), nem rács. Hiba esetén a kő visszaugrik, és a kör felvillantja a tábla első három számát. Cél-tárgy: a kész körök színes krétarajzzá válnak a macskakövön.</p>
+</div>
+
+<h2>3. Sorrend a gyereknek és a kódban</h2>
+<div class="panel">
+  <p><b>Matekban így épülnek egymásra:</b> ④ Letakart rács (a rács mint sorok) → ① Kettévágott (a bontás) → ③ Egy sorral több → ② Tükör → ⑥ Téglalapok → ⑧ Válogató → ⑦ Verkli.</p>
+  <p><b>Nyitás (javaslat):</b> ④ ① ③ ② akkor ébred, amikor a 2-es, 5-ös és 10-es tábla már megy (a felmondás ezt méri); ⑥ ⑧ ⑦ akkor, amikor a teljes tábla megvan. Osztályt nem írunk ki.</p>
+  <p><b>Kódkörök:</b></p>
+  <ol>
+    <li><b>Rács-modul + ① Csengős lugas</b> (Opus), a lugas részletes rajzával a megállóban. → élő próba.</li>
+    <li><b>④ Mézeskalács, ③ Galambdúc, ② Tavacska, ⑥ Pódium</b> receptből: új bőr + mozdulat (Sonnet, Opus átnéz). → élő próba.</li>
+    <li><b>⑦ Verkli, ⑧ Kréta-körök</b> (saját kép, a meglévő gép és felvesz–letesz). → élő próba.</li>
+    <li>A 6 ház belseje, ahogy az áttekintő rajzterv írja.</li>
+  </ol>
+</div>
+
+<h2>4. Döntések (mind A javasolt)</h2>
+<div class="dont"><b>1. Melyik rácsos pálya legyen az első kódkörben?</b>
+  <span class="jav">A)</span> az ① Csengős lugas, ahogy megbeszéltük (ő adja a rács kinézetét, és a legfontosabb belátás) · B) a ④ Mézeskalács, mert matekban az az alap (a lugas a második)</div>
+<div class="dont"><b>2. A téglalap-pályán a 3 × 8 és a 8 × 3 egy vagy kettő?</b>
+  <span class="jav">A)</span> egy (a forgatás az ① pályán megtanítja, hogy ugyanaz) · B) kettő (több megtalálható téglalap)</div>
+<div class="dont"><b>3. A Verkli a meglévő varázsgépből nő ki?</b>
+  <span class="jav">A)</span> igen, a <code>varazsGep</code> kap × és ÷ műveletet (egy gép, egy sablon) · B) külön gép a Verklinek</div>
+<div class="dont"><b>4. Nyitás</b>
+  <span class="jav">A)</span> ④ ① ③ ② a 2-5-10-es táblával, ⑥ ⑧ ⑦ a teljes táblával · B) mind együtt, amikor a teljes tábla megvan</div>
+<div class="dont"><b>5. Mehet a kód?</b>
+  <span class="jav">A)</span> igen: rács-modul + az első pálya · B) előbb javítsunk a terven (mit?)</div>
+
+</div></body>
+</html>
