@@ -189,6 +189,18 @@ function bhSzoba(L) {
   return s;
 }
 
+/* ═════════════════ 🏠 A HÁZAK LEÍRÓI (a váz közös: Lámpásház babház-szoba · Égig érő létra gyökérszoba, gyokerszoba.js, 12-13) ═════════════════
+   Minden nagy matekos ház egy leíró: lakott() — a végigjátszások (a maradandó rész sorszáma) · elr(L) — az elrendezés (w, h, uni, fekszik) ·
+   szoba(L) — a teljes szoba SVG-je · keret(L) — a ráközelítés célja a szoba koordinátáiban · hova(L) — [x, y, nagyság]: a darabok csoportja
+   (a darab helye = x + nagyság · a darab saját koordinátája) · lebeg — „Tedd a helyére!”: hol lebeg az új darab · lebegX — legfeljebb ennyiszer
+   nagyobb lebegve · nev — „Kész …!” (8) · nyit — a 8. után · kulcs(L) — a szoba-specifikus újrarajzolási jelek · fejFlip — fekvéskor tükrözzük-e ·
+   vege8(L) — a 8. rész után (pl. a babák beköltöznek). A L.bhHaz mondja meg, melyik ház (alap: lampashaz). */
+var BH_HAZ = {
+  lampashaz: { lakott: function () { return cslLakott(); }, elr: bhElr, szoba: function (L) { return bhSzoba(L); }, keret: bhKeret, hova: function (L) { return bhElr(L).bh; },
+               lebeg: BH_LEBEG, lebegX: 1.15, nev: BH_NEV, nyit: "Kinyílt a Csillagpadlás!", kulcs: function (L) { return !!L.csFel; }, fejFlip: true,
+               vege8: function (L) { L.bhBabak = true; } } };
+function bhD(L) { return BH_HAZ[(L && L.bhHaz) || "lampashaz"]; }
+
 /* ═════════════════ 🖼️ A MINI VILÁG TELJES KÉPERNYŐN (a producer, 12-13) ═════════════════
    A szoba NEM a matek-buborék képén él, hanem a játéktér saját rétegén (#bh-vilag, a buborék alatt), és kitölti a képernyőt.
    Ráközelítéskor a réteg úgy nagyít, hogy a babház ablakai a matek-kép (.jl-kep) mögé kerüljenek; a buborék előtűnik, és ami a
@@ -209,13 +221,13 @@ function bhReteg() {
 function bhVilagRajz(L) {
   var r = bhReteg(); L.bhReteg = r;
   L.bhKesk = r.clientWidth > 0 && r.clientWidth < r.clientHeight;
-  var kulcs = [L.bhKesk, cslLakott(), J.allomasIdx, !!L.csFel, !!L.bhUj, !!L.bhVege, !!L.bhBabak, !!L.bhNyit, !!L.bhHelyre].join("|");
+  var D = bhD(L), kulcs = [L.bhHaz, L.bhKesk, D.lakott(), J.allomasIdx, D.kulcs(L), !!L.bhUj, !!L.bhVege, !!L.bhBabak, !!L.bhNyit, !!L.bhHelyre].join("|");
   if (r._kulcs !== kulcs) {
     r._kulcs = kulcs;
-    var E = bhElr(L);
+    var E = D.elr(L);
     r.setAttribute("viewBox", "0 0 " + E.w + " " + E.h);
     /* a közös ta-… azonosítók itt saját nevet kapnak (a matek-kép is használja őket, ne akadjanak össze) */
-    r.innerHTML = '<g class="bh-vilag-g">' + bhSzoba(L).replace(/id="ta-/g, 'id="bhv-ta-').replace(/#ta-/g, "#bhv-ta-") + '</g>';
+    r.innerHTML = '<g class="bh-vilag-g">' + D.szoba(L).replace(/id="ta-/g, 'id="bhv-ta-').replace(/#ta-/g, "#bhv-ta-") + '</g>';
   }
   bhAllit(L, L.bhE || 0);
 }
@@ -228,8 +240,8 @@ function bhFelirat(sz) { var f = $("bh-felirat"); if (!f) return; f.textContent 
 function bhVilagTorol() { var r = $("bh-vilag"); if (r) { r.innerHTML = ""; r._kulcs = ""; } bhBub(null); bhFelirat(""); }
 /* a ráközelítés mértani adatai: a réteg „meet” illesztése (o, sc), a babház-ablakok közepe (c) és a matek-kép közepe (T), px-ben */
 function bhGeo(L) {
-  var r = L.bhReteg, E = bhElr(L), w = r.clientWidth, h = r.clientHeight, sc = Math.min(w / E.w, h / E.h) || 1;
-  var o = [(w - E.w * sc) / 2, (h - E.h * sc) / 2], K = bhKeret(L), c = [o[0] + (K[0] + K[2] / 2) * sc, o[1] + (K[1] + K[3] / 2) * sc];
+  var D = bhD(L), r = L.bhReteg, E = D.elr(L), w = r.clientWidth, h = r.clientHeight, sc = Math.min(w / E.w, h / E.h) || 1;
+  var o = [(w - E.w * sc) / 2, (h - E.h * sc) / 2], K = D.keret(L), c = [o[0] + (K[0] + K[2] / 2) * sc, o[1] + (K[1] + K[3] / 2) * sc];
   var k = document.querySelector("#jl-panel .jl-kep"), kr = k && k.getBoundingClientRect(), b = r.getBoundingClientRect();
   if (!kr || !kr.width) return { o: o, sc: sc, s: 1, c: c, T: c };
   return { o: o, sc: sc, s: Math.max(kr.width / (K[2] * sc), kr.height / (K[3] * sc)), c: c, T: [kr.left - b.left + kr.width / 2, kr.top - b.top + kr.height / 2] };
@@ -259,7 +271,8 @@ function bhMozgat(L, be, ms, kesz) {
 
 /* ═════════════════ A MENET ═════════════════ */
 /* a matek-buborékba csak a matek kerül; a szoba a saját rétegére */
-function bhRajz(L, matek) {
+function bhRajz(L, matek, haz) {
+  if (haz) L.bhHaz = haz;
   bhVilagRajz(L);
   if ((L.bhNezet || "matek") === "szoba") bhBub(0);
   return matek;
@@ -273,7 +286,8 @@ function bhVar(L, ms, k) {
   setTimeout(function () { if (!kesz) { if (r) r.addEventListener("click", f); document.addEventListener("keydown", bill); } }, 0);
 }
 /* a feladat eleje: ha nem vagyunk bent a babházban (a pálya eleje, vagy egy állomás után), előbb a szoba, aztán ráközelít */
-function bhBelep(L) {
+function bhBelep(L, haz, utana) {
+  if (haz) L.bhHaz = haz;
   if (J.bhBent) { L.bhE = 1; return false; }
   var azonnal = !!J.bhAzonnal; J.bhAzonnal = false;
   L.lezart = true; L.bhNezet = "szoba"; L.bhE = 0; jlRajz(); bhBub(0);
@@ -281,8 +295,9 @@ function bhBelep(L) {
     L.bhNezet = "anim";
     bhMozgat(L, true, 750, function () {
       if (JL !== L) return;
-      L.bhNezet = "matek"; L.lezart = false; J.bhBent = true; jlRajz();
-      mondd(L.f.felolvas); jlFokusz();
+      L.bhNezet = "matek"; L.lezart = false; J.bhBent = true;
+      if (utana) { utana(); return; }   /* a kép maga folytatja (pl. a létra magától kitölt) */
+      jlRajz(); mondd(L.f.felolvas); jlFokusz();
     });
   });
   return true;
@@ -293,7 +308,7 @@ function bhKi(L, utana) {
   bhMozgat(L, false, 800, function () {
     if (JL !== L) return;
     L.bhNezet = "szoba";
-    if (cslLakott() >= 8) { jlRajz(); utana(); return; }   /* a Csillagpadláson (még) nem épül semmi */
+    if (bhD(L).lakott() >= 8) { jlRajz(); utana(); return; }   /* a Csillagpadláson / Felhőpadláson (még) nem épül semmi */
     bhHelyre(L, utana);
   });
 }
@@ -303,8 +318,8 @@ function bhHelyre(L, kesz) {
   L.bhUj = true; L.bhHelyre = true; jlRajz();
   var r = L.bhReteg, hely = r.querySelector(".bh-hely"), leb = r.querySelector(".bh-lebego"), bel = r.querySelector(".bh-lebego-in");
   if (!hely || !leb || !bel) { L.bhHelyre = false; jlRajz(); kesz(); return; }
-  var E = bhElr(L), B = E.bh, P = BH_LEBEG[L.bhKesk ? "keskeny" : "teljes"], bb = hely.getBBox(), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
-  var a = [P[0], P[1], Math.min(B[2] * 1.15, P[2] / Math.max(bb.width, bb.height, 1))], b = [B[0] + B[2] * cx, B[1] + B[2] * cy, B[2]];
+  var D = bhD(L), B = D.hova(L), P = D.lebeg[L.bhKesk ? "keskeny" : "teljes"], bb = hely.getBBox(), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+  var a = [P[0], P[1], Math.min(B[2] * D.lebegX, P[2] / Math.max(bb.width, bb.height, 1))], b = [B[0] + B[2] * cx, B[1] + B[2] * cy, B[2]];
   var tesz = function (p) { leb.setAttribute("transform", "translate(" + pcF(p[0]) + " " + pcF(p[1]) + ")"); bel.setAttribute("transform", "scale(" + p[2].toFixed(4) + ") translate(" + pcF(-cx) + " " + pcF(-cy) + ")"); };
   tesz(a);
   bhFelirat("Tedd a helyére!"); mondd("Tedd a helyére!");
@@ -341,16 +356,16 @@ function bhAllomas(L, tov) {
 }
 /* 🏠 a pálya vége: kihúzódik, az 5. darabot a helyére teszi → „Kész a …!” → (8.: a babák beköltöznek, „Kinyílt a Csillagpadlás!”) → lefekvés */
 function bhVege(L, tov) {
-  var lak = cslLakott();
+  var D = bhD(L), lak = D.lakott();
   bhKi(L, function () {
     if (lak >= 8) { setTimeout(function () { if (JL === L) bhLefekszik(L, tov); }, taVar_ms(600)); return; }
     setTimeout(function () {
       if (JL !== L) return;
-      L.bhVege = true; if (lak === 7) L.bhBabak = true; jlRajz();
-      var sz = "Kész " + BH_NEV[lak] + "!"; bhFelirat(sz); mondd(sz);
+      L.bhVege = true; if (lak === 7 && D.vege8) D.vege8(L); jlRajz();
+      var sz = "Kész " + D.nev[lak] + "!"; bhFelirat(sz); mondd(sz);
       setTimeout(function () {
         if (JL !== L) return;
-        if (lak === 7) { L.bhNyit = true; jlRajz(); hangCsilla(); bhFelirat("Kinyílt a Csillagpadlás!"); mondd("Kinyílt a Csillagpadlás!"); setTimeout(function () { if (JL === L) bhLefekszik(L, tov); }, taVar_ms(1800)); return; }
+        if (lak === 7) { L.bhNyit = true; jlRajz(); hangCsilla(); bhFelirat(D.nyit); mondd(D.nyit); setTimeout(function () { if (JL === L) bhLefekszik(L, tov); }, taVar_ms(1800)); return; }
         bhLefekszik(L, tov);
       }, taVar_ms(1700));
     }, taVar_ms(700));
@@ -358,11 +373,11 @@ function bhVege(L, tov) {
 }
 /* a varázsalak a holdágyhoz sétál, lefekszik a tetőablak alá, és nézi (UNI_POZ.felnez), aztán elalszik; utána a jutalomkép */
 function bhLefekszik(L, tov) {
-  var E = bhElr(L), u = L.bhReteg && L.bhReteg.querySelector(".bh-uni");
+  var D = bhD(L), E = D.elr(L), u = L.bhReteg && L.bhReteg.querySelector(".bh-uni");
   bhFelirat("");
   taRepit(u, E.uni, E.fekszik, 1500, 14, function () {
     if (JL !== L || !u) return;
-    var ir = u.querySelector(".bh-uni-irany"); if (ir) ir.setAttribute("transform", "scale(-1 1)");   /* fejjel a párna felé */
+    var ir = u.querySelector(".bh-uni-irany"); if (ir && D.fejFlip) ir.setAttribute("transform", "scale(-1 1)");   /* fejjel a párna felé */
     setTimeout(function () { if (u.isConnected) u.classList.add("felnez-all"); }, taVar_ms(300));
     setTimeout(function () { if (u.isConnected) u.classList.add("uni-alszik"); }, taVar_ms(1600));
     setTimeout(function () { if (JL === L) tov(); }, taVar_ms(3000));

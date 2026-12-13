@@ -75,26 +75,24 @@ function rlFeladat(x, fk, kerdes, felolvas) {
    📱 keskeny kijelzőn (telefon, álló) a ház fala lemarad: a létra, az ugrás és a tábla nagyobb. Az unikornis a tábla alatt áll
    (nem takarja az ugrást), balra néz; kész létra után a következő feladatnál újra lent (JL.vege). */
 JELENETEK.letra = {
-  kep: function (L) { return { vb: L.keskeny ? RL_VB.keskeny : RL_VB.teljes, tabla: L.rlVegen ? null : RL_TABLA, uni: [664, 496, .4, -1] }; },   /* a pálya végén a tábla eltűnik */
-  /* ③ a távoli rokon után: a létra magától kitölt, egyenként — a kezdést (rajz + felolvasás) a kép maga végzi */
+  kep: function (L) { return { vb: L.keskeny ? RL_VB.keskeny : RL_VB.teljes, tabla: L.bhNezet && L.bhNezet !== "matek" ? null : RL_TABLA, uni: [664, 496, .4, -1] }; },   /* a szobában a tábla (és a Kész) eltűnik */
+  /* 🌳 a pálya elején (és minden állomás után) előbb a gyökérszoba, aztán ráközelít az odúra (gyokerszoba.js + babhaz.js váza).
+     ③ a távoli rokon után: a létra magától kitölt, egyenként — a kezdést (rajz + felolvasás) a kép maga végzi */
   indit: function (L) {
     var f = L.f, x = f.rl, st = L.st, M = st.menet;
     if (x.forma === "segit") { L.ux = 664; L.uy = 496; }   /* a polcnál nincs létra: az unikornis a tábla alatt */
     else if (x.forma === "sajat") { L.ux = RL_UNI_X; L.uy = rlY(0) - 14; }   /* új létra: az alján áll, a kész alapon */
-    if (!(x.forma === "letra" && x.lep >= 2 && st.kitolt < 0 && M.magatol.length)) return false;
-    L.lezart = true; st.kitolt = 0;
-    (function tolt() {
-      if (JL !== L) return;
-      jlRajz();
-      if (st.kitolt < M.magatol.length) { st.kitolt++; if (!lkCsokkent()) hangCsilla(); setTimeout(tolt, lkCsokkent() ? 0 : 340); }
-      else { L.lezart = false; jlRajz(); mondd(f.felolvas); jlFokusz(); }
-    })();
+    var kitolt = x.forma === "letra" && x.lep >= 2 && st.kitolt < 0 && M.magatol.length;
+    if (bhBelep(L, "egigfa", kitolt ? function () { rlKitolt(L); } : null)) return true;
+    if (!kitolt) return false;
+    rlKitolt(L);
     return true;
   },
+  utan: function (L) { if (L.uni) L.uni.style.display = L.bhNezet && L.bhNezet !== "matek" ? "none" : ""; },   /* a szobában a varázsalak a szoba saját rajza */
   /* előbb választ (kis fok / saját fok), a tábla addig pihen */
   tablaAll: function (L) { var x = L.f.rl; return (x.forma === "segit" && !x.valasztva) || (x.forma === "sajat" && x.valasztott == null) ? "var" : ""; },
   tablaVarMondat: function (L) { return L.f.rl.forma === "segit" ? "Előbb koppints a kis feladatra, amelyik segít!" : "Előbb koppints egy üres fokra a létrán!"; },
-  rajz: function (L) { return rlHaz(L) + (L.f.rl.forma === "segit" ? rlSegitRajz(L) : rlSzarak() + rlLetraRajz(L)); },
+  rajz: function (L) { return bhRajz(L, rlHaz(L) + (L.f.rl.forma === "segit" ? rlSegitRajz(L) : rlSzarak() + rlLetraRajz(L)), "egigfa"); },   /* 🌳 a gyökérszoba a saját rétegén */
   katt: function (L, t) {
     var x = L.f.rl, k = t.closest ? t.closest(".rl-kartya") : null;
     if (k && x.forma === "segit" && !x.valasztva) { hangGomb(); rlValaszt(+k.getAttribute("data-i"), k); return; }
@@ -130,18 +128,28 @@ JELENETEK.letra = {
   }
 };
 
+function rlKitolt(L) {
+  var f = L.f, st = L.st, M = st.menet;
+  L.lezart = true; st.kitolt = 0;
+  (function tolt() {
+    if (JL !== L) return;
+    jlRajz();
+    if (st.kitolt < M.magatol.length) { st.kitolt++; if (!lkCsokkent()) hangCsilla(); setTimeout(tolt, lkCsokkent() ? 0 : 340); }
+    else { L.lezart = false; jlRajz(); mondd(f.felolvas); jlFokusz(); }
+  })();
+}
+
 /* ═════════════════ RAJZ: 🪜 AZ ÉGIG ÉRŐ FA (az Égig érő létra belseje, 12-12) ═════════════════
    Rajzterv: Matekos\allomasok-kanyargo-utca-ket-haz-rajzterv.html 3. pont (✅ mind A). Egy óriás, üreges fa belseje; a létra ugyanott,
    inda-szárakkal, a fokok (kfFok) és a tábla nem változtak. Fönt a kerek tetőablak (a kép ezért fölfelé nagyobb: vb y −64-től).
    CÉL: minden állomás végén egy virágzó inda kúszik föl a falon a tetőablakig (5, mind más színű); a következő helyén halvány bimbó.
-   VÉGE: „Koppints a tetőablakra!” → a varázsalak a létra tetejére lép, az ablak kinyílik, a felhők szétnyílnak, fény ömlik be.
-   MARADANDÓ (taLakas): végigjátszásonként egy új pihenő a fa falán, alulról fölfelé (RL_PIHENO, 8); 8 után Felhőpadlás: ugyanez
-   a felhők között, a pihenők tükrözve és más színben (variált). */
+   12-13: ez a kép most a GYÖKÉRSZOBA kis fájának ODÚJA (gyokerszoba.js; ráközelítés, kicsit világosabb színek). Az inda után kihúzódik
+   a szobába, és épül egy ág-emelet darabja (bhAllomas); a pálya vége bhVege („Kész a …!” → függőágy). A régi tetőablak-finálé és a
+   végigjátszásonkénti pihenők helyett most a fa nő; a falon 3 pihenő állandó dísz. 8 után (Felhőpadlás) ez a kép a felhők között. */
 var RL_VB = { teljes: "0 -64 800 584", keskeny: "150 -64 630 584" };
 var RL_ABLAK = [315, -30, 22];
 var RL_VIRAG = ["#f5a3c7", "#ffd76a", "#9fd4f5", "#c9a8e6", "#fffaf2"];
 var RL_INDA_X = [112, 196, 500, 566, 252];
-var RL_PIHENO_NEV = ["gombapolc", "fészek három fénylő tojással", "függő lámpás", "kerek odúablak", "levél-függőágy", "kéregpolc üvegcsékkel", "szélcsengő", "felhőpárna-erkély"];
 var RL_PIHENO_HELY = [[86, 452], [196, 372], [80, 300], [190, 226], [92, 150], [196, 84], [96, 22], [220, -8]];
 var RL_CSS = '<style>.rl-no{stroke-dasharray:1;stroke-dashoffset:1;animation:rlNo 1.5s ease-out forwards}@keyframes rlNo{to{stroke-dashoffset:0}}' +
   '.rl-nyil{opacity:0;animation:rlNyil .6s ease-out 1.1s forwards}@keyframes rlNyil{to{opacity:1}}' +
@@ -152,29 +160,26 @@ function rlHaz(L) {
   var ej = rlLakott() >= 8, s = TA_DEFS + TA_CSS + RL_CSS, i;
   s += '<defs><linearGradient id="rl-torzs" x1="0" y1="0" x2="1" y2="0">' + (ej
       ? '<stop offset="0" stop-color="#8a8fc0"/><stop offset=".5" stop-color="#b7bde6"/><stop offset="1" stop-color="#8a8fc0"/>'
-      : '<stop offset="0" stop-color="#7a4f5e"/><stop offset=".5" stop-color="#a87268"/><stop offset="1" stop-color="#7a4f5e"/>') + '</linearGradient>' +
+      : '<stop offset="0" stop-color="#946a72"/><stop offset=".5" stop-color="#c29286"/><stop offset="1" stop-color="#946a72"/>') + '</linearGradient>' +
     '<radialGradient id="rl-gomba" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#bfefff" stop-opacity=".9"/><stop offset="1" stop-color="#bfefff" stop-opacity="0"/></radialGradient></defs>';
   /* kint (a fa körül): sötét kéreg, a Felhőpadláson ég és felhők */
-  s += '<rect x="0" y="-64" width="800" height="584" fill="' + (ej ? '#a9c8f0' : '#4a3558') + '"/>';
+  s += '<rect x="0" y="-64" width="800" height="584" fill="' + (ej ? '#a9c8f0' : '#6a5272') + '"/>';
   if (ej) for (i = 0; i < 6; i++) s += '<g class="rl-felho" style="animation-delay:-' + i + 's"><ellipse cx="' + (60 + i * 140) + '" cy="' + (i % 2 ? 470 : -20) + '" rx="70" ry="22" fill="#fff" opacity=".85"/></g>';
   /* a fa belső fala: ív, kéreg-csíkok */
   s += '<path d="M30 520V70Q30 -62 315 -62Q610 -62 610 70V520Z" fill="url(#rl-torzs)"/>';
-  for (i = 0; i < 9; i++) s += '<path d="M' + (66 + i * 62) + ' 500q' + (i % 2 ? 12 : -12) + ' -220 0 -430" fill="none" stroke="' + (ej ? '#7a80b0' : '#5e3a4a') + '" stroke-width="2.4" opacity=".45"/>';
-  s += '<path d="M30 520V70Q30 -62 315 -62Q610 -62 610 70V520" fill="none" stroke="' + (ej ? '#5a6090' : '#3d2a45') + '" stroke-width="7"/>';
+  for (i = 0; i < 9; i++) s += '<path d="M' + (66 + i * 62) + ' 500q' + (i % 2 ? 12 : -12) + ' -220 0 -430" fill="none" stroke="' + (ej ? '#7a80b0' : '#7a5462') + '" stroke-width="2.4" opacity=".45"/>';
+  s += '<path d="M30 520V70Q30 -62 315 -62Q610 -62 610 70V520" fill="none" stroke="' + (ej ? '#5a6090' : '#5a4260') + '" stroke-width="7"/>';
   /* a padló: moha, gyökerek; fénylő gombák, fényporszemek */
-  s += '<path d="M0 478Q400 452 800 478V520H0Z" fill="' + (ej ? '#c8e0f5' : '#6b8a5a') + '"/>';
-  if (!ej) s += '<path d="M50 482q40 -22 96 -6M512 480q44 -20 82 -4" stroke="#5e3a4a" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  s += '<path d="M0 478Q400 452 800 478V520H0Z" fill="' + (ej ? '#c8e0f5' : '#86a872') + '"/>';
+  if (!ej) s += '<path d="M50 482q40 -22 96 -6M512 480q44 -20 82 -4" stroke="#7a5462" stroke-width="7" fill="none" stroke-linecap="round"/>';
   [[580, 472], [640, 476]].forEach(function (g) { s += '<circle cx="' + g[0] + '" cy="' + (g[1] - 6) + '" r="18" fill="url(#rl-gomba)" class="ta-ragyog"/><path d="M' + (g[0] - 9) + ' ' + g[1] + 'q9 -16 18 0z" fill="' + (ej ? '#fffaf2' : '#9fd4f5') + '" stroke="#3d5a7a" stroke-width="1.2"/><path d="M' + g[0] + ' ' + g[1] + 'v8" stroke="#e8d7a8" stroke-width="3"/>'; });
   for (i = 0; i < 12; i++) s += '<circle cx="' + (60 + (i * 97) % 540) + '" cy="' + (40 + (i * 61) % 400) + '" r="' + (i % 3 ? 1.6 : 2.4) + '" fill="#fff3b0" opacity=".7" class="ta-ragyog" style="animation-delay:-' + (i * .4).toFixed(1) + 's"/>';
   /* a tábla mögött: egy kéreg-párkány (a tábla kint áll, a fa törzsén túl) */
   s += '<path d="M636 300q54 -10 112 0" stroke="' + (ej ? '#8a8fc0' : '#6b4a52') + '" stroke-width="8" stroke-linecap="round" fill="none"/>';
   s += rlPihenok(L, ej);
   s += rlIndak(L);
-  /* fönt a kerek tetőablak; nyitva: kék ég (este csillagos), a felhők szétnyílnak, fény ömlik be */
-  if (L.rlNyit) s += '<path d="M' + (RL_ABLAK[0] - 18) + ' ' + RL_ABLAK[1] + 'L200 470L430 470L' + (RL_ABLAK[0] + 18) + ' ' + RL_ABLAK[1] + 'Z" fill="#fff3b0" opacity=".22" class="rl-nyil" pointer-events="none"/>';
-  s += taTetoablak(RL_ABLAK[0], RL_ABLAK[1], RL_ABLAK[2], !!L.rlNyit, !!L.rlNyit, ej ? '#dff0ff' : '#bfe0ff');
-  if (L.rlNyit) s += '<g class="rl-nyil"><path d="M' + (RL_ABLAK[0] - 58) + ' -52q18 -10 36 0M' + (RL_ABLAK[0] + 22) + ' -52q18 -10 36 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/></g>';
-  if (L.rlGyuru) s += taGyuru(RL_ABLAK[0], RL_ABLAK[1], RL_ABLAK[2] + 22);
+  /* fönt a kerek tetőablak (a közös jel; a pálya vége most a gyökérszobában van) */
+  s += taTetoablak(RL_ABLAK[0], RL_ABLAK[1], RL_ABLAK[2], false, false);
   return s;
 }
 /* a falon az indák: a kész állomásoké virágzik, a soron következő helyén halvány bimbó (a cél ne mutassa, mennyi van hátra) */
@@ -193,20 +198,20 @@ function rlIndak(L) {
         s += '<circle cx="' + pcF(vx + (p[0] ? 10 : -6)) + '" cy="' + (p[1] - 8) + '" r="6" fill="' + RL_VIRAG[i] + '" stroke="#5a4d73" stroke-width=".8" class="ta-ragyog"/>';
       });
       s += '</g>';
-    } else if (i === n && !L.rlNyit) {
+    } else if (i === n) {
       s += '<path d="M' + x + ' 482q-8 -20 0 -40" fill="none" stroke="#5e9a52" stroke-width="4" opacity=".45"/><circle cx="' + x + '" cy="440" r="6" fill="' + RL_VIRAG[i] + '" opacity=".5" class="ta-ragyog"/>';
     }
   }
   return s;
 }
-/* 🪺 a pihenők a fa falán, alulról fölfelé (végigjátszásonként egy) */
+/* 🪺 a pihenők a fa falán: 3 állandó dísz (a maradandó most a gyökérszoba kis fája, gyokerszoba.js) */
 function rlPihenok(L, ej) {
-  var n = rlLakott(), uj = L.rlNyit && n < 8 ? n : -1, db = ej ? 8 : Math.min(8, uj >= 0 ? n + 1 : n), s = '';
-  for (var i = 0; i < db; i++) {
-    var h = RL_PIHENO_HELY[ej ? 7 - i : i], r = rlPihenoRajz(i);   /* ☁️ Felhőpadlás: fordított sorrendben (más helyen) */
+  var s = '';
+  [0, 2, 5].forEach(function (i) {
+    var h = RL_PIHENO_HELY[ej ? 7 - i : i], r = rlPihenoRajz(i);   /* ☁️ Felhőpadlás: más helyen, más színben */
     if (ej) r = '<g transform="scale(-1 1)" filter="url(#ta-kek)">' + r + '</g>';
-    s += '<g transform="translate(' + h[0] + ' ' + h[1] + ')"><g' + (i === uj ? ' class="ta-lukt"' : '') + '>' + r + '</g></g>';
-  }
+    s += '<g transform="translate(' + h[0] + ' ' + h[1] + ')">' + r + '</g>';
+  });
   return s;
 }
 function rlPihenoRajz(i) {   /* egy pihenő a saját helye körül (kb. 70 × 50), alul a fal-tartó */
@@ -256,7 +261,7 @@ function rlFokAll(L, i) {
   var x = L.f.rl, st = L.st, M = st.menet, vege = !!L.vege;
   if (x.forma === "sajat") {
     if (i === 0) return [L.seg >= 1 ? "alap" : "kesz", x.alap.c];
-    if (i === x.valasztott) return L.joMost ? [L.vege || L.rlVegen ? "fenyes" : "kesz", x.c] : [rlRosszLat(L) ? "rossz" : "kerdez", rlRosszLat(L) ? L.rossz : ""];   /* a jó válasz után a választott fok is kész */
+    if (i === x.valasztott) return L.joMost ? [L.vege ? "fenyes" : "kesz", x.c] : [rlRosszLat(L) ? "rossz" : "kerdez", rlRosszLat(L) ? L.rossz : ""];   /* a jó válasz után a választott fok is kész */
     return ["ures", ""];
   }
   var e = M.fokok[i], kerdezett = i === x.fok && !L.lezart && !vege;
@@ -342,38 +347,15 @@ function rlFelmaszik(L, tol, n, kesz) {   /* ⑤ kész a létra: végigvilágít
   })();
 }
 
-/* ═════════════════ 🌿 A CÉL ÉS A PÁLYA VÉGE (az Égig érő fa, 12-12) ═════════════════ */
-/* az állomás vége: egy inda a létra mellől felkúszik a tetőablakig, és kivirágzik; az utolsó állomáson utána a pálya vége */
+/* ═════════════════ 🌿 A CÉL ÉS A PÁLYA VÉGE (12-13: a gyökérszobában) ═════════════════ */
+/* az állomás vége: egy inda a létra mellől felkúszik a tetőablakig, és kivirágzik; utána kihúzódik a gyökérszobába, és épül egy darab
+   („Tedd a helyére!”, bhAllomas) · az utolsó állomáson „Kész a …!” → lefekvés a függőágyba (bhVege) */
 function rlIndaNo(L, tovabb) {
   if (JL !== L) return;
+  var f = L.f, tov = function () { if (JL === L && JL.f === f) tovabb(); };
   L.rlInda = true; L.rlIndaUj = true; hangCsilla(); jlRajz(); L.rlIndaUj = false;
   setTimeout(function () {
     if (JL !== L) return;
-    if (taUtolso()) rlVege(L, tovabb); else tovabb();
+    if (taUtolso()) bhVege(L, tov); else bhAllomas(L, tov);
   }, taVar_ms(1700));
-}
-/* 🪟 „Koppints a tetőablakra!” → a varázsalak a létra tetejére lép, az ablak kinyílik, fény ömlik be, a most járó pihenő lüktet.
-   Felirat nélkül, 1,5 mp múlva tovább. A 8. pihenő után: „Kinyílt a Felhőpadlás!” */
-function rlVege(L, tovabb) {
-  var n = rlLakott(), fel = function (sz) { L.f.szoveg = L.f.keplet = sz; $("buborek-feladat").innerHTML = '<span class="bk-kerdes">' + kiiras(sz) + '</span>'; };
-  var top = rlY(9) - 14;
-  L.rlVegen = true;   /* a pálya vége: a tábla (és a Kész) eltűnik */
-  jlUniSetal(RL_UNI_X, top, function () {   /* félreáll a létra tetején, hogy a tetőablak látsszon */
-    if (JL !== L) return;
-    fel("Koppints a tetőablakra!"); mondd("Koppints a tetőablakra!");
-    L.rlGyuru = true; jlRajz();
-    taVar(RL_ABLAK[0], RL_ABLAK[1], RL_ABLAK[2] + 34, function () {
-      if (JL !== L) return;
-      L.rlGyuru = false; fel("\u00a0"); jlRajz();
-      jlUniSetal(RL_ABLAK[0] + 60, top, function () {   /* a létra tetején az ablak mellé lép (a feje az ablaknál): a nyitott ablak látszik */
-        if (JL !== L) return;
-        L.rlNyit = true; hangCsilla(); jlRajz(); fel("\u00a0");
-        setTimeout(function () {
-          if (JL !== L) return;
-          if (n === 7) { fel("Kinyílt a Felhőpadlás!"); mondd("Kinyílt a Felhőpadlás!"); setTimeout(tovabb, taVar_ms(1800)); return; }
-          tovabb();
-        }, taVar_ms(1500));
-      });
-    });
-  });
 }
