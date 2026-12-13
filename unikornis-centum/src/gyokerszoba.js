@@ -206,6 +206,6 @@ function egSzoba(L) {
 /* ── a ház leírója a közös vázhoz (babhaz.js BH_HAZ) ── */
 BH_HAZ.egigfa = {
   lakott: function () { return rlLakott(); }, elr: egElr, szoba: egSzoba,
-  keret: function (L) { var F = egElr(L).fa; return [F[0] + F[2] * 360, F[1] + F[2] * 258, F[2] * 80, F[2] * 64]; },   /* az odú és körülötte a törzs */
+  keret: function (L) { var F = egElr(L).fa; return [F[0] + F[2] * 275, F[1] + F[2] * 181, F[2] * 250, F[2] * 222]; },   /* az odú körül a fa közepe (a babház-ablakok méretében): ráközelítve is látszik körben a fa koronája, az asztal és a szoba (12-13) */
   hova: function (L) { return egElr(L).fa; },
   lebeg: EG_LEBEG, lebegX: 2.4, nev: EG_NEV, nyit: "Kinyílt a Felhőpadlás!", kulcs: function (L) { return !!L.rlInda; }, fejFlip: false };

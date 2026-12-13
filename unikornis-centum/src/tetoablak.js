@@ -56,6 +56,9 @@ function taLakas(pid) {
     L.lakott = Math.max(L.lakott, Math.min(8, n));
     L.taBe = true;
   }
+  /* 🌳 az Égig érő létra új fája (12-13) a gyerek saját építése: a régi végigjátszások NEM számítanak bele (különben aki már 8-szor
+     járt itt, kész fát és Felhőpadlást kap, és nem épít semmit — a producer élő próbája, 12-13). Egyszer, profilonként nulláról. */
+  if (kulcs === "egigfa" && !L.fa13) { L.lakott = 0; L.fa13 = true; }
   return L;
 }
 function taPalyaVege(pid) { if (!TA_HAZ[pid]) return; var L = taLakas(pid); L.lakott++; }

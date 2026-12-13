@@ -21560,6 +21560,9 @@ function taLakas(pid) {
     L.lakott = Math.max(L.lakott, Math.min(8, n));
     L.taBe = true;
   }
+  /* 🌳 az Égig érő létra új fája (12-13) a gyerek saját építése: a régi végigjátszások NEM számítanak bele (különben aki már 8-szor
+     járt itt, kész fát és Felhőpadlást kap, és nem épít semmit — a producer élő próbája, 12-13). Egyszer, profilonként nulláról. */
+  if (kulcs === "egigfa" && !L.fa13) { L.lakott = 0; L.fa13 = true; }
   return L;
 }
 function taPalyaVege(pid) { if (!TA_HAZ[pid]) return; var L = taLakas(pid); L.lakott++; }
@@ -23010,7 +23013,7 @@ function egSzoba(L) {
 /* ── a ház leírója a közös vázhoz (babhaz.js BH_HAZ) ── */
 BH_HAZ.egigfa = {
   lakott: function () { return rlLakott(); }, elr: egElr, szoba: egSzoba,
-  keret: function (L) { var F = egElr(L).fa; return [F[0] + F[2] * 360, F[1] + F[2] * 258, F[2] * 80, F[2] * 64]; },   /* az odú és körülötte a törzs */
+  keret: function (L) { var F = egElr(L).fa; return [F[0] + F[2] * 275, F[1] + F[2] * 181, F[2] * 250, F[2] * 222]; },   /* az odú körül a fa közepe (a babház-ablakok méretében): ráközelítve is látszik körben a fa koronája, az asztal és a szoba (12-13) */
   hova: function (L) { return egElr(L).fa; },
   lebeg: EG_LEBEG, lebegX: 2.4, nev: EG_NEV, nyit: "Kinyílt a Felhőpadlás!", kulcs: function (L) { return !!L.rlInda; }, fejFlip: false };
 /* ============ 6h6) 🦊 ZSIVÁNY ZSIBVÁSÁRA — a nehezebb bolt (2. receptes pálya, 1. kör, 2026-10-25) ============
