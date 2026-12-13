@@ -39,7 +39,7 @@ var EG_ELR = {
              mennyezet: 'M0 0H400V34Q370 58 340 36Q300 18 262 40Q240 52 222 30H178Q160 52 138 40Q100 18 60 44Q30 60 0 36Z',
              oldal: ['M0 30Q30 240 16 430Q6 640 30 820H0Z', 'M400 30Q370 240 384 430Q394 640 370 820H400Z'],
              csik: 'M40 820Q66 520 44 240M360 820Q336 520 356 230',
-             ej: { agy: [130, 762, .8, 80], lampa: [366, 656], ablak: [345, 140, 32], uni: [296, 806, .3], fekszik: [128, 768] } } };
+             ej: { agy: [130, 762, .8, 80], lampa: [366, 656], ablak: [50, 470, 28], uni: [296, 806, .3], fekszik: [128, 768] } } };   /* 📱 az ablak a bal falon: fent a léghajó (12-13) */
 function egElr(L) { var b = EG_ELR[L && L.bhKesk ? "keskeny" : "teljes"]; return rlLakott() >= 8 ? Object.assign({}, b, b.ej) : b; }
 /* „Tedd a helyére!”: hol lebeg az új darab [x, y, legnagyobb méret] — a fa mellett, szabad helyen */
 var EG_LEBEG = { teljes: [250, 232, 110], keskeny: [335, 150, 80] };
@@ -167,6 +167,8 @@ function egDarabSzam(L) { return Math.min(5, Math.max(0, J.allomasIdx - 1) + (L.
 function egSzoba(L) {
   var E = egElr(L), lak = rlLakott(), ej = lak >= 8, c = ej ? EG_SZ.ej : EG_SZ.nap, W = E.w, H = E.h, s = TA_DEFS + TA_CSS + BH_CSS + EG_CSS;
   var n = Math.min(8, lak), d = ej ? 0 : (L.bhVege ? 5 : egDarabSzam(L)), hely = !!L.bhHelyre && !ej && d > 0, nyit = ej || !!L.bhNyit;
+  /* 🎈 a második 8 (9–16.): a felhő-léghajó a Felhőpadláson (masodik8.js) */
+  var m = Math.min(8, Math.max(0, lak - 8)), d2 = !ej || lak >= 16 ? 0 : (L.bhVege ? 5 : egDarabSzam(L)), hely2 = !!L.bhHelyre && ej && lak < 16 && d2 > 0;
   var T = E.teto, A = E.asztal, F = E.fa;
   /* fal (a képen túl is: a réteg kitölti a képernyőt), díszítő gyökér-erek */
   s += '<rect x="-1200" y="-1200" width="' + (W + 2400) + '" height="3000" fill="' + c.fal + '"/>';
@@ -195,6 +197,8 @@ function egSzoba(L) {
   /* a gyökér-asztal és rajta a kis égig érő fa */
   s += egAsztal(A, c);
   s += '<g transform="translate(' + F[0] + ' ' + F[1] + ') scale(' + F[2] + ')">' + egFa(c, n, d, !!L.bhUj && !ej, hely) + '</g>';
+  if (ej) { s += M8_CSS + lhRajz(L, m, d2, !!L.bhUj && lak < 16, hely2);
+    if (hely2) s += '<g class="bh-lebego"><circle r="54" fill="url(#bh-feny)" class="ta-ragyog"/><g class="bh-lebeg"><g class="bh-lebego-in">' + lhReszek()[m][d2 - 1] + '</g></g></g>'; }
   /* „Tedd a helyére!”: az új darab a fa mellett lebeg (a helyét a JS teszi a halvány helye alapján: bhHelyre) */
   if (hely) s += '<g class="bh-lebego"><circle r="60" fill="url(#bh-feny)" class="ta-ragyog"/><g class="bh-lebeg"><g class="bh-lebego-in">' + EG_EM[n](c)[d - 1] + '</g></g></g>';
   /* a varázsalak (a szoba saját rajza: a ráközelítéssel együtt mozog) */

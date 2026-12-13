@@ -149,6 +149,9 @@ function bhDarabSzam(L) { return Math.min(5, Math.max(0, J.allomasIdx - 1) + (L.
 function bhSzoba(L) {
   var E = bhElr(L), lak = cslLakott(), ej = lak >= 8, c = ej ? BH_SZ.ej : BH_SZ.nap, W = E.w, s = TA_DEFS + TA_CSS + BH_CSS, i;
   var babak = ej || !!L.bhBabak, n = Math.min(8, lak), d = ej ? 0 : (L.bhVege ? 5 : bhDarabSzam(L));
+  /* 🚂 a második 8 (9–16.): a kisvasút a Csillagpadláson (masodik8.js) */
+  var m = Math.min(8, Math.max(0, lak - 8)), d2 = !ej || lak >= 16 ? 0 : (L.bhVege ? 5 : bhDarabSzam(L)), hely2 = !!L.bhHelyre && ej && lak < 16 && d2 > 0;
+  var ablakBaba = babak && !(ej && (m > 2 || (m === 2 && d2 >= 5 && !hely2)));   /* a babák a vonatban utaznak: az ablakokból eltűnnek */
   /* fal, ferde tető-gerendák, vízszintes gerenda a füzérrel */
   s += '<rect x="-1200" y="-1200" width="' + (W + 2400) + '" height="3000" fill="' + c.szFal + '"/><path d="M0 0H' + (W * .31) + 'L0 ' + (W * .22) + 'Z" fill="' + c.szFa + '"/><path d="M' + W + ' 0H' + (W * .69) + 'L' + W + ' ' + (W * .22) + 'Z" fill="' + c.szFa + '"/>';
   s += '<rect x="-1200" y="' + E.gerenda + '" width="' + (W + 2400) + '" height="12" fill="' + c.szGer + '"/>';
@@ -180,7 +183,10 @@ function bhSzoba(L) {
   /* a babház a munkapadon */
   var B = E.bh;
   var hely = !!L.bhHelyre && !ej && d > 0;
-  s += '<g transform="translate(' + B[0] + ' ' + B[1] + ') scale(' + B[2] + ')">' + bhBabhaz(n, d, ej, !!L.bhUj && !ej, babak, hely) + '</g>';
+  s += '<g transform="translate(' + B[0] + ' ' + B[1] + ') scale(' + B[2] + ')">' + bhBabhaz(n, d, ej, !!L.bhUj && !ej, ablakBaba, hely) + '</g>';
+  /* 🚂 a kisvasút (a második 8), és ha épül: az új darab lebeg */
+  if (ej) { s += M8_CSS + kvRajz(L, m, d2, !!L.bhUj && lak < 16, hely2, m >= 8 || !!L.kvMegall);
+    if (hely2) s += '<g class="bh-lebego"><circle r="60" fill="url(#bh-feny)" class="ta-ragyog"/><g class="bh-lebeg"><g class="bh-lebego-in">' + kvReszek(kvG(L))[m][d2 - 1] + '</g></g></g>'; }
   /* „Tedd a helyére!”: az új darab a babház mellett lebeg (a helyét a JS teszi a halvány helye alapján: bhHelyre) */
   if (hely) s += '<g class="bh-lebego"><circle r="74" fill="url(#bh-feny)" class="ta-ragyog"/><g class="bh-lebeg"><g class="bh-lebego-in">' + bhReszek(c)[n][d - 1] + '</g></g></g>';
   /* a varázsalak (a szoba saját rajza: a ráközelítéssel együtt mozog) */
@@ -200,6 +206,7 @@ var BH_HAZ = {
                lebeg: BH_LEBEG, lebegX: 1.15, nev: BH_NEV, nyit: "Kinyílt a Csillagpadlás!", kulcs: function (L) { return !!L.csFel; }, fejFlip: true,
                vege8: function (L) { L.bhBabak = true; } } };
 function bhD(L) { return BH_HAZ[(L && L.bhHaz) || "lampashaz"]; }
+function bhMax(L) { return bhD(L).masodik ? 16 : 8; }   /* ennyi végigjátszásig épül valami (a második 8: masodik8.js) */
 
 /* ═════════════════ 🖼️ A MINI VILÁG TELJES KÉPERNYŐN (a producer, 12-13) ═════════════════
    A szoba NEM a matek-buborék képén él, hanem a játéktér saját rétegén (#bh-vilag, a buborék alatt), és kitölti a képernyőt.
@@ -308,7 +315,7 @@ function bhKi(L, utana) {
   bhMozgat(L, false, 800, function () {
     if (JL !== L) return;
     L.bhNezet = "szoba";
-    if (bhD(L).lakott() >= 8) { jlRajz(); utana(); return; }   /* a Csillagpadláson / Felhőpadláson (még) nem épül semmi */
+    if (bhD(L).lakott() >= bhMax(L)) { jlRajz(); utana(); return; }   /* 16 után (még) nem épül semmi */
     bhHelyre(L, utana);
   });
 }
@@ -318,8 +325,9 @@ function bhHelyre(L, kesz) {
   L.bhUj = true; L.bhHelyre = true; jlRajz();
   var r = L.bhReteg, hely = r.querySelector(".bh-hely"), leb = r.querySelector(".bh-lebego"), bel = r.querySelector(".bh-lebego-in");
   if (!hely || !leb || !bel) { L.bhHelyre = false; jlRajz(); kesz(); return; }
-  var D = bhD(L), B = D.hova(L), P = D.lebeg[L.bhKesk ? "keskeny" : "teljes"], bb = hely.getBBox(), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
-  var a = [P[0], P[1], Math.min(B[2] * D.lebegX, P[2] / Math.max(bb.width, bb.height, 1))], b = [B[0] + B[2] * cx, B[1] + B[2] * cy, B[2]];
+  var D = bhD(L), M = D.lakott() >= 8 && D.masodik ? D.masodik : D;   /* a második 8 darabjai máshova kerülnek (masodik8.js) */
+  var B = M.hova(L), P = M.lebeg[L.bhKesk ? "keskeny" : "teljes"], bb = hely.getBBox(), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+  var a = [P[0], P[1], Math.min(B[2] * M.lebegX, P[2] / Math.max(bb.width, bb.height, 1))], b = [B[0] + B[2] * cx, B[1] + B[2] * cy, B[2]];
   var tesz = function (p) { leb.setAttribute("transform", "translate(" + pcF(p[0]) + " " + pcF(p[1]) + ")"); bel.setAttribute("transform", "scale(" + p[2].toFixed(4) + ") translate(" + pcF(-cx) + " " + pcF(-cy) + ")"); };
   tesz(a);
   bhFelirat("Tedd a helyére!"); mondd("Tedd a helyére!");
@@ -358,11 +366,12 @@ function bhAllomas(L, tov) {
 function bhVege(L, tov) {
   var D = bhD(L), lak = D.lakott();
   bhKi(L, function () {
-    if (lak >= 8) { setTimeout(function () { if (JL === L) bhLefekszik(L, tov); }, taVar_ms(600)); return; }
+    if (lak >= bhMax(L)) { setTimeout(function () { if (JL === L) bhLefekszik(L, tov); }, taVar_ms(600)); return; }
     setTimeout(function () {
       if (JL !== L) return;
       L.bhVege = true; if (lak === 7 && D.vege8) D.vege8(L); jlRajz();
       var sz = "Kész " + D.nev[lak] + "!"; bhFelirat(sz); mondd(sz);
+      if (lak >= 8 && D.masodik && D.masodik.kesz) D.masodik.kesz(L, lak - 8);   /* 🚂 a vonat utat tesz · 🎈 a léghajó kört repül */
       setTimeout(function () {
         if (JL !== L) return;
         if (lak === 7) { L.bhNyit = true; jlRajz(); hangCsilla(); bhFelirat(D.nyit); mondd(D.nyit); setTimeout(function () { if (JL === L) bhLefekszik(L, tov); }, taVar_ms(1800)); return; }
