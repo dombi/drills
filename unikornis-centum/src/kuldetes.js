@@ -296,11 +296,39 @@ function kuldValaszt(id) {
   var k = kuldTar(), h = SH_HOLMI_BY[id], uj = kuldUjHelyek();
   if (!h || !uj) return null;
   k.akt = { id: id, tip: h.tip, liget: uj.liget, helyek: uj.helyek.map(function (x) { return { p: x.p, resz: x.resz, kesz: 0, ks: 0 }; }),
-            hozott: 0, felrakva: 0, ks: 0, kezd: tenyNap(), hir: null };
+            hozott: 0, felrakva: 0, ks: 0, kezd: tenyNap(), hir: null, op: (k.keres && k.keres.op || []).slice() };
   k.keres = null;
   ment();
   esemeny("kuld_indul", { holmi: id, helyek: k.akt.helyek.map(function (x) { return x.p; }) });
   return k.akt;
+}
+/* 🔄 CSERE (producer, 2026-12-13, mint a dolgozat-díjaknál): amíg a holmi nincs kész, a gyerek bármikor másikat kérhet
+   a választó lapjáról (akt.op: a kérés 3 lehetősége; a régi küldetésnél most áll össze: a mostani + a másik két típusból
+   egy-egy még meg nem kapott). A helyek, a hozott és a felrakott darabok maradnak: az új holmi ugyanannyi részlettel áll. */
+function kuldCsereOpciok() {
+  var k = kuldTar(), a = k.akt; if (!a) return [];
+  var jo = function (id) { var h = SH_HOLMI_BY[id]; return h && !h.kulon && (id === a.id || k.holmi[h.tip].indexOf(id) < 0); };
+  if (!Array.isArray(a.op) || a.op.indexOf(a.id) < 0 || !a.op.every(jo) || a.op.length < 2) {
+    var op = [a.id];
+    KULD_TIPUS.forEach(function (t) {
+      if (t === a.tip) return;
+      var l = shKever(SH_HOLMI.filter(function (h) { return h.tip === t && jo(h.id) && h.id !== a.id; }));
+      if (l.length) op.push(l[0].id);
+    });
+    if (op.length < 3) shKever(SH_HOLMI.filter(function (h) { return jo(h.id) && op.indexOf(h.id) < 0; })).forEach(function (h) { if (op.length < 3) op.push(h.id); });
+    a.op = op.sort(function (x, y) { return KULD_TIPUS.indexOf(SH_HOLMI_BY[x].tip) - KULD_TIPUS.indexOf(SH_HOLMI_BY[y].tip); });
+    ment();
+  }
+  return a.op;
+}
+function kuldCsere(id) {
+  var a = kuldTar().akt, h = SH_HOLMI_BY[id];
+  if (!a || !h || id === a.id || kuldCsereOpciok().indexOf(id) < 0) return null;
+  var regi = a.id;
+  a.id = id; a.tip = h.tip;
+  ment();
+  esemeny("kuld_csere", { regi: regi, holmi: id, hozott: a.hozott, felrakva: a.felrakva });
+  return a;
 }
 /* a gyerek felrak egy darabot (a kupacra koppintva). Visszaad: "resz" | "kesz" | null */
 function kuldFelrak() {

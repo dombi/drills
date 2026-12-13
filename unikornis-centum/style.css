@@ -3056,6 +3056,9 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .kuld-kartya svg{ width:100%; height:auto; max-height:28vh; }
 .kuld-kartya span{ font-size:clamp(15px,3.2vw,18px); font-weight:800; color:#4a3b7a; }
 .kuld-kesobb, .kuld-tabla-zar{ margin-top:12px; font-size:16px; font-weight:800; padding:9px 18px; border-radius:17px; background:#fdf0d0; border:2px solid #e3c27a; color:#8a5a10; cursor:pointer; }
+.kuld-csere-gomb{ margin:12px 0 0 8px; font-size:16px; font-weight:800; padding:9px 18px; border-radius:17px; background:#f1e6fb; border:2px solid #c9a8e6; color:#5a3b8a; cursor:pointer; }
+.kuld-kartya.kuld-most{ border-color:#7cc49a; background:#effaf2; }
+.kuld-kartya em{ font-style:normal; font-size:14px; font-weight:800; color:#2f7a4c; }
 .kuld-tabla-lap svg{ width:min(460px,100%); height:auto; max-height:58vh; }
 .kuld-tabla-mondat{ margin:6px 0 0; font-size:clamp(16px,3.4vw,20px); font-weight:800; color:#6a2c4c; min-height:1.4em; }
 @keyframes ajanlott-pikk{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }

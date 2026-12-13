@@ -696,7 +696,8 @@ function kuldTablaNagy(elo) {   /* elo: a kölyök első mondata (az odú 🏡-b
   var a = kuldAkt(); if (!a) return;
   var l = lenyTar(), nev = l.nev || "A kölyök";
   var d = lenyFedo('<div class="leny-fogo"></div><div class="kuld-tabla-lap"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">' + shTablaSVG(a) + '</svg>' +
-    '<p class="kuld-tabla-mondat" id="kuld-tabla-mondat">🔊 Koppints egy helyre!</p><button class="kuld-tabla-menj" hidden>🐾 Odamegyünk!</button><button class="kuld-tabla-zar">✓ Rendben</button></div>');
+    '<p class="kuld-tabla-mondat" id="kuld-tabla-mondat">🔊 Koppints egy helyre!</p><button class="kuld-tabla-menj" hidden>🐾 Odamegyünk!</button><button class="kuld-tabla-zar">✓ Rendben</button>' +
+    '<button class="kuld-csere-gomb">🔄 Mást kérek</button></div>');
   var tobb = a.helyek.filter(function (x) { return !x.kesz; }).length;
   if (elo) $("kuld-tabla-mondat").textContent = "🐉 „" + elo + "”";
   mondd(nev + ": " + (elo ? elo + " " : "") + (tobb ? "Ezek a pályák kellenek még " + { agy: "az ágyamhoz", haz: "a kisházamhoz", ruha: "a ruhámhoz" }[a.tip] + ". Koppints egy helyre!" : "Minden darab megvan! Rakjuk fel őket!"));
@@ -718,6 +719,40 @@ function kuldTablaNagy(elo) {   /* elo: a kölyök első mondata (az odú 🏡-b
     });
   });
   d.querySelector(".kuld-tabla-zar").addEventListener("click", function () { hangGomb(); lenyFedoZar(); });
+  d.querySelector(".kuld-csere-gomb").addEventListener("click", function () { hangGomb(); kuldCsereMutat(); });
+}
+
+/* ── 🔄 csere (2026-12-13): amíg nincs kész, másik holmit kérhet; a már összegyűlt darabok az újhoz kerülnek ── */
+function kuldCsereMutat() {
+  var a = kuldAkt(); if (!a) return;
+  var op = kuldCsereOpciok(); if (op.length < 2) return;
+  var nev = lenyTar().nev || "A kölyök";
+  var d = lenyFedo('<div class="leny-fogo"></div><div class="kuld-keres"><div class="kuld-keres-cim">🐉 ' + htmlVed(nev) +
+    ': „Kérhetek mást is! Ami eddig összegyűlt, az jó lesz hozzá. Melyik legyen?”</div>' +
+    '<div class="kuld-kartyak">' + op.map(function (id) {
+      var h = SH_HOLMI_BY[id], most = id === a.id;
+      return '<button class="kuld-kartya' + (most ? " kuld-most" : "") + '" data-id="' + id + '" aria-label="' + htmlVed(h.nev) + '"><svg viewBox="' + SH_VB[h.tip] + '" xmlns="http://www.w3.org/2000/svg">' +
+        shHolmiSVG(h, KULD_RESZ, h.tip === "agy" ? { alvo: 1 } : h.tip === "haz" ? { kukucs: 1 } : {}) + '</svg><span>' + htmlVed(h.nev) + "</span>" +
+        (most ? '<em>✓ Most ezt építjük</em>' : "") + "</button>";
+    }).join("") + '</div><button class="kuld-kesobb">Maradjon ez</button></div>');
+  mondd(nev + ": Kérhetek mást is! Ami eddig összegyűlt, az jó lesz hozzá. Melyik legyen?");
+  Array.prototype.forEach.call(d.querySelectorAll(".kuld-kartya"), function (b) {
+    b.addEventListener("click", function () {
+      hangGomb();
+      var id = b.getAttribute("data-id");
+      if (id === a.id) { lenyFedoZar(); mondd(nev + ": Jó, maradjon ez!"); return; }
+      var u = kuldCsere(id);
+      lenyFedoZar();
+      if (!u) return;
+      lenyOduFrissit(); kuldKertFrissit();
+      var f = document.querySelector("#odu-szoba #ln-fioka-poz"); if (f) lenyTusszent(f);
+      var m = u.tip === "haz" ? "Akkor ez lesz! A kisházam a kertben épül, a napozó szikla mellett. A darabok mind jók hozzá."
+        : u.tip === "ruha" ? "Akkor ez lesz! Rajtam készül, itt az odúban. A darabok mind jók hozzá."
+        : "Akkor ez lesz! Itt épül az odúban. A darabok mind jók hozzá.";
+      kuldTablaNagy(m);
+    });
+  });
+  d.querySelector(".kuld-kesobb").addEventListener("click", function () { hangGomb(); lenyFedoZar(); mondd(nev + ": Jó, maradjon ez!"); });
 }
 
 /* ── felrakás: az unikornis odasétál a kupachoz, a darab a helyére repül, egy rész kiszíneződik, a tábla pecsétet kap ── */
