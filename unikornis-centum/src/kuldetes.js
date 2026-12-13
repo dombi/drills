@@ -345,13 +345,16 @@ function kuldFelrak() {
   esemeny("kuld_kesz", { holmi: a.id });
   return "kesz";
 }
-/* a megszerzett ágyak (kisházak) között vált (koppintás rá, ha több is van). Visszaadja az új kint lévőt. */
-function kuldValt(tip) {
-  var k = kuldTar(), l = k.holmi[tip];
-  if (!l || l.length < 2) return k.kint[tip] || null;
-  k.kint[tip] = l[(l.indexOf(k.kint[tip]) + 1) % l.length];
+/* 🧰 a ládában (a producer, 12-06 / 12-13): egy megszerzett ágyat (kisházat) kitesz, vagy ha épp az van kint, elrakja.
+   Semmi sem kötelezően kint: ágy nélkül a régi fészek jön vissza, ház nélkül üres a hely a szikla mellett, ott játszik a kölyök.
+   Visszaad: true = most kint van, false = elrakta, null = nincs ilyen */
+function kuldKintValt(id) {
+  var k = kuldTar(), h = SH_HOLMI_BY[id];
+  if (!h || (h.tip !== "agy" && h.tip !== "haz") || k.holmi[h.tip].indexOf(id) < 0) return null;
+  if (k.kint[h.tip] === id) delete k.kint[h.tip]; else k.kint[h.tip] = id;
   ment();
-  return k.kint[tip];
+  esemeny("kuld_lada", { holmi: id, kint: k.kint[h.tip] === id });
+  return k.kint[h.tip] === id;
 }
 
 /* a ruhaládánál: fel- vagy leveszi (helyenként egy lehet rajta). Visszaad: true = most rajta van, false = levette, null = nincs ilyen */

@@ -3077,7 +3077,20 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .kuld-ruha.rajta{ background:#fff6d6; border-color:#e0a800; box-shadow:0 0 0 3px #ffe9a8; }
 .kuld-ruha svg{ width:72%; height:auto; }
 .kuld-ruha span{ font-size:clamp(13px,2.8vw,16px); font-weight:800; color:#4a3b7a; }
-@media (prefers-reduced-motion:reduce){ .hr-lada-fedel,.hr-lada-belso{ transition:none!important; } }
+/* 🧰 a láda soronként: ruhák, ágyak, kisházak (12-13) — sok holminál görgethető */
+.kuld-tabla-lap.kuld-oltozo{ max-height:calc(100vh - 24px); overflow-y:auto; }
+.kuld-oltozo .kuld-oltozo-kep{ max-height:28vh!important; }
+.kuld-lada-sor{ display:flex; align-items:center; gap:8px; margin-top:8px; padding-top:8px; border-top:2px dashed #ecdcc4; }
+.kuld-lada-sor:first-of-type{ border-top:none; }
+.kuld-lada-jel{ font-size:26px; flex:0 0 auto; }
+.kuld-lada-sor .kuld-ruhak{ flex:1; }
+.kuld-ruha.kuld-lada-agy svg, .kuld-ruha.kuld-lada-haz svg{ width:92%; }
+.sh-jatszik-ugral{ transform-box:fill-box; transform-origin:50% 100%; animation:lnHop 1.3s ease-in-out infinite; }
+.sh-labda{ transform-box:fill-box; transform-origin:50% 100%; animation:shLabda 1.3s cubic-bezier(.3,0,.7,1) infinite; animation-delay:-.65s; }
+@keyframes shLabda{ 0%,100%{ transform:translateY(0) scale(1.08,.92); } 12%,88%{ transform:translateY(-8px) scale(1,1); } 50%{ transform:translateY(-46px); } }
+.sh-lada-kivesz{ animation:shKivesz .45s ease-out; transform-box:fill-box; transform-origin:50% 100%; }
+@keyframes shKivesz{ from{ transform:translateY(16px) scale(.85); opacity:.3; } to{ transform:none; opacity:1; } }
+@media (prefers-reduced-motion:reduce){ .hr-lada-fedel,.hr-lada-belso{ transition:none!important; } .sh-jatszik-ugral,.sh-labda,.sh-lada-kivesz{ animation:none; } }
 /* 🏡 a kisház a kertben (sarkany-holmi.js, 2. kör): a réteg átengedi a kattintást, csak a ház, a tábla és a kupac fog */
 .sh-kert-kopp{ pointer-events:auto; cursor:pointer; }
 .kert-szinter.rak .sh-kert-kopp, .kert-szinter.pakol .sh-kert-kopp{ pointer-events:none; }
