@@ -105,5 +105,6 @@ function taMod(pa) {
   k.classList.toggle("ta-mod", !!h);
   k.classList.toggle("ta-lampashaz", h === "lampashaz");
   k.classList.toggle("ta-egigfa", h === "egigfa");
+  bhVilagTorol();   /* 🏠 a babház-szoba teljes képernyős rétege üresen indul (babhaz.js; a Lámpásházban a bhBelep rajzolja újra) */
 }
 function taModE() { var k = $("kepernyo-jatek"); return !!(k && k.classList.contains("ta-mod")); }
