@@ -32,7 +32,7 @@ Tilos bent: `filter` firka-szűrő (pl. `ck-firka`, `firka`), a fő tárgy lapos
 ## C. Rajz-építőkockák (közös készlet)
 
 - A belső rajzok **közös építőkockákból** állnak össze: körvonal-réteg, fény-átmenet, peremfény, levél, szirom, inda, csengő, kő, víz, fény, lebegő szikra stb. A közös eszköz eleve a szép változatot adja, így egy új tárgy nem lehet lapos.
-- ⚠️ **Előbb legyen elég építőkocka, csak utána használjuk** (a producer, 12-13): „nehogy nagyon ellaposodjon a képvilág”. A készlet egy rajzterv-lapon készül, a producer jóváhagyja, és csak utána épül belőle bármi. Ha egy tárgyhoz a készlet szegényes, **egyedi rajz** készül, és ami jó benne, az új építőkockaként bekerül a készletbe.
+- ⚠️ **A készlet mindig bővüljön, ne laposodjon el a képvilág** (a producer, 12-13): az építőkockák már most használhatók, de **nem azon az áron, hogy nem készülnek új tárgyak**. Minden új hely kapjon saját, új rajzokat is; ami jó bennük, az új építőkockaként bekerül a készletbe. Egy új hely soha ne csak a meglévő kockák újrarakása legyen. Rajzterven: tárgyanként jelölve, mi új és mi a készletből jön.
 - Kiindulás: `src/cica-holmi.js`, `src/fantasy-holmik.js`, `src/fantasy.js` (varázsalak).
 
 ## D. A gépi szabály-őr (a `probacsapat/gepi_proba.py` része lesz)
