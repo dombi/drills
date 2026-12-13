@@ -1,0 +1,54 @@
+# ⛔ Szabálylista: mini világ (minden pálya belseje)
+
+*Jóváhagyta a producer 2026-12-13-án, a Csengőkert élő megnézése után. Minden tervlap, rajzterv, kódkör és Sonnet-átadás EZZEL indul és EZZEL zárul.
+Egy szabály = mit · miért · hogyan ellenőrizzük. Ha egy pálya bármelyiktől eltérne, azt külön, kimondott kérdésként kell feltenni a producernek, nem egy „mind A” csomagban.*
+
+## A. A szabályok
+
+| # | Szabály | Miért | Hogyan ellenőrizzük |
+|---|---|---|---|
+| 1 | **Minden pálya mini világ, ösvény soha** (új pályánál sem). Bent 8 tárgy épül, utána új ajtó nyílik. | Az ösvényen a gyerekek azt nézték, mennyi van még hátra. | Tervlap: van-e belső (`BH_HAZ` / `BELSO`). Gépi: a pálya nem ösvény-nézetben indul. |
+| 2 | **Állomás végén kilépünk a matekból, és a gyerek maga építi meg elemekből a soron lévő tárgyat** (a 8-ból az aktuálisat; tárgyanként 5 elem). Az elem lebeg, a helye lüktet, „Tedd a helyére!”, egy koppintás, nincs időkorlát. | Általános szabály (a babaháznál kimondva, a producer szerint mindenhol így): a gyerek épít, nem kap. | Gépi szabály-őr (C. pont): kilépés → lebegő elem → koppintás → a helyén marad. Képernyőkép: „Tedd a helyére!”. |
+| 3 | **A kirakott tárgy megmarad, és minden kirakás más tárgy.** Újratöltés után is ott van. | Unalmas mindig ugyanazt kirakni; a gyűlő tárgyból látszik, hogy a gyerek épített. | Gépi: újratöltés után a kész elemek száma ugyanaz. |
+| 4 | **8 tárgy után új ajtó, variált tárgyakkal** (szín, hely, elrendezés, méret). Nem mindig éjszakai változat. | Új rész, új látvány. | Gépi: a 8. tárgy után nyitható az ajtó. Rajzterv: a 2. rész ötletei. |
+| 5 | **A hátralévő nem látszik.** Csak a meglévő látszik, a következő legfeljebb halványan dereng. Üres helyek, darabszám nincs. | Ugyanaz, mint az 1. pontnál. | Képernyőkép: belépéskor nincs üres keret vagy számláló. |
+| 6 | **Kint marad a falu, bent FANTASY = SZÉPEN RAJZOLT.** Valódi tárgy (virág, fa, patak) is lehet. A mérce a varázsalak, Bogyó + Cici és a cica-holmik rajzolt stílusa. | A producer: „a fantasy azt jelenti nálunk, hogy szépen rajzolt”. A Csengőkert a kinti falu technikájával készült, ezért nem volt szép. | Rajzterv: stílusminta a mintarajz mellett, előbb ezt hagyja jóvá a producer. Gépi: a B. pont tiltásai. |
+| 7 | **A tárgyak illenek a helyhez; ami épül, az a kép főszereplője:** nagy, középen, minden lépésnél jól látható változás. | Ne legyen összevissza díszlet, a lényeg ne maradjon kicsi. | Rajzterv: minden tárgynál „miért van itt?”. Képernyőkép: a kész elem jól látszik. |
+| 8 | **Lakó bent alapból nincs; a végén a varázsalak.** Mozog a világ (lepke, fény, víz, lengés). | A lakó ritkaság; a mozdulatlanságot a gyerekek kinevetik. | Rajzterv + képernyőkép. |
+| 9 | **Hang nélkül is érthető:** a felirat kimondja a mozdulatot, a tárgy lüktet. Jó válasznál csak „Igaz!”. | A gyerek egyedül játszik, sokszor némítva. | Csendes böngészős próba. |
+| 10 | **A matek a közös modulban marad** (pl. `racs.js`), a mini világ csak horgokon át kapcsolódik. Egy feladattípus = egy sablon. | Stabil alap; ne csússzon szét. | Kódátnézés: a pálya fájlja nem írja újra a vázat. |
+
+## B. Szépen rajzolt: a rajz ismérvei (a 6. szabályhoz)
+
+Minden belső tárgy, és mindenekelőtt a gyerek által épített, megmaradó tárgy:
+- **sima, folyó ívek**, belül **firka-szűrő nélkül** (a firka a KINTI falu technikája);
+- **egybefüggő körvonal**, nem egymásra tett körök és ellipszisek (a lomb, a test, a szirom egy alak);
+- **fény-átmenet**: felül fény, alul árnyék; **peremfény**;
+- **kitöltött, elvékonyodó alakok** (szár, levél, farok, inda), nem egyforma vastag vonal;
+- a mintarajz mellé téve ugyanannak a világnak tűnik.
+
+Tilos bent: `filter` firka-szűrő (pl. `ck-firka`, `firka`), a fő tárgy lapos, egyszínű kitöltése, körhalmazból rakott lomb vagy test.
+
+## C. Rajz-építőkockák (közös készlet)
+
+- A belső rajzok **közös építőkockákból** állnak össze: körvonal-réteg, fény-átmenet, peremfény, levél, szirom, inda, csengő, kő, víz, fény, lebegő szikra stb. A közös eszköz eleve a szép változatot adja, így egy új tárgy nem lehet lapos.
+- ⚠️ **Előbb legyen elég építőkocka, csak utána használjuk** (a producer, 12-13): „nehogy nagyon ellaposodjon a képvilág”. A készlet egy rajzterv-lapon készül, a producer jóváhagyja, és csak utána épül belőle bármi. Ha egy tárgyhoz a készlet szegényes, **egyedi rajz** készül, és ami jó benne, az új építőkockaként bekerül a készletbe.
+- Kiindulás: `src/cica-holmi.js`, `src/fantasy-holmik.js`, `src/fantasy.js` (varázsalak).
+
+## D. A gépi szabály-őr (a `probacsapat/gepi_proba.py` része lesz)
+
+Minden mini világos pályán, gépi végigjátszással:
+1. Belépéskor a mini világ látszik, nem ösvény (1. pont).
+2. Az állomás végén kilép a matekból, megjelenik a lebegő elem és a „Tedd a helyére!” (2. pont).
+3. Koppintás után az elem a helyén marad; újratöltés után is (3. pont).
+4. A 8. tárgy után nyitható az új ajtó (4. pont).
+5. A belső rajzban nincs firka-szűrő, és az épülő tárgyon van fény-átmenet (6. pont, B. rész).
+
+Ha bármelyik hiányzik: a próba piros, és ezt jelzem a producernek, mielőtt átadnám a pályát.
+
+## E. Mikor „kész” egy pálya belseje
+
+Csak akkor mondom, hogy kész, ha:
+1. a gépi szabály-őr zöld;
+2. négy képernyőkép (belépés · matek · „Tedd a helyére!” · kész tárgy) laptopon és telefonon elment a producernek, MIELŐTT élőben megnézi;
+3. a konzol tiszta, a `?v=` verziójel a `game.js`-en és a `style.css`-en is emelve.
