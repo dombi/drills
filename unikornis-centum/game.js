@@ -37235,10 +37235,13 @@ function rcKiir(x) { return x.forma === "forgat" ? x.r + " × " + x.c + " = " + 
 /* ═════════════════ A FELADAT (a gyár GEN-je) ═════════════════
    cfg.forma: forgat (3 × 8 = 8 × □) · vag5 (a szalag az 5. sor után) · vag (a gyerek vág) · mas (van más vágás? az előző halványan) ·
    kuszob (Odú-küszöb: csak a végeredmény; a vágás a gyerek eszköze, sor- vagy oszlopközre) */
+/* a vágott (sor-)szám a nehéz tábla: 7 vagy 8 (a 6 ritkán); a 9-es nem ide való — azt a Galambdúc adja: 10 sor − 1 sor (producer, 12-13) */
+var RC_NEHEZ = [6, 7, 7, 7, 8, 8, 8];
+function rcNehez() { return RC_NEHEZ[veletlen(0, RC_NEHEZ.length - 1)]; }
 function rcMeret(forma) {
   if (forma === "forgat") return [veletlen(2, 4), veletlen(6, 9)];
-  if (forma === "kuszob") return [veletlen(6, 9), veletlen(6, 9)];
-  return [veletlen(6, 9), veletlen(3, 9)];
+  if (forma === "kuszob") return [rcNehez(), veletlen(6, 9)];
+  return [rcNehez(), veletlen(3, 9)];
 }
 function rcGen(bor) {
   return function (cfg) {
