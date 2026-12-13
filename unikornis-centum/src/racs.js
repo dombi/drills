@@ -412,7 +412,9 @@ function rcBekuld(JL, v) {
     hangCsilla();
     if (x.kesz.length === x.lepesek.length) {   /* kész a mondat: a motor értékel (✨, pötty, következő) */
       x.fazis = "kesz"; J.rcGyujt = (J.rcGyujt || 0) + 1; x.vege = rcPalyaVege();
-      jlJo(rcKiir(x), null, function (tovabb) { if (x.vege) setTimeout(hangCsilla, rcCsend() ? 0 : 900); rcVar(f, x.vege ? 2800 : 1500, tovabb); });
+      /* 🔔 a bőr mini világa (csengokert.js): az állomás végén kihúzódik, és épül egy darab (a jó válasz pillanatában kell eldönteni) */
+      var zar = RC_BOR[x.bor].zar, allVege = !!zar && taModE() && taAllomasVege();
+      jlJo(rcKiir(x), null, function (tovabb) { if (x.vege) setTimeout(hangCsilla, rcCsend() ? 0 : 900); rcVar(f, x.vege ? 2800 : 1500, allVege ? function () { zar(JL, tovabb); } : tovabb); });
       return;
     }
     JL.lezart = true; jlRajz();
@@ -436,13 +438,18 @@ function racsPalya(bor) {
   JELENETEK[nev] = {
     kep: function (JL) {
       var K = rcK(), x = JL.f.rc, T = rcTablaGeo(x, K), i = x.kesz.length;
-      return { vb: K.vb, tabla: x.fazis === "kesz" || i >= x.lepesek.length ? null : [T.x + T.dx, T.y + i * T.sor, T.w, T.h], uni: K.uni };
+      var kint = JL.bhNezet && JL.bhNezet !== "matek";   /* 🔔 a kertben (csengokert.js) a tábla eltűnik */
+      return { vb: K.vb, tabla: kint || x.fazis === "kesz" || i >= x.lepesek.length ? null : [T.x + T.dx, T.y + i * T.sor, T.w, T.h], uni: K.uni };
     },
+    /* 🔔 a pálya elején (és minden állomás után) előbb a bőr mini világa, aztán ráközelít a lugasra (csengokert.js + babhaz.js váza) */
+    indit: function (JL) { return B.vilag ? bhBelep(JL, B.vilag) : false; },
+    utan: function (JL) { if (JL.uni) JL.uni.style.display = JL.bhNezet && JL.bhNezet !== "matek" ? "none" : ""; },   /* a kertben a varázsalak a kert saját rajza */
     tablaAll: function (JL) { var x = JL.f.rc; return x.fazis === "ir" && x.lepesek[x.kesz.length] && x.lepesek[x.kesz.length].v != null ? "" : "var"; },
     tablaVarMondat: function (JL) { return rcUtasitas(JL.f.rc); },
     rajz: function (JL) {
       var K = rcK(), x = JL.f.rc;
-      return B.hatter(JL, K) + B.gyujt(JL, x, K) + rcRacsRajz(JL, x, K) + rcMondatRajz(JL, x, K);
+      var m = B.hatter(JL, K) + B.gyujt(JL, x, K) + rcRacsRajz(JL, x, K) + rcMondatRajz(JL, x, K);
+      return B.vilag ? bhRajz(JL, m, B.vilag) : m;
     },
     katt: function (JL, t) {
       var x = JL.f.rc, e;

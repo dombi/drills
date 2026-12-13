@@ -59,6 +59,7 @@ function taLakas(pid) {
   /* 🌳 az Égig érő létra új fája (12-13) a gyerek saját építése: a régi végigjátszások NEM számítanak bele (különben aki már 8-szor
      járt itt, kész fát és Felhőpadlást kap, és nem épít semmit — a producer élő próbája, 12-13). Egyszer, profilonként nulláról. */
   if (kulcs === "egigfa" && !L.fa13) { L.lakott = 0; L.fa13 = true; }
+  if (kulcs === "csengokert" && !L.ck13) { L.lakott = 0; L.ck13 = true; }   /* 🔔 a Csengőkert is a gyerek saját építése (12-13), ugyanígy nulláról */
   return L;
 }
 function taPalyaVege(pid) { if (!TA_HAZ[pid]) return; var L = taLakas(pid); L.lakott++; }
@@ -108,6 +109,7 @@ function taMod(pa) {
   k.classList.toggle("ta-mod", !!h);
   k.classList.toggle("ta-lampashaz", h === "lampashaz");
   k.classList.toggle("ta-egigfa", h === "egigfa");
+  k.classList.toggle("ta-csengokert", h === "csengokert");   /* 🔔 a Csengős lugas kertje (csengokert.js, 12-13) */
   bhVilagTorol();   /* 🏠 a babház-szoba teljes képernyős rétege üresen indul (babhaz.js; a Lámpásházban a bhBelep rajzolja újra) */
 }
 function taModE() { var k = $("kepernyo-jatek"); return !!(k && k.classList.contains("ta-mod")); }
