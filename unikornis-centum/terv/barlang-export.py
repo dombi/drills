@@ -64,6 +64,105 @@ def kristaly(x, y, h, w, sz, dol=0, anim=""):
             f'<path d="M{f(-a+w*.13)} {f(-h*.12)} L{f(-a+w*.13)} {f(s)} Q{f(-a*.35)} {f(t*.9)} {f(-w*.05)} {f(t*.96)}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="{f(max(1, w*.08))}" stroke-linecap="round"/></g>')
 
 
+# ── ÚJ FORMÁK (a producer, 12-14: „több kristály legyen a falban, több formájú is”) — ugyanaz a stílus: színátmenet, sötét
+#    oldallap, fehér peremfény, egybefüggő körvonal. Mind a közös darabka-készletbe való. ──
+def hatszog(x, y, h, w, sz, dol=0):
+    """hatszögletű oszlop: két látszó oldallap + ferde csúcslapok (tompa csúcs)"""
+    a, c, t = w / 2, w * .12, -h
+    return (f'<g transform="translate({f(x)} {f(y)}) rotate({f(dol)})">'
+            f'<path d="M{f(-a)} 0 L{f(-a)} {f(t*.78)} L{f(-c)} {f(t)} L{f(c)} {f(t)} L{f(a)} {f(t*.78)} L{f(a)} 0 Q0 {f(w*.16)} {f(-a)} 0Z" fill="url(#k-{sz})" stroke="{OL}" stroke-width="{f(min(2.2, max(1.1, w*.07)))}" stroke-linejoin="round"/>'
+            f'<path d="M{f(w*.08)} {f(w*.1)} L{f(w*.08)} {f(t*.86)} L{f(c)} {f(t)} L{f(a)} {f(t*.78)} L{f(a)} 0 Q{f(a*.5)} {f(w*.12)} {f(w*.08)} {f(w*.1)}Z" fill="{SZIN[sz][2]}" opacity=".28"/>'
+            f'<path d="M{f(-a)} {f(t*.78)} L{f(w*.08)} {f(t*.86)} L{f(a)} {f(t*.78)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="{f(max(.8, w*.05))}" stroke-linejoin="round"/>'
+            f'<path d="M{f(-a+w*.14)} {f(-h*.1)} L{f(-a+w*.14)} {f(t*.74)}" stroke="#fff" stroke-opacity=".9" stroke-width="{f(max(1, w*.08))}" stroke-linecap="round"/></g>')
+
+
+def ketvegu(x, y, L, w, sz, dol=0):
+    """kétvégű (mindkét végén hegyes) kristály, ferdén a falban"""
+    l, b = L / 2, w / 2
+    return (f'<g transform="translate({f(x)} {f(y)}) rotate({f(dol)})">'
+            f'<path d="M{f(-l)} 0 L{f(-l*.62)} {f(-b)} L{f(l*.62)} {f(-b)} L{f(l)} 0 L{f(l*.62)} {f(b)} L{f(-l*.62)} {f(b)}Z" fill="url(#k-{sz})" stroke="{OL}" stroke-width="1.4" stroke-linejoin="round"/>'
+            f'<path d="M{f(-l)} 0 L{f(l)} 0 L{f(l*.62)} {f(b)} L{f(-l*.62)} {f(b)}Z" fill="{SZIN[sz][2]}" opacity=".26"/>'
+            f'<path d="M{f(-l*.6)} {f(-b*.55)} L{f(l*.5)} {f(-b*.55)}" stroke="#fff" stroke-opacity=".9" stroke-width="{f(max(1, w*.12))}" stroke-linecap="round"/></g>')
+
+
+def druza(x, y, r, sz):
+    """geóda: kettétört kő, a belsejében apró kristálycsúcsok"""
+    o = (f'<ellipse cx="{f(x)}" cy="{f(y)}" rx="{f(r*1.25)}" ry="{f(r)}" fill="url(#ko2)" stroke="{OL}" stroke-width="1.6"/>'
+         f'<ellipse cx="{f(x)}" cy="{f(y+r*.06)}" rx="{f(r*.95)}" ry="{f(r*.72)}" fill="{SZIN[sz][2]}" stroke="{OL}" stroke-width="1.1"/>')
+    for i in range(14):   # a belső peremen körben, befelé mutató csúcsok
+        sz_ = sz if i % 3 else "lila"
+        ang = i / 14 * 2 * math.pi
+        px, py = x + math.cos(ang) * r * .78, y + r * .06 + math.sin(ang) * r * .56
+        dol = math.degrees(ang) - 90 + 180
+        o += kristaly(px, py, r * (.34 + .12 * (i % 2)), r * .2, sz_, dol)
+    o += f'<ellipse cx="{f(x)}" cy="{f(y+r*.06)}" rx="{f(r*.32)}" ry="{f(r*.22)}" fill="{SZIN[sz][0]}" opacity=".8"/>'
+    o += f'<path d="M{f(x-r*1.05)} {f(y-r*.35)} Q{f(x-r*.7)} {f(y-r*.95)} {f(x)} {f(y-r*.98)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.6" stroke-linecap="round"/>'
+    return o
+
+
+def tuk(x, y, h, sz, n=6, nyit=70, dol=0):
+    """tűkristály-legyező: vékony, hosszú tűk egy pontból"""
+    o = f'<g transform="translate({f(x)} {f(y)}) rotate({f(dol)})">'
+    for i in range(n):
+        a = -nyit / 2 + nyit * i / (n - 1)
+        hh = h * (.7 + .3 * math.sin(i * 1.7 + 1) ** 2)
+        o += f'<g transform="rotate({f(a)})">' + kristaly(0, 0, hh, max(2.2, h * .09), sz if i % 2 else ("kek" if sz != "kek" else "turkiz"), 0) + '</g>'
+    return o + f'<ellipse cx="0" cy="1" rx="{f(h*.22)}" ry="{f(h*.08)}" fill="url(#ko)" stroke="{OL}" stroke-width="1.2"/></g>'
+
+
+def lap(x, y, w, h, sz, dol=0):
+    """lapos kristálylap (táblás kristály): ferde paralelogramma, csillogó lappal"""
+    return (f'<g transform="translate({f(x)} {f(y)}) rotate({f(dol)})">'
+            f'<path d="M{f(-w/2)} 0 L{f(-w*.25)} {f(-h)} L{f(w/2)} {f(-h)} L{f(w*.25)} 0Z" fill="url(#k-{sz})" stroke="{OL}" stroke-width="1.4" stroke-linejoin="round"/>'
+            f'<path d="M{f(w*.25)} 0 L{f(w/2)} {f(-h)} L{f(w*.56)} {f(-h*.86)} L{f(w*.31)} {f(h*.1)}Z" fill="{SZIN[sz][2]}" stroke="{OL}" stroke-width="1.1" stroke-linejoin="round"/>'
+            f'<path d="M{f(-w*.3)} {f(-h*.2)} L{f(-w*.14)} {f(-h*.8)}" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linecap="round"/></g>')
+
+
+def fuggo(x, y, h, w, sz):
+    """a boltozatról lelógó kristály (fejjel lefelé)"""
+    return kristaly(x, y, h, w, sz, 180)
+
+
+def fal_kristalyok():
+    """a falon, a boltozaton és a padlón elszórt kristályok (rajzterv-egységben) — a járatok, a terem és a lépcső közé.
+    12-14 (2. próba): nagyobbak (K) és sűrűbbek, hogy a teljes képen is látsszanak."""
+    K = 1.7
+    o = ""
+    # a boltozatról lógnak (a cseppkövek közé)
+    for x, y, h, w, sz in [[292, 60, 22, 8, "lila"], [304, 58, 14, 6, "kek"], [410, 62, 26, 9, "rozsa"], [424, 60, 16, 6, "lila"], [528, 60, 20, 7, "turkiz"],
+                           [620, 58, 24, 8, "kek"], [632, 56, 14, 5, "rozsa"], [700, 56, 18, 7, "lila"], [150, 66, 16, 6, "rozsa"], [770, 52, 20, 7, "kek"],
+                           [350, 60, 16, 6, "kek"], [560, 58, 14, 5, "lila"], [470, 58, 18, 6, "kek"]]:
+        o += fuggo(x, y, h * K, w * K, sz)
+    # a falban (a járatok és a terem között)
+    o += druza(410, 112, 15 * K, "kek")                 # a terem fölött
+    o += hatszog(632, 176, 30 * K, 11 * K, "rozsa", -14) + hatszog(652, 178, 22 * K, 9 * K, "lila", 10) + hatszog(614, 180, 16 * K, 7 * K, "kek", -32)
+    o += ketvegu(478, 110, 30 * K, 8 * K, "lila", -24) + ketvegu(336, 114, 26 * K, 7 * K, "rozsa", 20)
+    o += tuk(756, 240, 26 * K, "turkiz", 7, 80, -10)    # a jobb fal két járata között
+    o += lap(26, 150, 22 * K, 26 * K, "lila", -8) + lap(42, 168, 14 * K, 16 * K, "kek", 12)   # a bal falon
+    o += druza(30, 312, 12 * K, "rozsa")                # a bal fal két járata között
+    o += hatszog(196, 128, 20 * K, 8 * K, "turkiz", 18) + hatszog(184, 132, 14 * K, 6 * K, "lila", -10)   # a lépcső mellett fent
+    o += druza(724, 122, 12 * K, "lila") + ketvegu(560, 118, 22 * K, 6 * K, "kek", 28)
+    o += hatszog(248, 252, 22 * K, 8 * K, "kek", -18) + tuk(226, 306, 18 * K, "lila", 5, 70, -20)   # a lépcső és a terem között
+    o += ketvegu(782, 304, 22 * K, 6 * K, "rozsa", 60) + lap(598, 300, 16 * K, 18 * K, "lila", 14)
+    # a padlón
+    o += hatszog(636, 368, 34 * K, 12 * K, "lila", -6) + hatszog(658, 370, 24 * K, 10 * K, "kek", 14) + hatszog(616, 372, 18 * K, 8 * K, "rozsa", -22)
+    o += druza(110, 432, 16 * K, "lila") + tuk(476, 420, 20 * K, "rozsa", 5, 64, 0) + lap(704, 432, 22 * K, 18 * K, "turkiz", 6)
+    o += hatszog(272, 374, 20 * K, 8 * K, "turkiz", -10) + hatszog(288, 376, 14 * K, 6 * K, "lila", 14)
+    o += hatszog(540, 436, 18 * K, 7 * K, "rozsa", 8) + hatszog(552, 438, 12 * K, 5 * K, "kek", 24) + tuk(380, 440, 14 * K, "kek", 5, 70, 0)
+    return o
+
+
+def fal_kristalyok_ki():
+    """a kép szélén túl (széles képernyő): mindkét oldalfalon is új formák (játék-egység)"""
+    o = ""
+    for x, y, s, tukor in [(-120, 200, 1, 1), (-330, 640, 1.2, 1), (-480, 260, .9, 1), (1720, 200, 1, -1), (1930, 640, 1.2, -1), (2080, 260, .9, -1)]:
+        o += druza(x, y, 26 * s, "kek" if tukor > 0 else "rozsa")
+    o += hatszog(-200, 900, 70, 24, "lila", -10) + hatszog(-170, 904, 48, 18, "rozsa", 14) + hatszog(1800, 900, 70, 24, "kek", 10) + hatszog(1770, 904, 48, 18, "lila", -14)
+    o += tuk(-40, 980, 50, "turkiz", 7, 80) + tuk(1640, 980, 50, "rozsa", 7, 80)
+    o += lap(-380, 420, 50, 56, "lila", -10) + lap(1980, 420, 50, 56, "turkiz", 10)
+    return o
+
+
 def fenyfolt(x, y, r, sz, kes=0, mozog=True, op=None):
     a = lukt(kes) if mozog else ""
     o = f' opacity="{op}"' if op is not None else ""
@@ -220,7 +319,7 @@ def reteg_eg():
 def reteg_tavoli():
     o = boltozat_ki()
     o += '<path d="M-560 660 C-200 640 0 650 240 652 C660 636 1000 660 1600 640 C1900 636 2050 650 2160 650 V1060 H-560Z" fill="url(#padlo)"/>'
-    o += oldalfal(True) + oldalfal(False)
+    o += oldalfal(True) + oldalfal(False) + fal_kristalyok_ki()
     g = ""
     g += '<path d="M90 380 C220 366 380 372 520 368" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>'
     g += '<ellipse cx="92" cy="58" rx="70" ry="44" fill="url(#nap)"/><path d="M60 70 C64 40 80 30 96 30 C114 30 128 42 130 70Z" fill="#fffbe9" stroke="' + OL + '" stroke-width="1.8"/>'
@@ -240,6 +339,7 @@ def reteg_kozep():
         g += cseppko_lent(x, y, h, w)
     g += ko_gorgeteg(250, 402, 16) + ko_gorgeteg(560, 404, 14) + ko_gorgeteg(740, 420, 18)
     g += kristaly(214, 356, 18, 7, "lila", -10) + kristaly(590, 356, 16, 6, "kek", 12)
+    g += fal_kristalyok()   # 12-14: több kristály, több formában (a producer)
     g += akna(*AKNA)
     # a csepp-esések tócsái (a cseppkő a tavoli rétegben lóg, a csepp és a gyűrű a mozgó rétegben)
     g += tocsa(352, 392, 30) + tocsa(588, 372, 26)
@@ -262,6 +362,8 @@ def reteg_mozgo():
     for x, y, w, h, k in JARATOK:
         felso += jarat_mozgo(x, y, w, h, k)
     felso += csillan(AKNA[0] + AKNA[2] * .3, AKNA[1], AKNA[2] * .07, .8, "#e9dcff")
+    for x, y, s, k in [[410, 104, 4, .3], [632, 146, 4, 1.4], [756, 214, 3.5, 2.1], [30, 130, 3.5, .9], [640, 334, 4, 1.8], [110, 422, 3, 2.6], [292, 84, 3, 1.1], [620, 84, 3, 2.4]]:
+        felso += csillan(x, y, s, k)
     felso += csepp(352, 70, 40, 392, 0) + gyuru(352, 392, 30, 0) + csepp(588, 68, 44, 372, 1.7) + gyuru(588, 372, 26, 1.7)
     for x, y, k in [[300, 150, 0], [470, 120, 1.5], [520, 260, 3], [260, 300, 4.2], [640, 240, 2.2], [400, 200, 5.1], [150, 250, .8], [700, 140, 3.6], [560, 320, 6]]:
         felso += pihe(x, y, 2, k)
