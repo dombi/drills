@@ -343,7 +343,7 @@ HELYEK.postafa = {
    A jutalmak, a haladás, a pult: a közös modulok (B8) — a terem pályái ugyanolyan pálya-bejegyzések, mint a matekosak. */
 HELYEK.barlang = {
   nev: "Visszhang-barlang", vissza: "vilag", sorrend: true, kodNelkul: true,
-  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "barlang", mappa: "kepek/barlang/", v: "20261214-1", kifestve: [-560, -160, 2720, 1220] },
+  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "barlang", mappa: "kepek/barlang/", v: "20261214-2", kifestve: [-560, -160, 2720, 1220] },
   retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",
   uni: 0.95, jk: 2.2,
   pontok: { kapu: [0.295, 0.80] },   /* a kristálylépcső alja: ide ér le az unikornis (barlang.js) */

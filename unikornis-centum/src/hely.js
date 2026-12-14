@@ -952,6 +952,7 @@ function vilagKoppint(id) {
   if (M.fut && M.fut.hely) { helySetal(M, id); return; }   /* második koppintás séta közben: azonnal ott van */
   hangGomb();
   var h = helyKeres(M.H, id), j = M.jel[id] || {}, nev = helyNevOf(id);
+  if (!h) return;   /* 12-14: dupla koppintás átmenet közben (pl. a barlang lemenetele) — a hely már nincs a táblán */
   helyNevTabla(M, nev);
   if (id === "postafa" && !M.halo.lathato[id]) { mondd(POSTA_NINCS); helySetal(M, id); return; }   /* 7. kör: még egy levél sincs */
   if (!M.halo.lathato[id] || j.ny === "alszik") {   /* ködben alszik: odasétál, de nem lehet bemenni */
@@ -1020,6 +1021,7 @@ function kozelKoppint(id) {
   if (M.fut && M.fut.hely) { helySetal(M, id); return; }
   hangGomb();
   var h = helyKeres(M.H, id), j = M.jel[id] || {}, nev = helyNevOf(id);
+  if (!h) return;   /* 12-14: dupla koppintás átmenet közben (pl. a barlang lemenetele) — a hely már nincs a táblán */
   if (h && h.dz && typeof dzTablaKopp === "function" && dzTablaKopp(M, h)) return;   /* 🛶 érintés: az 1. koppintás a krétatáblát hajtja le (dolgozatok.js) */
   if (!(h && h.dz)) helyNevTabla(M, nev);
   if (!M.halo.lathato[id] || j.ny === "alszik") { mondd(h.miau || (h.cel.palyak ? NYITAS_MONDAT.palyaAlszik : NYITAS_MONDAT.alszik)); helySetal(M, id); return; }   /* 🐈‍⬛ Bogyó: zárva csak „Miau” */
