@@ -16,7 +16,8 @@
    ligetekbe / Piactérre visznek (biztonsági háló). Rajz-csere: új fájlok + kep.v emelése (+ sw.js lista, ha új fájlnév).
    kep.kifestve (px): a rétegfájlok (eg, tavoli, kozep, eloter, mozgo) ennyit fednek; a helyek koordinátái a 0–1 tartományban maradnak. */
 var VILAG_NEV = "Thinking horses";   /* a játék és a táj neve (a gyerek ezt látja; kiejtés: KIEJTES, audio.js) */
-var HELY_HATAR = { taj: 14, kozelkep: 8, targy: 4 };   /* több hely a táblában = a próba-lap pirosan jelez */
+var HELY_HATAR = { taj: 16, kozelkep: 8, targy: 4 };   /* több hely a táblában = az őrszem (helyOrszem) a konzolba ír · 12-14: taj 14 → 16, TUDATOSAN:
+                                                          a 15. a Paripantiszé, a 16. a Visszhang-barlang (terv/barlangvilag-tervlap.html 4. pont) */
 var HELYEK = {};
 HELYEK.vilag = {
   nev: VILAG_NEV,
@@ -45,7 +46,13 @@ HELYEK.vilag = {
       palyak: ["vasar-4", "irasbeli-szorzas", "irasbeli-osztas", "josda-eloszoba", "josda-1em"] },
     { id: "konyvtar",      x: 0.63, y: 0.40, w: 0.06, h: 0.17, all: [0.67, 0.415], jel: [0.63, 0.22], kep: "konyvtar", doboz: [0.5938, 0.2111, 0.0725, 0.2022], cel: { regio: "konyvtar" } },
     { id: "fejtoro",       x: 0.78, y: 0.26, w: 0.12, h: 0.18, all: [0.72, 0.275], jel: [0.775, 0.195], kep: "fejtoro", doboz: [0.7475, 0.0333, 0.0612, 0.2422], cel: { regio: "fejtoro" } },
-    { id: "felveteli",     x: 0.91, y: 0.20, w: 0.08, h: 0.14, all: [0.86, 0.215], jel: [0.91, 0.08], kep: "felveteli", doboz: [0.8063, 0.0222, 0.2562, 0.2444],   cel: { kod: true } }
+    { id: "felveteli",     x: 0.91, y: 0.20, w: 0.08, h: 0.14, all: [0.86, 0.215], jel: [0.91, 0.08], kep: "felveteli", doboz: [0.8063, 0.0222, 0.2562, 0.2444],   cel: { kod: true } },
+    /* 🔮 Visszhang-barlang (Barlangvilág, 1. kód-kör 12-14; terv: terv/barlangvilag-tervlap.html, rajzterv ✅ 1–3 A): a mai barlang-ígéret helyén.
+       kapu: amíg zárva (HELY_KAPU.barlang, barlang.js: a barlang egy pályája sem látszik a pulton — B3), a hely NINCS (h.nincs, helyKapuk),
+       és a mai díszlet látszik (kapuZar). Nyitva: derengő száj, út a Dallam-tér felől; koppintásra a közös átmenet-horog („lemenet”,
+       hely.js HELY_ATMENET — a Paripantisz majd „viz”). Rajz: terv/barlang-export.py (vilag/barlang-epul|kesz|viragos). */
+    { id: "barlang",       x: 0.93, y: 0.505, w: 0.08, h: 0.12, all: [0.93, 0.515], jel: [0.93, 0.37], kep: "barlang", doboz: [0.8750, 0.4022, 0.1125, 0.3733], rk: 1.0,
+      kapu: "barlang", nincs: true, cel: { kozelkep: "barlang", atmenet: "lemenet" } }
   ],
   utak: [
     ["odu", "kert", [[0.20, 0.955]]], ["kert", "postafa", []], ["odu", "erdoszel", [[0.12, 0.86]]],
@@ -53,7 +60,8 @@ HELYEK.vilag = {
     ["hid", "utca", [[0.36, 0.84]]], ["utca", "ter", [[0.47, 0.83]]], ["utca", "kezmuvesek", [[0.37, 0.70]]],
     ["ter", "kut", [[0.55, 0.72]]], ["kut", "osszeado-utca", [[0.62, 0.70]]], ["osszeado-utca", "dallam-ter", [[0.77, 0.75]]],
     ["kut", "domboldal", [[0.44, 0.58], [0.47, 0.52]]], ["domboldal", "konyvtar", [[0.52, 0.47], [0.60, 0.44]]],
-    ["konyvtar", "fejtoro", [[0.69, 0.36], [0.70, 0.30]]], ["fejtoro", "felveteli", [[0.80, 0.24], [0.84, 0.22]]]
+    ["konyvtar", "fejtoro", [[0.69, 0.36], [0.70, 0.30]]], ["fejtoro", "felveteli", [[0.80, 0.24], [0.84, 0.22]]],
+    ["dallam-ter", "barlang", [[0.87, 0.79], [0.9375, 0.76], [0.959, 0.70], [0.965, 0.629], [0.949, 0.561]]]   /* 🔮 csak nyitott barlangnál (a zárt hely nem csomópont: helyHalo) */
   ],
   jarhato: [
     [[0.03, 0.70], [0.12, 0.68], [0.20, 0.64], [0.225, 0.71], [0.285, 0.79], [0.302, 0.88], [0.303, 0.99], [0.03, 0.99]],                      /* a hazai part (odú, kert, erdőszél) */
@@ -67,7 +75,8 @@ HELYEK.vilag = {
     { id: "steg", x: 0.36, y: 0.935, w: 0.10, h: 0.07, kep: "steg", doboz: [0.3688, 0.8911, 0.0512, 0.0400], reszek: [["steg-csonak", [0.3550, 0.8800, 0.0437, 0.0667], "hely-csonak"], ["steg-kacsa", [0.3325, 0.9133, 0.0213, 0.0267], "hely-kacsa"]],
       mondat: "Egy csónak a stégnél. Egyszer majd útra kel!" },   /* vízi ígéret-kapu (7. kör: a kis tónál, a zónán belül): ringatózik, de még nem nyílik */
     { id: "barlang", x: 0.93, y: 0.50, w: 0.07, h: 0.09, kep: "barlang", doboz: [0.8862, 0.4067, 0.0875, 0.1022], reszek: [["barlang-kristaly", [0.9175, 0.4667, 0.0250, 0.0356], "hely-kristaly"], ["barlang-hang", [0.8988, 0.4333, 0.0625, 0.0889], "hely-visszhang"]],
-      mondat: "Hahó! …hahó… …hahó…" },   /* barlang-ígéret (7. kör, telekterv 11-22): kristályok csillannak, koppintásra visszhang; ösvény nem vezet oda */
+      kapuZar: "barlang", mondat: "Hahó! …hahó… …hahó…" },   /* barlang-ígéret (7. kör, telekterv 11-22): kristályok csillannak, koppintásra visszhang; ösvény nem vezet oda.
+                                                                🔮 kapuZar: csak amíg a „barlang” hely zárva (nincs) — nyitva a hely képe veszi át */
     { id: "madarak", x: 0.55, y: 0.16, w: 0.12, h: 0.08, mozdul: "rebben", mondat: "Csip-csirip!" }
   ]
 };
@@ -324,6 +333,40 @@ HELYEK.postafa = {
     { id: "hid", x: 0.7281, y: 0.7111, w: 0.42, h: 0.26, mondat: "A híd. Arra van a falu!" }   /* 🔒⛓️ a Lakat-híd (lánchíd) — a talppont a két torony talppontjának közepe alatt (kozelkep-export.py p_hid) */
   ]
 };
+/* 🔮 Visszhang-barlang — 1. szint (Barlangvilág, 1. kód-kör 2026-12-14; terv: terv/barlangvilag-tervlap.html, ✅ B1–B8;
+   rajzterv: terv/barlangvilag-rajzterv.html 4. pont, ✅ 1–3 A). Világos, pasztell kristálybarlang: bal fent a kristálylépcső (onnan jön le
+   az unikornis — kapu: a lépcső alja), középen a Kristályterem (az 1. liget: Felvételi magyar; „Kristályterem” csak munkanév, a mesenevet
+   a liget tervlapja adja — B7), körben 7 sötét járat fátyolban (díszlet: csak visszhang; szám, felirat, üres keret nincs), alul az akna (2. szint).
+   ÚJ LIGET = 1 bejegyzés a helyek közé (egy sötét járat helyén, a járat-díszlet sora kikerül) + a terem saját rajza (barlang-export.py).
+   Szintenként legfeljebb 8 hely (HELY_HATAR.kozelkep); ha betelt, az akna nyílik → HELYEK["barlang-2"] (B5). Lakó nincs; mozog: kristály-
+   fények, csepp + tócsagyűrű, pihék (mozgo réteg). kodNelkul: a nem nyitott terem nem kap ködöt — a barlang sötétje a köd (dereng = kopar).
+   A jutalmak, a haladás, a pult: a közös modulok (B8) — a terem pályái ugyanolyan pálya-bejegyzések, mint a matekosak. */
+HELYEK.barlang = {
+  nev: "Visszhang-barlang", vissza: "vilag", sorrend: true, kodNelkul: true,
+  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "barlang", mappa: "kepek/barlang/", v: "20261214-1", kifestve: [-560, -160, 2720, 1220] },
+  retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",
+  uni: 0.95, jk: 2.2,
+  pontok: { kapu: [0.295, 0.80] },   /* a kristálylépcső alja: ide ér le az unikornis (barlang.js) */
+  gat: [[[0.572, 0.947], [0.566, 0.964], [0.550, 0.978], [0.527, 0.987], [0.500, 0.990], [0.473, 0.987], [0.450, 0.978], [0.434, 0.964], [0.428, 0.947],
+         [0.434, 0.930], [0.450, 0.916], [0.473, 0.907], [0.500, 0.904], [0.527, 0.907], [0.550, 0.916], [0.566, 0.930], [0.572, 0.947]]],   /* az akna: körbe kell menni */
+  helyek: [
+    { id: "kristalyterem", x: 0.50, y: 0.711, w: 0.34, h: 0.46, all: [0.43, 0.80], jel: [0.50, 0.19], kep: "terem", lepes: 3, rk: 3.0, doboz: [0.2625, 0.2222, 0.4750, 0.6222],
+      cel: { palyak: [] } }   /* 📝 a Felvételi magyar pályái ide jönnek (külön kör: „Felvételi magyar: rekesz-térkép és első pályák.”) */
+  ],
+  utak: [["kapu", "kristalyterem", [[0.36, 0.815]]]],
+  jarhato: [[[-0.10, 0.745], [0.12, 0.74], [0.20, 0.728], [0.33, 0.748], [0.50, 0.745], [0.66, 0.745], [0.80, 0.73], [0.92, 0.745], [1.10, 0.745], [1.10, 1.02], [-0.10, 1.02]]],
+  diszlet: [
+    { id: "lepcso", x: 0.19, y: 0.70, w: 0.14, h: 0.58, mondat: "Ezen jöttünk le. Fent süt a nap!" },
+    { id: "jarat", x: 0.3275, y: 0.378, w: 0.126, h: 0.197, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.685,  y: 0.360, w: 0.126, h: 0.197, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.89,   y: 0.391, w: 0.105, h: 0.176, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.1125, y: 0.662, w: 0.108, h: 0.208, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.89,   y: 0.711, w: 0.111, h: 0.213, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.22,   y: 0.96,  w: 0.138, h: 0.187, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.785,  y: 0.96,  w: 0.138, h: 0.187, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "akna", x: 0.50, y: 0.99, w: 0.15, h: 0.09, mondat: "Mély akna. Lent még sötét." }
+  ]
+};
 /* a helyek neve (átnevezés = egy sor; a mai LIGET_NEV mintájára) · felveteli: „Doromboló-hegy” (producer, 2026-11-25: lakója majd a pékség macskája) */
 var HELY_NEV = {
   odu: "Odú", kert: "Kert", postafa: "Postafa", erdoszel: "Erdőszél", utca: "Utca", ter: "Nagyfa tér", "osszeado-utca": "Kanyargó utca",
@@ -334,8 +377,9 @@ var HELY_NEV = {
   kovek: "Ugrókövek", kerites: "Kerítés-lépcső", bokroskert: "Bokros kert", bogyo: "Bogyó rétje",
   kisgomba: "Kis gombaház", nagygomba: "Nagy gombaház", ret: "Rét", tolgy: "Öreg tölgy",
   kerekhaz: "Kerek ház", holdfeny: "Holdfény-ház", kamra: "Répás kamra", harangjatek: "Harangjátékos ház", kut: "Kút", harang: "Harangláb", lugas: "Csengős lugas",
+  barlang: "Visszhang-barlang", kristalyterem: "Kristályterem",   /* 🔮 a „Kristályterem” munkanév: a mesenevet a liget tervlapja adja (B7) */
   duc: "Galambdúc", lada: "Levelesláda"   /* a levelek neve: a pálya neve (helyNevOf → postafa) */
 };
 /* „hol?” alak a közelképekhez (8. hullám: a vers-hívás mondja — nyitas.js nyitasVersHivas) */
 var HELY_BEN = { erdoszel: "az Erdőszélen", "osszeado-utca": "a Kanyargó utcában", "dallam-ter": "a Dallam-téren", kezmuvesek: "a Kézműveseknél",
-                 domboldal: "a Domboldalon", ter: "a Nagyfa téren", postafa: "a Postafánál" };
+                 domboldal: "a Domboldalon", ter: "a Nagyfa téren", postafa: "a Postafánál", barlang: "a Visszhang-barlangban" };
