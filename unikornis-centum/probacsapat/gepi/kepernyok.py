@@ -42,10 +42,13 @@ KEPERNYOK = [
     ("Utca: bolt",         ["hely:utca", "katt:#utca-bolt"],                "kepernyo-utca", "#odu-panel"),
     ("Utca: pad (cica)",   ["hely:utca", "katt:#utca-pad"],                 "kepernyo-utca", None),
     ("Fodrászat",          [NYIT_SZALON, "hely:utca", "katt:#utca-fodrasz"], "kepernyo-szalon", None),
+    ("Utca: Szabóság",     ["hely:utca", "katt:#utca-szabo"],               "kepernyo-szabosag", None),
     ("Tündérbank",         ["hely:utca", "katt:#utca-bank"],                "kepernyo-bank", None),
-    ("Legelő (🦄 Váltás)",  ["katt:#fomenu-vissza"],                         "kepernyo-nyito", "#nyito-szin .lg-uni"),   # a térkép „🦄 Váltás” gombja: a Belépő legelő (legelo.js)
+    # a térkép bal felső sarkában a saját unikornis portréja (hely.js helySarokGombok): koppintás = legelő, 2 mp nyomva = 👪
+    # (a régi „🦄 Váltás” és 👪 fejléc-gomb a világkép óta a térképen rejtve van)
+    ("Legelő (🦄 Váltás)",  ["katt:#kepernyo-fomenu .hely-portre"],          "kepernyo-nyito", "#nyito-szin .lg-uni"),   # a Belépő legelő (legelo.js)
     ("Nyitókép",           ["js:UC.nyitoRajzol('sajat')"],                  "kepernyo-nyito", "#nyito-szin .lg-uni"),   # 🚪 minden indulás kapuja: a legelő, mind az öt unikornis
-    ("Szülői rész",        ["nyom:#fomenu-szuloi"],                         "kepernyo-szuloi", None),
+    ("Szülői rész",        ["nyom:#kepernyo-fomenu .hely-portre"],                         "kepernyo-szuloi", None),
 ]
 
 # amit az indulás-őr szándékosan NEM néz (a lefedettség-figyelmeztetésből kimarad), és miért
@@ -57,7 +60,7 @@ NEM_NEZI = {
 }
 
 # a vissza-gombok, amelyekkel a térképre lehet jutni (a VISSZA tábla gombjai + a panel-zárók)
-VISSZA_GOMBOK = ["kt-vissza", "tvk-vissza", "het-zar", "odu-panel-zar", "odu-lap-zar", "szalon-vissza", "bank-vissza", "tk-vissza", "utca-vissza",
+VISSZA_GOMBOK = ["kt-vissza", "tvk-vissza", "het-zar", "odu-panel-zar", "odu-lap-zar", "szalon-vissza", "bank-vissza", "tk-vissza", "utca-vissza", "szabosag-vissza",
                  "odu-vissza", "kert-vissza", "ft-haza", "jatek-haza", "vege-terkep", "szuloi-vissza", "fomenu-vissza"]
 
 # ② méret-őr: amit szándékosan NEM néz (se fontos elemként, se takaróként), és miért. "*" = minden képernyőn.

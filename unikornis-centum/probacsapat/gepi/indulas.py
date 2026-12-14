@@ -14,14 +14,29 @@ OR = "indulás"
 BLOKK_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "blokk.js"), encoding="utf-8").read()
 
 
+# 🔍 a hely-közelkép (hely.js) a térkép-képernyőn nyílik, és alatta a „🦄 Váltás” gomb is megmarad (csak rejtve) →
+# a térképen csak akkor állunk, ha nincs látható közelkép-„←” (12-05 óta emiatt hitte a próba, hogy már a térképen van)
+KOZELKEP_VISSZA = ("[].filter.call(document.querySelectorAll('#kepernyo-fomenu .hely-vissza'),"
+                   " function(e){ return e.getClientRects().length > 0; })")
+
+
 def _terkepen(l):
-    return l.aktiv() == "kepernyo-fomenu" and "Váltás" in (l.js("(document.getElementById('fomenu-vissza')||{}).textContent||''") or "")
+    return l.aktiv() == "kepernyo-fomenu" and "Váltás" in (l.js("(document.getElementById('fomenu-vissza')||{}).textContent||''") or "") \
+        and not l.js(KOZELKEP_VISSZA + ".length")
+
+
+def _kozelkep_vissza(l):
+    """A látható közelkép-„←” (a belső, ha több van egymásban) megjelölése és megkoppintása."""
+    if not l.js("(function(){ var v = %s; [].forEach.call(document.querySelectorAll('[data-gepi-vissza]'), function(e){ e.removeAttribute('data-gepi-vissza'); });"
+                " if (!v.length) return false; v[v.length - 1].setAttribute('data-gepi-vissza', '1'); return true; })()" % KOZELKEP_VISSZA):
+        return False
+    return l.katt("[data-gepi-vissza]")
 
 
 # „hol állunk”: az aktív képernyő + a térkép/liget felirat + a nyitott lapok száma — fix várakozás helyett ennek a változását várjuk
 ALLAPOT = ("[(document.querySelector('.kepernyo.aktiv')||{}).id, (document.getElementById('fomenu-vissza')||{}).textContent,"
            " [].filter.call(document.querySelectorAll('[id$=\"-fedo\"], #odu-lap, #odu-panel, #het-fuzet'),"
-           " function(e){ return e.getClientRects().length > 0; }).length].join('|')")
+           " function(e){ return e.getClientRects().length > 0; }).length, document.querySelectorAll('#kepernyo-fomenu .hely-svg').length].join('|')")
 
 
 def allapot(l):
@@ -33,6 +48,9 @@ def terkepre(l):
     for _ in range(6):
         if _terkepen(l): return True
         if l.aktiv() in BELEPO: profil_valaszt(l); continue   # 🚪 nyitókép / első perc / profilválasztó: be a térképre
+        e = allapot(l)
+        if _kozelkep_vissza(l):   # 🔍 hely-közelkép: a saját „←” gombja visz vissza
+            l.varj(ALLAPOT + " !== " + json.dumps(e), 3); l.pihen(0.5); continue
         for v in VISSZA_GOMBOK:
             if v == "fomenu-vissza" and _terkepen(l): continue      # a térképen ez a „🦄 Váltás” → profilválasztó
             e = allapot(l)

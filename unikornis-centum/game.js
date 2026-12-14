@@ -33924,6 +33924,7 @@ PC_TARGY.lada = {
 };
 window.addEventListener("resize", function () {   /* az ablak mérete változott: a „cover” nézet újra (a zóna egészen) */
   var M = VILAG_M; if (!M || !M.svg || !M.svg.isConnected || M.fut) return;
+  if (!M.host.clientWidth || !M.host.clientHeight) return;   /* rejtett térkép (pálya közben): 0 széles → NaN-os viewBox lenne; látszáskor úgyis újrarajzolódik */
   M.nezet = helyNezet(M.H, M.host.clientWidth, M.host.clientHeight); helyViewBox(M, M.nezet);
 });
 /* ============ 6j3) 🛖 PÁLYA-JELEK + CÉGÉR — a pálya jelei EGY helyen, és a cégér, amin ülnek (Pálya-hely A kör, 2026-10-24) ============
@@ -38919,8 +38920,8 @@ JE.eleg = {
     }
     var aruk = keverTomb(JE_ARU.slice()).slice(0, 3);
     var x = { forma: "eleg", arak: arak, aruk: aruk, R: R, P: P, S: S, eset: eset, fazis: "becs", val: null };
-    return jeFeladat(x, R, "Elég lesz a " + P + " tallér? Kerekítsd százasra az árakat, és add össze! Írd a táblára!",
-      "Elég lesz a " + szo(P) + " talléred? Becsülj! Kerekítsd százasra az árakat, és add össze! Írd a táblára!", jsNaplo("elég? " + arak.join(" + ") + " / " + P));
+    return jeFeladat(x, R, "Elég lesz " + nevelo(P) + " " + P + " tallér? Kerekítsd százasra az árakat, és add össze! Írd a táblára!",
+      "Elég lesz " + nevelo(P) + " " + szo(P) + " talléred? Becsülj! Kerekítsd százasra az árakat, és add össze! Írd a táblára!", jsNaplo("elég? " + arak.join(" + ") + " / " + P));
   },
   jegyek: function () { return 4; },
   H: function () { return jeKesk() ? { lako: [10, 60, .62], pult: [20, 380, 360], aru: [[70, 352], [200, 352], [330, 352]], er: [300, 230], kassza: [200, 452], kar: { x: [70, 200, 330], y: [566, 566, 566], w: 118, h: 66 }, tab: [300, 74, 112, 62], koz: [216, 88] } :
@@ -38951,7 +38952,7 @@ JE.eleg = {
   utan: function (JL) { jeLakoRak(JL, "tuske", JL.f.js.poz || "koszon"); },
   bekuld: function (JL, v) {
     var x = JL.f.js;
-    if (v === x.R) { x.fazis = "dont"; JL.beirt = String(v); hangCsilla(); jsFelirat("≈ " + v + ". Elég lesz a " + x.P + " tallér? Válassz kártyát!"); jlRajz(); mondd("Elég lesz a " + szo(x.P) + " talléred? Válassz egy kártyát!"); return; }
+    if (v === x.R) { x.fazis = "dont"; JL.beirt = String(v); hangCsilla(); jsFelirat("≈ " + v + ". Elég lesz " + nevelo(x.P) + " " + x.P + " tallér? Válassz kártyát!"); jlRajz(); mondd("Elég lesz " + nevelo(x.P) + " " + szo(x.P) + " talléred? Válassz egy kártyát!"); return; }
     JL.rossz = String(v); jlRossz(String(v), jsNaplo("elég? becslés")); jlRajz();
     jlSzol(JL.seg >= 2 ? "Előbb az első ár: " + szo(x.arak[0]) + ". Melyik százashoz van közelebb? Aztán a másik kettő, és add össze!" : "Kerekítsd mindhárom árat százasra, és add össze a kerek számokat!", true);
     jlFokusz();
@@ -39379,7 +39380,7 @@ var SZZ_GYART = {
     else do { v = szzVeletlen(n); kis = k ? Math.floor(v / p) * p : v - 1; nagy = k ? kis + p : v + 1; } while ((k && v % p === 0) || nagy > szzMax(dz) || kis < Math.pow(10, n - 1));
     return { start: v, alap: v, k: k, kis: kis, nagy: nagy, fazis: "kis", talalt: {}, cel: kis, helyes: v, kerekSzam: kerek,
       kerdes: "Állítsd be a kisebbik " + SZZ_HELYI[k] + " szomszédját!", naplo: SZZ_HELYI[k] + " szomszéd " + v,
-      felolvas: "Mik a " + szo(v) + " " + SZZ_HELYI[k] + " szomszédai? Előbb a kisebbiket állítsd be a zárra, aztán húzd meg a kart!" };
+      felolvas: "Mik " + nevelo(v) + " " + szo(v) + " " + SZZ_HELYI[k] + " szomszédai? Előbb a kisebbiket állítsd be a zárra, aztán húzd meg a kart!" };
   },
   /* ④ kerekítés: a két szomszéd a zárral, aztán koppintás a közelebbire (ha pont középen van: a nagyobbik) */
   kerekit: function (dz, n, i) {
@@ -39438,8 +39439,8 @@ var SZZ_GYART = {
     var k = cfg.cel ? veletlenElem(kk) : kk[Math.floor(i / 2) % kk.length], lep = Math.pow(10, k), hossz = 10 * lep;
     var A = hossz * veletlen(0, Math.max(0, Math.floor((dz.szamkor - hossz) / hossz))), j = veletlen(1, 9), v = A + j * lep;
     if (i % 2 === 1) return { lec: { A: A, lep: lep }, cel: v, start: v, v: v, zarol: true, zaszlo: 0, zaszlo0: 0, jo: j, helyes: v,
-      kerdes: "Koppints oda, ahol a " + szzSzamKiir(v) + " lakik! Aztán húzd meg a kart!", naplo: "számegyenes hová " + v + " (" + A + "–" + (A + hossz) + ")",
-      felolvas: "Hol van a számegyenesen a " + szo(v) + "? Koppints oda, aztán húzd meg a kart!" };
+      kerdes: "Koppints oda, ahol " + nevelo(v) + " " + szzSzamKiir(v) + " lakik! Aztán húzd meg a kart!", naplo: "számegyenes hová " + v + " (" + A + "–" + (A + hossz) + ")",
+      felolvas: "Hol van a számegyenesen " + nevelo(v) + " " + szo(v) + "? Koppints oda, aztán húzd meg a kart!" };
     return { lec: { A: A, lep: lep }, cel: v, start: A, zaszlo: j, jo: j,
       kerdes: "Melyik számnál áll a zászló? Tekerd a zárra!", naplo: "számegyenes melyik " + v + " (" + A + "–" + (A + hossz) + ")",
       felolvas: "Melyik számnál áll a zászló? Számold meg a rovátkákat, tekerd be a zárra, és húzd meg a kart!" };
@@ -40085,7 +40086,7 @@ function szzHuz(JL, x) {
     if (x.zarol ? x.zaszlo === x.jo : x.v === x.cel) { szzNyit(JL, x, szzSzamKiir(x.cel)); return; }
     var L = x.lec, koz = L.A + 5 * L.lep;
     if (JL.seg >= 1) x.kozep = true;   /* 2. hiba: a léc közepén felvillan a középső szám */
-    szzRossz(JL, x, x.zarol ? "r" + x.zaszlo : String(x.v), JL.seg >= 1 ? "Nézd: középen a " + szzSzamKiir(koz) + " áll. Egy lépés " + szzSzamKiir(L.lep) + "." :
+    szzRossz(JL, x, x.zarol ? "r" + x.zaszlo : String(x.v), JL.seg >= 1 ? "Nézd: középen " + nevelo(koz) + " " + szzSzamKiir(koz) + " áll. Egy lépés " + szzSzamKiir(L.lep) + "." :
       x.zarol ? "Még nem nyílik. Számold a rovátkákat a léc elejétől!" : "Még nem nyílik. Hány rovátkát lépett a zászló, és mennyit ér egy lépés?");
     return;
   }
@@ -40124,7 +40125,7 @@ function szzHuz(JL, x) {
       }
       if (!x.kerek) { szzNyit(JL, x, x.kis + " < " + x.alap + " < " + x.nagy); return; }
       x.fazis = "valaszt"; x.v = x.alap;
-      szzFelirat("Melyikhez van közelebb a " + szzSzamKiir(x.alap) + "? Koppints rá!"); jlRajz(); mondd("Igaz! Melyikhez van közelebb? Koppints rá!");
+      szzFelirat("Melyikhez van közelebb " + nevelo(x.alap) + " " + szzSzamKiir(x.alap) + "? Koppints rá!"); jlRajz(); mondd("Igaz! Melyikhez van közelebb? Koppints rá!");
       return;
     }
     var mit = x.fazis === "kis" ? "kisebbik" : "nagyobbik";
