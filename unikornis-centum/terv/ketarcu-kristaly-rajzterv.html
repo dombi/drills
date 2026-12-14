@@ -38,7 +38,7 @@ svg text{font-family:"Fredoka","Segoe UI",sans-serif}
 <p class="al">Az első magyar pálya · 2026-12-14 · a jóváhagyott tervlap (<code>terv/ketarcu-kristaly-tervlap.html</code>, D1–D6) és a szabálylista (<code>terv/SZABALYOK-mini-vilag.md</code>) szerint.
 Új hely (a Kétarcú terem belseje) és új tárgy (a kétarcú kristály, a csillár), ezért van rajzterv. A kristályok, a cseppkő és a kő a jóváhagyott barlang-rajztervből jönnek. A kódhoz nem nyúltam.</p>
 
-<div class="dontes"><b>Eldöntendő (mindegyiknél az A-t javaslom):</b>
+<div class="dontes"><b>✅ JÓVÁHAGYVA (a producer, 12-14): mind a 4 döntés A.</b> Kérés: az F2 legyen érthetőbb → átrajzolva (2. pont).<br><b>A döntések:</b>
 <ol>
 <li><b>A kétarcú kristály és a csillár stílusa (1. és 4. pont):</b> A) jó, ebben készül · B) jó irány, de még szebb legyen (írd meg, mi hiányzik) · C) másik irány.</li>
 <li><b>Hol van a feladat a teremben (2. pont)?</b> A) a csillár alatt lebegő nagy kristálylapon, a válaszok alatta három kisebb lapon · B) a csillárról lelógó kristályon, a válaszok a padlón álló kristályokon.</li>
@@ -62,7 +62,7 @@ svg text{font-family:"Fredoka","Segoe UI",sans-serif}
 <h3 style="margin-top:20px">Telefonon (álló) · és a másik két forma</h3>
 <div class="telo">
  <div class="ket">
-  <div class="kartya"><h3>F2 · két meghatározás, egy szó</h3><svg id="f2" viewBox="0 0 400 260"></svg><p>A két meghatározás két oldalon, középen a „?” helyén a szó. A csalik az egyik oldalra illenek, a másikra nem.</p></div>
+  <div class="kartya"><h3>F2 · két meghatározás, egy szó <span class="uj">(átrajzolva)</span></h3><svg id="f2" viewBox="0 0 400 260"></svg><p>„Melyik szó jelenti ezt is, azt is?” Két oldalon egy-egy jelentés, alatta kis segítő mondat; fénycsík köti őket a középső kristályhoz, a „?” a kristályon van. A nap csak a mennybolthoz illik, a tűz csak a lángoláshoz, a jó csak az ég.</p><svg id="f2jo" viewBox="0 0 400 260" style="margin-top:8px"></svg><p>Jó válasz: „Igaz!”, a kristály megfordul. Elöl „ég, mennybolt”, hátul „ég, lángol”, ugyanúgy, mint az F1-nél.</p></div>
   <div class="kartya"><h3>F3 · mondatpár, közös hiány</h3><svg id="f3" viewBox="0 0 400 260"></svg><p>A rag ki van írva, a gyerek csak a szót választja. Nincs gépelés, nem helyesírás.</p></div>
  </div>
  <div class="kartya"><h3>Telefon · F1</h3><svg id="tel" viewBox="0 0 360 680"></svg><p>A válaszlapok egymás alatt, mind ≥ 54 px magas. A három válaszlap mindig egyforma színű, hogy a szín ne árulja el a jót.</p></div>
@@ -300,11 +300,17 @@ F1.v.forEach((t,i)=>S+=`<g class="lebeg" style="animation-delay:${i*.5}s">`+lap(
 S+=unikornis(64,462,.78)+pihek([[230,180,0],[600,150,1.6],[680,260,3],[130,250,4.4]]);
 $("f1").innerHTML=S;
 /* F2 */
-let F2=terem(400,260,{to:false});
-F2+=lap(92,112,150,54,"lila",szoveg("mennybolt",19,1))+lap(308,112,150,54,"rozsa",szoveg("lángol",19,1))+ketarcu(200,146,64,32,"lila","rozsa")+`<text x="200" y="118" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="${OL}" font-weight="700">?</text>`;
-F2+=felirat(200,50,"Melyik szó illik mindkettőhöz?",14);
-["ég","nap","tűz"].forEach((t,i)=>F2+=lap(90+i*110,198,92,48,["lila","arany","rozsa"][i],szoveg(t,22,1)));
-$("f2").innerHTML=F2;
+function f2Kep(jo){let o=terem(400,260,{to:false});
+ const csik=(d,sz)=>`<path d="${d}" fill="none" stroke="${SZIN[sz][1]}" stroke-width="7" stroke-linecap="round" opacity=".55" class="lukt"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>`;
+ o+=lap(70,100,124,62,"lila",szoveg("mennybolt",18,-9)+szoveg("fönt kék, felhős",11,13,"#6b5f80"),{arnyek:false})+lap(330,100,124,62,"rozsa",szoveg("lángol",18,-9)+szoveg("úgy, mint a tűz",11,13,"#6b5f80"),{arnyek:false});
+ o+=csik("M134 100 Q154 98 166 116","lila")+csik("M266 100 Q246 98 232 116","rozsa");
+ o+=fenyfolt(198,120,60,jo?"rozsa":"lila")+`<ellipse cx="198" cy="174" rx="40" ry="6" fill="${OL}" opacity=".14"/>`;
+ const arc=(A,B,al)=>ketarcuTest(108,72,A,B)+`<text x="-6" y="-60" font-size="24" text-anchor="middle" dominant-baseline="middle" fill="${OL}" font-weight="700">ég</text><text x="-6" y="-36" font-size="10.5" text-anchor="middle" dominant-baseline="middle" fill="${OL}">${al}</text>`;
+ if(jo) o+=`<g transform="translate(198 172)"><g class="fordit"><g class="arcA">${arc("lila","rozsa","mennybolt")}</g><g class="arcB">${arc("rozsa","lila","lángol")}</g></g></g>`+felirat(200,30,"Igaz!",18);
+ else o+=`<g transform="translate(198 172)">${ketarcuTest(108,72,"lila","rozsa")}<text x="-6" y="-50" font-size="34" text-anchor="middle" dominant-baseline="middle" fill="${OL}" font-weight="700">?</text></g>`+felirat(200,30,"Melyik szó jelenti ezt is, azt is?",14);
+ ["ég","nap","tűz"].forEach((s,i)=>o+=(jo&&i===0?fenyfolt(90,214,52,"arany"):"")+lap(90+i*110,216,88,44,"kek",szoveg(s,21,1)));
+ return o;}
+$("f2").innerHTML=f2Kep(false);$("f2jo").innerHTML=f2Kep(true);
 /* F3 */
 let F3=terem(400,260,{to:false});
 F3+=lap(200,96,350,104,"lila",szoveg("Melyik szó illik mindkét helyre?",14,-30,"#7a6a92")+szoveg("A király a ____ban lakik.",19,-4)+szoveg("Már egy órája ____ok rád.",19,24));
