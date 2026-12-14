@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barlangvilág — tervlap (bejárat, lemenetel, üres térkép)</title>
+<style>
+:root{--bg:#f4f2fb;--panel:#fff;--ink:#22213a;--muted:#66637f;--violet:#6a55b8;--violet-soft:#ece8fa;--green:#3f9e6a;--green-soft:#dff3e7;--line:#e4e0f2;--warn:#b86a00;--warn-soft:#fff3dc}
+@media (prefers-color-scheme: dark){:root{--bg:#17162a;--panel:#211f38;--ink:#eeecfb;--muted:#b0acc9;--line:#34314f;--violet-soft:#2e2950;--green-soft:#1f3a2b;--warn-soft:#3d2f14}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;padding:22px 16px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header{background:linear-gradient(120deg,#4b3f8f,#7a64c8 55%,#5fb6c9);color:#fff;border-radius:20px;padding:20px 22px}
+header h1{margin:0 0 4px;font-size:25px}
+.chip{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;margin:8px 6px 0 0}
+h2{font-size:18px;margin:26px 0 8px;padding-left:10px;border-left:5px solid var(--violet)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.ok{background:var(--green-soft)} .warn{background:var(--warn-soft)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.n{font-weight:800;color:var(--violet);white-space:nowrap}
+.opt{margin:4px 0 10px 0;padding-left:18px} .opt li{margin:2px 0}
+.jav{font-weight:700;color:var(--green)}
+small,.muted{color:var(--muted)}
+code{background:var(--violet-soft);padding:1px 5px;border-radius:5px;font-size:13px}
+svg{width:100%;height:auto;display:block;border-radius:12px}
+</style>
+</head>
+<body><div class="wrap">
+
+<header>
+  <h1>🔮 Barlangvilág — bejárat, lemenetel, üres térkép</h1>
+  <div>Külön világ a magyar nyelv és irodalom pályáinak és a magyar felvételinek. Kristályos, cseppköves, szépen rajzolt barlang. Induláskor egyetlen kivilágított terem, körülötte sötétség; minden új liget egy újabb fölfedezett rész.</div>
+  <span class="chip">tervlap · 2026-12-14</span><span class="chip">tervlap: kicsi · rajzterv: közepes · kód: közepes (1 kör)</span><span class="chip">a magyar pályák NEM ebben a körben</span>
+</header>
+
+<h2>Ami már ma megvan (erre építünk, nem újat találunk ki)</h2>
+<div class="panel">
+<table>
+<tr><td class="n">Térkép</td><td>A világkép jobb szélén, a Dallam-tér fölött <b>már áll egy barlang-ígéret</b> (díszlet, 7. kör): kristályok csillannak, koppintásra visszhang („Hahó! …hahó…”), ösvény nem vezet oda. <b>Ez lesz a bejárat.</b></td></tr>
+<tr><td class="n">Külön világ</td><td>A <b>közelkép-motor</b> (<code>HELYEK.&lt;név&gt;</code>, <code>vissza: "vilag"</code>) már ma is „külön világ”: saját kép, saját helyek, séta, vissza a térképre. A Kézművesek, a Nagyfa tér, a Dallam-tér is így él. A barlang <b>egy újabb közelkép</b>, csak más átmenettel.</td></tr>
+<tr><td class="n">Szarv-fény</td><td>Van közös szarv-varázs (<code>src/szarv-varazs.js</code>): a szarvból fény indul. A lemenetel ezt használja.</td></tr>
+<tr><td class="n">Köd</td><td>A közös köd/látszik szabály: a hely kint nem épül, hanem rejtve van, aztán látszik.</td></tr>
+</table>
+</div>
+
+<h2>1. A bejárat a térképen</h2>
+<div class="panel">
+<p><b>A mai barlang-ígéret helyén</b> (jobb szél, a Dallam-tér fölötti sziklában). Két állapot, ugyanúgy, mint bármelyik hely a köd/látszik szabály szerint, <b>nem épül</b>:</p>
+<table>
+<tr><th>Állapot</th><th>Mit lát a gyerek</th><th>Koppintásra</th></tr>
+<tr><td class="n">Alszik</td><td>A mai kép: sötét barlangszáj, néhány csillanó kristály. Ösvény nincs.</td><td>Visszhang, mint ma: „Hahó! …hahó… …hahó…”</td></tr>
+<tr><td class="n">Nyitva</td><td>A szájban meleg lila-kék derengés, a kristályok lassan lüktetnek. Rövid ösvény vezet oda a Dallam-tér felől.</td><td>Az unikornis odasétál → lemenetel (2. pont).</td></tr>
+</table>
+<p class="muted">A térképre egy rövid út és egy kis járható sziklaperem kerül (Dallam-tér → barlangszáj). A rajzterv ellenőrzi, hogy a mai rajzon elfér-e.</p>
+</div>
+
+<h2>2. A lemenetel: hogyan megy le az unikornis</h2>
+<div class="panel">
+<svg viewBox="0 0 800 170" role="img" aria-label="A lemenetel négy kockája">
+  <defs><radialGradient id="g1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#c9b6ff" stop-opacity=".6"/><stop offset="1" stop-color="#c9b6ff" stop-opacity="0"/></radialGradient></defs>
+  <g font-family="Segoe UI" font-size="13" fill="#22213a">
+  <rect x="5" y="5" width="185" height="125" rx="12" fill="#cfe7d6"/><path d="M105 30 q40 0 60 50 v50 h-100 v-50 q10 -50 40 -50z" fill="#8f86a8"/><ellipse cx="125" cy="100" rx="22" ry="28" fill="#2f2a48"/><circle cx="60" cy="108" r="9" fill="#fff"/><text x="12" y="152">① odasétál, ráközelít</text>
+  <rect x="205" y="5" width="185" height="125" rx="12" fill="#2f2a48"/><circle cx="297" cy="68" r="48" fill="url(#g1)"/><circle cx="297" cy="78" r="10" fill="#fff"/><path d="M297 68 l3 -14 l3 14z" fill="#fff3a8"/><text x="212" y="152">② a szarv fölragyog</text>
+  <rect x="405" y="5" width="185" height="125" rx="12" fill="#1f1b33"/><circle cx="470" cy="60" r="30" fill="url(#g1)"/><circle cx="470" cy="70" r="8" fill="#fff"/><path d="M430 40 l40 30 l40 30 l40 20" stroke="#5a5478" stroke-width="6" fill="none" stroke-dasharray="10 6"/><text x="412" y="152">③ „Le a barlangba!”</text>
+  <rect x="605" y="5" width="190" height="125" rx="12" fill="#3a3366"/><g fill="#9fd6ff"><path d="M630 110 l8 -30 l8 30z"/><path d="M760 110 l6 -24 l6 24z" fill="#f3b6e0"/><path d="M690 115 l10 -40 l10 40z" fill="#c9b6ff"/></g><path d="M640 5 l6 22 l6 -22z M730 5 l5 18 l5 -18z" fill="#b9aed6"/><circle cx="725" cy="100" r="9" fill="#fff"/><text x="612" y="152">④ a kristályok kigyúlnak</text>
+  </g>
+</svg>
+<table>
+<tr><td class="n">①</td><td>Az unikornis a barlangszájhoz sétál, a kép a megszokott ráközelítéssel a szájra nagyít (mint bármelyik helynél).</td></tr>
+<tr><td class="n">②</td><td>A kép elsötétül, csak egy fénykör marad: <b>a szarv fölragyog és lámpásként világít</b> (közös szarv-varázs).</td></tr>
+<tr><td class="n">③</td><td>A fénykör lefelé ereszkedik egy kanyargó lépcsőn; felirat: <b>„Le a barlangba!”</b> (hang nélkül is érthető).</td></tr>
+<tr><td class="n">④</td><td>Lent egymás után <b>kigyúlnak a kristályok</b>, a fény szétterül: kész a barlang képe. Az unikornis a lépcső aljánál áll.</td></tr>
+<tr><td class="n">Idő</td><td><b>Első alkalommal kb. 4 mp</b> (élmény), <b>utána kb. 1,5 mp</b> (② és ③ összevonva). Koppintásra mindig átugorható.</td></tr>
+<tr><td class="n">Vissza</td><td>A szokásos vissza-gomb. Fordítva: a kristályok elhalványulnak, a szarv-fény fölfelé száll, a térképen a barlangszáj előtt áll. Felirat: „Fel a napra!”</td></tr>
+</table>
+</div>
+
+<h2>3. Az üres térkép (a barlang 1. szintje)</h2>
+<div class="panel">
+<svg viewBox="0 0 800 400" role="img" aria-label="Az üres barlang vázlata">
+  <defs>
+    <radialGradient id="lit"><stop offset="0" stop-color="#e9e1ff"/><stop offset=".6" stop-color="#b7a6ee"/><stop offset="1" stop-color="#6d5fae"/></radialGradient>
+    <radialGradient id="dark"><stop offset="0" stop-color="#3d3760"/><stop offset="1" stop-color="#2a2545" stop-opacity=".95"/></radialGradient>
+  </defs>
+  <rect width="800" height="400" fill="#2a2545"/>
+  <path d="M0 0 h800 v40 q-40 30 -80 5 q-30 25 -70 0 q-40 28 -90 2 q-40 30 -90 0 q-40 25 -80 0 q-40 30 -90 0 q-50 25 -100 0 q-50 30 -100 0 q-40 22 -100 3z" fill="#4a4470"/>
+  <g fill="#8a80b4"><path d="M120 40 l7 40 l7 -40z"/><path d="M300 42 l5 30 l5 -30z"/><path d="M560 42 l6 36 l6 -36z"/><path d="M690 40 l5 26 l5 -26z"/></g>
+  <path d="M355 20 q20 40 40 60 q20 25 10 50" stroke="#8f86b8" stroke-width="16" fill="none" stroke-dasharray="14 6"/>
+  <text x="410" y="40" font-size="13" fill="#d8d0ff" font-family="Segoe UI">lépcső fentről (bejárat)</text>
+  <ellipse cx="400" cy="230" rx="170" ry="105" fill="url(#lit)"/>
+  <g fill="#9fd6ff"><path d="M300 290 l12 -55 l12 55z"/><path d="M470 295 l10 -45 l10 45z" fill="#f3b6e0"/><path d="M510 285 l7 -30 l7 30z"/><path d="M335 300 l6 -25 l6 25z" fill="#c9b6ff"/></g>
+  <text x="400" y="215" text-anchor="middle" font-size="16" font-weight="700" fill="#2a2545" font-family="Segoe UI">Kristályterem</text>
+  <text x="400" y="235" text-anchor="middle" font-size="13" fill="#2a2545" font-family="Segoe UI">(1. liget: Felvételi magyar)</text>
+  <circle cx="400" cy="275" r="11" fill="#fff"/>
+  <g fill="url(#dark)" stroke="#5c5588" stroke-dasharray="5 5"><ellipse cx="110" cy="170" rx="85" ry="60"/><ellipse cx="700" cy="175" rx="85" ry="60"/><ellipse cx="130" cy="330" rx="95" ry="55"/><ellipse cx="680" cy="330" rx="95" ry="55"/></g>
+  <g font-family="Segoe UI" font-size="12" fill="#a79fcf" text-anchor="middle"><text x="110" y="174">sötét járat</text><text x="700" y="179">sötét járat</text><text x="130" y="334">sötét járat</text><text x="680" y="334">sötét járat</text></g>
+  <path d="M370 360 q30 -15 60 0 v40 h-60z" fill="#1a1630"/><text x="400" y="392" text-anchor="middle" font-size="12" fill="#a79fcf" font-family="Segoe UI">akna a mélybe (2. szint)</text>
+</svg>
+<table>
+<tr><td class="n">Közép</td><td><b>Egy kivilágított terem</b>: az első liget (Felvételi magyar). Ez a kép főszereplője, nagy és fényes.</td></tr>
+<tr><td class="n">Körben</td><td><b>Sötét járatok fátyolban</b> (a rajzterv dönti el, hány fér; egy szinten legfeljebb 8 hely, ez a közelkép-határ). Nincs bennük szám, felirat, üres keret: csak sötétség, néhány halvány kristály-csillanással (a hátralévő nem látszik).</td></tr>
+<tr><td class="n">Új liget</td><td>Egy sötét járat <b>kivilágosodik</b> (nem épül, hanem látszik). Műszakilag: 1 bejegyzés a táblában + a terem saját rajza.</td></tr>
+<tr><td class="n">Ha betelt</td><td>Alul egy <b>akna a mélybe</b>: ma csak sötét. Ha az 1. szint megtelt, megnyílik, és ugyanazzal a lemenetellel jön a 2. szint (új közelkép, saját képpel). Így a térkép <b>akármeddig nőhet</b>, és nem kell előre tudni, hány pálya lesz.</td></tr>
+<tr><td class="n">Mozgás</td><td>Kristályok lüktetnek, cseppkőről csepp hullik és a tócsán gyűrű fut, fénylő pihék lebegnek. Koppintásra a falnál visszhang. Lakó alapból nincs.</td></tr>
+<tr><td class="n">Hangulat</td><td><b>Világos, pasztell kristálybarlang</b>, nem sötét és nem félelmetes: lila, kék, rózsaszín fények, krém-lila kő. Szépen rajzolt (szabálylista B: sima ívek, fény-átmenet, peremfény, nincs firka-szűrő).</td></tr>
+<tr><td class="n">Nincs</td><td>Betű, szó, nyelvtan a falakon (a világ ne legyen tankönyv). A magyarhoz csak a visszhang köt, hangulatként.</td></tr>
+</table>
+</div>
+
+<h2>4. Műszaki rész (rendszerterv röviden)</h2>
+<div class="panel">
+<table>
+<tr><th>Mi</th><th>Hol</th><th>Hogyan</th></tr>
+<tr><td class="n">A barlang</td><td><code>src/helyek.js</code></td><td><code>HELYEK.barlang</code> = egy közelkép (<code>vissza: "vilag"</code>), mint a Kézművesek. Később <code>HELYEK["barlang-2"]</code>, és így tovább.</td></tr>
+<tr><td class="n">A bejárat</td><td><code>src/helyek.js</code></td><td>A mai <code>barlang</code> díszletből <b>hely</b> lesz: <code>cel: { kozelkep: "barlang", atmenet: "lemenet" }</code>, alvó állapotban a mai visszhang. Új út + járható perem a Dallam-tér felől.</td></tr>
+<tr><td class="n">Helyhatár</td><td><code>HELY_HATAR.taj</code></td><td>14 → <b>16</b>, tudatosan: a 15. hely a Paripantiszé, a barlang a 16. A próba-lap ellenőrzi.</td></tr>
+<tr><td class="n">Közös átmenet</td><td><code>src/hely.js</code> (<code>renderKozelkep</code>)</td><td>Új, közös mező: <code>atmenet</code>. Ma minden hely ráközelít; a barlang <code>"lemenet"</code>-et kér, a Paripantisz később <code>"viz"</code>-et. <b>Egy horog, két világ</b>, nem két külön megoldás.</td></tr>
+<tr><td class="n">Saját kód</td><td><code>src/barlang.js</code> (új, kicsi)</td><td>Csak a lemenetel animációja és a kristály-fények. A séta, a helyek, a vissza a közös motoré.</td></tr>
+<tr><td class="n">Rajz</td><td><code>kepek/barlang/</code></td><td>Rétegek (eg = boltozat, tavoli, kozep, eloter, mozgo), mint a többi közelképnél; exportáló: <code>terv/kozelkep-export.py</code>; <code>sw.js</code> lista + <code>kep.v</code>.</td></tr>
+<tr><td class="n">Nyitás</td><td>a meglévő pult-irányítás</td><td>A barlang gyerekenként nyílik (alap &lt; csoport &lt; egyéni), nem új rendszer.</td></tr>
+<tr><td class="n">Haladás</td><td>a meglévő mentés</td><td>A magyar pályák haladása ugyanott, ahol a matekpályáké (Firebase-felhő is). Nincs új mentési rendszer.</td></tr>
+<tr><td class="n">Nem érinti</td><td></td><td>A matekpályákat, a többi közelképet, és a kalandtérkép <b>Holdfény-barlang</b>ját (<code>kaland.js</code>, a kissárkány alvóhelye; az egy másik barlang).</td></tr>
+<tr><td class="n">Biztosíték</td><td></td><td>Stabil tag a kód előtt (most <code>v9.6-stabil</code> a legutóbbi) és az élesítés után. A gépi próba lemegy a barlangba és vissza; a csendes böngészős próbát én csinálom, rendes sebességgel.</td></tr>
+</table>
+</div>
+
+<h2>5. Döntések (B1–B6)</h2>
+<div class="panel">
+<p><b>B1) Hol a bejárat?</b></p>
+<ol class="opt" type="A">
+  <li><span class="jav">(javasolt)</span> <b>A mai barlang-ígéret helyén</b>, a jobb szélen. A gyerekek már látják, koppintják; az ígéret most beváltódik.</li>
+  <li>Máshol (pl. a Fejtörő-hegy lábánál), és a mai ígéret díszlet marad.</li>
+</ol>
+<p><b>B2) Mi legyen a neve</b> (amit a gyerek lát)? <small>A „barlang” szó már foglalt a kissárkány Holdfény-barlangjánál, ezért kell egy saját név.</small></p>
+<ol class="opt" type="A">
+  <li><span class="jav">(javasolt)</span> <b>Visszhang-barlang</b>: a térképen már visszhangzik, és csendben a szavakhoz, a nyelvhez köt.</li>
+  <li><b>Kristálybarlang</b>: a látványról szól.</li>
+  <li><b>Barlangvilág</b> marad.</li>
+</ol>
+<p><b>B3) Mikor nyílik meg a gyereknek?</b></p>
+<ol class="opt" type="A">
+  <li><span class="jav">(javasolt)</span> <b>Amikor az első Felvételi magyar pálya kész</b>, a pultról, gyerekenként. Addig a kód kész és kipróbált, de a gyerek a mai visszhangot látja. Ok: üres teremben csalódás lenne lemenni.</li>
+  <li>Azonnal, üresen, a terem „még alszik” felirattal.</li>
+</ol>
+<p><b>B4) A lemenetel:</b> szarv-lámpás, első alkalommal kb. 4 mp, utána 1,5 mp, koppintásra átugorható?</p>
+<ol class="opt" type="A">
+  <li><span class="jav">(javasolt)</span> Igen, így.</li>
+  <li>Mindig rövid (a hosszú első alkalom nélkül).</li>
+</ol>
+<p><b>B5) Hogyan nő a barlang?</b></p>
+<ol class="opt" type="A">
+  <li><span class="jav">(javasolt)</span> <b>Szintenként legfeljebb 8 terem</b>; ha betelt, megnyílik az akna, és lent egy új szint jön (új kép). Ugyanaz, mint a „8 után új ajtó”.</li>
+  <li>Egyetlen kép, ami oldalra görgethetően nő (új motor kellene hozzá, nagyobb munka).</li>
+</ol>
+<p><b>B6) A barlang hangulata:</b></p>
+<ol class="opt" type="A">
+  <li><span class="jav">(javasolt)</span> <b>Világos, pasztell kristálybarlang</b>: lila, kék, rózsaszín fények; semmi ijesztő (nincs denevér, nincs mély sötét az előtérben).</li>
+  <li>Sejtelmesebb, sötétebb barlang erősebb fény-foltokkal.</li>
+</ol>
+</div>
+
+<h2>6. Szabálylista-ellenőrzés</h2>
+<div class="panel ok">
+<table>
+<tr><td class="n">Mini világ, ösvény soha</td><td>A barlang egy térkép, nem pálya. A magyar pályák mind mini világok lesznek (saját tervlapjukban).</td></tr>
+<tr><td class="n">A hátralévő nem látszik</td><td>A sötét járatok számozatlanok, feliratlanok, nincs üres keret.</td></tr>
+<tr><td class="n">Helyek nem épülnek</td><td>Kint két állapot (alszik / nyitva), bent a járat sötét → látszik. Nincs új állapot-sor.</td></tr>
+<tr><td class="n">Szépen rajzolt</td><td>A rajzterv elöl stílusmintát ad a mintarajz mellett; minden új, saját rajz (kristály, cseppkő, boltozat), ami jó, a közös készletbe kerül (kristály, csepp).</td></tr>
+<tr><td class="n">Hang nélkül</td><td>„Le a barlangba!” / „Fel a napra!” felirat, a kristályok lüktetnek.</td></tr>
+<tr><td class="n">Közös modul</td><td>Közelkép-motor + egy közös <code>atmenet</code> horog a Paripantisszal.</td></tr>
+<tr><td class="n">Nincs tankönyv</td><td>Nincs betű a falakon.</td></tr>
+</table>
+<p class="muted">Eltérés a szabálylistától: nincs.</p>
+</div>
+
+<h2>7. A következő lépések</h2>
+<div class="panel">
+<table>
+<tr><td class="n">1</td><td><b>Rajzterv</b> (új helyszín, ezért kell): stílusminta elöl, a térkép-bejárat két állapota, a lemenetel 4 kockája, az 1. szint üres képe a Kristályteremmel, a sötét járatokkal és az aknával; hogyan világosodik ki egy járat.</td><td>közepes</td></tr>
+<tr><td class="n">2</td><td><b>Kód, 1 kör</b>: közös <code>atmenet</code> horog, <code>HELYEK.barlang</code>, bejárat + út, lemenetel, gépi próba, stabil tagek. A gyereknek B3 szerint nyílik.</td><td>közepes</td></tr>
+<tr><td class="n">3</td><td>A Kristályterem tartalma: a Felvételi magyar rekesz-térkép és az első pályák (a címkézés után).</td><td>külön kör</td></tr>
+</table>
+</div>
+
+</div></body></html>
