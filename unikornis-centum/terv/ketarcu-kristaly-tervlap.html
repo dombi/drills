@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kétarcú kristály — tervlap (az első magyar pálya)</title>
+<style>
+:root{--bg:#f4f2fb;--panel:#fff;--ink:#22213a;--muted:#66637f;--violet:#6a55b8;--violet-soft:#ece8fa;--green:#3f9e6a;--green-soft:#dff3e7;--line:#e4e0f2;--warn:#b86a00;--warn-soft:#fff3dc}
+@media (prefers-color-scheme: dark){:root{--bg:#17162a;--panel:#211f38;--ink:#eeecfb;--muted:#b0acc9;--line:#34314f;--violet-soft:#2e2950;--green-soft:#1f3a2b;--warn-soft:#3d2f14}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;padding:22px 16px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header{background:linear-gradient(120deg,#4b3f8f,#7a64c8 55%,#5fb6c9);color:#fff;border-radius:20px;padding:20px 22px}
+header h1{margin:0 0 4px;font-size:25px}
+.chip{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;margin:8px 6px 0 0}
+h2{font-size:18px;margin:26px 0 8px;padding-left:10px;border-left:5px solid var(--violet)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.ok{background:var(--green-soft)} .warn{background:var(--warn-soft)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.n{font-weight:800;color:var(--violet);white-space:nowrap}
+.opt{margin:4px 0 10px 0;padding-left:18px} .opt li{margin:2px 0}
+.jav{font-weight:700;color:var(--green)}
+small,.muted{color:var(--muted)}
+code{background:var(--violet-soft);padding:1px 5px;border-radius:5px;font-size:13px}
+.kr{display:inline-block;padding:3px 12px;margin:2px;border-radius:10px;background:linear-gradient(160deg,#e9e2ff,#bfe6f5);border:2px solid #8f7fd0;font-weight:600;color:#2c2550}
+.kr.c{border-style:dashed;border-color:#b9b2d6;background:#f6f4fc;color:#55507a}
+</style>
+</head>
+<body><div class="wrap">
+
+<header>
+  <h1>💎 Kétarcú kristály — az első magyar pálya</h1>
+  <div>A Visszhang-barlang első terme. A gyerek olyan szavakat keres, amelyeknek két arcuk van (fül, vár, ég, fél…). A gyakorlás lényege: <b>az agy ne ragadjon le az első jelentésnél</b>. Nem helyesírás, nincs gépelés, csak választás.</div>
+  <span class="chip">tervlap · 2026-12-14 · jóváhagyásra vár</span><span class="chip">tervlap: kicsi · rajzterv: közepes · kód: közepes (2 kör)</span><span class="chip">évfolyamfüggetlen, nincs olvasási kapu</span>
+</header>
+
+<h2>0. Szabálylista (a mini világ 10 szabálya) — indulás</h2>
+<div class="panel ok">
+<table>
+<tr><td class="n">1</td><td>Mini világ, ösvény nincs: a pálya a Kristályteremben játszódik (<code>belso</code> sor, nem ösvény). ✅</td></tr>
+<tr><td class="n">2</td><td>Állomás végén kilépünk a feladatból, a gyerek <b>egy kristály-elemet</b> tesz a helyére („Tedd a helyére!”, egy koppintás). ✅</td></tr>
+<tr><td class="n">3–4</td><td>A kész tárgy megmarad; 8 tárgy után új ajtó (lent az aknán át), variált tárgyakkal. ✅ (6. pont)</td></tr>
+<tr><td class="n">5</td><td>A hátralévő nem látszik: csak a mostani tárgy dereng halványan. ✅</td></tr>
+<tr><td class="n">6–7</td><td>Szépen rajzolt, a tárgy a kép főszereplője (a csillár a boltozat közepén, nagy). → rajzterv. ✅</td></tr>
+<tr><td class="n">8</td><td>Lakó nincs, a végén a varázsalak; mozog a világ (cseppek, fényfoltok, forgó kristályok). ✅</td></tr>
+<tr><td class="n">9</td><td>Hang nélkül is érthető; jó válasznál csak „Igaz!”, a magyarázat az animációé (a kristály megfordul, és megmutatja mindkét arcát). ✅</td></tr>
+<tr><td class="n">10</td><td>A feladat a közös modulban marad: a magyar feladat-motor egy új <code>tipus</code>, a választós válasz a meglévő közös sablon. ✅</td></tr>
+</table>
+<p class="muted">Eltérés egyik szabálytól sincs. Egy pont ütközhet a „világ ne legyen tankönyv” elvvel (betűk a falon) → D2.</p>
+</div>
+
+<h2>1. Mit tanul a gyerek?</h2>
+<div class="panel">
+<p>Egy szó hangalakjához <b>több jelentés</b> tartozhat. Két fajtája van, a felvételi is számon kéri a különbséget:</p>
+<table>
+<tr><td class="n">Többjelentésű</td><td>A jelentések rokonok, van közös vonásuk: a <b>fül</b> a fejen és a bögrén (oldalt áll ki, ott fogjuk), a <b>nyelv</b> a szájban és a cipőben, az <b>egér</b> az állat és a számítógépé.</td></tr>
+<tr><td class="n">Azonos alakú</td><td>Csak a hangalak közös, a jelentésnek semmi köze egymáshoz: <b>vár</b> (épület / várakozik), <b>ég</b> (mennybolt / lángol), <b>fél</b> (a fele / retteg), <b>hat</b> (szám / hatással van).</td></tr>
+</table>
+<p class="muted">Az iskolában 3. osztályban tanítják (lásd 2. pont); a felvételi (6. o.) minden évben kéri, vicc-csattanóban. A producer döntése: a pálya <b>évfolyamfüggetlen</b>, elsősnek is nyitva; nincs olvasási kapu.</p>
+</div>
+
+<h2>2. Könyv-átnézés</h2>
+<div class="panel">
+<table>
+<tr><th>Forrás</th><th>Mit találtam (feladattípus)</th></tr>
+<tr><td class="n">OH-MNY03TB<br><small>Nyelvtan és helyesírás 3., 27–29. o. „Hány jelentése lehet a szónak?” + 37. o. összefoglaló</small></td><td>
+① Kép megnevezése egy szóval, aztán: „milyen más jelentését ismered?”<br>
+② <b>Két meghatározás, középen a közös szó</b> (bal oldalt az egyik jelentés, jobb oldalt a másik).<br>
+③ <b>Mondatpár ugyanazzal a hiányzó szóval</b> (két mondat, ugyanaz a szó két jelentésben).<br>
+④ Humoros képek: „Miért ugyanaz a neve? Milyen közös tulajdonságuk miatt?” → itt jelenik meg a <b>rokon jelentés</b> gondolata.<br>
+⑤ Rövid vers egy szó több jelentéséről (nyelv → anyanyelv).<br>
+⑥ Az egyjelentésű szó is fogalom (pl. fogkefe), ehhez mérjük a többjelentésűt.</td></tr>
+<tr><td class="n">OH-MNY02TB<br><small>Nyelvtan és helyesírás 2.</small></td><td>A többjelentésű szó még <b>nincs</b> benne; csak az előzménye: egy hang hosszától új jelentés lesz (hal – hall típus). → A fogalom 3. o.-ban jön először.</td></tr>
+<tr><td class="n">OH-MNY04TB<br><small>Magyar nyelv 4., „A szavak”</small></td><td>Ismétlés: szavak <b>csoportosítása</b> „egy jelentése van / több jelentése van” (levél, toll, csiga ↔ fenyőfa, bogrács); szótárban megnézni, hány jelentése van (fél, légy, fej, ősz, terem); mondatalkotás minden jelentéssel.</td></tr>
+<tr><td class="n">OH-MNY05TB<br><small>Magyar nyelv 5., 156–165. o. „Hangalak és jelentés”</small></td><td>
+⑦ <b>Többjelentésű</b> = van alapjelentés, a többi hasonlóság alapján nőtt ki belőle (fül → a bögre füle). Szép feladat: <b>„Minek van még szeme, füle, foga, lába, nyaka, háta…?”</b> (testrész-szavak) → a mi 1. fokunk magja.<br>
+⑧ <b>Azonos alakú</b> = semmi összefüggés (ég, nyúl, ősz, dob, haj, szél, vár, fog). Feladat: <b>„Helyettesítsd azonos alakú szóval!”</b> (lángol → ég, mennybolt → ég, forr → fő) = az F2 egy változata.<br>
+⑨ Ragos alakban egybeeső szavak (várnak, sírt, dobok; légy, verem, török) és a kiejtésben egybeeső szavak (fél elem – félelem, „hat alma sok – hatalmas ok”) → a lejtő teteje.<br>
+⑩ <b>Viccek</b>, amelyek ilyen szón múlnak („jól esik”): gyűjts vagy találj ki hasonlót → az F6 iskolai előzménye.<br>
+⑪ Egy mondatban kétszer ugyanaz a szó két jelentésben (hiányos mondat, a szó kétszer kell).<br>
+<small>A „hasonló alakú” szavak (fáradság – fáradtság, egyelőre – egyenlőre) itt is szerepelnek, de az <b>helyesírás</b>, nem ennek a pályának a dolga → egy későbbi pálya.</small></td></tr>
+<tr><td class="n">OH-MNY06TB</td><td>Ez a téma nincs benne (a 6. o. már nem foglalkozik vele; a felvételi az 5. o.-os tudást kéri).</td></tr>
+<tr><td class="n">Felvételi A6, „C” rekesz<br><small>2024–26, 6 lap</small></td><td>Tréfás párbeszéd: „melyik szó két jelentése a humor forrása?” + a két jelentés. A 6 szó: <b>szám, betűz, fél, bocs, hat, egér</b>. Csapda: a meglepő, de egyértelmű szót húzza alá (kilenc, egész, matek). Ezek <b>betűhíven</b> kerülnek a lejtő csúcsára.</td></tr>
+</table>
+<p><b>Összkép:</b> 2. o.-ban még nincs · <b>3. o.-ban jön be</b> · 4. o.-ban ismétlés · <b>5. o.-ban rendszerezve</b> (rokon vs. azonos alakú) · 6. o.-ban nincs · felvételi (6. o. vége) az 5. o.-os tudást kéri viccben.</p>
+<p><b>A könyvből jön:</b> ②, ③, ④, ⑦, ⑧, ⑩ formája. <b>Saját hozzáadás:</b> a csalik szándékosan az <i>első</i> jelentés köré szólnak (a producer iránya), a vicc mint gyakorló forma a felvételi előtt jóval, és a válogatott visszatérés (a nehéz szó később újra jön).</p>
+<p class="muted">⚠️ Módszertani szerzők: a matek-pályák Pósa–Pólya–Varga–Dienes vezérelve itt NEM érvényes; a nyelvi tudományterület alkotóit külön feltérképezzük (a producer, 12-14). Addig a tervlap csak a tankönyvre és a felvételire épít.</p>
+</div>
+
+<h2>3. Feladatformák (lejtőn, könnyűtől a nehézig)</h2>
+<div class="panel">
+<table>
+<tr><th>#</th><th>Forma</th><th>Mit lát, mit csinál a gyerek</th></tr>
+<tr><td class="n">F1</td><td><b>A másik arc</b><br><small>saját, a producer iránya</small></td><td>Egy nagy kristályon a szó és az egyik arca egy példamondatban: „<i>A <b>fül</b>em fázik.</i>” Alatta 3 kristály, a gyerek azt választja, ahol <b>más</b> a jelentés:<br>
+<span class="kr">A bögre <b>fül</b>e letört.</span> <span class="kr c">A nyuszi <b>fül</b>e hosszú.</span> <span class="kr c">Befogta a <b>fül</b>ét.</span><br>
+<small>A két csali ugyanazt az első jelentést mondja más szavakkal: aki leragad, az ezekbe lép bele.</small></td></tr>
+<tr><td class="n">F2</td><td><b>Két meghatározás, egy szó</b><br><small>könyv ②</small></td><td>Bal oldalt: „mennybolt”, jobb oldalt: „lángol”. Középen a „?” helyén a szó, 3 kristályból: <span class="kr">ég</span> <span class="kr c">nap</span> <span class="kr c">tűz</span>. A csalik az egyik oldalnak megfelelnek, a másiknak nem.</td></tr>
+<tr><td class="n">F3</td><td><b>Mondatpár, közös hiány</b><br><small>könyv ③</small></td><td>„A király a <b>___</b>ban lakik.” · „Már egy órája <b>___</b>ok rád.” → <span class="kr">vár</span> <span class="kr c">ház</span> <span class="kr c">ül</span>. A rag ki van írva, a gyerek csak a szót választja (nem helyesírás).</td></tr>
+<tr><td class="n">F4</td><td><b>Hány arca van?</b></td><td>Egy szó, 5 mondat-kristály a falon; a gyerek azt a 2 (később 3) mondatot koppintja meg, amelyikben a szó <b>más</b> arcát mutatja, mint az elsőben.</td></tr>
+<tr><td class="n">F5</td><td><b>Rokon vagy idegen?</b><br><small>könyv ④, felvételi csapda</small></td><td>Két kép/mondat ugyanazzal a szóval. Kérdés: „Van közük egymáshoz?” → <b>rokon</b> (fül, nyelv, egér) vagy <b>idegen</b> (vár, ég, fél). Rokonnál utána: „mi a közös?” 3 kristályból. <i>Felső fok, lásd D4.</i></td></tr>
+<tr><td class="n">F6</td><td><b>Vicc-kristály</b><br><small>felvételi „C”</small></td><td>Rövid tréfás párbeszéd. ① A gyerek <b>rákoppint arra a szóra</b>, amelyik a csattanó (a csali: a meglepő, de egyértelmű szó). ② A két jelentést 4 kristályból választja ki. A csúcson a 6 felvételi vicc betűhíven, előtte saját, egyszerűbb viccek.</td></tr>
+</table>
+<h3 style="font-size:15px;margin:14px 0 4px">Lejtő (fokok)</h3>
+<table>
+<tr><td class="n">1. fok</td><td>Kézzelfogható, rokon jelentések, konkrét főnevek, elöl a <b>testrész-szavak</b> (könyv ⑦: minek van még szeme, füle…): fül, nyelv, szem, fog, láb, orr, nyak, hát, fej, toll, levél, egér, körte, korona, ablak. Formák: F1, F2.</td></tr>
+<tr><td class="n">2. fok</td><td>Azonos alakú, főnév ↔ ige: vár, ég, sír, nyúl, fog (megfog), dob, terem, tűz, él, áll, szív, lép, zár, csap, nyár. Formák: F1–F3.</td></tr>
+<tr><td class="n">3. fok</td><td>Elvont és számnév: kor, ár, fél, hat, szám, nap, egész, ír, bocs, betűz. Formák: F1–F4.</td></tr>
+<tr><td class="n">4. fok</td><td>Vicc-kristály (F6) saját viccekkel, F5, ragos és kiejtésbeli egybeesés (várnak, légy, fél elem – félelem; könyv ⑨); a csúcson a felvételi 6 tétele.</td></tr>
+</table>
+<p class="muted">Szókészlet: saját lista (közszavak, nincs licenc-kérdés), az 1. körben kb. 40 szó, cél 100+. A könyvből csak a feladattípust vesszük át, konkrét feladatot nem.</p>
+</div>
+
+<h2>4. Hiba és segítség</h2>
+<div class="panel">
+<table>
+<tr><td class="n">Jó válasz</td><td>„Igaz!” · a nagy kristály lassan megfordul: elöl az egyik arc, hátul a másik (két szín). Ez maga a magyarázat.</td></tr>
+<tr><td class="n">1. hiba</td><td>A választott csali-kristály megfordul, és kiírja: „Ez ugyanaz az arc.” A jó kristály halványan lüktet.</td></tr>
+<tr><td class="n">2. hiba</td><td>Néhány gyakori szónál (fül, egér, vár, ég…) <b>kép-segítség</b>: a két arc kis rajza a kristályon. A többi szónál egy második példamondat. Kép csak itt van (a producer döntése: nincs külön képes fok).</td></tr>
+<tr><td class="n">Visszatérés</td><td>Az elrontott szó a végigjátszás végén vagy legközelebb újra előjön, más formában (pl. F1 után F3).</td></tr>
+</table>
+</div>
+
+<h2>5. A mini világ: Kristályterem és a 8 tárgy</h2>
+<div class="panel">
+<p>Egy végigjátszás = <b>egy tárgy</b>, állomásonként egy elem (5 elem), mint a matekpályák belsejében. A tárgy anyaga a megoldott feladat: <b>minden megtalált szó egy kétarcú kristály</b>.</p>
+<table>
+<tr><th>#</th><th>Tárgy</th><th>5 elem</th></tr>
+<tr><td class="n">1</td><td><b>Kristálycsillár</b> ✅ jóváhagyva<br><small>boltozatról lóg, középen, nagy</small></td><td>függőlánc + gyűrű · felső kristálykoszorú · alsó kristálykoszorú · csúcskristály (forog) · kigyúl → fényfoltok a falon</td></tr>
+<tr><td class="n">2</td><td>Forrás</td><td>kőmedence · cseppkő-csorgó · tócsagyűrűk · kristálypárkány · fölbuggyan a víz</td></tr>
+<tr><td class="n">3</td><td>Kristályfa</td><td>törzs · ágak · kétszínű kristálylevelek ×2 · csúcs</td></tr>
+<tr><td class="n">4</td><td>Kristályhíd a tó fölött</td><td>két pillér · ív · korlát · lámpácskák</td></tr>
+<tr><td class="n">5</td><td>Lámpássor a járatok felé</td><td>5 lámpás egymás után (a sötét járat felé mutat, később oda vezet)</td></tr>
+<tr><td class="n">6</td><td>Visszhang-orgona</td><td>cseppkősípok ×3 · fújtató · kész → megszólal, a sípok rezegnek (némán is látszik)</td></tr>
+<tr><td class="n">7</td><td><i>javaslat:</i> Tükörtó</td><td>a tóban a csillár és a terem tükörképe: <b>két arc</b> a kép szintjén is</td></tr>
+<tr><td class="n">8</td><td><i>javaslat:</i> Kristálykapu az aknánál</td><td>a 2. rész (új ajtó) bejárata</td></tr>
+</table>
+<p class="muted">2. rész (8 után): ugyanezek a tárgyak variálva (szín, hely, elrendezés, méret), nem éjszakai változat. A rajzterv tárgyanként jelöli, mi új és mi jön a készletből (a barlang-rajzterv kristálycsokra, csepp, tócsagyűrű már megvan).</p>
+</div>
+
+<h2>6. Műszaki rész (hol él a kódban)</h2>
+<div class="panel">
+<table>
+<tr><td class="n">Pálya</td><td>Új sor a <code>PALYAK</code> táblában (<code>constants.js</code>): <code>id: "ketarcu"</code>, <code>belso: "kristalyterem"</code>, <code>alap: { tipus: "ketarcu" }</code>, Rajt + 4 állomás (fokonként). A barlang Kristályterme ennek a pályának a bejárata (<code>HELYEK.barlang</code> → <code>cel.palyak: ["ketarcu"]</code>).</td></tr>
+<tr><td class="n">Feladat-motor</td><td>Új fájl: <code>src/magyar-ketarcu.js</code> (feladat-generátor F1–F6). A válasz a <b>meglévő választós sablonnal</b> megy (a kód-kör elején megkeresem, melyik az; újat nem írok). Az F4 és az F6 ① (koppintás a szóra) az egyetlen új válaszmód, ezek közös modulként készülnek, a későbbi magyar pályák is használják.</td></tr>
+<tr><td class="n">Szókészlet</td><td>Csak adat: <code>src/szavak-ketarcu.js</code> (szó, fok, rokon/idegen, két arc példamondattal, csalik, opcionális kép-segítség). Új szó = 1 sor.</td></tr>
+<tr><td class="n">Belső</td><td>Új sor a <code>BELSO</code> táblában (<code>belso.js</code>): háttér = a mai Kristályterem képe, 8 tárgy darabos módban. A rajz Pythonból, mint a barlangnál (<code>terv/barlang-export.py</code> mellé).</td></tr>
+<tr><td class="n">Nyitás</td><td>Változatlan (B3): a barlang annak nyílik, akinek a pulton ez a pálya látszik. Gyereknek még zárva, amíg élőben meg nem néztük.</td></tr>
+<tr><td class="n">Jutalom, mentés</td><td>Pontosan, mint matekpályán (B8): harmat, csillám, jelvények a közös modulból; haladás a meglévő mentésben.</td></tr>
+<tr><td class="n">Ellenőrzés</td><td>Gépi szabály-őr (<code>gepi_proba.py --csak szabaly --hol ketarcu</code>) + 4 képernyőkép; előtte stabil tag (<code>v9.8-stabil</code>).</td></tr>
+</table>
+</div>
+
+<h2>7. Döntések</h2>
+<div class="panel warn">
+<p class="n">D1 · A terem meseneve (B7)</p>
+<ul class="opt"><li><span class="jav">A (javasolt):</span> <b>Kétarcú terem</b> — a pálya neve és a terem neve egy, a gyerek így emlékszik rá.</li><li>B: Csillárterem — szép, de a 2. tárgytól már nem csak csillár van benne.</li><li>C: Tükörterem.</li></ul>
+<p class="n">D2 · Látszanak-e szavak a falon?</p>
+<ul class="opt"><li><span class="jav">A (javasolt):</span> A kész kristályokon nincs betű (a világ ne legyen tankönyv); <b>koppintásra</b> felvillan a szó, amiből lett, és megfordul, mint egy gyűjtött kincs.</li><li>B: A szavak mindig látszanak a kristályokon.</li></ul>
+<p class="n">D3 · Hol kezd a gyerek a lejtőn?</p>
+<ul class="opt"><li><span class="jav">A (javasolt):</span> Mindenki az 1. foknál kezd, de gyorsan lép (3 jó egymás után → következő fok); a pult egyénileg átállíthatja.</li><li>B: Évfolyam szerint indul.</li></ul>
+<p class="n">D4 · Rokon vagy idegen (F5)</p>
+<ul class="opt"><li><span class="jav">A (javasolt):</span> Benne van, de csak a 4. fokon (3. o. után már tanult; a felvételi csapdája).</li><li>B: Kimarad.</li></ul>
+<p class="n">D5 · A 7–8. tárgy</p>
+<ul class="opt"><li><span class="jav">A (javasolt):</span> Tükörtó + Kristálykapu.</li><li>B: Másik ötlet (a producer mondja).</li></ul>
+<p class="n">D6 · Az 1. kód-kör tartalma</p>
+<ul class="opt"><li><span class="jav">A (javasolt):</span> F1–F3, 1–2. fok, kb. 40 szó, csillár; a 2. körben F4–F6 + viccek + felvételi.</li><li>B: Minden forma egyszerre.</li></ul>
+</div>
+
+<h2>8. Következő lépések</h2>
+<div class="panel">
+<ol>
+<li>A döntések (D1–D6) után <b>rajzterv</b>: stílusminta a Kristályterem mellett, csillár 5 eleme, kétarcú kristály megfordulása, segítő képek az első ~10 szóhoz.</li>
+<li>Szókészlet első 40 szava (Sonnet válogat, Opus átnéz).</li>
+<li>1. kód-kör → gépi szabály-őr → 4 képernyőkép → élő megnézés.</li>
+</ol>
+<p class="muted">Szabálylista — zárás: a 10 szabály teljesül; egyetlen kérdéses pont (betűk a falon) külön döntésként fent van (D2).</p>
+</div>
+
+</div></body></html>
