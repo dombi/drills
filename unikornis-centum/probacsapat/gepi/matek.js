@@ -144,6 +144,18 @@
       }
       return f;
     }
+    if (f.csalad === "jelenet" && f.jelenet === "szamzar" && typeof h === "string" && h) {
+      /* 🔒 Számzár-bódé: a nem-szám „helyes” a lakat-forma neve (valogat, rel, sor, nezet, igen, par, „310/300/100” alaprajz…);
+         a jó megoldás a forma saját adataiban van — a végigjátszás meg is oldja. Itt csak, ami gépiesen ellenőrizhető. */
+      var x = f.szz || {};
+      if (x.forma === "relacio") (x.sorok || []).forEach(function (s) {
+        var j = s.a < s.b ? 1 : s.a === s.b ? 2 : 3;
+        if (s.jo !== j) hiba("piros", "matek:relacio:" + pid, "Rossz relációs jel — " + pid, pelda + " → " + s.bal + " ? " + s.jobb + " (jó: " + s.jo + ", a gép szerint " + j + ")");
+      });
+      if (x.forma === "valogat" && !(x.lakatok || []).some(function (l) { return l.jo; }))
+        hiba("piros", "matek:valogat:" + pid, "A válogatásban egyik lakat sem jó — " + pid, pelda);
+      return f;
+    }
     if (h == null || typeof h !== "number" || isNaN(h)) {
       hiba("piros", "matek:helyes:" + pid, "Nincs (vagy nem szám) a helyes válasz — " + pid, pelda + " → " + JSON.stringify(h));
       return f;

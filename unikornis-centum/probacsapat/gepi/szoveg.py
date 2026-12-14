@@ -67,10 +67,8 @@ def futtat(szovegek, jelentes, gepi_mappa):
             elso = re.split(r"[\s,:]", mo, 1)[0]
             if elso in KERDOSZO and not mo.endswith("?") and not mo.endswith(":") and mo[-1:] in ".!":
                 jelentes.hiba(OR, "sarga", "szoveg:kerdojel:" + hely, "Kérdés kérdőjel nélkül — " + hely, "%s: „%s”" % (hol, mo[:160]))
-            if hang and re.search(r"\d\.$", mo) and not re.search(r"\d\.\d", mo):
-                jelentes.hiba(OR, "sarga", "szoveg:szampont:" + hely,
-                              "Felolvasott mondat számra + pontra végződik (a felolvasó sorszámnak olvashatja) — " + hely,
-                              "%s: „%s”" % (hol, mo[-120:]))
+            # (a „számra + pontra végződik” szabály 2026-12-13-án kikerült: a játék felolvasója 2026-10-17 óta maga írja
+            #  betűvel a mondat végi számot — audio.js mondatvegiSzam: „12.” → „tizenkettő.”, nem „tizenkettedik”)
             if hang and len(mo.split()) > 28:
                 jelentes.hiba(OR, "zold", "szoveg:hosszu:" + hely, "Nagyon hosszú mondat (> 28 szó) — " + hely, "%s: „%s”" % (hol, mo[:200]))
         if hang and "  " in s:

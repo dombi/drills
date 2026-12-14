@@ -463,8 +463,8 @@ JE.eleg = {
     }
     var aruk = keverTomb(JE_ARU.slice()).slice(0, 3);
     var x = { forma: "eleg", arak: arak, aruk: aruk, R: R, P: P, S: S, eset: eset, fazis: "becs", val: null };
-    return jeFeladat(x, R, "Elég lesz a " + P + " tallér? Kerekítsd százasra az árakat, és add össze! Írd a táblára!",
-      "Elég lesz a " + szo(P) + " talléred? Becsülj! Kerekítsd százasra az árakat, és add össze! Írd a táblára!", jsNaplo("elég? " + arak.join(" + ") + " / " + P));
+    return jeFeladat(x, R, "Elég lesz " + nevelo(P) + " " + P + " tallér? Kerekítsd százasra az árakat, és add össze! Írd a táblára!",
+      "Elég lesz " + nevelo(P) + " " + szo(P) + " talléred? Becsülj! Kerekítsd százasra az árakat, és add össze! Írd a táblára!", jsNaplo("elég? " + arak.join(" + ") + " / " + P));
   },
   jegyek: function () { return 4; },
   H: function () { return jeKesk() ? { lako: [10, 60, .62], pult: [20, 380, 360], aru: [[70, 352], [200, 352], [330, 352]], er: [300, 230], kassza: [200, 452], kar: { x: [70, 200, 330], y: [566, 566, 566], w: 118, h: 66 }, tab: [300, 74, 112, 62], koz: [216, 88] } :
@@ -495,7 +495,7 @@ JE.eleg = {
   utan: function (JL) { jeLakoRak(JL, "tuske", JL.f.js.poz || "koszon"); },
   bekuld: function (JL, v) {
     var x = JL.f.js;
-    if (v === x.R) { x.fazis = "dont"; JL.beirt = String(v); hangCsilla(); jsFelirat("≈ " + v + ". Elég lesz a " + x.P + " tallér? Válassz kártyát!"); jlRajz(); mondd("Elég lesz a " + szo(x.P) + " talléred? Válassz egy kártyát!"); return; }
+    if (v === x.R) { x.fazis = "dont"; JL.beirt = String(v); hangCsilla(); jsFelirat("≈ " + v + ". Elég lesz " + nevelo(x.P) + " " + x.P + " tallér? Válassz kártyát!"); jlRajz(); mondd("Elég lesz " + nevelo(x.P) + " " + szo(x.P) + " talléred? Válassz egy kártyát!"); return; }
     JL.rossz = String(v); jlRossz(String(v), jsNaplo("elég? becslés")); jlRajz();
     jlSzol(JL.seg >= 2 ? "Előbb az első ár: " + szo(x.arak[0]) + ". Melyik százashoz van közelebb? Aztán a másik kettő, és add össze!" : "Kerekítsd mindhárom árat százasra, és add össze a kerek számokat!", true);
     jlFokusz();

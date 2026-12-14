@@ -1166,5 +1166,6 @@ PC_TARGY.lada = {
 };
 window.addEventListener("resize", function () {   /* az ablak mérete változott: a „cover” nézet újra (a zóna egészen) */
   var M = VILAG_M; if (!M || !M.svg || !M.svg.isConnected || M.fut) return;
+  if (!M.host.clientWidth || !M.host.clientHeight) return;   /* rejtett térkép (pálya közben): 0 széles → NaN-os viewBox lenne; látszáskor úgyis újrarajzolódik */
   M.nezet = helyNezet(M.H, M.host.clientWidth, M.host.clientHeight); helyViewBox(M, M.nezet);
 });
