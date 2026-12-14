@@ -815,7 +815,8 @@ RECEPT({
    ligetekbe / Piactérre visznek (biztonsági háló). Rajz-csere: új fájlok + kep.v emelése (+ sw.js lista, ha új fájlnév).
    kep.kifestve (px): a rétegfájlok (eg, tavoli, kozep, eloter, mozgo) ennyit fednek; a helyek koordinátái a 0–1 tartományban maradnak. */
 var VILAG_NEV = "Thinking horses";   /* a játék és a táj neve (a gyerek ezt látja; kiejtés: KIEJTES, audio.js) */
-var HELY_HATAR = { taj: 14, kozelkep: 8, targy: 4 };   /* több hely a táblában = a próba-lap pirosan jelez */
+var HELY_HATAR = { taj: 16, kozelkep: 8, targy: 4 };   /* több hely a táblában = az őrszem (helyOrszem) a konzolba ír · 12-14: taj 14 → 16, TUDATOSAN:
+                                                          a 15. a Paripantiszé, a 16. a Visszhang-barlang (terv/barlangvilag-tervlap.html 4. pont) */
 var HELYEK = {};
 HELYEK.vilag = {
   nev: VILAG_NEV,
@@ -844,7 +845,13 @@ HELYEK.vilag = {
       palyak: ["vasar-4", "irasbeli-szorzas", "irasbeli-osztas", "josda-eloszoba", "josda-1em"] },
     { id: "konyvtar",      x: 0.63, y: 0.40, w: 0.06, h: 0.17, all: [0.67, 0.415], jel: [0.63, 0.22], kep: "konyvtar", doboz: [0.5938, 0.2111, 0.0725, 0.2022], cel: { regio: "konyvtar" } },
     { id: "fejtoro",       x: 0.78, y: 0.26, w: 0.12, h: 0.18, all: [0.72, 0.275], jel: [0.775, 0.195], kep: "fejtoro", doboz: [0.7475, 0.0333, 0.0612, 0.2422], cel: { regio: "fejtoro" } },
-    { id: "felveteli",     x: 0.91, y: 0.20, w: 0.08, h: 0.14, all: [0.86, 0.215], jel: [0.91, 0.08], kep: "felveteli", doboz: [0.8063, 0.0222, 0.2562, 0.2444],   cel: { kod: true } }
+    { id: "felveteli",     x: 0.91, y: 0.20, w: 0.08, h: 0.14, all: [0.86, 0.215], jel: [0.91, 0.08], kep: "felveteli", doboz: [0.8063, 0.0222, 0.2562, 0.2444],   cel: { kod: true } },
+    /* 🔮 Visszhang-barlang (Barlangvilág, 1. kód-kör 12-14; terv: terv/barlangvilag-tervlap.html, rajzterv ✅ 1–3 A): a mai barlang-ígéret helyén.
+       kapu: amíg zárva (HELY_KAPU.barlang, barlang.js: a barlang egy pályája sem látszik a pulton — B3), a hely NINCS (h.nincs, helyKapuk),
+       és a mai díszlet látszik (kapuZar). Nyitva: derengő száj, út a Dallam-tér felől; koppintásra a közös átmenet-horog („lemenet”,
+       hely.js HELY_ATMENET — a Paripantisz majd „viz”). Rajz: terv/barlang-export.py (vilag/barlang-epul|kesz|viragos). */
+    { id: "barlang",       x: 0.93, y: 0.505, w: 0.08, h: 0.12, all: [0.93, 0.515], jel: [0.93, 0.37], kep: "barlang", doboz: [0.8750, 0.4022, 0.1125, 0.3733], rk: 1.0,
+      kapu: "barlang", nincs: true, cel: { kozelkep: "barlang", atmenet: "lemenet" } }
   ],
   utak: [
     ["odu", "kert", [[0.20, 0.955]]], ["kert", "postafa", []], ["odu", "erdoszel", [[0.12, 0.86]]],
@@ -852,7 +859,8 @@ HELYEK.vilag = {
     ["hid", "utca", [[0.36, 0.84]]], ["utca", "ter", [[0.47, 0.83]]], ["utca", "kezmuvesek", [[0.37, 0.70]]],
     ["ter", "kut", [[0.55, 0.72]]], ["kut", "osszeado-utca", [[0.62, 0.70]]], ["osszeado-utca", "dallam-ter", [[0.77, 0.75]]],
     ["kut", "domboldal", [[0.44, 0.58], [0.47, 0.52]]], ["domboldal", "konyvtar", [[0.52, 0.47], [0.60, 0.44]]],
-    ["konyvtar", "fejtoro", [[0.69, 0.36], [0.70, 0.30]]], ["fejtoro", "felveteli", [[0.80, 0.24], [0.84, 0.22]]]
+    ["konyvtar", "fejtoro", [[0.69, 0.36], [0.70, 0.30]]], ["fejtoro", "felveteli", [[0.80, 0.24], [0.84, 0.22]]],
+    ["dallam-ter", "barlang", [[0.87, 0.79], [0.9375, 0.76], [0.959, 0.70], [0.965, 0.629], [0.949, 0.561]]]   /* 🔮 csak nyitott barlangnál (a zárt hely nem csomópont: helyHalo) */
   ],
   jarhato: [
     [[0.03, 0.70], [0.12, 0.68], [0.20, 0.64], [0.225, 0.71], [0.285, 0.79], [0.302, 0.88], [0.303, 0.99], [0.03, 0.99]],                      /* a hazai part (odú, kert, erdőszél) */
@@ -866,7 +874,8 @@ HELYEK.vilag = {
     { id: "steg", x: 0.36, y: 0.935, w: 0.10, h: 0.07, kep: "steg", doboz: [0.3688, 0.8911, 0.0512, 0.0400], reszek: [["steg-csonak", [0.3550, 0.8800, 0.0437, 0.0667], "hely-csonak"], ["steg-kacsa", [0.3325, 0.9133, 0.0213, 0.0267], "hely-kacsa"]],
       mondat: "Egy csónak a stégnél. Egyszer majd útra kel!" },   /* vízi ígéret-kapu (7. kör: a kis tónál, a zónán belül): ringatózik, de még nem nyílik */
     { id: "barlang", x: 0.93, y: 0.50, w: 0.07, h: 0.09, kep: "barlang", doboz: [0.8862, 0.4067, 0.0875, 0.1022], reszek: [["barlang-kristaly", [0.9175, 0.4667, 0.0250, 0.0356], "hely-kristaly"], ["barlang-hang", [0.8988, 0.4333, 0.0625, 0.0889], "hely-visszhang"]],
-      mondat: "Hahó! …hahó… …hahó…" },   /* barlang-ígéret (7. kör, telekterv 11-22): kristályok csillannak, koppintásra visszhang; ösvény nem vezet oda */
+      kapuZar: "barlang", mondat: "Hahó! …hahó… …hahó…" },   /* barlang-ígéret (7. kör, telekterv 11-22): kristályok csillannak, koppintásra visszhang; ösvény nem vezet oda.
+                                                                🔮 kapuZar: csak amíg a „barlang” hely zárva (nincs) — nyitva a hely képe veszi át */
     { id: "madarak", x: 0.55, y: 0.16, w: 0.12, h: 0.08, mozdul: "rebben", mondat: "Csip-csirip!" }
   ]
 };
@@ -1123,6 +1132,40 @@ HELYEK.postafa = {
     { id: "hid", x: 0.7281, y: 0.7111, w: 0.42, h: 0.26, mondat: "A híd. Arra van a falu!" }   /* 🔒⛓️ a Lakat-híd (lánchíd) — a talppont a két torony talppontjának közepe alatt (kozelkep-export.py p_hid) */
   ]
 };
+/* 🔮 Visszhang-barlang — 1. szint (Barlangvilág, 1. kód-kör 2026-12-14; terv: terv/barlangvilag-tervlap.html, ✅ B1–B8;
+   rajzterv: terv/barlangvilag-rajzterv.html 4. pont, ✅ 1–3 A). Világos, pasztell kristálybarlang: bal fent a kristálylépcső (onnan jön le
+   az unikornis — kapu: a lépcső alja), középen a Kristályterem (az 1. liget: Felvételi magyar; „Kristályterem” csak munkanév, a mesenevet
+   a liget tervlapja adja — B7), körben 7 sötét járat fátyolban (díszlet: csak visszhang; szám, felirat, üres keret nincs), alul az akna (2. szint).
+   ÚJ LIGET = 1 bejegyzés a helyek közé (egy sötét járat helyén, a járat-díszlet sora kikerül) + a terem saját rajza (barlang-export.py).
+   Szintenként legfeljebb 8 hely (HELY_HATAR.kozelkep); ha betelt, az akna nyílik → HELYEK["barlang-2"] (B5). Lakó nincs; mozog: kristály-
+   fények, csepp + tócsagyűrű, pihék (mozgo réteg). kodNelkul: a nem nyitott terem nem kap ködöt — a barlang sötétje a köd (dereng = kopar).
+   A jutalmak, a haladás, a pult: a közös modulok (B8) — a terem pályái ugyanolyan pálya-bejegyzések, mint a matekosak. */
+HELYEK.barlang = {
+  nev: "Visszhang-barlang", vissza: "vilag", sorrend: true, kodNelkul: true,
+  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "barlang", mappa: "kepek/barlang/", v: "20261214-1", kifestve: [-560, -160, 2720, 1220] },
+  retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",
+  uni: 0.95, jk: 2.2,
+  pontok: { kapu: [0.295, 0.80] },   /* a kristálylépcső alja: ide ér le az unikornis (barlang.js) */
+  gat: [[[0.572, 0.947], [0.566, 0.964], [0.550, 0.978], [0.527, 0.987], [0.500, 0.990], [0.473, 0.987], [0.450, 0.978], [0.434, 0.964], [0.428, 0.947],
+         [0.434, 0.930], [0.450, 0.916], [0.473, 0.907], [0.500, 0.904], [0.527, 0.907], [0.550, 0.916], [0.566, 0.930], [0.572, 0.947]]],   /* az akna: körbe kell menni */
+  helyek: [
+    { id: "kristalyterem", x: 0.50, y: 0.711, w: 0.34, h: 0.46, all: [0.43, 0.80], jel: [0.50, 0.19], kep: "terem", lepes: 3, rk: 3.0, doboz: [0.2625, 0.2222, 0.4750, 0.6222],
+      cel: { palyak: [] } }   /* 📝 a Felvételi magyar pályái ide jönnek (külön kör: „Felvételi magyar: rekesz-térkép és első pályák.”) */
+  ],
+  utak: [["kapu", "kristalyterem", [[0.36, 0.815]]]],
+  jarhato: [[[-0.10, 0.745], [0.12, 0.74], [0.20, 0.728], [0.33, 0.748], [0.50, 0.745], [0.66, 0.745], [0.80, 0.73], [0.92, 0.745], [1.10, 0.745], [1.10, 1.02], [-0.10, 1.02]]],
+  diszlet: [
+    { id: "lepcso", x: 0.19, y: 0.70, w: 0.14, h: 0.58, mondat: "Ezen jöttünk le. Fent süt a nap!" },
+    { id: "jarat", x: 0.3275, y: 0.378, w: 0.126, h: 0.197, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.685,  y: 0.360, w: 0.126, h: 0.197, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.89,   y: 0.391, w: 0.105, h: 0.176, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.1125, y: 0.662, w: 0.108, h: 0.208, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.89,   y: 0.711, w: 0.111, h: 0.213, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.22,   y: 0.96,  w: 0.138, h: 0.187, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "jarat", x: 0.785,  y: 0.96,  w: 0.138, h: 0.187, mondat: "Hahó! …hahó… …hahó…" },
+    { id: "akna", x: 0.50, y: 0.99, w: 0.15, h: 0.09, mondat: "Mély akna. Lent még sötét." }
+  ]
+};
 /* a helyek neve (átnevezés = egy sor; a mai LIGET_NEV mintájára) · felveteli: „Doromboló-hegy” (producer, 2026-11-25: lakója majd a pékség macskája) */
 var HELY_NEV = {
   odu: "Odú", kert: "Kert", postafa: "Postafa", erdoszel: "Erdőszél", utca: "Utca", ter: "Nagyfa tér", "osszeado-utca": "Kanyargó utca",
@@ -1133,11 +1176,12 @@ var HELY_NEV = {
   kovek: "Ugrókövek", kerites: "Kerítés-lépcső", bokroskert: "Bokros kert", bogyo: "Bogyó rétje",
   kisgomba: "Kis gombaház", nagygomba: "Nagy gombaház", ret: "Rét", tolgy: "Öreg tölgy",
   kerekhaz: "Kerek ház", holdfeny: "Holdfény-ház", kamra: "Répás kamra", harangjatek: "Harangjátékos ház", kut: "Kút", harang: "Harangláb", lugas: "Csengős lugas",
+  barlang: "Visszhang-barlang", kristalyterem: "Kristályterem",   /* 🔮 a „Kristályterem” munkanév: a mesenevet a liget tervlapja adja (B7) */
   duc: "Galambdúc", lada: "Levelesláda"   /* a levelek neve: a pálya neve (helyNevOf → postafa) */
 };
 /* „hol?” alak a közelképekhez (8. hullám: a vers-hívás mondja — nyitas.js nyitasVersHivas) */
 var HELY_BEN = { erdoszel: "az Erdőszélen", "osszeado-utca": "a Kanyargó utcában", "dallam-ter": "a Dallam-téren", kezmuvesek: "a Kézműveseknél",
-                 domboldal: "a Domboldalon", ter: "a Nagyfa téren", postafa: "a Postafánál" };
+                 domboldal: "a Domboldalon", ter: "a Nagyfa téren", postafa: "a Postafánál", barlang: "a Visszhang-barlangban" };
 /* ============ 1d) 📝 DOLGOZATOK — a Dolgozat-gyakorló receptjei (1. kódkör, 2026-12-03) ============
    Terv: terv/dolgozat-gyakorlo-tervlap.html (✅ mind A) · útmutató új dolgozathoz: terv/dolgozat-recept.md · a kép és a feladatok: src/szamzar.js
    EGY DOLGOZAT = EGY DOLGOZAT({…}) sor. A mezők:
@@ -32784,6 +32828,19 @@ var VILAG_M = null;        /* a kirajzolt kép (helyRajzol eredménye) */
 var VILAG_KIZOOM = null;   /* visszatérés egy helyről: a kép onnan nagyít ki (terkepNyit állítja) */
 var VILAG_UTOLSO = null;   /* { leny, hely, regio }: melyik helyen át ment be utoljára (több hely is vihet ugyanabba a ligetbe) */
 var HELY_ZOOM_MS = 600;
+/* 🔮 KÜLÖN VILÁG A TÉRKÉPRŐL (Barlangvilág 1. kód-kör, 2026-12-14; terv: terv/barlangvilag-tervlap.html 4. pont) — EGY közös horog
+   a Visszhang-barlangnak és (később) a Paripantisznak, nem két külön megoldás:
+   • HELY_KAPU[kapu](L) → nyitva-e a hely (h.kapu). Zárva a hely NINCS (h.nincs: nem rajzolódik, nem csomópont, nincs jele), és a
+     díszlet, amelynek kapuZar-ja a hely id-je, látszik helyette (a mai ígéret-kép). helyKapuk minden helyAllapot elején frissíti.
+   • HELY_ATMENET[cel.atmenet] = { be(M, h, nyit), utana(M), fel(M, kesz) } — a ráközelítés UTÁN be() játssza az átmenetet, és nyit(o)-val
+     nyitja a közelképet; utana(M) a kész közelképen fut (pl. kigyúlnak a kristályok); a „←” vissza fel()-lel indul. Nincs bejegyzés: a mai
+     áttűnés. barlang.js: „lemenet”. */
+var HELY_KAPU = {};
+var HELY_ATMENET = {};
+function helyKapuk(H, L) {
+  H.helyek.forEach(function (h) { if (h.kapu) h.nincs = !(HELY_KAPU[h.kapu] && HELY_KAPU[h.kapu](L)); });
+}
+function helyKapuZarva(H, id) { var h = helyKeres(H, id); return !h || !!h.nincs; }
 
 /* ── segédek: arány → képpont, sokszög, legközelebbi pont ── */
 function helyPx(H, p) { return [p[0] * H.kep.w, p[1] * H.kep.h]; }
@@ -32866,7 +32923,7 @@ function helyZoom(M, a, b, o, kesz) {
 /* ── az utak hálója: csomópontok (helyek állóhelye + útkereszteződések) és törött vonalak ── */
 function helyHalo(H) {
   var pont = {}, el = [];
-  H.helyek.forEach(function (h) { pont[h.id] = helyPx(H, h.all); });
+  H.helyek.forEach(function (h) { if (!(h.kapu && h.nincs)) pont[h.id] = helyPx(H, h.all); });   /* 🔮 a zárt kapus hely nem csomópont: az útja sincs */
   Object.keys(H.pontok || {}).forEach(function (k) { pont[k] = helyPx(H, H.pontok[k]); });
   (H.utak || []).forEach(function (u) {
     if (!pont[u[0]] || !pont[u[1]]) return;
@@ -33285,7 +33342,7 @@ function helyUtakRajz(M) {
 }
 function helyDiszletRajz(M, elol) {
   var H = M.H, w = H.kep.w, h = H.kep.h, fajl = !!H.kep.mappa;
-  return (H.diszlet || []).filter(function (d) { return !d.elol === !elol; }).map(function (d) {   /* elol: az unikornis és a házak fölött (a pékség párkányán ülő macska) */
+  return (H.diszlet || []).filter(function (d) { return !d.elol === !elol && !(d.kapuZar && !helyKapuZarva(H, d.kapuZar)); }).map(function (d) {   /* 🔮 kapuZar: csak zárt kapunál */   /* elol: az unikornis és a házak fölött (a pékség párkányán ülő macska) */
     var x = d.x * w, y = d.y * h, b = '';
     if (fajl) {   /* a rajz a rétegekben / saját fájlban van; itt csak a felirat (betű) és a mozduló rész */
       if (d.kep) b = '<g transform="translate(' + (-x).toFixed(1) + ' ' + (-y).toFixed(1) + ')">' + helyKepElem(H, d.kep, d.doboz) +
@@ -33323,15 +33380,15 @@ function helyRajzol(host, o) {
   var sor = H.helyek.filter(function (hh) { return !hh.nincs; }).sort(function (a, b) { return a.y - b.y; });   /* nincs: a Postafa üres levél-helye */
   var helyek = sor.map(function (hh) {
     var j = M.jel[hh.id] || {}, rejt = !M.halo.lathato[hh.id], px = hh.x * w, py = hh.y * h;
-    var bw = hh.w * w / k, bh = hh.h * h / k, kod = j.ny === "alszik" || rejt;
-    var fej = '<g class="terkep-hely' + (hh.posta ? " hely-" + hh.posta : "") + (j.alszik ? " alszik" : "") + (kod ? " ny-kod" : "") + (rejt ? " rejtett" : "") + '" data-id="' + hh.id + '" data-y="' + py.toFixed(1) + '" role="button" tabindex="0" aria-label="' + htmlVed(helyNevOf(hh.id)) + '">';
+    var bw = hh.w * w / k, bh = hh.h * h / k, kod = (j.ny === "alszik" || rejt) && !H.kodNelkul;   /* 🔮 kodNelkul (barlang): a nem nyitott terem a saját derengő képe, nem halvány köd */
+    var fej = '<g class="terkep-hely' + (hh.posta ? " hely-" + hh.posta : "") + (j.alszik ? " alszik" : "") + (kod ? " ny-kod" : "") + (rejt && !H.kodNelkul ? " rejtett" : "") + '" data-id="' + hh.id + '" data-y="' + py.toFixed(1) + '" role="button" tabindex="0" aria-label="' + htmlVed(helyNevOf(hh.id)) + '">';
     if (fajl) {   /* 2. kör: a hely képe fájlból, az állapota szerint; a koppintható téglalap a táblából */
       var all = helyKepAllapot(hh, j, rejt), hk = hh.rk || k;
       return fej + '<rect x="' + (px - hh.w * w / 2).toFixed(1) + '" y="' + (py - hh.h * h).toFixed(1) + '" width="' + (hh.w * w).toFixed(1) + '" height="' + (hh.h * h + 12).toFixed(1) + '" fill="transparent"/>' +
         (j.ny === "vil" ? '<g transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + hk + ')">' + ltNyHalo(HELY_MAGAS) + '</g>' : "") +
         '<g class="hb' + (j.ny === "vil" ? " ny-vilagit" : "") + '" data-all="' + all + '">' + (hh.jsKep ? '<g transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + hk + ')">' + hh.jsKep(hh, j, all) + '</g>' : helyKepElem(H, hh.kep + "-" + all, hh.doboz)) +   /* 📝 JS-rajzos hely (a Számzár-bódé, dolgozatok.js) */
         (typeof blToldalek === "function" ? blToldalek(o.tabla, hh.id) : "") + '</g>' +   /* 🍄 16a: a 2. szoba kis toldalék-gombája kint (belso.js, 5A) */
-        (kod && all !== "kod" ? '<g transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + hk + ')">' + ltNyKod(HELY_MAGAS) + '</g>' : "") + '</g>';
+        (kod && all !== "kod" && !H.kodNelkul ? '<g transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + hk + ')">' + ltNyKod(HELY_MAGAS) + '</g>' : "") + '</g>';
     }
     var rk = hh.rk || k; bw = hh.w * w / rk; bh = hh.h * h / rk;   /* 3. kör: a ház saját nagysága (rk) */
     return fej +
@@ -33401,7 +33458,7 @@ function helySzabadSeta(M, p) {
   var q = helyJarhatoPont(M, p);
   helySetalPont(M, q, {}, function () {
     var H = M.H, leg = null;
-    H.helyek.forEach(function (h) { var d = helyTav(helyPx(H, h.all), q); if (d < H.kep.w * .05 && (!leg || d < leg.d)) leg = { h: h, d: d }; });
+    H.helyek.forEach(function (h) { if (h.nincs) return; var d = helyTav(helyPx(H, h.all), q); if (d < H.kep.w * .05 && (!leg || d < leg.d)) leg = { h: h, d: d }; });
     if (M.tabla === "vilag") TERKEP_HOL = { leny: mentes.leny, id: leg ? leg.h.id : null, pont: [q[0] / H.kep.w, q[1] / H.kep.h], tabla: M.tabla };
     if (leg) { var n = helyNevOf(leg.h.id); helyNevTabla(M, n); mondd(n); }
   });
@@ -33520,6 +33577,7 @@ function vilagHelyId(id) {
 /* a helyek állapota (⭐, jelzések, köd, fény) — a régi renderLigetTerkep szabályai szerint, helyenként */
 function helyAllapot(H, L) {
   postafaKioszt();
+  helyKapuk(H, L);   /* 🔮 a kapus helyek (Visszhang-barlang): nyitva / nincs */
   var jel = {}, lathato = {}, minden = [];
   Object.keys(L.regiok).forEach(function (r) { minden = minden.concat(L.regiok[r]); });
   var elso = {};   /* liget → az első hely, amelyik viszi (az újonc-fény csak ott ég) */
@@ -33560,6 +33618,7 @@ function helyAllapot(H, L) {
     if (ny === "alszik") j = { ny: "alszik" };
     jel[h.id] = j;
   });
+  H.helyek.forEach(function (h) { if (h.kapu && !h.nincs && !lathato[h.id]) { lathato[h.id] = true; jel[h.id] = {}; } });   /* 🔮 nyitott kapu (pl. ?barlangproba pálya nélkül): bemehet */
   if (H.sorrend) helySorrend(H, jel);
   if (H === HELYEK.postafa) postaJelek(H, jel, lathato);
   if (H === HELYEK.vilag && jel.postafa && jel.postafa.ny !== "alszik" && postaUjLevel()) jel.postafa.ny = "vil";   /* új levél jött: a Postafa világít */
@@ -33602,6 +33661,11 @@ function helyOrszem() {
       var r = palyaLiget(pa); return regiok.indexOf(r) < 0 && regiok.indexOf(terkepGazda(r)) < 0;
     }).map(function (pa) { return pa.id; });
     if (hiany.length) console.warn("🐴 Őrszem: ezek a látható pályák egyik helyen sem laknak:", hiany.join(", "));
+    /* 🔮 12-14: a helyhatár (HELY_HATAR, helyek.js) — több hely a táblában, mint amennyit tudatosan megengedtünk */
+    if (HELYEK.vilag.helyek.length > HELY_HATAR.taj) console.warn("🐴 Őrszem: a tájon " + HELYEK.vilag.helyek.length + " hely van, a határ " + HELY_HATAR.taj);
+    Object.keys(HELYEK).forEach(function (t) {
+      if (t !== "vilag" && HELYEK[t].helyek.length > HELY_HATAR.kozelkep) console.warn("🐴 Őrszem: " + t + ": " + HELYEK[t].helyek.length + " hely, a határ " + HELY_HATAR.kozelkep);
+    });
   } catch (e) { console.warn("🐴 Őrszem: nem sikerült ellenőrizni", e); }
 }
 function renderVilag(racs, L) {
@@ -33712,11 +33776,15 @@ function helyCel(M, h) {
   if (c.kepernyo === "utca") utcaNyit();
   else if (c.kepernyo === "odu") oduNyit("fomenu");
   else if (c.kepernyo === "kert") kertNyit();
-  else if (c.kozelkep) { var host = M.host, L = fomenuLigetek(); renderKozelkep(host, L, c.kozelkep, null, false); }
+  else if (c.kozelkep) {
+    var host = M.host, L = fomenuLigetek(), at = c.atmenet && HELY_ATMENET[c.atmenet];
+    var nyit = function () { renderKozelkep(host, L, c.kozelkep, null, false, false, at ? { atmenet: c.atmenet } : null); };
+    if (at && at.be) at.be(M, h, nyit); else nyit();   /* 🔮 a közös átmenet-horog (barlang: lemenet) */
+  }
   else if (c.regio) ligetbeLep(c.regio);
 }
 /* ── KÖZELKÉP (1. kör: a Kézművesek ideiglenes képe a három mai műhellyel) ── */
-function renderKozelkep(host, L, tabla, hol, kifele, csendes) {
+function renderKozelkep(host, L, tabla, hol, kifele, csendes, o) {
   var A = helyAllapot(HELYEK[tabla], L), H = HELYEK[tabla];
   if (hol && !helyKeres(H, hol)) hol = null;
   TERKEP_HOL = { leny: mentes.leny, id: hol, kozel: tabla };   /* itt áll: egy újrarajzolás is ide hoz vissza */
@@ -33724,14 +33792,16 @@ function renderKozelkep(host, L, tabla, hol, kifele, csendes) {
     vissza: function () {
       var gazda = HELYEK.vilag.helyek.filter(function (h) { return h.cel.kozelkep === tabla; })[0];
       TERKEP_HOL = { leny: mentes.leny, id: gazda.id };
-      helyZoom(M, M.vb, [M.vb[0] + M.vb[2] * .2, M.vb[1] + M.vb[3] * .2, M.vb[2] * .6, M.vb[3] * .6], { halvanyul: true }, function () {
-        if (VILAG_M !== M) return;
-        VILAG_KIZOOM = gazda.id; FOMENU_LIGET = null; renderFomenu();
-      });
+      var tovabb = function () { if (VILAG_M !== M) return; VILAG_KIZOOM = gazda.id; FOMENU_LIGET = null; renderFomenu(); };
+      var at = gazda.cel.atmenet && HELY_ATMENET[gazda.cel.atmenet];
+      if (at && at.fel) { at.fel(M, tovabb); return; }   /* 🔮 a közös átmenet-horog visszafelé (barlang: „Fel a napra!”) */
+      helyZoom(M, M.vb, [M.vb[0] + M.vb[2] * .2, M.vb[1] + M.vb[3] * .2, M.vb[2] * .6, M.vb[3] * .6], { halvanyul: true }, tovabb);
     } });
   M.mod = utcaMod(host.clientWidth, host.clientHeight);
   M.setal = helySetal; M.helyId = function (r) { return helyRegiobol(r, tabla) || r; };
-  if (!kifele) { M.svg.style.opacity = "0"; requestAnimationFrame(function () { M.svg.style.transition = "opacity .35s"; M.svg.style.opacity = "1"; }); }
+  var atm = o && o.atmenet && HELY_ATMENET[o.atmenet];
+  if (atm && atm.utana) atm.utana(M);   /* 🔮 a kész közelképen (kigyúlnak a kristályok) — az áttűnés helyett */
+  else if (!kifele) { M.svg.style.opacity = "0"; requestAnimationFrame(function () { M.svg.style.transition = "opacity .35s"; M.svg.style.opacity = "1"; }); }
   else { VILAG_KIZOOM = null; if (hol && !csendes) helyKinagyit(M, hol); }
   if (csendes) return;
   var nev = HELYEK[tabla].nev; helyNevTabla(M, nev); if (!kifele) mondd(nev + "!");
@@ -33927,6 +33997,151 @@ window.addEventListener("resize", function () {   /* az ablak mérete változott
   if (!M.host.clientWidth || !M.host.clientHeight) return;   /* rejtett térkép (pálya közben): 0 széles → NaN-os viewBox lenne; látszáskor úgyis újrarajzolódik */
   M.nezet = helyNezet(M.H, M.host.clientWidth, M.host.clientHeight); helyViewBox(M, M.nezet);
 });
+/* ═════════════════ 6j0b) 🔮 VISSZHANG-BARLANG — a térkép-pontról nyíló külön világ (Barlangvilág, 1. kód-kör, 2026-12-14) ═════════════════
+   Terv: terv/barlangvilag-tervlap.html (✅ B1–B8) · rajzterv: terv/barlangvilag-rajzterv.html (✅ 1–3 A) · rajz: terv/barlang-export.py.
+   A barlang EGY KÖZELKÉP a közös motorban (helyek.js HELYEK.barlang; séta, helyek, vissza: hely.js). Itt csak két dolog él:
+   • HELY_KAPU.barlang — mikor nyílik a térképen (B3): ha a barlang pályái közül legalább egy látszik a gyereknek a pulton
+     (a meglévő pult-irányítás: alap < csoport < egyéni — nem új rendszer). Ma még egy pályája sincs → mindenkinek zárva: a gyerek a
+     mai visszhangot látja. Fejlesztői próba: ?barlangproba (csak az adott betöltésre, semmit nem ment).
+   • HELY_ATMENET.lemenet — a lemenetel (B4, rajzterv 3. pont): ② elsötétül, a szarv fénykore marad · ③ a fénykör a kanyargó
+     kristálylépcsőn lefelé indul, felirat: „Le a barlangba!” · ④ lent egymás után kigyúlnak a kristályok. Első alkalommal kb. 4 mp,
+     utána kb. 1,5 mp; koppintásra mindig átugorható; nyugalmas módban áttűnés. Vissza: „Fel a napra!” (fordítva, rövid).
+   A gyerek SAJÁT unikornisa megy le (renderer.js unikornisSVG); a szarv fénye a fénykör. A jutalmak, a haladás: a közös modulok (B8). */
+var BARLANG_PROBA = /[?&]barlangproba\b/.test(location.search);
+var BL_NS = "http://www.w3.org/2000/svg";
+
+/* a barlang pályái (minden szint: HELYEK.barlang, később "barlang-2" …) */
+function barlangPalyak() {
+  var ids = [];
+  Object.keys(HELYEK).forEach(function (t) {
+    if (t !== "barlang" && t.indexOf("barlang-") !== 0) return;
+    HELYEK[t].helyek.forEach(function (h) { ids = ids.concat((h.cel && h.cel.palyak) || []); });
+  });
+  return ids;
+}
+HELY_KAPU.barlang = function (L) {
+  if (BARLANG_PROBA) return true;
+  var ids = barlangPalyak(); if (!ids.length || !L || !L.regiok) return false;
+  return Object.keys(L.regiok).some(function (r) { return (L.regiok[r] || []).some(function (rec) { return rec && rec.pa && ids.indexOf(rec.pa.id) >= 0; }); });
+};
+
+/* ── a lemenetel rajza (a rajzterv 3. pontja: kristálylépcső, fénykör, mély lila — nem fekete) ── */
+var BL_DEFS = '<linearGradient id="bl-ejjel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f2647"/><stop offset="1" stop-color="#40345e"/></linearGradient>' +
+  '<radialGradient id="bl-fenykor"><stop offset="0" stop-color="#fffbea" stop-opacity=".95"/><stop offset=".55" stop-color="#f3e7ff" stop-opacity=".6"/><stop offset="1" stop-color="#f3e7ff" stop-opacity="0"/></radialGradient>' +
+  '<linearGradient id="bl-ko2" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#e2d6ee"/><stop offset=".6" stop-color="#c8b7dc"/><stop offset="1" stop-color="#a58fbf"/></linearGradient>' +
+  '<linearGradient id="bl-k-lila" x1="0" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="#f3ecff"/><stop offset=".5" stop-color="#b79cf0"/><stop offset="1" stop-color="#7a5fc0"/></linearGradient>' +
+  '<linearGradient id="bl-k-kek" x1="0" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="#e8f5ff"/><stop offset=".5" stop-color="#8fc4f2"/><stop offset="1" stop-color="#5687c2"/></linearGradient>' +
+  '<radialGradient id="bl-kigyul"><stop offset="0" stop-color="#fffdf2" stop-opacity=".95"/><stop offset=".4" stop-color="#e9dcff" stop-opacity=".7"/><stop offset="1" stop-color="#b79cf0" stop-opacity="0"/></radialGradient>';
+function blF(n) { return (+n).toFixed(1); }
+function blKristaly(x, y, h, w, sz, dol) {   /* a rajzterv kristálya (barlang-export.py kristaly) — kicsiben, a lépcső mellé */
+  var t = -h, s = -h * .72, a = w / 2;
+  return '<g transform="translate(' + blF(x) + ' ' + blF(y) + ') rotate(' + dol + ')"><path d="M' + blF(-a) + ' 0 L' + blF(-a) + ' ' + blF(s) + ' Q' + blF(-a * .4) + ' ' + blF(t * .93) + ' 0 ' + blF(t) +
+    ' Q' + blF(a * .4) + ' ' + blF(t * .93) + ' ' + blF(a) + ' ' + blF(s) + ' L' + blF(a) + ' 0 Q0 ' + blF(w * .2) + ' ' + blF(-a) + ' 0Z" fill="url(#bl-k-' + sz + ')" stroke="#5a4a72" stroke-width="1.1" stroke-linejoin="round"/></g>';
+}
+function blLepcso(x0, y0, n, dx, dy, w0, dw) {   /* kanyargó kristálylépcső fentről lefelé (rajzterv lepcso) */
+  var o = "";
+  for (var i = 0; i < n; i++) {
+    var x = x0 + i * dx + Math.sin(i * .9) * 9, y = y0 + i * dy, w = w0 + i * dw;
+    o += '<path d="M' + blF(x - w / 2) + ' ' + blF(y) + ' Q' + blF(x) + ' ' + blF(y - 5) + ' ' + blF(x + w / 2) + ' ' + blF(y) + ' L' + blF(x + w / 2) + ' ' + blF(y + 7) + ' Q' + blF(x) + ' ' + blF(y + 11) + ' ' + blF(x - w / 2) + ' ' + blF(y + 7) + 'Z" fill="url(#bl-ko2)" stroke="#5a4a72" stroke-width="1.2"/>' +
+         '<path d="M' + blF(x - w / 2 + 3) + ' ' + blF(y) + ' Q' + blF(x) + ' ' + blF(y - 4) + ' ' + blF(x + w / 2 - 3) + ' ' + blF(y) + '" fill="none" stroke="#fff" stroke-width="1.4" opacity=".85"/>';
+    if (i % 3 === 1) o += blKristaly(x + w / 2 + 3, y + 6, 10, 4.5, i % 2 ? "lila" : "kek", 14);
+  }
+  return o;
+}
+/* a lépcső fokai (ugyanazok a számok, mint a rajzolásnál): ezeken lépked le a fénykör */
+function blLepcsoPont(i) { return [70 + i * 12 + Math.sin(i * .9) * 9, 62 + i * 16]; }
+/* a lemenetel képe: mély lila, a lépcső, a fénykörben a gyerek unikornisa (a szarvánál a fény) */
+function blKep() {
+  var u = 0.36, p0 = blLepcsoPont(0);
+  return '<svg viewBox="-40 0 320 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>' + BL_DEFS + '</defs>' +
+    '<rect x="-400" y="-300" width="1040" height="770" fill="url(#bl-ejjel)"/>' +
+    '<g class="bl-lepcso" opacity="0">' + blLepcso(70, 62, 7, 12, 16, 22, 3.4) + '</g>' +
+    '<g class="bl-csillan">' + [[40, 40, 3], [200, 60, 2.5], [180, 140, 2], [26, 120, 2.4]].map(function (c, i) {
+      return '<path d="M' + c[0] + ' ' + (c[1] - c[2]) + ' L' + (c[0] + c[2] * .3) + ' ' + (c[1] - c[2] * .3) + ' L' + (c[0] + c[2]) + ' ' + c[1] + ' L' + (c[0] + c[2] * .3) + ' ' + (c[1] + c[2] * .3) +
+        ' L' + c[0] + ' ' + (c[1] + c[2]) + ' L' + (c[0] - c[2] * .3) + ' ' + (c[1] + c[2] * .3) + ' L' + (c[0] - c[2]) + ' ' + c[1] + ' L' + (c[0] - c[2] * .3) + ' ' + (c[1] - c[2] * .3) + 'Z" fill="#bba6e6">' +
+        '<animate attributeName="opacity" values=".2;1;.2" dur="2.4s" begin="-' + (i * .6) + 's" repeatCount="indefinite"/></path>';
+    }).join("") + '</g>' +
+    '<g class="bl-menet" transform="translate(' + blF(p0[0]) + ' ' + blF(p0[1] - 4) + ')">' +
+      '<circle class="bl-kor" cx="10" cy="-34" r="34" fill="url(#bl-fenykor)"/>' +
+      '<g transform="scale(' + u + ')">' + unikornisSVG("bl-uni", LENYEK[mentes.leny], 1, P().oltozet) + '</g>' +
+    '</g></svg>';
+}
+function blGyors() { return nyugiMod() || !!window.__UC_GYORS || (typeof lkCsokkent === "function" && lkCsokkent()); }
+function blMarad(M) { return VILAG_M === M && M.svg.isConnected && $("kepernyo-fomenu").classList.contains("aktiv"); }
+var BL_ELSO = false;   /* most volt-e az első lemenetel (a ④ ehhez igazodik) */
+
+HELY_ATMENET.lemenet = {
+  /* ② + ③: a ráközelítés után (a táj már elhalványult) — a végén nyit() rajzolja a barlangot */
+  be: function (M, h, nyit) {
+    var B = P().bemutatva || (P().bemutatva = {});
+    BL_ELSO = !B.barlangLe;
+    if (blGyors()) { mondd("Le a barlangba!"); nyit(); return; }
+    if (BL_ELSO) { B.barlangLe = 1; ment(); }
+    var T = BL_ELSO ? { sotet: 450, feny: 650, le: 1500 } : { sotet: 150, feny: 150, le: 550 };
+    var d = el("div", "barlang-atmenet"); d.innerHTML = blKep(); M.host.appendChild(d);
+    var svg = d.querySelector("svg"), lep = svg.querySelector(".bl-lepcso"), men = svg.querySelector(".bl-menet"), kor = svg.querySelector(".bl-kor");
+    var idk = [], kesz = false;
+    function vege() {
+      if (kesz) return; kesz = true; idk.forEach(clearTimeout);
+      if (!blMarad(M)) { if (d.parentNode) d.parentNode.removeChild(d); return; }
+      nyit();   /* a host tartalma (az átmenet is) kicserélődik a barlang képére */
+    }
+    d.addEventListener("click", vege);   /* koppintásra mindig átugorható */
+    d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T.sotet, fill: "forwards" });
+    kor.style.transformBox = "fill-box"; kor.style.transformOrigin = "50% 50%";
+    kor.animate([{ transform: "scale(.1)", opacity: 0 }, { transform: "scale(1.15)", opacity: 1 }, { transform: "scale(1)", opacity: 1 }], { duration: T.sotet + T.feny, easing: "ease-out", fill: "forwards" });
+    idk.push(setTimeout(function () {   /* ③ a fénykör lefelé indul a lépcsőn */
+      if (kesz) return;
+      mondd("Le a barlangba!");
+      lep.animate([{ opacity: 0 }, { opacity: 1 }], { duration: Math.min(400, T.le / 3), fill: "forwards" });
+      var kf = [];
+      for (var i = 0; i <= 6; i++) { var p = blLepcsoPont(i); kf.push({ transform: "translate(" + blF(p[0]) + "px," + blF(p[1] - 4) + "px)" }); }
+      men.animate(kf, { duration: T.le, easing: "ease-in-out", fill: "forwards" });
+    }, T.sotet + T.feny));
+    idk.push(setTimeout(vege, T.sotet + T.feny + T.le + 120));
+  },
+  /* ④ a kész barlangban: sötétből egymás után kigyúlnak a kristályok */
+  utana: function (M) {
+    var st = M.svg.style;
+    if (blGyors()) { st.opacity = "0"; requestAnimationFrame(function () { st.transition = "opacity .35s"; st.opacity = "1"; }); return; }
+    var ido = BL_ELSO ? 1500 : 650;
+    st.filter = "brightness(.32) saturate(.7)";
+    var g = document.createElementNS(BL_NS, "g"); g.setAttribute("pointer-events", "none"); g.setAttribute("class", "bl-kigyul");
+    var pontok = [[150, 100], [235, 500], [120, 440], [800, 560], [660, 590], [940, 585], [800, 640], [1505, 432], [1096, 300], [524, 316]];   /* lépcső, falkristályok, a terem csokra */
+    g.innerHTML = '<defs>' + BL_DEFS + '</defs>' + pontok.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="70" fill="url(#bl-kigyul)" opacity="0"/>'; }).join("");
+    M.svg.appendChild(g);
+    var kesz = false, fedo = el("div", "barlang-atmenet atlatszo");
+    function vege() {
+      if (kesz) return; kesz = true;
+      st.transition = "filter .25s"; st.filter = "";
+      if (g.parentNode) g.parentNode.removeChild(g);
+      if (fedo.parentNode) fedo.parentNode.removeChild(fedo);
+    }
+    fedo.addEventListener("click", vege); M.host.appendChild(fedo);
+    requestAnimationFrame(function () { st.transition = "filter " + (ido / 1000) + "s ease-out"; st.filter = "brightness(1) saturate(1)"; });
+    [].forEach.call(g.querySelectorAll("circle"), function (c, i) {
+      c.animate([{ opacity: 0 }, { opacity: .95 }, { opacity: 0 }], { duration: ido * .55, delay: i * ido * .45 / pontok.length, fill: "forwards" });
+    });
+    setTimeout(vege, ido + 150);
+  },
+  /* vissza: „Fel a napra!” — a kristályok elhalványulnak, a fénykör fölfelé száll (rövid) */
+  fel: function (M, tovabb) {
+    mondd("Fel a napra!");
+    if (blGyors()) { tovabb(); return; }
+    var d = el("div", "barlang-atmenet"); d.innerHTML = blKep(); M.host.appendChild(d);
+    var svg = d.querySelector("svg"), men = svg.querySelector(".bl-menet"), lep = svg.querySelector(".bl-lepcso"), kesz = false, idk = [];
+    lep.setAttribute("opacity", "1");
+    var pa = blLepcsoPont(6), pf = blLepcsoPont(0);
+    men.setAttribute("transform", "");
+    function vege() { if (kesz) return; kesz = true; idk.forEach(clearTimeout); tovabb(); }
+    d.addEventListener("click", vege);
+    M.svg.style.transition = "filter .35s"; M.svg.style.filter = "brightness(.35)";
+    d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, fill: "forwards" });
+    men.animate([{ transform: "translate(" + blF(pa[0]) + "px," + blF(pa[1] - 4) + "px)" }, { transform: "translate(" + blF(pf[0]) + "px," + blF(pf[1] - 40) + "px)", opacity: .2 }],
+      { duration: 800, delay: 250, easing: "ease-in", fill: "forwards" });
+    idk.push(setTimeout(vege, 1100));
+  }
+};
 /* ============ 6j3) 🛖 PÁLYA-JELEK + CÉGÉR — a pálya jelei EGY helyen, és a cégér, amin ülnek (Pálya-hely A kör, 2026-10-24) ============
    Terv: terv/palyahely-targykeret-terv.html (✅ jóváhagyva) · rajz: terv/palyahely-rajzterv.html (✅ jóváhagyva, mind a 7 „A” javaslat).
      palyaJelek(pa) — EGY helyen számolja ki egy pálya jeleit (állapot ⭐🌟🔒💤🌙🔜, 💧 napi, 💖 ajánlott, 🐉 sárkány, 🏦 bank,

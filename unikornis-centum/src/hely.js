@@ -26,6 +26,19 @@ var VILAG_M = null;        /* a kirajzolt kép (helyRajzol eredménye) */
 var VILAG_KIZOOM = null;   /* visszatérés egy helyről: a kép onnan nagyít ki (terkepNyit állítja) */
 var VILAG_UTOLSO = null;   /* { leny, hely, regio }: melyik helyen át ment be utoljára (több hely is vihet ugyanabba a ligetbe) */
 var HELY_ZOOM_MS = 600;
+/* 🔮 KÜLÖN VILÁG A TÉRKÉPRŐL (Barlangvilág 1. kód-kör, 2026-12-14; terv: terv/barlangvilag-tervlap.html 4. pont) — EGY közös horog
+   a Visszhang-barlangnak és (később) a Paripantisznak, nem két külön megoldás:
+   • HELY_KAPU[kapu](L) → nyitva-e a hely (h.kapu). Zárva a hely NINCS (h.nincs: nem rajzolódik, nem csomópont, nincs jele), és a
+     díszlet, amelynek kapuZar-ja a hely id-je, látszik helyette (a mai ígéret-kép). helyKapuk minden helyAllapot elején frissíti.
+   • HELY_ATMENET[cel.atmenet] = { be(M, h, nyit), utana(M), fel(M, kesz) } — a ráközelítés UTÁN be() játssza az átmenetet, és nyit(o)-val
+     nyitja a közelképet; utana(M) a kész közelképen fut (pl. kigyúlnak a kristályok); a „←” vissza fel()-lel indul. Nincs bejegyzés: a mai
+     áttűnés. barlang.js: „lemenet”. */
+var HELY_KAPU = {};
+var HELY_ATMENET = {};
+function helyKapuk(H, L) {
+  H.helyek.forEach(function (h) { if (h.kapu) h.nincs = !(HELY_KAPU[h.kapu] && HELY_KAPU[h.kapu](L)); });
+}
+function helyKapuZarva(H, id) { var h = helyKeres(H, id); return !h || !!h.nincs; }
 
 /* ── segédek: arány → képpont, sokszög, legközelebbi pont ── */
 function helyPx(H, p) { return [p[0] * H.kep.w, p[1] * H.kep.h]; }
@@ -108,7 +121,7 @@ function helyZoom(M, a, b, o, kesz) {
 /* ── az utak hálója: csomópontok (helyek állóhelye + útkereszteződések) és törött vonalak ── */
 function helyHalo(H) {
   var pont = {}, el = [];
-  H.helyek.forEach(function (h) { pont[h.id] = helyPx(H, h.all); });
+  H.helyek.forEach(function (h) { if (!(h.kapu && h.nincs)) pont[h.id] = helyPx(H, h.all); });   /* 🔮 a zárt kapus hely nem csomópont: az útja sincs */
   Object.keys(H.pontok || {}).forEach(function (k) { pont[k] = helyPx(H, H.pontok[k]); });
   (H.utak || []).forEach(function (u) {
     if (!pont[u[0]] || !pont[u[1]]) return;
@@ -527,7 +540,7 @@ function helyUtakRajz(M) {
 }
 function helyDiszletRajz(M, elol) {
   var H = M.H, w = H.kep.w, h = H.kep.h, fajl = !!H.kep.mappa;
-  return (H.diszlet || []).filter(function (d) { return !d.elol === !elol; }).map(function (d) {   /* elol: az unikornis és a házak fölött (a pékség párkányán ülő macska) */
+  return (H.diszlet || []).filter(function (d) { return !d.elol === !elol && !(d.kapuZar && !helyKapuZarva(H, d.kapuZar)); }).map(function (d) {   /* 🔮 kapuZar: csak zárt kapunál */   /* elol: az unikornis és a házak fölött (a pékség párkányán ülő macska) */
     var x = d.x * w, y = d.y * h, b = '';
     if (fajl) {   /* a rajz a rétegekben / saját fájlban van; itt csak a felirat (betű) és a mozduló rész */
       if (d.kep) b = '<g transform="translate(' + (-x).toFixed(1) + ' ' + (-y).toFixed(1) + ')">' + helyKepElem(H, d.kep, d.doboz) +
@@ -565,15 +578,15 @@ function helyRajzol(host, o) {
   var sor = H.helyek.filter(function (hh) { return !hh.nincs; }).sort(function (a, b) { return a.y - b.y; });   /* nincs: a Postafa üres levél-helye */
   var helyek = sor.map(function (hh) {
     var j = M.jel[hh.id] || {}, rejt = !M.halo.lathato[hh.id], px = hh.x * w, py = hh.y * h;
-    var bw = hh.w * w / k, bh = hh.h * h / k, kod = j.ny === "alszik" || rejt;
-    var fej = '<g class="terkep-hely' + (hh.posta ? " hely-" + hh.posta : "") + (j.alszik ? " alszik" : "") + (kod ? " ny-kod" : "") + (rejt ? " rejtett" : "") + '" data-id="' + hh.id + '" data-y="' + py.toFixed(1) + '" role="button" tabindex="0" aria-label="' + htmlVed(helyNevOf(hh.id)) + '">';
+    var bw = hh.w * w / k, bh = hh.h * h / k, kod = (j.ny === "alszik" || rejt) && !H.kodNelkul;   /* 🔮 kodNelkul (barlang): a nem nyitott terem a saját derengő képe, nem halvány köd */
+    var fej = '<g class="terkep-hely' + (hh.posta ? " hely-" + hh.posta : "") + (j.alszik ? " alszik" : "") + (kod ? " ny-kod" : "") + (rejt && !H.kodNelkul ? " rejtett" : "") + '" data-id="' + hh.id + '" data-y="' + py.toFixed(1) + '" role="button" tabindex="0" aria-label="' + htmlVed(helyNevOf(hh.id)) + '">';
     if (fajl) {   /* 2. kör: a hely képe fájlból, az állapota szerint; a koppintható téglalap a táblából */
       var all = helyKepAllapot(hh, j, rejt), hk = hh.rk || k;
       return fej + '<rect x="' + (px - hh.w * w / 2).toFixed(1) + '" y="' + (py - hh.h * h).toFixed(1) + '" width="' + (hh.w * w).toFixed(1) + '" height="' + (hh.h * h + 12).toFixed(1) + '" fill="transparent"/>' +
         (j.ny === "vil" ? '<g transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + hk + ')">' + ltNyHalo(HELY_MAGAS) + '</g>' : "") +
         '<g class="hb' + (j.ny === "vil" ? " ny-vilagit" : "") + '" data-all="' + all + '">' + (hh.jsKep ? '<g transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + hk + ')">' + hh.jsKep(hh, j, all) + '</g>' : helyKepElem(H, hh.kep + "-" + all, hh.doboz)) +   /* 📝 JS-rajzos hely (a Számzár-bódé, dolgozatok.js) */
         (typeof blToldalek === "function" ? blToldalek(o.tabla, hh.id) : "") + '</g>' +   /* 🍄 16a: a 2. szoba kis toldalék-gombája kint (belso.js, 5A) */
-        (kod && all !== "kod" ? '<g transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + hk + ')">' + ltNyKod(HELY_MAGAS) + '</g>' : "") + '</g>';
+        (kod && all !== "kod" && !H.kodNelkul ? '<g transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') scale(' + hk + ')">' + ltNyKod(HELY_MAGAS) + '</g>' : "") + '</g>';
     }
     var rk = hh.rk || k; bw = hh.w * w / rk; bh = hh.h * h / rk;   /* 3. kör: a ház saját nagysága (rk) */
     return fej +
@@ -643,7 +656,7 @@ function helySzabadSeta(M, p) {
   var q = helyJarhatoPont(M, p);
   helySetalPont(M, q, {}, function () {
     var H = M.H, leg = null;
-    H.helyek.forEach(function (h) { var d = helyTav(helyPx(H, h.all), q); if (d < H.kep.w * .05 && (!leg || d < leg.d)) leg = { h: h, d: d }; });
+    H.helyek.forEach(function (h) { if (h.nincs) return; var d = helyTav(helyPx(H, h.all), q); if (d < H.kep.w * .05 && (!leg || d < leg.d)) leg = { h: h, d: d }; });
     if (M.tabla === "vilag") TERKEP_HOL = { leny: mentes.leny, id: leg ? leg.h.id : null, pont: [q[0] / H.kep.w, q[1] / H.kep.h], tabla: M.tabla };
     if (leg) { var n = helyNevOf(leg.h.id); helyNevTabla(M, n); mondd(n); }
   });
@@ -762,6 +775,7 @@ function vilagHelyId(id) {
 /* a helyek állapota (⭐, jelzések, köd, fény) — a régi renderLigetTerkep szabályai szerint, helyenként */
 function helyAllapot(H, L) {
   postafaKioszt();
+  helyKapuk(H, L);   /* 🔮 a kapus helyek (Visszhang-barlang): nyitva / nincs */
   var jel = {}, lathato = {}, minden = [];
   Object.keys(L.regiok).forEach(function (r) { minden = minden.concat(L.regiok[r]); });
   var elso = {};   /* liget → az első hely, amelyik viszi (az újonc-fény csak ott ég) */
@@ -802,6 +816,7 @@ function helyAllapot(H, L) {
     if (ny === "alszik") j = { ny: "alszik" };
     jel[h.id] = j;
   });
+  H.helyek.forEach(function (h) { if (h.kapu && !h.nincs && !lathato[h.id]) { lathato[h.id] = true; jel[h.id] = {}; } });   /* 🔮 nyitott kapu (pl. ?barlangproba pálya nélkül): bemehet */
   if (H.sorrend) helySorrend(H, jel);
   if (H === HELYEK.postafa) postaJelek(H, jel, lathato);
   if (H === HELYEK.vilag && jel.postafa && jel.postafa.ny !== "alszik" && postaUjLevel()) jel.postafa.ny = "vil";   /* új levél jött: a Postafa világít */
@@ -844,6 +859,11 @@ function helyOrszem() {
       var r = palyaLiget(pa); return regiok.indexOf(r) < 0 && regiok.indexOf(terkepGazda(r)) < 0;
     }).map(function (pa) { return pa.id; });
     if (hiany.length) console.warn("🐴 Őrszem: ezek a látható pályák egyik helyen sem laknak:", hiany.join(", "));
+    /* 🔮 12-14: a helyhatár (HELY_HATAR, helyek.js) — több hely a táblában, mint amennyit tudatosan megengedtünk */
+    if (HELYEK.vilag.helyek.length > HELY_HATAR.taj) console.warn("🐴 Őrszem: a tájon " + HELYEK.vilag.helyek.length + " hely van, a határ " + HELY_HATAR.taj);
+    Object.keys(HELYEK).forEach(function (t) {
+      if (t !== "vilag" && HELYEK[t].helyek.length > HELY_HATAR.kozelkep) console.warn("🐴 Őrszem: " + t + ": " + HELYEK[t].helyek.length + " hely, a határ " + HELY_HATAR.kozelkep);
+    });
   } catch (e) { console.warn("🐴 Őrszem: nem sikerült ellenőrizni", e); }
 }
 function renderVilag(racs, L) {
@@ -954,11 +974,15 @@ function helyCel(M, h) {
   if (c.kepernyo === "utca") utcaNyit();
   else if (c.kepernyo === "odu") oduNyit("fomenu");
   else if (c.kepernyo === "kert") kertNyit();
-  else if (c.kozelkep) { var host = M.host, L = fomenuLigetek(); renderKozelkep(host, L, c.kozelkep, null, false); }
+  else if (c.kozelkep) {
+    var host = M.host, L = fomenuLigetek(), at = c.atmenet && HELY_ATMENET[c.atmenet];
+    var nyit = function () { renderKozelkep(host, L, c.kozelkep, null, false, false, at ? { atmenet: c.atmenet } : null); };
+    if (at && at.be) at.be(M, h, nyit); else nyit();   /* 🔮 a közös átmenet-horog (barlang: lemenet) */
+  }
   else if (c.regio) ligetbeLep(c.regio);
 }
 /* ── KÖZELKÉP (1. kör: a Kézművesek ideiglenes képe a három mai műhellyel) ── */
-function renderKozelkep(host, L, tabla, hol, kifele, csendes) {
+function renderKozelkep(host, L, tabla, hol, kifele, csendes, o) {
   var A = helyAllapot(HELYEK[tabla], L), H = HELYEK[tabla];
   if (hol && !helyKeres(H, hol)) hol = null;
   TERKEP_HOL = { leny: mentes.leny, id: hol, kozel: tabla };   /* itt áll: egy újrarajzolás is ide hoz vissza */
@@ -966,14 +990,16 @@ function renderKozelkep(host, L, tabla, hol, kifele, csendes) {
     vissza: function () {
       var gazda = HELYEK.vilag.helyek.filter(function (h) { return h.cel.kozelkep === tabla; })[0];
       TERKEP_HOL = { leny: mentes.leny, id: gazda.id };
-      helyZoom(M, M.vb, [M.vb[0] + M.vb[2] * .2, M.vb[1] + M.vb[3] * .2, M.vb[2] * .6, M.vb[3] * .6], { halvanyul: true }, function () {
-        if (VILAG_M !== M) return;
-        VILAG_KIZOOM = gazda.id; FOMENU_LIGET = null; renderFomenu();
-      });
+      var tovabb = function () { if (VILAG_M !== M) return; VILAG_KIZOOM = gazda.id; FOMENU_LIGET = null; renderFomenu(); };
+      var at = gazda.cel.atmenet && HELY_ATMENET[gazda.cel.atmenet];
+      if (at && at.fel) { at.fel(M, tovabb); return; }   /* 🔮 a közös átmenet-horog visszafelé (barlang: „Fel a napra!”) */
+      helyZoom(M, M.vb, [M.vb[0] + M.vb[2] * .2, M.vb[1] + M.vb[3] * .2, M.vb[2] * .6, M.vb[3] * .6], { halvanyul: true }, tovabb);
     } });
   M.mod = utcaMod(host.clientWidth, host.clientHeight);
   M.setal = helySetal; M.helyId = function (r) { return helyRegiobol(r, tabla) || r; };
-  if (!kifele) { M.svg.style.opacity = "0"; requestAnimationFrame(function () { M.svg.style.transition = "opacity .35s"; M.svg.style.opacity = "1"; }); }
+  var atm = o && o.atmenet && HELY_ATMENET[o.atmenet];
+  if (atm && atm.utana) atm.utana(M);   /* 🔮 a kész közelképen (kigyúlnak a kristályok) — az áttűnés helyett */
+  else if (!kifele) { M.svg.style.opacity = "0"; requestAnimationFrame(function () { M.svg.style.transition = "opacity .35s"; M.svg.style.opacity = "1"; }); }
   else { VILAG_KIZOOM = null; if (hol && !csendes) helyKinagyit(M, hol); }
   if (csendes) return;
   var nev = HELYEK[tabla].nev; helyNevTabla(M, nev); if (!kifele) mondd(nev + "!");
