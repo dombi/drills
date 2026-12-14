@@ -38,6 +38,11 @@ UTANA = ("(function(){ var pr = P().palyak[J.palya.id] || {};"
 def jatszik(l, pid, mp=240):
     """Végigjátssza: válasz, ha a játék vár; koppintás, ha valami „Tovább”-ot kér. Vissza: (eljutott-e, válaszok száma, megjegyzés)."""
     if not kiskapu.indit(l, pid): return False, 0, "nem jutott el az első válaszig"
+    return jatszik_tovabb(l, mp)
+
+
+def jatszik_tovabb(l, mp=240):
+    """Mint a jatszik(), de a már futó pályán folytatja (a szabály-őr az első „Tedd a helyére!”-t maga nézi meg)."""
     lepes, ures = 0, 0
     t0 = l.js("Date.now()")
     while l.js("Date.now()") - t0 < mp * 1000:
