@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kétarcú kristály — rajzterv</title>
+<style>
+body{font-family:"Fredoka","Segoe UI",sans-serif;background:#fbf7f1;color:#3a2f4e;margin:0;padding:24px;line-height:1.5}
+main{max-width:1100px;margin:0 auto}
+h1{font-size:28px;margin:0 0 4px} h2{font-size:21px;margin:34px 0 8px} h3{font-size:16px;margin:14px 0 6px} .al{color:#6b5f80;margin:0 0 14px}
+.dontes{background:#fff;border:3px solid #c9a8e6;border-radius:16px;padding:14px 20px;margin:16px 0}
+.dontes ol{margin:6px 0 0;padding-left:22px} .dontes li{margin:6px 0}
+.ket{display:grid;grid-template-columns:1fr 1fr;gap:16px} .har{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} .negy{display:grid;grid-template-columns:repeat(4,1fr);gap:10px} .ot{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.telo{display:grid;grid-template-columns:2.2fr 1fr;gap:16px;align-items:start}
+.kartya{background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 8px rgba(60,42,80,.08)}
+.kartya h3{margin:2px 6px 6px;font-size:16px} .kartya p{margin:6px;font-size:14px;color:#6b5f80}
+svg{width:100%;height:auto;display:block;border-radius:10px}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+td,th{padding:7px 10px;border-bottom:1px solid #efe6f6;text-align:left;vertical-align:top} th{background:#f3ecfb}
+.jo{color:#3f8f4a;font-weight:600} .uj{color:#8a4fc0;font-weight:700} code{background:#f3ecfb;padding:1px 5px;border-radius:5px;font-size:13px}
+svg text{font-family:"Fredoka","Segoe UI",sans-serif}
+/* mozgás */
+.lukt{animation:lukt 3.2s ease-in-out infinite} @keyframes lukt{0%,100%{opacity:.45}50%{opacity:1}}
+.szellem{animation:szellem 2.4s ease-in-out infinite} @keyframes szellem{0%,100%{opacity:.18}50%{opacity:.55}}
+.csillan{transform-box:fill-box;transform-origin:50% 50%;animation:csillan 2.6s ease-in-out infinite} @keyframes csillan{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:.9;transform:scale(1.1)}}
+.pihe{animation:pihe 7s ease-in-out infinite} @keyframes pihe{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}50%{transform:translate(8px,-22px)}85%{opacity:.8}100%{transform:translate(-4px,-44px);opacity:0}}
+.forog{transform-box:fill-box;transform-origin:50% 0%;animation:forog 7s ease-in-out infinite} @keyframes forog{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+.leng{transform-box:view-box;animation:leng 6s ease-in-out infinite} @keyframes leng{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
+.lebeg{animation:lebeg 2.6s ease-in-out infinite} @keyframes lebeg{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+/* a kétarcú megfordulás: az egész összeszűkül, közben arcot vált */
+.fordit{transform-box:fill-box;transform-origin:50% 50%;animation:fordit 6s ease-in-out infinite} @keyframes fordit{0%,22%{transform:scaleX(1)}30%{transform:scaleX(.03)}38%,72%{transform:scaleX(1)}80%{transform:scaleX(.03)}88%,100%{transform:scaleX(1)}}
+.arcA{animation:arcA 6s linear infinite} @keyframes arcA{0%,29.9%{opacity:1}30%,79.9%{opacity:0}80%,100%{opacity:1}}
+.arcB{animation:arcB 6s linear infinite} @keyframes arcB{0%,29.9%{opacity:0}30%,79.9%{opacity:1}80%,100%{opacity:0}}
+.villan{animation:villan 5s ease-in-out infinite} @keyframes villan{0%,40%,100%{opacity:0}50%,80%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lukt,.szellem,.csillan,.pihe,.forog,.leng,.lebeg,.fordit,.arcA,.arcB,.villan{animation:none}.arcB{opacity:0}}
+@media (max-width:760px){.ket,.har,.telo{grid-template-columns:1fr}.negy,.ot{grid-template-columns:1fr 1fr}}
+</style></head><body><main>
+<svg width="0" height="0" style="position:absolute"><defs id="bdefs"></defs></svg>
+
+<h1>💎 Kétarcú kristály — rajzterv</h1>
+<p class="al">Az első magyar pálya · 2026-12-14 · a jóváhagyott tervlap (<code>terv/ketarcu-kristaly-tervlap.html</code>, D1–D6) és a szabálylista (<code>terv/SZABALYOK-mini-vilag.md</code>) szerint.
+Új hely (a Kétarcú terem belseje) és új tárgy (a kétarcú kristály, a csillár), ezért van rajzterv. A kristályok, a cseppkő és a kő a jóváhagyott barlang-rajztervből jönnek. A kódhoz nem nyúltam.</p>
+
+<div class="dontes"><b>Eldöntendő (mindegyiknél az A-t javaslom):</b>
+<ol>
+<li><b>A kétarcú kristály és a csillár stílusa (1. és 4. pont):</b> A) jó, ebben készül · B) jó irány, de még szebb legyen (írd meg, mi hiányzik) · C) másik irány.</li>
+<li><b>Hol van a feladat a teremben (2. pont)?</b> A) a csillár alatt lebegő nagy kristálylapon, a válaszok alatta három kisebb lapon · B) a csillárról lelógó kristályon, a válaszok a padlón álló kristályokon.</li>
+<li><b>A kép-segítség a 2. hiba után (3. pont):</b> A) minden lap kap egy kis rajzot a saját arcáról: kettőn ugyanaz, egyen más, így a gyerek maga látja meg a különbséget · B) csak a nagy lapon jelenik meg a szó két arca egymás mellett.</li>
+<li><b>A 8 tárgy helye a teremben (6. pont):</b> A) ahogy a vázlat mutatja (csillár középen, forrás és orgona balra, tó és híd hátul, kristályfa, lámpássor és kapu jobbra) · B) másként (írd meg, mit tennél át).</li>
+</ol>
+<small>A 2–8. tárgy itt csak hely-vázlat. Mindegyiket akkor rajzolom meg szépen, amikor sorra kerül; az 1. kód-kör a csillárral indul (D6).</small></div>
+
+<h2>1. Stílusminta: a kétarcú kristály a mérce mellett</h2>
+<p class="al">Balra a mérce: a jóváhagyott barlangi kristálycsokor. Mellette az új darabka: a kétarcú kristály. Elöl az egyik színe, oldalt mindig kilátszik a másik. Megfordul: összeszűkül, és a másik arcával fordul vissza. Ez lesz a „magyarázat” a jó válasz után.</p>
+<div class="har">
+ <div class="kartya"><h3>Mérce: kristálycsokor (barlang)</h3><svg id="s-csokor" viewBox="-120 -186 250 204"></svg><p>Már jóváhagyva, a barlang térképén is ez van.</p></div>
+ <div class="kartya"><h3><span class="uj">Új:</span> kétarcú kristály</h3><svg id="s-ketarcu" viewBox="-120 -186 250 204"></svg><p>Lila arc, rózsaszín perem; megfordul, és rózsaszín arccal jön vissza.</p></div>
+ <div class="kartya"><h3><span class="uj">Új:</span> függő kétarcú kristály</h3><svg id="s-fuggo" viewBox="-120 -186 250 204"></svg><p>Két hegyű, lelógó változat a csillárra. Lassan forog, ettől villan a másik színe.</p></div>
+</div>
+
+<h2>2. A feladat a teremben (laptop)</h2>
+<p class="al">F1, „a másik arc”. A feladat egy lebegő kristálylapon áll, fölötte a csillár (itt 3 eleme kész). Alatta három kisebb lap: a gyerek arra koppint, amelyikben a szónak más az arca. A két csali ugyanazt az első jelentést mondja más szavakkal. Keret, sáv, számláló nincs.</p>
+<div class="kartya"><svg id="f1" viewBox="0 0 800 480"></svg></div>
+
+<h3 style="margin-top:20px">Telefonon (álló) · és a másik két forma</h3>
+<div class="telo">
+ <div class="ket">
+  <div class="kartya"><h3>F2 · két meghatározás, egy szó</h3><svg id="f2" viewBox="0 0 400 260"></svg><p>A két meghatározás két oldalon, középen a „?” helyén a szó. A csalik az egyik oldalra illenek, a másikra nem.</p></div>
+  <div class="kartya"><h3>F3 · mondatpár, közös hiány</h3><svg id="f3" viewBox="0 0 400 260"></svg><p>A rag ki van írva, a gyerek csak a szót választja. Nincs gépelés, nem helyesírás.</p></div>
+ </div>
+ <div class="kartya"><h3>Telefon · F1</h3><svg id="tel" viewBox="0 0 360 680"></svg><p>A válaszlapok egymás alatt, mind ≥ 54 px magas. A három válaszlap mindig egyforma színű, hogy a szín ne árulja el a jót.</p></div>
+</div>
+
+<h2>3. Jó válasz, hiba, segítség</h2>
+<p class="al">Jó válasznál csak „Igaz!”, a magyarázat az animációé: a nagy lap megfordul, és megmutatja a szó másik arcát. A hibánál a választott csali fordul meg.</p>
+<div class="ket">
+ <div class="kartya"><h3>Jó válasz</h3><svg id="v-jo" viewBox="0 0 400 300"></svg><p>„Igaz!” A nagy lap lassan megfordul: elöl a lila arc, hátul a rózsaszín.</p></div>
+ <div class="kartya"><h3>1. hiba</h3><svg id="v-h1" viewBox="0 0 400 300"></svg><p>A választott csali megfordul: „Ez ugyanaz az arc.” A jó lap halványan lüktet.</p></div>
+ <div class="kartya"><h3>2. hiba · kép-segítség</h3><svg id="v-h2" viewBox="0 0 400 300"></svg><p>Minden lapon kis rajz a saját arcáról: két fül, egy bögre (3. döntés, A).</p></div>
+ <div class="kartya"><h3>Ahol nincs rajz</h3><svg id="v-h2b" viewBox="0 0 400 300"></svg><p>A többi szónál egy második példamondat jön a nagy lapra (így mennek a rajzolhatatlan szavak is: ár, kor, fél).</p></div>
+</div>
+
+<h2>4. A kristálycsillár: 5 elem, egy végigjátszás</h2>
+<p class="al">Minden állomás végén kilépünk a feladatból, a gyerek egy koppintással a helyére teszi a soron lévő elemet. Csak a mostani elem helye dereng; a többi nem látszik. A csillár lóg, finoman leng, a kristályok forognak.</p>
+<div class="ot">
+ <div class="kartya"><h3>① lánc + gyűrű</h3><svg id="c1" viewBox="-130 -10 260 250"></svg></div>
+ <div class="kartya"><h3>② felső koszorú</h3><svg id="c2" viewBox="-130 -10 260 250"></svg></div>
+ <div class="kartya"><h3>③ alsó koszorú</h3><svg id="c3" viewBox="-130 -10 260 250"></svg></div>
+ <div class="kartya"><h3>④ csúcskristály</h3><svg id="c4" viewBox="-130 -10 260 250"></svg></div>
+ <div class="kartya"><h3>⑤ kigyúl</h3><svg id="c5" viewBox="-130 -10 260 250"></svg></div>
+</div>
+<div class="har" style="margin-top:14px">
+ <div class="kartya"><h3>Belépés (még semmi sincs kész)</h3><svg id="t-be" viewBox="0 0 400 260"></svg><p>Üres terem, csak a lánc helye dereng a boltozaton. Nincs keret, nincs szám.</p></div>
+ <div class="kartya"><h3>„Tedd a helyére!”</h3><svg id="t-tedd" viewBox="0 0 400 260"></svg><p>A ② elem lebeg az unikornis mellett, a helye lüktet. Egy koppintás, nincs időkorlát.</p></div>
+ <div class="kartya"><h3>Kész csillár · koppintásra</h3><svg id="t-kesz" viewBox="0 0 400 260"></svg><p>Fényfoltok a falon. A kész kristályon nincs felirat; koppintásra egy pillanatra felvillan a szó, amiből lett (D2).</p></div>
+</div>
+
+<h2>5. Kép-segítség az első 10 szóhoz</h2>
+<p class="al">Csak a 2. hiba után jelenik meg, a lap sarkában (3. pont). Kis tárgyrajzok, ugyanabban a pasztell, sima vonalas stílusban. Első arc lila, második rózsaszín, mint a kristályon.</p>
+<div class="kartya"><svg id="ikonok" viewBox="0 0 1000 300"></svg></div>
+
+<h2>6. A terem, amikor mind a 8 tárgy kész (hely-vázlat)</h2>
+<p class="al">Csak az elrendezést mutatja, hogy a tárgyak ne lógjanak egymásba, és mindegyiknek legyen oka ott lenni. A feladatlap mindig középen, a csillár alatt lebeg; a tárgyak körben állnak, nem takarják.</p>
+<div class="kartya"><svg id="mind" viewBox="0 0 800 480"></svg></div>
+<table style="margin-top:12px">
+<tr><th>#</th><th>Tárgy</th><th>Hol</th><th>Miért itt?</th><th>Új / készlet</th><th>2. rész (8 után) változata</th></tr>
+<tr><td>1</td><td>Kristálycsillár</td><td>a boltozat közepén</td><td>A terem fénye; benne forognak a kétarcú kristályok, a pálya lényege látszik.</td><td><span class="uj">új:</span> lánc, gyűrű, függő kétarcú kristály · készlet: fényfolt, csillanás</td><td>két kisebb csillár aranyban, egymás mellett</td></tr>
+<tr><td>2</td><td>Forrás</td><td>elöl balra</td><td>A barlangban mindig csepeg a víz; itt egy cseppkőből buggyan.</td><td><span class="uj">új:</span> kőmedence, vízsugár · készlet: cseppkő, tócsagyűrű</td><td>lépcsős kis vízesés, türkiz kristálypárkány</td></tr>
+<tr><td>3</td><td>Kristályfa</td><td>jobbra, a tó mellett</td><td>A levél is kétarcú szó: a fa levelei kétszínű kristályok.</td><td><span class="uj">új:</span> kőtörzs, ág · készlet: kristály</td><td>alacsony, széles, arany-türkiz</td></tr>
+<tr><td>4</td><td>Kristályhíd</td><td>hátul, a tó fölött</td><td>A tó a terem közepén van; a híd átível rajta.</td><td><span class="uj">új:</span> kőív, korlát · készlet: kristály, lámpácska</td><td>két kisebb ív, kék kristálykorlát</td></tr>
+<tr><td>5</td><td>Lámpássor</td><td>elöl jobbra, a sötét járat felé</td><td>Utat mutat oda, ahol később a kapu nyílik.</td><td><span class="uj">új:</span> kristálylámpás · készlet: fényfolt</td><td>függő lámpások a boltozatról</td></tr>
+<tr><td>6</td><td>Visszhang-orgona</td><td>hátul balra, a falnál</td><td>A barlang visszhangzik; a cseppkősípok rezegnek (némán is látszik).</td><td><span class="uj">új:</span> sípsor, fújtató · készlet: cseppkő</td><td>a másik falon, lila sípok, kisebb</td></tr>
+<tr><td>7</td><td>Tükörtó</td><td>a tó maga</td><td>A vízben a csillár tükörképe: két arc a kép szintjén is.</td><td><span class="uj">új:</span> tükörkép, kristályperem · készlet: tócsa</td><td>a tükörben más szín (rózsa) dereng</td></tr>
+<tr><td>8</td><td>Kristálykapu</td><td>jobbra hátul, a lámpássor végén</td><td>Itt nyílik az új rész; a lámpák ide vezettek.</td><td>készlet: járatszáj (kivilágos), kristály</td><td>(ez maga az ajtó a 2. részhez)</td></tr>
+</table>
+
+<h2>7. Darabka-készlet és receptek</h2>
+<div class="kartya"><svg id="keszlet" viewBox="0 0 800 230"></svg></div>
+<table style="margin-top:10px">
+<tr><th>Recept</th><th>Darabkák (paraméter: szín, méret)</th></tr>
+<tr><td>kétarcú kristály</td><td><code>ketarcu(x, y, h, w, arcA, arcB)</code> · a feladat-lapokon is ez a két szín jelöli a két arcot</td></tr>
+<tr><td>kristálylap (feladat, válasz)</td><td><code>lap(x, y, w, h, szín)</code> + szöveg · állapot: alap / lüktet / megfordul / kép-segítség</td></tr>
+<tr><td>csillár</td><td><code>lanc</code> + <code>gyuru(R)</code> + <code>koszoru(R, db, színpárok)</code> ×2 + <code>fuggo</code> (csúcs) + <code>fenyfolt</code>; 2. rész: ugyanez kisebb méretben, kettő, arany</td></tr>
+<tr><td>kép-segítség</td><td>szavanként 2 kis rajz (<code>IKON.ful = [fülA, fülB]</code>); új szó rajz nélkül is mehet (második példamondat)</td></tr>
+</table>
+
+<h2>8. A szabálylista szerint</h2>
+<table>
+<tr><th>Szabály</th><th>Itt</th></tr>
+<tr><td>1 · Mini világ, ösvény nincs</td><td class="jo">a Kétarcú terem belseje, 8 tárgy, utána kapu</td></tr>
+<tr><td>2 · A gyerek építi</td><td class="jo">„Tedd a helyére!”, lebegő elem, lüktető hely, egy koppintás (4. pont)</td></tr>
+<tr><td>3–4 · Megmarad, 8 után új ajtó, variálva</td><td class="jo">a csillár ott marad; a 2. rész változatai a 6. pont táblájában</td></tr>
+<tr><td>5 · A hátralévő nem látszik</td><td class="jo">csak a mostani elem helye dereng; nincs szám, csík, üres keret; a fok sem látszik (D3)</td></tr>
+<tr><td>6 · Szépen rajzolt (B. rész)</td><td class="jo">sima ívek, fény-átmenet, peremfény, egybefüggő körvonal; nincs firka-szűrő</td></tr>
+<tr><td>7 · A tárgy a főszereplő</td><td class="jo">a csillár nagy, középen, minden elemnél jól látható változás</td></tr>
+<tr><td>8 · Lakó nincs, mozog a világ</td><td class="jo">a csillár leng, a kristályok forognak, pihék szállnak, fényfoltok lüktetnek</td></tr>
+<tr><td>9 · Hang nélkül is érthető</td><td class="jo">a kérdés a lapon olvasható, „Tedd a helyére!” felirat, a hely lüktet; jó válasznál csak „Igaz!”</td></tr>
+<tr><td>10 · Közös modul</td><td class="jo">a lap és a koppintós válasz közös sablon; a terem csak horgokon át kapcsolódik</td></tr>
+<tr><td>A világ ne legyen tankönyv</td><td class="jo">szöveg csak a feladatlapokon; a falon, a kész tárgyakon nincs betű (D2)</td></tr>
+</table>
+<p class="al" style="margin-top:12px">Eltérés a szabálylistától: nincs. Ha jóváhagyod: a szókészlet első 40 szava (Sonnet válogat, én átnézem), utána az 1. kód-kör (F1–F3, 1–2. fok, csillár).</p>
+
+</main>
+<script>
+const OL="#5a4a72";
+const SZIN={lila:["#f3ecff","#b79cf0","#7a5fc0"],kek:["#e8f5ff","#8fc4f2","#5687c2"],rozsa:["#fff0f7","#f2a7cf","#c46b9b"],turkiz:["#e6fcf8","#8de0d6","#4a9f96"],arany:["#fffae6","#f6d98a","#c89c45"]};
+const $=id=>document.getElementById(id);
+(function(){let d="";
+ for(const n in SZIN){const [v,k,s]=SZIN[n];
+  d+=`<linearGradient id="k-${n}" x1="0" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="${v}"/><stop offset=".5" stop-color="${k}"/><stop offset="1" stop-color="${s}"/></linearGradient>`;
+  d+=`<linearGradient id="l-${n}" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="${v}"/><stop offset="1" stop-color="${k}"/></linearGradient>`;
+  d+=`<radialGradient id="g-${n}"><stop offset="0" stop-color="${k}" stop-opacity=".85"/><stop offset=".55" stop-color="${k}" stop-opacity=".3"/><stop offset="1" stop-color="${k}" stop-opacity="0"/></radialGradient>`;}
+ d+=`<linearGradient id="ko" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#f6f0fb"/><stop offset=".5" stop-color="#ddd0ea"/><stop offset="1" stop-color="#b6a3cc"/></linearGradient>
+ <linearGradient id="ko2" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#e2d6ee"/><stop offset=".6" stop-color="#c8b7dc"/><stop offset="1" stop-color="#a58fbf"/></linearGradient>
+ <linearGradient id="boltozat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a5d0"/><stop offset="1" stop-color="#d9cbe8"/></linearGradient>
+ <radialGradient id="fal" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="#fffaff"/><stop offset=".45" stop-color="#efe5f8"/><stop offset="1" stop-color="#cdbce0"/></radialGradient>
+ <linearGradient id="padlo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6f6"/><stop offset="1" stop-color="#d3c3e3"/></linearGradient>
+ <radialGradient id="sotet" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#3d3258"/><stop offset=".65" stop-color="#5b4c7d"/><stop offset="1" stop-color="#7b6a9b"/></radialGradient>
+ <radialGradient id="vilagos" cx=".5" cy=".72" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f4eafc"/><stop offset="1" stop-color="#d6c3ec"/></radialGradient>
+ <linearGradient id="fatyol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".42"/></linearGradient>
+ <linearGradient id="tocsa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf6ff"/><stop offset="1" stop-color="#9ccbef"/></linearGradient>
+ <linearGradient id="test" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3eef9"/><stop offset="1" stop-color="#d6cbe6"/></linearGradient>
+ <linearGradient id="arany" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".5" stop-color="#f0cf7a"/><stop offset="1" stop-color="#c29640"/></linearGradient>
+ <radialGradient id="csfeny"><stop offset="0" stop-color="#fffbe9" stop-opacity=".95"/><stop offset=".4" stop-color="#f6eaff" stop-opacity=".6"/><stop offset="1" stop-color="#f6eaff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="bor" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#fff4ec"/><stop offset="1" stop-color="#f3cdb5"/></linearGradient>`;
+ $("bdefs").innerHTML=d;})();
+
+/* ---------- DARABKÁK A BARLANG-RAJZTERVBŐL (változatlanul) ---------- */
+function kristaly(x,y,h,w,sz,dol=0,cls=""){const t=-h,s=-h*.72,a=w/2,r=w*.1,sw=Math.min(2.4,Math.max(1.1,w*.07));
+ return `<g transform="translate(${x} ${y}) rotate(${dol})" class="${cls}">
+ <path d="M${-a} 0 L${-a} ${s} Q${-a*.4} ${t*.93} 0 ${t} Q${a*.4} ${t*.93} ${a} ${s} L${a} 0 Q0 ${w*.2} ${-a} 0Z" fill="url(#k-${sz})" stroke="${OL}" stroke-width="${sw}" stroke-linejoin="round"/>
+ <path d="M${r} ${w*.1} L${r} ${s} L0 ${t} Q${a*.4} ${t*.93} ${a} ${s} L${a} 0 Q${a*.5} ${w*.14} ${r} ${w*.1}Z" fill="${SZIN[sz][2]}" opacity=".26"/>
+ <path d="M${r} ${w*.1} L${r} ${s} L0 ${t}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="${Math.max(.8,w*.05)}" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M${-a+w*.13} ${-h*.12} L${-a+w*.13} ${s} Q${-a*.35} ${t*.9} ${-w*.05} ${t*.96}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${Math.max(1,w*.08)}" stroke-linecap="round"/></g>`;}
+function fenyfolt(x,y,r,sz,cls="lukt",kes=0){return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.8}" fill="url(#g-${sz})" class="${cls}" style="animation-delay:${kes}s"/>`;}
+function csokor(x,y,m,sz=["lila","kek","rozsa"],cls="",kes=0){const L=[[-.56,.44,.2,-36,0],[.56,.48,.2,34,1],[-.31,.7,.26,-20,1],[.3,.76,.27,17,2],[0,1,.34,0,0]];
+ let o=`<g class="${cls}" style="animation-delay:${kes}s">`+fenyfolt(x,y-m*.5,m*.95,sz[0],"lukt",kes);
+ o+=`<path d="M${x-m*.62} ${y+2} Q${x-m*.5} ${y-m*.1} ${x} ${y-m*.08} Q${x+m*.5} ${y-m*.1} ${x+m*.62} ${y+2} Q${x} ${y+m*.14} ${x-m*.62} ${y+2}Z" fill="url(#ko)" stroke="${OL}" stroke-width="1.6"/>`;
+ for(const [dx,h,w,d,i] of L) o+=kristaly(x+dx*m,y-m*.02,h*m,w*m,sz[i%sz.length],d);
+ return o+"</g>";}
+function cseppkoFent(x,y,h,W){const w=W*1.5;return `<path d="M${x-w} ${y} C${x-w} ${y+h*.22} ${x-w*.6} ${y+h*.26} ${x-w*.55} ${y+h*.46} C${x-w*.5} ${y+h*.66} ${x-w*.22} ${y+h*.74} ${x-w*.2} ${y+h*.9} C${x-w*.18} ${y+h*1.03} ${x+w*.18} ${y+h*1.03} ${x+w*.2} ${y+h*.9} C${x+w*.22} ${y+h*.72} ${x+w*.46} ${y+h*.64} ${x+w*.5} ${y+h*.44} C${x+w*.55} ${y+h*.24} ${x+w} ${y+h*.2} ${x+w} ${y}Z" fill="url(#ko)" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>
+ <path d="M${x-w*.7} ${y+h*.08} C${x-w*.62} ${y+h*.3} ${x-w*.4} ${y+h*.4} ${x-w*.36} ${y+h*.56}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="${Math.max(1,W*.2)}" stroke-linecap="round"/>`;}
+function cseppkoLent(x,y,h,W){const w=W*1.4;return `<path d="M${x-w} ${y} C${x-w} ${y-h*.2} ${x-w*.6} ${y-h*.3} ${x-w*.52} ${y-h*.5} C${x-w*.46} ${y-h*.7} ${x-w*.3} ${y-h} ${x} ${y-h} C${x+w*.3} ${y-h} ${x+w*.44} ${y-h*.68} ${x+w*.5} ${y-h*.48} C${x+w*.58} ${y-h*.28} ${x+w} ${y-h*.2} ${x+w} ${y} Q${x} ${y+w*.25} ${x-w} ${y}Z" fill="url(#ko)" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>
+ <path d="M${x-w*.72} ${y-h*.1} C${x-w*.6} ${y-h*.3} ${x-w*.38} ${y-h*.45} ${x-w*.32} ${y-h*.66} C${x-w*.26} ${y-h*.84} ${x-w*.14} ${y-h*.94} ${x} ${y-h*.95}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="${Math.max(1,W*.2)}" stroke-linecap="round"/>`;}
+function tocsa(x,y,w,kes=0,gy=true){return `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.3}" fill="url(#tocsa)" stroke="${OL}" stroke-width="1.4"/>
+ <path d="M${x-w*.6} ${y-w*.1} Q${x-w*.2} ${y-w*.2} ${x+w*.2} ${y-w*.17}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>`;}
+function csillan(x,y,s,kes=0,szin="#fff"){return `<path d="M${x} ${y-s} Q${x+s*.18} ${y-s*.18} ${x+s} ${y} Q${x+s*.18} ${y+s*.18} ${x} ${y+s} Q${x-s*.18} ${y+s*.18} ${x-s} ${y} Q${x-s*.18} ${y-s*.18} ${x} ${y-s}Z" fill="${szin}" class="csillan" style="animation-delay:${kes}s"/>`;}
+function pihe(x,y,r=2.2,kes=0){return `<g class="pihe" style="animation-delay:${kes}s"><circle cx="${x}" cy="${y}" r="${r*2.6}" fill="#fff" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fffef4"/></g>`;}
+function koGorgeteg(x,y,w){return `<path d="M${x-w} ${y} Q${x-w*.9} ${y-w*.75} ${x-w*.1} ${y-w*.8} Q${x+w*.8} ${y-w*.7} ${x+w} ${y} Q${x} ${y+w*.2} ${x-w} ${y}Z" fill="url(#ko2)" stroke="${OL}" stroke-width="1.4"/><path d="M${x-w*.6} ${y-w*.35} Q${x-w*.4} ${y-w*.68} ${x} ${y-w*.7}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>`;}
+function jarat(x,y,w,h,allapot="sotet",sz="rozsa",kes=0){const a=w/2,R=1.2;
+ const ivK=(s)=>`M${x-a*s} ${y} C${x-a*s} ${y-h*s*.78} ${x-a*s*.55} ${y-h*s} ${x} ${y-h*s} C${x+a*s*.55} ${y-h*s} ${x+a*s} ${y-h*s*.78} ${x+a*s} ${y}`;
+ let o=`<path d="${ivK(R)} Q${x} ${y+h*.12} ${x-a*R} ${y}Z" fill="url(#ko2)" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>`;
+ o+=`<path d="${ivK(1)} Q${x} ${y+h*.06} ${x-a} ${y}Z" fill="url(#${allapot})" stroke="${OL}" stroke-width="1.4"/>`;
+ if(allapot==="sotet"){o+=`<path d="${ivK(1)} Z" fill="url(#fatyol)"/>`+csillan(x-a*.3,y-h*.42,h*.06,kes);}
+ if(allapot==="vilagos"){o+=fenyfolt(x,y-h*.4,a*1.05,sz,"lukt",kes);}
+ return o;}
+function unikornis(x,y,s=1,feny=false,tukor=false){
+ return `<g transform="translate(${x} ${y}) scale(${tukor?-s:s} ${s})">`+(feny?`<circle cx="35" cy="-66" r="30" fill="url(#g-arany)" class="lukt"/>`:"")+
+ `<path d="M-22 -26 C-34 -30 -38 -16 -33 -6 C-31 -14 -28 -18 -24 -20Z" fill="url(#k-rozsa)" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/>
+ <path d="M-17 -16 L-16 0 L-12 0 L-11 -16Z M-10 -15 L-9 0 L-5 0 L-4 -15Z M9 -15 L10 0 L14 0 L15 -15Z M15 -16 L16 0 L20 0 L21 -16Z" fill="url(#test)" stroke="${OL}" stroke-width="1.3" stroke-linejoin="round"/>
+ <path d="M-23 -22 C-25 -34 -8 -38 6 -36 C16 -34 22 -30 22 -22 C22 -13 14 -12 4 -12 C-8 -12 -21 -12 -23 -22Z" fill="url(#test)" stroke="${OL}" stroke-width="1.5"/>
+ <path d="M11 -31 C15 -42 18 -50 24 -54 C30 -58 37 -55 39 -49 C40 -45 37 -43 33 -44 C29 -44 27 -40 25 -34 C23 -29 18 -27 13 -27Z" fill="url(#test)" stroke="${OL}" stroke-width="1.5" stroke-linejoin="round"/>
+ <path d="M31 -55 L37 -72 L34 -54Z" fill="url(#k-arany)" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M23 -53 C14 -50 11 -42 9 -33 C13 -37 15 -42 19 -45 C17 -41 17 -37 15 -32 C22 -40 24 -47 27 -52Z" fill="url(#k-lila)" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M-18 -30 C-10 -35 2 -35 10 -33" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+ <circle cx="32" cy="-49" r="1.8" fill="${OL}"/><circle cx="32.6" cy="-49.6" r=".6" fill="#fff"/></g>`;}
+
+/* ---------- ÚJ DARABKÁK ---------- */
+/* álló kétarcú kristály: elöl arcA, a jobb peremen kilátszik arcB */
+function ketarcuTest(h,w,A,B){const t=-h,s=-h*.7,a=w/2,sw=Math.min(2.6,Math.max(1.2,w*.07));
+ const kont=`M${-a} 0 L${-a} ${s} Q${-a*.4} ${t*.93} 0 ${t} Q${a*.4} ${t*.93} ${a} ${s} L${a} 0 Q0 ${w*.2} ${-a} 0Z`;
+ return `<path d="${kont}" fill="url(#k-${A})" stroke="${OL}" stroke-width="${sw}" stroke-linejoin="round"/>
+ <path d="M${a*.34} ${w*.12} L${a*.34} ${s} L0 ${t} Q${a*.4} ${t*.93} ${a} ${s} L${a} 0 Q${a*.6} ${w*.16} ${a*.34} ${w*.12}Z" fill="url(#k-${B})" stroke="${OL}" stroke-width="${sw*.6}" stroke-linejoin="round"/>
+ <path d="M${-a} ${s} L${a*.34} ${s} L${a} ${s}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${Math.max(.8,w*.04)}"/>
+ <path d="M${-a+w*.14} ${-h*.1} L${-a+w*.14} ${s} Q${-a*.35} ${t*.9} ${-w*.05} ${t*.96}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${Math.max(1,w*.08)}" stroke-linecap="round"/>
+ <path d="M${a*.5} ${-h*.15} L${a*.5} ${s*.95}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="${Math.max(.8,w*.05)}" stroke-linecap="round"/>`;}
+function ketarcu(x,y,h,w,A,B,fordul=false){
+ if(!fordul) return `<g transform="translate(${x} ${y})">${ketarcuTest(h,w,A,B)}</g>`;
+ return `<g transform="translate(${x} ${y})"><g class="fordit"><g class="arcA">${ketarcuTest(h,w,A,B)}</g><g class="arcB">${ketarcuTest(h,w,B,A)}</g></g></g>`;}
+/* függő, két hegyű kétarcú kristály: (x,y) = akasztó */
+function fuggo(x,y,h,w,A,B,cls="forog",kes=0){const m=h*.36,a=w/2,sw=Math.min(2.2,Math.max(1,w*.09));
+ const kont=`M0 0 Q${a*.75} ${m*.45} ${a} ${m} Q${a*.6} ${h*.72} 0 ${h} Q${-a*.6} ${h*.72} ${-a} ${m} Q${-a*.75} ${m*.45} 0 0Z`;
+ return `<g transform="translate(${x} ${y})"><g class="${cls}" style="animation-delay:${kes}s">
+ <path d="${kont}" fill="url(#k-${A})" stroke="${OL}" stroke-width="${sw}" stroke-linejoin="round"/>
+ <path d="M0 0 Q${a*.75} ${m*.45} ${a} ${m} Q${a*.6} ${h*.72} 0 ${h} L${a*.3} ${m}Z" fill="url(#k-${B})" stroke="${OL}" stroke-width="${sw*.55}" stroke-linejoin="round"/>
+ <path d="M${-a} ${m} L${a} ${m}" stroke="#fff" stroke-opacity=".6" stroke-width="${Math.max(.7,w*.05)}"/>
+ <path d="M${-a*.62} ${m*.95} Q${-a*.55} ${m*.45} ${-a*.08} ${h*.06}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${Math.max(.9,w*.09)}" stroke-linecap="round"/>
+ <path d="M${-a*.5} ${m*1.2} Q${-a*.3} ${h*.65} ${-a*.05} ${h*.86}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="${Math.max(.7,w*.06)}" stroke-linecap="round"/></g></g>`;}
+/* kristálylap (feladat / válasz): lekerekített hatszög, világos, olvasható */
+function lapAlak(w,h){const a=w/2,b=h/2,c=Math.min(h*.38,26);
+ return `M${-a} 0 Q${-a+2} ${-b*.4} ${-a+c} ${-b} L${a-c} ${-b} Q${a-2} ${-b*.4} ${a} 0 Q${a-2} ${b*.4} ${a-c} ${b} L${-a+c} ${b} Q${-a+2} ${b*.4} ${-a} 0Z`;}
+function lapTest(w,h,sz){const a=w/2,b=h/2,c=Math.min(h*.38,26);
+ return `<path d="${lapAlak(w,h)}" fill="url(#l-${sz})" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M${a-c} ${-b} Q${a-2} ${-b*.4} ${a} 0 Q${a-2} ${b*.4} ${a-c} ${b} L${a-c-6} ${b-5} Q${a-10} ${b*.35} ${a-8} 0 Q${a-10} ${-b*.35} ${a-c-6} ${-b+5}Z" fill="${SZIN[sz][1]}" opacity=".55"/>
+ <path d="M${-a+c+4} ${-b+4} L${a-c-8} ${-b+4}" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".95"/>
+ <path d="M${-a+6} -2 Q${-a+8} ${-b*.35} ${-a+c} ${-b+5}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>`;}
+function szoveg(t,fs,y=0,szin="#3a2f4e",w=600){return `<text x="0" y="${y}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="${szin}" font-weight="500">${t}</text>`;}
+const kiem=(s,sz="lila")=>`<tspan font-weight="700" fill="${SZIN[sz][2]}">${s}</tspan>`;
+function lap(x,y,w,h,sz,tartalom,{cls="",arnyek=true}={}){
+ return (arnyek?`<ellipse cx="${x}" cy="${y+h/2+12}" rx="${w*.36}" ry="5" fill="${OL}" opacity=".12"/>`:"")+
+ `<g transform="translate(${x} ${y})" class="${cls}">${lapTest(w,h,sz)}${tartalom}</g>`;}
+/* két arcú lap, megfordul */
+function lapFordul(x,y,w,h,A,tA,B,tB){return `<ellipse cx="${x}" cy="${y+h/2+12}" rx="${w*.36}" ry="5" fill="${OL}" opacity=".12"/><g transform="translate(${x} ${y})"><g class="fordit"><g class="arcA">${lapTest(w,h,A)}${tA}</g><g class="arcB">${lapTest(w,h,B)}${tB}</g></g></g>`;}
+function felirat(x,y,t,fs=15){const w=t.length*fs*.56+30;return `<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="${-fs*1.05}" width="${w}" height="${fs*2.1}" rx="${fs*1.05}" fill="#fff" opacity=".96" stroke="#c9a8e6" stroke-width="1.6"/><text x="0" y="1" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="#3a2f4e" font-weight="600">${t}</text></g>`;}
+
+/* ---------- A CSILLÁR (helyi koordináta: akasztó 0,0) ---------- */
+const PAR=[["lila","rozsa"],["kek","turkiz"],["rozsa","arany"],["turkiz","lila"],["arany","kek"]];
+function lanc(){let o="";for(let i=0;i<5;i++){const y=4+i*8;o+=i%2?`<ellipse cx="0" cy="${y}" rx="1.6" ry="4.6" fill="url(#arany)" stroke="${OL}" stroke-width="1"/>`:`<ellipse cx="0" cy="${y}" rx="3.4" ry="4.6" fill="none" stroke="${OL}" stroke-width="3.2"/><ellipse cx="0" cy="${y}" rx="3.4" ry="4.6" fill="none" stroke="url(#arany)" stroke-width="1.8"/>`;}
+ return o+`<path d="M0 40 L-60 58 M0 40 L60 58 M0 40 L0 72" stroke="${OL}" stroke-width="1.2" opacity=".7"/><circle cx="0" cy="40" r="3.2" fill="url(#arany)" stroke="${OL}" stroke-width="1"/>`;}
+function gyuru(y,R,r=.24){return `<ellipse cx="0" cy="${y}" rx="${R}" ry="${R*r}" fill="none" stroke="${OL}" stroke-width="8"/><ellipse cx="0" cy="${y}" rx="${R}" ry="${R*r}" fill="none" stroke="url(#arany)" stroke-width="5"/>
+ <path d="M${-R*.8} ${y+R*r*.62} Q0 ${y+R*r*1.12} ${R*.8} ${y+R*r*.62}" fill="none" stroke="#fffbe6" stroke-width="1.6" stroke-linecap="round"/>`;}
+function koszoru(y,R,n,h,w,r=.24,eltol=0){let hatul="",elol="";
+ for(let i=0;i<n;i++){const t=(i/n)*Math.PI*2+eltol,x=R*Math.cos(t),yy=y+R*r*Math.sin(t),p=PAR[i%PAR.length];
+  const k=fuggo(x,yy+2,h*(Math.sin(t)>0?1:.85),w*(Math.sin(t)>0?1:.85),p[0],p[1],"forog",(i*.7)%5);
+  const fog=`<path d="M${x} ${yy-1} L${x} ${yy+3}" stroke="${OL}" stroke-width="1.2"/>`;
+  if(Math.sin(t)>0) elol+=fog+k; else hatul+=`<g opacity=".78">${fog+k}</g>`;}
+ return {hatul,elol};}
+function csElem(n){/* n = 1..5 egy elem rajza */
+ if(n===1) return lanc()+gyuru(58,62);
+ if(n===2){const k=koszoru(58,62,8,30,12);return k.hatul+gyuru(58,62)+k.elol;}
+ if(n===3){const k=koszoru(122,100,10,36,13,.22,.3);
+  return `<path d="M0 72 L0 112" stroke="${OL}" stroke-width="5"/><path d="M0 72 L0 112" stroke="url(#arany)" stroke-width="3"/>
+  <path d="M0 92 C-30 88 -70 92 -96 118 M0 92 C30 88 70 92 96 118 M0 98 C-18 104 -36 118 -40 140 M0 98 C18 104 36 118 40 140" fill="none" stroke="${OL}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M0 92 C-30 88 -70 92 -96 118 M0 92 C30 88 70 92 96 118 M0 98 C-18 104 -36 118 -40 140 M0 98 C18 104 36 118 40 140" fill="none" stroke="url(#arany)" stroke-width="3" stroke-linecap="round"/>`+
+  k.hatul+gyuru(122,100,.22)+k.elol;}
+ if(n===4) return `<circle cx="0" cy="112" r="7" fill="url(#k-lila)" stroke="${OL}" stroke-width="1.4"/><circle cx="-2" cy="110" r="2" fill="#fff" opacity=".9"/>`+fuggo(0,116,70,30,"lila","rozsa","forog",0);
+ if(n===5) return "";}
+function csillar(db,{szellem=0,lebeg=false,kigyul=false}={}){/* db elem kész; szellem = a következő elem sorszáma (dereng) */
+ let o="";
+ if(kigyul||db>=5) o+=`<ellipse cx="0" cy="110" rx="150" ry="120" fill="url(#csfeny)" class="lukt"/>`;
+ const sorrend=[1,3,2,4];/* rétegek: lánc+gyűrű, alsó koszorú, felső koszorú elöl, csúcs */
+ for(const n of sorrend){if(n<=db) o+=csElem(n); else if(n===szellem) o+=`<g class="szellem">${csElem(n)}</g>`;}
+ if(db>=5) o+=csillan(-70,60,6,0)+csillan(84,110,7,1.1)+csillan(-30,160,5,2.2)+csillan(40,30,5,.6)+csillan(0,196,6,1.6);
+ return `<g class="leng" style="transform-origin:0px 0px">${o}</g>`;}
+function csillarAt(x,y,s,db,opt){return `<g transform="translate(${x} ${y}) scale(${s})">${csillar(db,opt)}</g>`;}
+
+/* ---------- A TEREM ALAPJA ---------- */
+function terem(W,H,{to=true}={}){const fy=H*.72;
+ let o=`<rect width="${W}" height="${H}" fill="url(#fal)"/>
+ <path d="M0 ${H*.12} C${W*.05} ${H*.3} ${W*.04} ${H*.55} ${W*.05} ${H*.7} C${W*.05} ${H*.82} ${W*.03} ${H*.9} 0 ${H}Z" fill="url(#ko2)" stroke="${OL}" stroke-width="1.8"/>
+ <path d="M${W} ${H*.12} C${W*.95} ${H*.3} ${W*.96} ${H*.55} ${W*.95} ${H*.7} C${W*.95} ${H*.82} ${W*.97} ${H*.9} ${W} ${H}Z" fill="url(#ko2)" stroke="${OL}" stroke-width="1.8"/>
+ <path d="M0 ${fy} C${W*.2} ${fy-H*.03} ${W*.4} ${fy+H*.01} ${W*.6} ${fy-H*.01} C${W*.8} ${fy-H*.03} ${W*.9} ${fy} ${W} ${fy-H*.02} V${H} H0Z" fill="url(#padlo)"/>`;
+ o+=fenyfolt(W*.2,H*.45,W*.16,"rozsa","lukt",0)+fenyfolt(W*.8,H*.42,W*.16,"kek","lukt",1.6);
+ if(to) o+=`<ellipse cx="${W/2}" cy="${fy+H*.035}" rx="${W*.24}" ry="${H*.04}" fill="url(#tocsa)" stroke="${OL}" stroke-width="1.4"/><path d="M${W*.32} ${fy+H*.025} Q${W*.4} ${fy+H*.012} ${W*.48} ${fy+H*.016}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>`;
+ o+=`<path d="M0 0 H${W} V${H*.1} C${W*.9} ${H*.13} ${W*.82} ${H*.09} ${W*.7} ${H*.12} C${W*.6} ${H*.15} ${W*.55} ${H*.1} ${W*.45} ${H*.12} C${W*.35} ${H*.14} ${W*.25} ${H*.09} ${W*.15} ${H*.12} C${W*.08} ${H*.14} ${W*.04} ${H*.1} 0 ${H*.13}Z" fill="url(#boltozat)" stroke="${OL}" stroke-width="2"/>`;
+ for(const [fx,fh,fw] of [[.12,.07,8],[.27,.05,6],[.73,.06,7],[.88,.08,8]]) o+=cseppkoFent(W*fx,H*.1,H*fh,fw);
+ o+=cseppkoLent(W*.08,fy+H*.08,H*.08,10)+cseppkoLent(W*.93,fy+H*.1,H*.07,9)+kristaly(W*.12,fy+H*.08,H*.06,9,"lila",-12)+kristaly(W*.89,fy+H*.1,H*.05,8,"kek",14)+koGorgeteg(W*.2,H*.97,14)+koGorgeteg(W*.8,H*.98,12);
+ return o;}
+function pihek(L){return L.map(([x,y,k])=>pihe(x,y,2,k)).join("");}
+
+/* ---------- 1. STÍLUSMINTA ---------- */
+const kisHatter=`<rect x="-200" y="-260" width="400" height="500" fill="url(#fal)"/><path d="M-200 -30 Q-40 -46 200 -28 V200 H-200Z" fill="url(#padlo)"/>`;
+$("s-csokor").innerHTML=kisHatter+csokor(4,-16,128)+csillan(-80,-120,6,0)+csillan(90,-140,5,1.2)+pihe(-60,-60,2,0);
+$("s-ketarcu").innerHTML=kisHatter+fenyfolt(4,-80,90,"lila")+`<ellipse cx="4" cy="-20" rx="44" ry="9" fill="${OL}" opacity=".14"/>`+ketarcu(4,-22,140,58,"lila","rozsa",true)+kristaly(-56,-22,34,13,"kek",-14)+kristaly(62,-22,28,11,"turkiz",14)+csillan(-80,-130,6,0)+csillan(84,-110,5,1.4)+pihe(70,-60,2,2);
+$("s-fuggo").innerHTML=`<rect x="-200" y="-260" width="400" height="500" fill="url(#fal)"/><path d="M-200 -186 H200 V-166 C120 -156 60 -172 0 -160 C-60 -150 -120 -170 -200 -156Z" fill="url(#boltozat)" stroke="${OL}" stroke-width="1.6"/>`+
+ fenyfolt(4,-80,80,"rozsa")+`<path d="M4 -162 V-132" stroke="${OL}" stroke-width="1.4"/>`+fuggo(4,-132,104,44,"lila","rozsa","forog",0)+`<path d="M-58 -158 V-118" stroke="${OL}" stroke-width="1.2"/>`+fuggo(-58,-118,56,22,"kek","turkiz","forog",1.5)+`<path d="M66 -158 V-112" stroke="${OL}" stroke-width="1.2"/>`+fuggo(66,-112,50,20,"arany","kek","forog",3)+csillan(-80,-60,5,.4)+csillan(90,-50,5,2);
+
+/* ---------- 2. A FELADAT A TEREMBEN ---------- */
+const F1={kerdes:"Melyikben mást jelent?",fo:`A ${kiem("fül")}em fázik.`,v:[`A nyuszi ${kiem("füle","kek")} hosszú.`,`A bögre ${kiem("füle","kek")} letört.`,`Befogta a ${kiem("fülé","kek")}t.`],jo:1};
+function foLap(x,y,w,h,fs,F){return lap(x,y,w,h,"lila",szoveg(F.kerdes,fs*.62,-h*.22,"#7a6a92")+szoveg(F.fo,fs,h*.14));}
+let S=terem(800,480)+csillarAt(400,48,1,3)+foLap(400,262,360,92,30,F1);
+F1.v.forEach((t,i)=>S+=`<g class="lebeg" style="animation-delay:${i*.5}s">`+lap(160+i*240,378,220,60,"kek",szoveg(t,17,1))+`</g>`);
+S+=unikornis(64,462,.78)+pihek([[230,180,0],[600,150,1.6],[680,260,3],[130,250,4.4]]);
+$("f1").innerHTML=S;
+/* F2 */
+let F2=terem(400,260,{to:false});
+F2+=lap(92,112,150,54,"lila",szoveg("mennybolt",19,1))+lap(308,112,150,54,"rozsa",szoveg("lángol",19,1))+ketarcu(200,146,64,32,"lila","rozsa")+`<text x="200" y="118" font-size="26" text-anchor="middle" dominant-baseline="middle" fill="${OL}" font-weight="700">?</text>`;
+F2+=felirat(200,50,"Melyik szó illik mindkettőhöz?",14);
+["ég","nap","tűz"].forEach((t,i)=>F2+=lap(90+i*110,198,92,48,["lila","arany","rozsa"][i],szoveg(t,22,1)));
+$("f2").innerHTML=F2;
+/* F3 */
+let F3=terem(400,260,{to:false});
+F3+=lap(200,96,350,104,"lila",szoveg("Melyik szó illik mindkét helyre?",14,-30,"#7a6a92")+szoveg("A király a ____ban lakik.",19,-4)+szoveg("Már egy órája ____ok rád.",19,24));
+["vár","ház","ül"].forEach((t,i)=>F3+=lap(90+i*110,198,92,48,["lila","kek","turkiz"][i],szoveg(t,22,1)));
+$("f3").innerHTML=F3;
+/* telefon */
+let T=terem(360,680)+csillarAt(180,62,.72,3)+lap(180,300,320,104,"lila",szoveg(F1.kerdes,17,-28,"#7a6a92")+szoveg(F1.fo,27,14));
+F1.v.forEach((t,i)=>T+=lap(180,414+i*80,300,58,"kek",szoveg(t,18,1)));
+T+=unikornis(52,664,.6)+pihek([[90,220,0],[280,200,2]]);
+$("tel").innerHTML=T;
+
+/* ---------- 3. VISSZAJELZÉS ---------- */
+function vKep(belso){return `<rect width="400" height="300" fill="url(#fal)"/><path d="M0 230 Q200 220 400 232 V300 H0Z" fill="url(#padlo)"/>`+belso;}
+const vLap=(i,sz,t,cls="")=>lap(68+i*132,236,124,50,sz,szoveg(t,11.5,1),{cls});
+const VT=["A nyuszi füle hosszú.","A bögre füle letört.","Befogta a fülét."];
+$("v-jo").innerHTML=vKep(fenyfolt(200,100,130,"rozsa")+lapFordul(200,104,300,84,"lila",szoveg(`A ${kiem("fül")}em fázik.`,25,1),"rozsa",szoveg(`A bögre ${kiem("füle","rozsa")} letört.`,23,1))+
+ felirat(200,30,"Igaz!",20)+vLap(0,"kek",VT[0])+`<g>${fenyfolt(200,236,70,"rozsa")}</g>`+vLap(1,"kek",VT[1])+vLap(2,"kek",VT[2])+csillan(70,80,7,0)+csillan(330,70,6,1));
+$("v-h1").innerHTML=vKep(lap(200,104,300,84,"lila",szoveg(`A ${kiem("fül")}em fázik.`,25,1))+
+ lapFordul(68,236,124,50,"kek",szoveg(VT[0],11.5,1),"lila",szoveg("Ez ugyanaz az arc.",11.5,1))+vLap(1,"kek",VT[1],"lukt")+vLap(2,"kek",VT[2]));
+/* kis ikon a lap sarkában */
+function sarokIkon(x,y,ik,sz){return `<g transform="translate(${x} ${y})"><circle r="17" fill="#fff" stroke="${SZIN[sz][1]}" stroke-width="2.4"/><g transform="scale(.62)">${ik}</g></g>`;}
+$("v-h2").innerHTML=vKep(lap(200,104,300,84,"lila",szoveg(`A ${kiem("fül")}em fázik.`,25,1))+sarokIkon(338,72,IK("fulA"),"lila")+
+ vLap(0,"kek",VT[0])+vLap(1,"kek",VT[1])+vLap(2,"kek",VT[2])+sarokIkon(116,212,IK("fulA"),"lila")+sarokIkon(248,212,IK("fulB"),"rozsa")+sarokIkon(380,212,IK("fulA"),"lila"));
+$("v-h2b").innerHTML=vKep(lap(200,104,330,104,"lila",szoveg(`Magas az ${kiem("ár")}a.`,24,-18)+szoveg(`Ennyibe kerül a cipő: ez az ${kiem("ár")}a.`,15,20,"#6b5f80"))+
+ vLap(0,"kek","Olcsó az ára.")+vLap(1,"kek","Jön az ár, árad a víz.")+vLap(2,"kek","Kiírták az árát."));
+
+/* ---------- 4. CSILLÁR LÉPÉSEI ---------- */
+const csHatter=`<rect x="-200" y="-40" width="400" height="320" fill="url(#fal)"/><path d="M-200 -10 H200 V4 C120 12 60 -2 0 8 C-60 16 -120 0 -200 8Z" fill="url(#boltozat)" stroke="${OL}" stroke-width="1.4"/>`;
+for(let n=1;n<=5;n++){let o=csHatter;
+ if(n===5) o+=fenyfolt(-110,170,40,"rozsa","lukt",0)+fenyfolt(110,160,40,"kek","lukt",1)+fenyfolt(-100,60,30,"turkiz","lukt",2)+fenyfolt(105,60,30,"arany","lukt",.5);
+ o+=csillar(Math.min(n,5))+(n<5?"":"");$("c"+n).innerHTML=o;}
+/* belépés */
+$("t-be").innerHTML=terem(400,260)+`<g transform="translate(200 20) scale(.8)"><g class="szellem">${csElem(1)}</g></g>`+unikornis(60,246,.6)+pihek([[120,120,0],[300,110,2]]);
+/* tedd a helyére */
+$("t-tedd").innerHTML=terem(400,260)+`<g transform="translate(200 20) scale(.8)">${csillar(1,{szellem:2})}</g>`+
+ `<g class="lebeg"><g transform="translate(112 150) scale(.62)">${(()=>{const k=koszoru(0,62,8,30,12);return k.hatul+gyuru(0,62)+k.elol;})()}</g></g>`+
+ unikornis(70,246,.62)+felirat(286,236,"Tedd a helyére!",15)+pihek([[320,120,1]]);
+/* kész + villanás */
+$("t-kesz").innerHTML=terem(400,260)+fenyfolt(70,120,46,"rozsa","lukt",0)+fenyfolt(330,110,46,"kek","lukt",1)+fenyfolt(110,60,30,"arany","lukt",2)+fenyfolt(300,60,30,"turkiz","lukt",.4)+
+ `<g transform="translate(200 20) scale(.8)">${csillar(5)}</g>`+
+ `<g class="villan">${felirat(330,96,"fül",15)}</g>`+unikornis(64,246,.6)+pihek([[150,150,0],[260,170,2.2]]);
+
+/* ---------- 5. IKONOK ---------- */
+function IK(n){const S=`stroke="${OL}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`,F=`fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"`;
+ const D={
+ fulA:`<path d="M2 -24 C-14 -24 -20 -10 -18 2 C-16 12 -8 12 -6 20 C-4 27 8 27 10 18 C11 10 18 6 18 -6 C18 -18 12 -24 2 -24Z" fill="url(#bor)" ${S}/><path d="M6 -14 C-4 -16 -8 -6 -4 0 C0 4 4 0 2 -4" fill="none" ${S}/><path d="M-12 -8 C-12 -16 -6 -20 0 -20" ${F}/>`,
+ fulB:`<path d="M-16 -16 H10 V14 C10 22 -16 22 -16 14Z" fill="url(#k-kek)" ${S}/><path d="M10 -8 C26 -10 26 12 10 10" fill="none" stroke="${OL}" stroke-width="8" stroke-linecap="round"/><path d="M10 -8 C26 -10 26 12 10 10" fill="none" stroke="${SZIN.rozsa[1]}" stroke-width="4.4" stroke-linecap="round"/><path d="M-11 -10 V10" ${F}/><ellipse cx="-3" cy="-16" rx="13" ry="3" fill="#fff" ${S}/>`,
+ egerA:`<path d="M-22 12 C-24 -2 -10 -12 4 -10 C14 -9 20 -2 22 6 C23 12 18 14 12 14 H-18 C-21 14 -22 13 -22 12Z" fill="url(#ko2)" ${S}/><path d="M2 -10 C-2 -20 10 -24 12 -14" fill="url(#k-rozsa)" ${S}/><circle cx="14" cy="2" r="2" fill="${OL}"/><path d="M-22 10 C-30 8 -30 -4 -24 -6" fill="none" ${S}/><path d="M-12 -2 C-8 -6 -2 -8 4 -7" ${F}/>`,
+ egerB:`<path d="M-12 -4 C-12 -18 12 -18 12 -4 V10 C12 24 -12 24 -12 10Z" fill="url(#k-kek)" ${S}/><path d="M-12 -2 H12 M0 -16 V-2" fill="none" ${S}/><path d="M0 -16 C0 -26 -10 -24 -14 -28" fill="none" ${S}/><path d="M-8 2 V12" ${F}/>`,
+ nyelvA:`<circle r="22" fill="url(#bor)" ${S}/><circle cx="-8" cy="-6" r="2.4" fill="${OL}"/><circle cx="8" cy="-6" r="2.4" fill="${OL}"/><path d="M-10 4 Q0 12 10 4" fill="none" ${S}/><path d="M-5 7 C-5 18 5 18 5 7Z" fill="#f29bbd" ${S}/><path d="M-14 -14 Q-8 -20 0 -20" ${F}/>`,
+ nyelvB:`<path d="M-24 14 C-24 4 -14 2 -6 0 L-2 -16 C2 -22 12 -20 12 -12 L14 0 C22 2 26 8 26 14Z" fill="url(#k-kek)" ${S}/><path d="M-2 -16 C0 -24 12 -24 12 -12 L10 -4 L0 -4Z" fill="url(#k-rozsa)" ${S}/><path d="M-24 14 H26" ${S}/><path d="M-18 8 Q-10 4 -4 4" ${F}/>`,
+ tollA:`<path d="M-16 20 C-10 4 4 -16 18 -24 C16 -10 6 8 -8 16 Z" fill="url(#k-kek)" ${S}/><path d="M-20 24 C-6 4 6 -12 16 -22" fill="none" ${S}/><path d="M-4 6 L-10 2 M2 -2 L-2 -8 M8 -10 L6 -16" fill="none" stroke="${OL}" stroke-width="1.4" opacity=".6"/>`,
+ tollB:`<path d="M-18 22 L-12 8 L12 -16 L18 -10 L-6 14Z" fill="url(#k-lila)" ${S}/><path d="M12 -16 L18 -22 C22 -20 24 -18 24 -16 L18 -10Z" fill="url(#arany)" ${S}/><path d="M-18 22 L-12 8 L-6 14Z" fill="url(#arany)" ${S}/><path d="M-6 6 L10 -10" ${F}/>`,
+ levelA:`<path d="M-20 18 C-24 -6 -4 -22 20 -22 C22 0 6 20 -20 18Z" fill="url(#k-turkiz)" ${S}/><path d="M-20 18 C-6 4 6 -8 14 -16" fill="none" ${S}/><path d="M-12 4 C-12 -6 -4 -14 6 -16" ${F}/>`,
+ levelB:`<rect x="-22" y="-14" width="44" height="30" rx="4" fill="#fff" ${S}/><path d="M-22 -12 L0 4 L22 -12" fill="none" ${S}/><path d="M-22 14 L-6 0 M22 14 L6 0" fill="none" stroke="${OL}" stroke-width="1.4" opacity=".5"/><circle cx="14" cy="8" r="4" fill="url(#k-rozsa)" stroke="${OL}" stroke-width="1.2"/>`,
+ korteA:`<path d="M0 -14 C-8 -14 -8 -4 -10 2 C-18 6 -20 22 0 22 C20 22 18 6 10 2 C8 -4 8 -14 0 -14Z" fill="url(#k-arany)" ${S}/><path d="M0 -14 C0 -20 2 -22 4 -24" fill="none" ${S}/><path d="M3 -20 C10 -26 16 -22 16 -20 C10 -16 6 -18 3 -20Z" fill="url(#k-turkiz)" ${S}/><path d="M-12 10 C-12 4 -8 0 -5 -2" ${F}/>`,
+ korteB:`<path d="M-7 8 C-7 2 -18 -2 -18 -12 C-18 -24 18 -24 18 -12 C18 -2 7 2 7 8Z" fill="#fffbe6" ${S}/><rect x="-8" y="8" width="16" height="12" rx="2" fill="url(#ko2)" ${S}/><path d="M-8 12 H8 M-8 16 H8" stroke="${OL}" stroke-width="1.3"/><path d="M-4 0 L-2 -8 L2 -4 L4 -10" fill="none" stroke="#e0a63a" stroke-width="2"/><path d="M-12 -14 Q-10 -20 -4 -20" ${F}/>`,
+ koronaA:`<path d="M-20 14 L-22 -10 L-10 2 L0 -16 L10 2 L22 -10 L20 14Z" fill="url(#arany)" ${S}/><circle cx="0" cy="6" r="3.4" fill="url(#k-rozsa)" stroke="${OL}" stroke-width="1.2"/><circle cx="-12" cy="8" r="2.6" fill="url(#k-kek)" stroke="${OL}" stroke-width="1"/><circle cx="12" cy="8" r="2.6" fill="url(#k-kek)" stroke="${OL}" stroke-width="1"/><path d="M-16 10 H16" ${F}/>`,
+ koronaB:`<path d="M-3 24 L-2 4 L2 4 L3 24Z" fill="#d9b89a" ${S}/><path d="M0 6 C-14 8 -24 0 -22 -10 C-20 -20 -10 -24 0 -24 C10 -24 20 -20 22 -10 C24 0 14 8 0 6Z" fill="url(#k-turkiz)" ${S}/><path d="M-14 -12 C-12 -18 -6 -20 0 -20" ${F}/>`,
+ varA:`<path d="M-22 20 V-8 H-16 V-14 H-12 V-8 H-6 V-2 H6 V-8 H12 V-14 H16 V-8 H22 V20Z" fill="url(#ko)" ${S}/><path d="M-4 20 V10 C-4 4 4 4 4 10 V20" fill="url(#k-lila)" ${S}/><path d="M-14 -14 V-24 L-6 -21 L-14 -18" fill="url(#k-rozsa)" ${S}/>`,
+ varB:`<path d="M-14 -22 H14 M-14 22 H14" ${S} fill="none" stroke-width="3"/><path d="M-11 -20 C-11 -6 -2 -4 -2 0 C-2 4 -11 6 -11 20 H11 C11 6 2 4 2 0 C2 -4 11 -6 11 -20Z" fill="#f7f3ff" ${S}/><path d="M-8 20 C-6 12 6 12 8 20Z M-6 -14 H6 C4 -8 -4 -8 -6 -14Z" fill="url(#arany)"/><path d="M0 0 V12" stroke="#e0b860" stroke-width="1.6"/>`,
+ egA:`<circle r="22" fill="url(#tocsa)" ${S}/><circle cx="8" cy="-8" r="6" fill="url(#arany)" stroke="${OL}" stroke-width="1.2"/><path d="M-16 8 C-18 2 -10 -2 -6 2 C-4 -4 6 -4 6 2 C12 0 14 8 10 10 H-14 C-17 10 -17 9 -16 8Z" fill="#fff" ${S}/>`,
+ egB:`<path d="M0 22 C-14 22 -18 10 -14 0 C-12 -6 -6 -8 -6 -16 C2 -12 4 -6 4 -2 C6 -6 8 -8 8 -12 C16 -4 18 6 14 14 C11 20 6 22 0 22Z" fill="url(#k-arany)" ${S}/><path d="M0 22 C-6 22 -8 16 -6 10 C-4 6 0 4 0 0 C6 6 8 12 6 16 C5 20 3 22 0 22Z" fill="url(#k-rozsa)" stroke="${OL}" stroke-width="1.2"/>`,
+ szemA:`<path d="M-24 0 C-14 -14 14 -14 24 0 C14 14 -14 14 -24 0Z" fill="#fff" ${S}/><circle r="9" fill="url(#k-kek)" stroke="${OL}" stroke-width="1.6"/><circle r="4" fill="${OL}"/><circle cx="3" cy="-3" r="2" fill="#fff"/>`,
+ szemB:`<path d="M0 -22 C2 -26 6 -26 8 -24" fill="none" ${S}/>`+[[-8,-12],[8,-12],[0,-12],[-4,-2],[4,-2],[-12,-2],[12,-2],[-6,8],[6,8],[0,17]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===9?7:6}" fill="url(#k-${i===9?"rozsa":"turkiz"})" stroke="${OL}" stroke-width="${i===9?2:1.4}"/>`).join("")+`<circle cx="-2" cy="15" r="2" fill="#fff"/>`};
+ return D[n];}
+const SZAVAK=[["fül","a fejünkön","a bögrén"],["egér","állat","a gépen"],["nyelv","a szánkban","a cipőben"],["toll","madártoll","írótoll"],["levél","a fán","a postán"],["körte","gyümölcs","villanykörte"],["korona","a király fején","a fa teteje"],["vár","épület","várakozik"],["ég","mennybolt","lángol"],["szem","látunk vele","szőlőszem"]];
+const AZON=["ful","eger","nyelv","toll","level","korte","korona","var","eg","szem"];
+let I=`<rect width="1000" height="300" fill="#fdfaff"/>`;
+SZAVAK.forEach(([sz,a,b],i)=>{const x=100+(i%5)*200,y=i<5?72:222;
+ I+=`<text x="${x}" y="${y-52}" font-size="18" text-anchor="middle" font-weight="700" fill="#3a2f4e">${sz}</text>`+
+ sarokIkon2(x-42,y,IK(AZON[i]+"A"),"lila")+sarokIkon2(x+42,y,IK(AZON[i]+"B"),"rozsa")+
+ `<text x="${x-42}" y="${y+48}" font-size="11.5" text-anchor="middle" fill="#6b5f80">${a}</text><text x="${x+42}" y="${y+48}" font-size="11.5" text-anchor="middle" fill="#6b5f80">${b}</text>`;});
+function sarokIkon2(x,y,ik,sz){return `<g transform="translate(${x} ${y})"><circle r="34" fill="url(#l-${sz})" stroke="${SZIN[sz][1]}" stroke-width="3"/><g transform="scale(1.05)">${ik}</g></g>`;}
+$("ikonok").innerHTML=I;
+
+/* ---------- 6. MIND A 8 (hely-vázlat) ---------- */
+function forras(x,y){return cseppkoLent(x+18,y-30,70,14)+`<path d="M${x+6} ${y-74} C${x-4} ${y-60} ${x-8} ${y-40} ${x-6} ${y-22}" fill="none" stroke="#bfe0fa" stroke-width="5" stroke-linecap="round"/><path d="M${x+6} ${y-74} C${x-4} ${y-60} ${x-8} ${y-40} ${x-6} ${y-22}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" class="lukt"/>`+
+ `<path d="M${x-52} ${y-20} Q${x-50} ${y+8} ${x} ${y+10} Q${x+50} ${y+8} ${x+52} ${y-20}Z" fill="url(#ko)" stroke="${OL}" stroke-width="1.8"/>`+tocsa(x,y-20,50,0,false)+kristaly(x-44,y-18,18,7,"turkiz",-16)+kristaly(x+44,y-18,16,6,"kek",16);}
+function kfa(x,y){let o=`<path d="M${x-12} ${y} C${x-8} ${y-40} ${x-6} ${y-80} ${x-2} ${y-120} L${x+4} ${y-120} C${x+6} ${y-80} ${x+10} ${y-40} ${x+14} ${y}Z" fill="url(#ko2)" stroke="${OL}" stroke-width="1.8"/>
+ <path d="M${x} ${y-70} C${x-20} ${y-80} ${x-36} ${y-96} ${x-44} ${y-118} M${x+2} ${y-90} C${x+20} ${y-100} ${x+34} ${y-112} ${x+42} ${y-132}" fill="none" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M${x} ${y-70} C${x-20} ${y-80} ${x-36} ${y-96} ${x-44} ${y-118} M${x+2} ${y-90} C${x+20} ${y-100} ${x+34} ${y-112} ${x+42} ${y-132}" fill="none" stroke="#cdbde0" stroke-width="4" stroke-linecap="round"/>`;
+ [[-44,-118,-30],[-30,-98,-60],[-20,-84,30],[42,-132,30],[30,-110,60],[18,-100,-20],[0,-124,0],[-10,-112,-40],[12,-130,20]].forEach(([dx,dy,d],i)=>o+=`<g transform="translate(${x+dx} ${y+dy}) rotate(${d})">${ketarcuTest(22,10,PAR[i%5][0],PAR[i%5][1])}</g>`);
+ return o+ketarcu(x+1,y-126,30,13,"arany","lila");}
+function hid(x1,x2,y){const m=(x1+x2)/2;let o=`<path d="M${x1} ${y} C${x1+40} ${y-46} ${x2-40} ${y-46} ${x2} ${y} L${x2-14} ${y} C${x2-50} ${y-30} ${x1+50} ${y-30} ${x1+14} ${y}Z" fill="url(#ko)" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>`;
+ for(let i=0;i<=6;i++){const t=i/6,xx=x1+10+(x2-x1-20)*t,yy=y-4-Math.sin(Math.PI*t)*36;o+=`<path d="M${xx} ${yy} V${yy-14}" stroke="${OL}" stroke-width="1.6"/>`+(i%3===0?kristaly(xx,yy-12,10,5,"kek",0,"lukt"):"");}
+ o+=`<path d="M${x1+10} ${y-18} C${x1+50} ${y-58} ${x2-50} ${y-58} ${x2-10} ${y-18}" fill="none" stroke="${OL}" stroke-width="2"/>`;return o;}
+function lampas(x,y,kes=0){return fenyfolt(x,y-34,20,"arany","lukt",kes)+`<path d="M${x} ${y} V${y-26}" stroke="${OL}" stroke-width="3"/><path d="M${x-6} ${y-26} L${x} ${y-42} L${x+6} ${y-26} Q${x} ${y-22} ${x-6} ${y-26}Z" fill="url(#k-arany)" stroke="${OL}" stroke-width="1.4"/>`;}
+function orgona(x,y){let o=`<path d="M${x-60} ${y} Q${x} ${y+12} ${x+60} ${y} L${x+54} ${y-16} Q${x} ${y-6} ${x-54} ${y-16}Z" fill="url(#ko2)" stroke="${OL}" stroke-width="1.6"/>`;
+ [[-40,70],[-22,100],[-4,124],[14,104],[32,84],[48,60]].forEach(([dx,h],i)=>{const xx=x+dx;o+=`<path d="M${xx-8} ${y-12} V${y-h} Q${xx} ${y-h-10} ${xx+8} ${y-h} V${y-12}Z" fill="url(#ko)" stroke="${OL}" stroke-width="1.6"/><ellipse cx="${xx}" cy="${y-h+16}" rx="5" ry="3" fill="${OL}" opacity=".5"/><path d="M${xx-5} ${y-h+4} V${y-20}" stroke="#fff" stroke-width="1.6" opacity=".8"/>`;});
+ return o+`<path d="M${x+66} ${y-30} q8 -10 0 -20 M${x+74} ${y-34} q12 -14 0 -28" fill="none" stroke="${SZIN.lila[1]}" stroke-width="2" stroke-linecap="round" class="lukt"/>`;}
+let M=terem(800,480,{to:false});
+M+=fenyfolt(400,350,200,"lila","lukt",0);
+/* tükörtó + tükörkép */
+M+=`<defs><clipPath id="toclip"><ellipse cx="400" cy="362" rx="190" ry="34"/></clipPath></defs><ellipse cx="400" cy="362" rx="190" ry="34" fill="url(#tocsa)" stroke="${OL}" stroke-width="1.6"/>`+
+ `<g clip-path="url(#toclip)" opacity=".35"><g transform="translate(400 372) scale(.5 -.4)">${csillar(5)}</g></g><path d="M260 354 Q340 344 420 348" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/>`;
+[220,268,330,470,532,580].forEach((x,i)=>M+=kristaly(x,362+Math.sin(i)*14+(i<3?8:6),14,6,PAR[i%5][0],(i-2.5)*8));
+M+=hid(292,508,350);
+M+=orgona(150,316)+jarat(712,350,80,104,"vilagos","lila")+ketarcu(662,352,34,13,"lila","rozsa")+ketarcu(764,354,30,12,"kek","turkiz")+kristaly(686,248,16,7,"rozsa",-30)+kristaly(740,248,16,7,"kek",30);
+M+=kfa(588,396);
+[[460,458],[548,440],[620,420],[668,398],[700,376]].forEach(([x,y],i)=>M+=lampas(x,y,i*.4));
+M+=forras(160,448);
+M+=csillarAt(400,46,1,5);
+M+=unikornis(330,466,.8);
+const cimke=(x,y,t)=>`<g transform="translate(${x} ${y})"><circle r="11" fill="#fff" stroke="#8a4fc0" stroke-width="2"/><text y="1" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#8a4fc0" font-weight="700">${t}</text></g>`;
+M+=cimke(470,40,1)+cimke(214,392,2)+cimke(624,250,3)+cimke(400,300,4)+cimke(470,470,5)+cimke(90,190,6)+cimke(236,336,7)+cimke(752,230,8);
+M+=pihek([[260,200,0],[560,180,2],[700,280,3.5],[120,300,1.2]]);
+$("mind").innerHTML=M;
+
+/* ---------- 7. KÉSZLET ---------- */
+let K=`<rect width="800" height="230" fill="#fdfaff"/>`;const cim=(x,t,y=216)=>`<text x="${x}" y="${y}" font-size="12" text-anchor="middle" fill="#6b5f80">${t}</text>`;
+PAR.forEach((p,i)=>K+=ketarcu(30+i*26,180,60,22,p[0],p[1]));K+=cim(82,"kétarcú kristály · színpárok");
+[.72,1,1.22].forEach((m,i)=>K+=fuggo(196+i*34,60,60*m,24*m,"lila","rozsa","",0));K+=cim(230,"függő · 3 méret");
+K+=`<g transform="translate(330 36) scale(.52)">${lanc()}${gyuru(58,62)}</g>`+cim(330,"lánc + gyűrű");
+K+=`<g transform="translate(440 50) scale(.55)">${(()=>{const k=koszoru(0,80,9,30,12);return k.hatul+gyuru(0,80)+k.elol;})()}</g>`+cim(440,"koszorú");
+K+=`<g transform="translate(580 110)">${lapTest(150,50,"lila")}${szoveg("kristálylap",16,1)}</g>`+cim(580,"kristálylap (feladat, válasz)");
+K+=`<g transform="translate(710 110)"><circle r="34" fill="url(#l-lila)" stroke="${SZIN.lila[1]}" stroke-width="3"/>${IK("korteB")}</g>`+cim(710,"kép-segítség");
+$("keszlet").innerHTML=K;
+</script>
+</body></html>
