@@ -220,7 +220,7 @@ function bhReteg() {
     r.id = "bh-vilag"; r.setAttribute("class", "bh-vilag"); r.setAttribute("preserveAspectRatio", "xMidYMid meet"); r.setAttribute("aria-hidden", "true");
     jt.insertBefore(r, $("szinpad").nextSibling);
     var f = el("div", "bh-felirat"); f.id = "bh-felirat"; f.hidden = true; jt.appendChild(f);
-    window.addEventListener("resize", function () { if (JL && JL.bhReteg && taModE()) { JL.bhReteg._kulcs = ""; bhVilagRajz(JL); } });
+    window.addEventListener("resize", function () { if (JL && JL.bhReteg && taModE()) { JL.bhReteg._kulcs = ""; bhVilagRajz(JL); if (JL.bhHelyre && JL.bhUjra) JL.bhUjra(); } });
   }
   return r;
 }
@@ -326,10 +326,16 @@ function bhHelyre(L, kesz) {
   var r = L.bhReteg, hely = r.querySelector(".bh-hely"), leb = r.querySelector(".bh-lebego"), bel = r.querySelector(".bh-lebego-in");
   if (!hely || !leb || !bel) { L.bhHelyre = false; jlRajz(); kesz(); return; }
   var D = bhD(L), M = D.lakott() >= 8 && D.masodik ? D.masodik : D;   /* a második 8 darabjai máshova kerülnek (masodik8.js) */
-  var B = M.hova(L), P = M.lebeg[L.bhKesk ? "keskeny" : "teljes"], bb = hely.getBBox(), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
-  var a = [P[0], P[1], Math.min(B[2] * M.lebegX, P[2] / Math.max(bb.width, bb.height, 1))], b = [B[0] + B[2] * cx, B[1] + B[2] * cy, B[2]];
+  var B, P, bb, cx, cy, a, b;
+  var mertan = function () {
+    B = M.hova(L); P = M.lebeg[L.bhKesk ? "keskeny" : "teljes"]; bb = hely.getBBox(); cx = bb.x + bb.width / 2; cy = bb.y + bb.height / 2;
+    a = [P[0], P[1], Math.min(B[2] * M.lebegX, P[2] / Math.max(bb.width, bb.height, 1))]; b = [B[0] + B[2] * cx, B[1] + B[2] * cy, B[2]];
+  };
+  mertan();
   var tesz = function (p) { leb.setAttribute("transform", "translate(" + pcF(p[0]) + " " + pcF(p[1]) + ")"); bel.setAttribute("transform", "scale(" + p[2].toFixed(4) + ") translate(" + pcF(-cx) + " " + pcF(-cy) + ")"); };
   tesz(a);
+  /* átméretezéskor (telefon elforgatása) a réteg újrarajzolódik: az új elemeket kell mozgatni és figyelni (12-15) */
+  L.bhUjra = function () { hely = r.querySelector(".bh-hely"); leb = r.querySelector(".bh-lebego"); bel = r.querySelector(".bh-lebego-in"); if (hely && leb && bel) { mertan(); tesz(a); } };
   bhFelirat("Tedd a helyére!"); mondd("Tedd a helyére!");
   var volt = false;
   var lerak = function () {

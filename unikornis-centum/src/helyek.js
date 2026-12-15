@@ -351,7 +351,7 @@ HELYEK.barlang = {
          [0.434, 0.930], [0.450, 0.916], [0.473, 0.907], [0.500, 0.904], [0.527, 0.907], [0.550, 0.916], [0.566, 0.930], [0.572, 0.947]]],   /* az akna: körbe kell menni */
   helyek: [
     { id: "kristalyterem", x: 0.50, y: 0.711, w: 0.34, h: 0.46, all: [0.43, 0.80], jel: [0.50, 0.19], kep: "terem", lepes: 3, rk: 3.0, doboz: [0.2625, 0.2222, 0.4750, 0.6222],
-      cel: { palyak: [] } }   /* 📝 a Felvételi magyar pályái ide jönnek (külön kör: „Felvételi magyar: rekesz-térkép és első pályák.”) */
+      cel: { palyak: ["ketarcu"] } }   /* 💎 Kétarcú kristály (12-15) */
   ],
   utak: [["kapu", "kristalyterem", [[0.36, 0.815]]]],
   jarhato: [[[-0.10, 0.745], [0.12, 0.74], [0.20, 0.728], [0.33, 0.748], [0.50, 0.745], [0.66, 0.745], [0.80, 0.73], [0.92, 0.745], [1.10, 0.745], [1.10, 1.02], [-0.10, 1.02]]],
@@ -377,7 +377,7 @@ var HELY_NEV = {
   kovek: "Ugrókövek", kerites: "Kerítés-lépcső", bokroskert: "Bokros kert", bogyo: "Bogyó rétje",
   kisgomba: "Kis gombaház", nagygomba: "Nagy gombaház", ret: "Rét", tolgy: "Öreg tölgy",
   kerekhaz: "Kerek ház", holdfeny: "Holdfény-ház", kamra: "Répás kamra", harangjatek: "Harangjátékos ház", kut: "Kút", harang: "Harangláb", lugas: "Csengős lugas",
-  barlang: "Visszhang-barlang", kristalyterem: "Kristályterem",   /* 🔮 a „Kristályterem” munkanév: a mesenevet a liget tervlapja adja (B7) */
+  barlang: "Visszhang-barlang", kristalyterem: "Kétarcú terem",   /* 🔮 az id marad kristalyterem */
   duc: "Galambdúc", lada: "Levelesláda"   /* a levelek neve: a pálya neve (helyNevOf → postafa) */
 };
 /* „hol?” alak a közelképekhez (8. hullám: a vers-hívás mondja — nyitas.js nyitasVersHivas) */

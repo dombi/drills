@@ -120,6 +120,9 @@ MODULES = [
     "szalag.js",          # 6j4h) 🎀 Szalagműhely: az egyenlet előszobája (szlFeladat, a hód mester, a ház, a mérőléc), GEN.szalag, JELENETEK.szalag
     "racs.js",            # 6j4i) 🔔 rács-modul: a Dallam-tér megértető pályáinak közös rácsa (racsPalya → GEN + JELENETEK racs-<bőr>); 1. bőr: Csengős lugas
     "csengokert.js",      # 6j4i2) 🔔 Csengőkert: a Csengős lugas mini világa (8 kert-rész × 5 darab, ráközelítés a nagy lugasra; a váz a babhaz.js-é, 12-13)
+    "szavak-ketarcu.js",  # 6j4j) 💎 Kétarcú kristály szókészlete (csak adat; ellenőrzés: terv/ketarcu-szokeszlet-build.py)
+    "ketarcu-terem.js",   # 6j4k) 💎 Kétarcú terem: a Kétarcú kristály mini világa a Visszhang-barlangban (8 tárgy × 5 darab, kz-rajzkészlet; a váz a babhaz.js-é)
+    "magyar-ketarcu.js",  # 6j4l) 💎 Kétarcú kristály: az első magyar pálya (F1 arc, F2 szó, F3 hiány; 1–2. fok), GEN.ketarcu, JELENETEK.ketarcu
     "josda.js",          # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
     "josda-emelet.js", 
     "szamzar.js",         # 6m) 🔐 Számzár: a Dolgozat-gyakorló képe + feladatai (tárcsák, kar, lakatok; formák: alak talany sorba valogat szomszed kerekit muvelet)

@@ -260,3 +260,22 @@ RECEPT({
     { nev: "Odú-küszöb", forma: "kuszob", darab: 4, cel: true }
   ]
 });
+
+/* ══ 💎 KÉTARCÚ KRISTÁLY — az első magyar pálya, a Visszhang-barlang Kétarcú termében (kép + feladat: magyar-ketarcu.js, ketarcu-terem.js ·
+   terv: terv/ketarcu-kristaly-tervlap.html, ✅ D1–D6) ══
+   Többjelentésű és azonos alakú szavak. Élesben 2026-12-15 óta: ettől nyílik a térképen a barlang (barlang.js HELY_KAPU). */
+RECEPT({
+  id: "ketarcu", nev: "Kétarcú kristály", ikon: "💎", regio: "magyar",
+  palcim: "egy szó, két jelentés",
+  alap: { tipus: "ketarcu", mod: "ketarcu" },
+  darabFix: true,
+  segit: ["kep"],
+  allomasok: [
+    { nev: "Rajt" },
+    { nev: "A másik arc", forma: "arc", darab: 4 },
+    { nev: "Egy szó, két jelentés", forma: "szo", segit: true, darab: 4 },
+    { nev: "Közös hely", forma: "hiany", darab: 4 },
+    { nev: "Kétarcúak", forma: "vegyes", darab: 4 },
+    { nev: "Odú-küszöb", forma: "vegyes", darab: 4, cel: true }
+  ]
+});
