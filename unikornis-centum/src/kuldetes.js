@@ -56,7 +56,8 @@ var KULD_LIGET = {
   bajital:  { nev: "Bájitalkonyha", honnan: "a Bájitalkonyhából", lepcsos: true },
   pekseg:   { nev: "Mézes pékség", honnan: "a Mézes pékségből", lepcsos: true },
   konyvtar: { nev: "Bagolykönyvtár", honnan: "a Bagolykönyvtárból", lepcsos: true },
-  piac:     { nev: "Piactér", honnan: "a Piactérről" }
+  piac:     { nev: "Piactér", honnan: "a Piactérről" },
+  magyar:   { nev: "Visszhang-barlang", honnan: "a Visszhang-barlangból" }
 };
 /* lepcsos: a pályák osztályról osztályra nehezednek → a „játék dönti” csak a már végigjátszottakból + a sorban
    következő EGYből választ (producer, 2026-10-20). Rögzített pályára nem vonatkozik. */

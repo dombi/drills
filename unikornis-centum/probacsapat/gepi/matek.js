@@ -156,6 +156,13 @@
         hiba("piros", "matek:valogat:" + pid, "A válogatásban egyik lakat sem jó — " + pid, pelda);
       return f;
     }
+    if (f.csalad === "jelenet" && f.jelenet === "ketarcu") {
+      /* 💎 Kétarcú kristály (magyar): a helyes válasz szöveg; három különböző lap, köztük pontosan egy a jó */
+      var kc = f.kc || {}, kl = (kc.lapok || []).map(function (s) { return String(s).replace(/\*/g, ""); });
+      if (typeof h !== "string" || !h || kl.length !== 3 || kl.filter(function (s) { return s === h; }).length !== 1 || kl[0] === kl[1] || kl[1] === kl[2] || kl[0] === kl[2] || /undefined|NaN|\*/.test(kl.join(" ") + fel))
+        hiba("piros", "matek:ketarcu:" + pid, "Rossz kristálylapok — " + pid, pelda + " → " + JSON.stringify([h, kl]));
+      return f;
+    }
     if (h == null || typeof h !== "number" || isNaN(h)) {
       hiba("piros", "matek:helyes:" + pid, "Nincs (vagy nem szám) a helyes válasz — " + pid, pelda + " → " + JSON.stringify(h));
       return f;

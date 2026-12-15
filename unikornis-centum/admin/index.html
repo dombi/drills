@@ -331,7 +331,7 @@ details.racs-stat{ margin-top:16px; } details.racs-stat summary{ cursor:pointer;
 <script src="../src/szerszam.js?v=20261017-7"></script><!-- 🧰 szerszám-létrák: láda-szabály, beállítás-összevonás (szerszamOsszevon, szerszamOsszegzes) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/leny-kiser.js?v=20261020-1"></script><!-- 🐉 kölyök az ösvényen: a kapcsoló összevonása (lenyBeallOsszevon) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/tudas.js?v=20261020-1"></script><!-- 📒 tudás-napló: TUDAS (megy / visszavonás számai), tudasTisztaNapok — ugyanaz a fájl, mint a játékban -->
-<script src="../src/kuldetes.js?v=20261108-1"></script><!-- 🐉 sárkány-küldetés: KULD_LIGET (ligetnevek, lépcsős), kuldFelmondos, KULD_NEM_LIGET — ugyanaz a fájl, mint a játékban -->
+<script src="../src/kuldetes.js?v=20261215-1"></script><!-- 🐉 sárkány-küldetés: KULD_LIGET (ligetnevek, lépcsős), kuldFelmondos, KULD_NEM_LIGET — ugyanaz a fájl, mint a játékban -->
 <script src="../src/gondozas.js?v=20261006-4"></script><!-- 🌱 gondozás: gyakorlós nap, igény (szomjúság) — a „gyerek kertje” nézethez, ugyanaz a fájl, mint a játékban -->
 <script src="../src/nyitas.js?v=20261206-1"></script><!-- 🚪 újonc-menet: a beállítás összevonása (nyitasBeallOsszevon) + a gyerek állapota (nyitasPultAllapot) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/kert-tajkep.js?v=20261006-1"></script><!-- 🌿 a kert rajz-segédei (ktR, ktHash, ktP) a virágokhoz -->
@@ -2292,7 +2292,7 @@ function emlekProbaSzoveg(s) {
 
 /* a ligetek neve a pálya-táblában (a játék src/ui.js REGIO_CIM-jével egyezik) */
 var LIGET_CIM = { osszeado: "🌳 Összeadó liget", szorzo: "🌙 Szorzós liget", vasar: "🧺 Tündérvásár", szabo: "🧵 Szabóműhely",
-  bajital: "🧪 Bájitalkonyha", pekseg: "🧁 Mézes pékség", konyvtar: "📚 Bagolykönyvtár", piac: "🛒 Piactér", egyeni: "💖 Neked készült" };
+  bajital: "🧪 Bájitalkonyha", pekseg: "🧁 Mézes pékség", konyvtar: "📚 Bagolykönyvtár", piac: "🛒 Piactér", magyar: "🔮 Visszhang-barlang", egyeni: "💖 Neked készült" };
 /* a gyerek szemével: mit kap egy pályánál, és honnan jön (egyéni / melyik csoport) */
 function hatasLeiras(uid, pid) {
   var cs = jatekosCsoportjai(uid), egy = (A.cfg[uid] || {}).overrides || {};
