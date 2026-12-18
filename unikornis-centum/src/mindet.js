@@ -49,6 +49,23 @@ function mkMinta(csop, fent, lyuk) {
   for (var i = 0; i < csop.length; i++) if (i !== lyuk.cs && paros(csop[i]) && csop[i].mind.every(function (m) { return fent.indexOf(m) >= 0; })) return i;
   return -1;
 }
+/* volt-e rend a kirakásban: valamelyik helyen (felül, középen vagy alul) sorban végigvette a színeket, vagyis az egy színhez tartozó zászlók
+   egymás után jöttek. Bármelyik hely jó — nem csak a „felsőt megtartom”. Két zászlónál nincs mit nézni (igaz). */
+function mkVoltRend(fent) {
+  if (fent.length < 3) return true;
+  for (var h = 0; h < fent[0].length; h++) {
+    var volt = "", valt = 0;
+    fent.forEach(function (m, i) { var c = m.charAt(h); if (!i || c !== fent[i - 1].charAt(h)) valt++; if (volt.indexOf(c) < 0) volt += c; });
+    if (volt.length > 1 && valt === volt.length && volt.length < fent.length) return true;
+  }
+  return false;
+}
+/* a rend-mutató mondatai, csoportonként egy („Először a zöld van felül. Az alsó kettő helyet cserél.”) */
+function mkRendMondat(csop, i) {
+  var g = csop[i], s = (!i ? "Először" : i === csop.length - 1 ? "Végül" : "Aztán") + " a " + MK_SZIN[g.szin] + (g.hely ? " a második." : " van felül.");
+  if (g.mind.length === 1) return s + " Itt csak egyféle jó.";
+  return s + (csop.slice(0, i).some(function (e) { return e.mind.length > 1; }) ? "" : " Az alsó kettő helyet cserél.");
+}
 /* új fal a lépcsőről; elozo: az előző fal színei betűrendben (a régi gondolat más színekkel tér vissza) */
 function mkFal(lep, kicsi, elozo) {
   var S = MK_LEPCSO[lep][kicsi ? "kicsi" : "rendes"], m = S[veletlen(0, S.length - 1)], szin, db = 0;

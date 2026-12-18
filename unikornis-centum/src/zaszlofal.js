@@ -3,7 +3,8 @@
    zaszloterem.js-é; itt a fal KÉPE és MENETE van (GEN.zaszlofal, JELENETEK.zaszlofal). Egy játék = 5 fal.
    A gyerek a vásznakra koppint, felülről telik a zászló; a kész felszáll a falra és ott marad. A zászlóra koppintva az utolsó csík lejön.
    Ismétlés: a régi megvillan (nem hiba). Feltételt sértő zászló nem megy fel (nem hiba). „Nincs több!”:
-     • igaza van → „Igaz!”, a csoportok sorban felfénylenek;
+     • igaza van → „Igaz!”, a csoportok sorban felfénylenek; ha össze-vissza rakta ki (mkVoltRend), az is ugyanúgy jó, de utána REND-MUTATÓ
+       (zfRendMutat, a producer kérése, 12-18): a zászlók csoportokba repülnek, és látszik, mi marad és mi cserél. Koppintásra továbbmegy;
      • korai → a zászlók csoportokba rendeződnek, a lyuk lüktet: 1. „Valami még hiányzik.” 2. egy kész csoport a minta („cseréld meg az alsó
        kettőt”), vagy a lyuk megkapja az elejét 3. végigvezetés, de a zászlót akkor is ő rakja ki. Utána a KÖVETKEZŐ fal kicsi, ugyanerről a lépcsőről.
    A falon sehol nincs szám. Kiskapu: a korai „Nincs több!” semmit nem ad; a végigvezetett fal nem léptet és nem ad jelvényt. */
@@ -56,10 +57,23 @@ function zfRajz(JL) {
   x.csop.forEach(function (g, i) { g.mind.forEach(function (m) { csopOf[m] = i; }); });
   var allit = function (p, b, cl, st) { return '<g transform="translate(' + pcF(p[0]) + ' ' + pcF(p[1]) + ') scale(' + p[2] + ')"><g class="' + (cl || "") + '"' + (st ? ' style="' + st + '"' : "") + '>' + b + '</g></g>'; };
   R.rudak.forEach(function (r) { s += Z.rud(r[0], r[1], r[2]); });
+  var D = x.demo, regi = D && D.regi;
   x.fent.forEach(function (z, i) {
+    if (D) {   /* rend-mutató: repülés a régi helyről, aztán csoportonként: a megtartott csík arany keretben */
+      var p = R.h[z], cs = csopOf[z], g = x.csop[cs], m = 102 / F.csik, st = "", k = "";
+      if (D.cs < 0) st = "--dx:" + pcF((regi[z][0] - p[0]) / p[2]) + "px;--dy:" + pcF((regi[z][1] - p[1]) / p[2]) + "px;animation-delay:" + (i * .12).toFixed(2) + "s";
+      else if (cs > D.cs) st = "opacity:.35";
+      if (cs === D.cs) k = '<rect x="-49" y="' + pcF(g.hely * m - 2) + '" width="98" height="' + pcF(m + 4) + '" rx="6" fill="none" stroke="#e8a800" stroke-width="6"/>';
+      s += allit(p, Z.zaszlo(z, F.csik, D.cs === cs ? "zt-all" : "zt-leng", i * .7) + k, D.cs < 0 ? "zt-atrepul" : cs === D.cs ? "zt-minta" : "", st);
+      return;
+    }
     var cl = x.kesz ? "zt-sorfeny" : x.villan === z ? "zt-villan" : x.friss === z ? "zt-felszall" : x.minta === csopOf[z] ? "zt-minta" : "";
     s += allit(R.h[z], Z.zaszlo(z, F.csik, "zt-leng", i * .7), cl, x.kesz ? "animation-delay:" + (csopOf[z] * .35).toFixed(2) + "s" : "");
   });
+  if (D && D.cs >= 0 && x.csop[D.cs].mind.length === 2) {   /* a két zászló között: az alsó kettő helyet cserél */
+    var q = x.csop[D.cs].mind, q0 = R.h[q[0]], q1 = R.h[q[1]];
+    s += '<g transform="translate(' + pcF((q0[0] + q1[0]) / 2) + ' ' + pcF(q0[1] + (102 - 102 / F.csik) * q0[2]) + ')"><g class="zt-sejt"><circle r="17" fill="#fffaf0" stroke="#e8a800" stroke-width="3"/><path d="M-5 9 V-8 M-9.5 -3.5 L-5 -9 L-.5 -3.5 M5 -9 V8 M.5 3.5 L5 9 L9.5 3.5" fill="none" stroke="#5a3f66" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
+  }
   if (x.lyuk && !x.kesz) s += allit(R.h[x.lyuk.sor], Z.zaszlo(x.lyuk.mutat || "", F.csik, "zt-sejt", 0, true));
   s += '</g>';
   /* az épülő zászló */
@@ -77,7 +91,8 @@ function zfRajz(JL) {
   /* a feladat (lüktet, ha épp a feltételt sértette meg) és az üzenet */
   var T = E.szov;
   s += '<g pointer-events="none">' + zfTabla(T[0], T[1], T[2], T[3], JL.keskeny ? x.sorok : [x.sorok.join(" ")], T[4], "#fffaf0", x.feltHiba ? "zt-sejt" : "");
-  if (x.uzen) { var U = E.uzen, uf = JL.keskeny ? 18 : 22, us = zfTor(x.uzen, U[2] - 30, uf); s += zfTabla(JL.keskeny && x.kesz ? 180 : U[0], JL.keskeny && x.kesz ? 440 : U[1], U[2], us.length * uf * 1.18 + 20, us, uf, "#fff3c8"); }
+  if (x.uzen && D) { var dw = JL.keskeny ? 336 : 520, df = JL.keskeny ? 18 : 23, ds = []; x.uzen.replace(/\. /g, ".|").split("|").forEach(function (t) { ds = ds.concat(zfTor(t, dw - 30, df)); }); s += zfTabla(E.w / 2, JL.keskeny ? 440 : 290, dw, ds.length * df * 1.18 + 24, ds, df, "#fff3c8"); }
+  else if (x.uzen) { var U = E.uzen, uf = JL.keskeny ? 18 : 22, us = zfTor(x.uzen, U[2] - 30, uf); s += zfTabla(JL.keskeny && x.kesz ? 180 : U[0], JL.keskeny && x.kesz ? 440 : U[1], U[2], us.length * uf * 1.18 + 20, us, uf, "#fff3c8"); }
   return s + '</g>' + Z.defs();
 }
 
@@ -125,17 +140,32 @@ function zfNincs(L) {
   x.lyuk.mutat = x.lyuk.sor.slice(0, x.csop[x.lyuk.cs].hely + 1);
   zfSzol(x, "Így kezdődik. Folytasd!", true);
 }
+/* a rend-mutató: ⓪ repülés a csoportokba → csoportonként egy mondat. Egy játékban egyszer teljes, utána csak a rendeződés látszik.
+   Csak kép: a válasz már el van könyvelve, semmit nem vesz el és nem ad. Minden lépés koppintásra továbbmegy. */
+function zfRendMutat(L, regi, kesz) {
+  var f = L.f, x = f.zf, teljes = !J.zfRendVolt, el = function () { return JL === L && J && J.feladat === f; };
+  J.zfRendVolt = true; x.rend = true;
+  (function lep(cs) {
+    if (!el()) return;
+    if (cs >= (teljes ? x.csop.length : 0)) { x.demo = null; x.uzen = "Igaz!"; kesz(); return; }
+    x.demo = { cs: cs, regi: regi }; x.uzen = cs < 0 ? "Nézd, rendben kirakva nem marad ki egy sem!" : mkRendMondat(x.csop, cs);
+    jlRajz(); mondd(x.uzen);
+    kcVar(f, cs < 0 ? 3600 : x.uzen.length > 30 ? 4600 : 2800, function () { lep(cs + 1); });
+  })(-1);
+}
 function zfIgaz(L) {
   var f = L.f, x = f.zf, t = vtTar("zaszlofal");
   if (!J.zfVolt) { J.zfVolt = true; t.jatek++; }
   vtKonyvel(t, { lep: x.fal.lep, kicsi: x.fal.kicsi, elsore: !x.tev, vezetett: !!x.vez }, MK_LEP_MAX);
   J.zfKicsi = x.vez ? x.fal.lep : 0;   /* végigvezetés után a következő fal ugyanerről a lépcsőről, kicsiben */
   ment();
-  x.kesz = true; x.rend = true; x.lyuk = null; x.minta = null; x.most = ""; x.uzen = "Igaz!";
+  var mutat = !x.vez && !mkVoltRend(x.fent), regi = mutat ? zfRend(L).h : null;   /* a végigvezetés már megmutatta a rendet */
+  x.kesz = true; if (!mutat) x.rend = true; x.lyuk = null; x.minta = null; x.most = ""; x.uzen = "Igaz!";
   hangCsilla(); mondd("Igaz!");
   var allVege = taModE() && taAllomasVege();   /* a jó válasz pillanatában kell eldönteni (az értékelés lépteti a számlálót) */
   jlJo("Igaz!", null, function (tovabb) {
-    kcVar(f, 2400, allVege ? function () { L.zfAll = true; if (taUtolso()) bhVege(L, tovabb); else bhAllomas(L, tovabb); } : tovabb);
+    var veg = allVege ? function () { L.zfAll = true; if (taUtolso()) bhVege(L, tovabb); else bhAllomas(L, tovabb); } : tovabb;
+    if (mutat) kcVar(f, 1400, function () { zfRendMutat(L, regi, veg); }); else kcVar(f, 2400, veg);
   });
 }
 JELENETEK.zaszlofal = {
