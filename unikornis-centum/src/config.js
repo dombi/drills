@@ -107,7 +107,7 @@ function felulirLeiratkozik() {
   FELULIR.leir = [];
 }
 
-var NEHEZ_MEZOK = ["enabled", "recommended", "extraReward", "muvelet", "tablak", "darab", "kulcs", "korlat", "kuld", "nyitva"];   /* nyitva: 📝 dolgozat — "igen" / "nem" (üres: a recept napjai) */   /* kuld: 🐉 0 = nem · 1–10 = rögzítve (Pult-mátrix 2. kör) */
+var NEHEZ_MEZOK = ["enabled", "recommended", "extraReward", "muvelet", "tablak", "darab", "kulcs", "korlat", "kuld", "nyitva", "regi"];   /* regi: 🏰 hány régi gondolat jöjjön játékonként, amíg friss (1–2; visszater.js) */   /* nyitva: 📝 dolgozat — "igen" / "nem" (üres: a recept napjai) */   /* kuld: 🐉 0 = nem · 1–10 = rögzítve (Pult-mátrix 2. kör) */
 var KONNYU_MUVELET = ["osszeadas", "szorzas"];   /* két csoport ütközésénél ez a könnyebb */
 
 /* a pult ugyanezt a szabályt használja (admin/index.html felulirOsszevon) — együtt változtasd! */
@@ -133,6 +133,7 @@ function felulirOsszevon(egyeni, csoportLista, alap) {
       if (typeof o.korlat === "number") k.korlat = Math.max(k.korlat || 0, o.korlat);
       if (o.nyitva) k.nyitva = k.nyitva === "igen" || o.nyitva === "igen" ? "igen" : o.nyitva;   /* 📝 aki újranyitja, az nyer */
       if (typeof o.kuld === "number") k.kuld = Math.max(k.kuld == null ? 0 : k.kuld, o.kuld);   /* 🐉 aki számot mond, az nyer; közülük a nagyobb */
+      if (typeof o.regi === "number") k.regi = Math.max(k.regi || 0, o.regi);   /* 🏰 több ismétlés nyer */
     });
   });
   Object.keys(egyeni || {}).forEach(function (id) {

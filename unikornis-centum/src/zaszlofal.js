@@ -1,4 +1,4 @@
-/* ============ 6j5d) 🚩 ZÁSZLÓFAL — „Rakj ki minden zászlót!” · „Nincs több!” (Matekász-kastély, Zászlóterem; 1. kód-kör, 2026-12-18) ============
+/* ============ 6j5d) 🚩 ZÁSZLÓFAL — „Rakj ki minden zászlót!” · „Nincs több!” (Matekász-kastély, Zászlóterem; 1–2. kód-kör, 2026-12-18) ============
    Tervlap: terv/kastely-zaszloterem-tervlap.html (✅ D1–D4 A). A számolás a mindet.js-é, a lépcsők és a visszatérés a visszater.js-é, a terem a
    zaszloterem.js-é; itt a fal KÉPE és MENETE van (GEN.zaszlofal, JELENETEK.zaszlofal). Egy játék = 5 fal.
    A gyerek a vásznakra koppint, felülről telik a zászló; a kész felszáll a falra és ott marad. A zászlóra koppintva az utolsó csík lejön.
@@ -7,53 +7,149 @@
        (zfRendMutat, a producer kérése, 12-18): a zászlók csoportokba repülnek, és látszik, mi marad és mi cserél. Koppintásra továbbmegy;
      • korai → a zászlók csoportokba rendeződnek, a lyuk lüktet: 1. „Valami még hiányzik.” 2. egy kész csoport a minta („cseréld meg az alsó
        kettőt”), vagy a lyuk megkapja az elejét 3. végigvezetés, de a zászlót akkor is ő rakja ki. Utána a KÖVETKEZŐ fal kicsi, ugyanerről a lépcsőről.
+   ③–④ lépcső (2. kör): ugyanez a menet más elemekkel (mindet.js): forma + szín (+ jel) · pár a kapun · kézfogás · kendők egyforma ládákban.
+   Ami csak másképp van kirakva („pk” a „kp” után), az ismétlés: a régi villan meg. Ha csak egy formát rakott ki, a „Nincs több!” után jön a kérdés:
+   „Hány zászló lesz összesen?” (zfKerd) — rossz számnál megjelenik a többi sor helye, azon már meg is lehet számolni.
    A falon sehol nincs szám. Kiskapu: a korai „Nincs több!” semmit nem ad; a végigvezetett fal nem léptet és nem ad jelvényt. */
 ["#9cc4ef", "#f0a3a3", "#f7e08a", "#c3aee8"].forEach(function (c, i) { VS_SZIN["zaszlofal" + (i + 1)] = { teto: c, csik: "#fff", sotet: "#6a4f7c", cimer: "🚩" }; });
 
 /* a játék következő fala: a terv (vtTerv) a pálya elején készül, a J-n él; a mentésbe csak a kész fal kerül (vtKonyvel) */
 GEN.zaszlofal = function () {
-  var t = vtTar("zaszlofal"), terv = J.zfTerv || (J.zfTerv = vtTerv(t, 5)), regi = terv[Math.max(0, (J.allomasIdx || 1) - 1)] || 0;
+  var t = vtTar("zaszlofal"), terv = J.zfTerv || (J.zfTerv = vtTerv(t, 5, +palyaFelulir("zaszlofal").regi || 0)), regi = terv[Math.max(0, (J.allomasIdx || 1) - 1)] || 0;
   var lep = J.zfKicsi || (regi && regi < t.lep ? regi : Math.min(t.lep, MK_LEP_MAX));
   var kicsi = !!J.zfKicsi || (lep === t.lep && !vtLep(t, lep).ut);   /* új lépcső első fala: kicsi */
   var fal = mkFal(lep, kicsi, J.zfSzin); J.zfSzin = fal.szin.slice().sort().join("");
   var mind = mkMind(fal), sorok = mkFeladat(fal), sz = sorok.join(" ");
-  return { csalad: "jelenet", jelenet: "zaszlofal", zf: { fal: fal, mind: mind, csop: mkCsoportok(mind), sorok: sorok, fent: [], most: "", rend: false, lyuk: null, tev: 0 },
+  return { csalad: "jelenet", jelenet: "zaszlofal", zf: { fal: fal, mind: mind, csop: mkCsoportok(mind), sorok: sorok, fent: [], most: mkUres(fal), tort: [], rend: false, lyuk: null, tev: 0 },
            kartyaHTML: '<span class="bk-kerdes">' + sz + '</span>', szoveg: sz, felolvas: sz,
            helyes: "Nincs több!", joKiir: "Igaz!", keplet: sz + " (" + fal.szin.map(function (c) { return MK_SZIN[c]; }).join(", ") + ")", tipp: "",
-           naplo: { tipus: "zaszlofal", kerdes: "lépcső " + lep + (kicsi ? " kicsi" : "") + " · " + mind.length + " zászló", forma: "j" } };
+           naplo: { tipus: "zaszlofal", kerdes: "lépcső " + lep + (kicsi ? " kicsi" : "") + " · " + mind.length + " " + (fal.mi || fal.fajta), forma: "j" } };
 };
 
 /* ═════════════════ A KÉP ═════════════════ */
 /* pult: az asztal éle · szov / uzen: [x, y, szélesség, (magasság, betű)] · rud: a felső rúd y-ja · sor: a fal bal és jobb széle, zászló-nagyság ·
    egy: a csoportok egymás mellett (laptop) vagy egymás alatt (📱) · most: az épülő zászló · gomb · vaszon: [közép x, y, nagyság, köz] */
 var ZF_ELR = {
-  teljes:  { w: 900, h: 520, pult: 396, uni: [96, 408, .8], szov: [450, 30, 640, 46, 23], rud: 92, sor: [80, 820, 1], egy: 1, most: [450, 238, 1.3], gomb: [762, 318, 200, 64], vaszon: [450, 444, 1, 148], uzen: [196, 262, 270] },
-  keskeny: { w: 360, h: 590, pult: 506, uni: [0, 0, .1], szov: [180, 32, 344, 56, 18], rud: 78, sor: [22, 338, .76], egy: 0, most: [86, 382, 1], gomb: [254, 452, 176, 62], vaszon: [180, 546, .66, 86], uzen: [254, 374, 190] } };
+  teljes:  { w: 900, h: 520, pult: 396, uni: [96, 408, .8], szov: [450, 30, 640, 46, 23], rud: 92, sor: [80, 820, 1], egy: 1, most: [450, 238, 1.3], gomb: [762, 318, 200, 64], vaszon: [450, 444, 1, 148], sok: [196, 872], uzen: [196, 262, 270],
+             kerd: { sor: [176, 560, .72], rud: 92, koz: 96, jel: [126, .4], ir: [700, 200, 130, 78], gomb: [762, 318, 200, 64], szam: [534, 446, 11, 61, 54, 0], uzen: [734, 106, 292] } },
+  keskeny: { w: 360, h: 590, pult: 506, uni: [0, 0, .1], szov: [180, 32, 344, 56, 18], rud: 78, sor: [22, 338, .76], egy: 0, most: [86, 382, 1], gomb: [254, 452, 176, 62], vaszon: [180, 546, .66, 86], sok: [6, 354], uzen: [254, 374, 190],
+             kerd: { sor: [72, 342, .6], rud: 78, koz: 80, jel: [34, .34], ir: [92, 408, 100, 62], gomb: [252, 408, 176, 58], szam: [180, 480, 6, 57, 50, 56], uzen: [180, 340, 340] } } };
 function zfElr(JL) { return ZF_ELR[JL.keskeny ? "keskeny" : "teljes"]; }
-function zfTabla(x, y, w, h, sorok, fs, szin, cl) {   /* szöveg egy krém szalagon */
+function zfTabla(x, y, w, h, sorok, fs, szin, cl) {   /* szöveg egy krém szalagon (a hosszú mondat kisebb betűvel fér el) */
+  var hossz = sorok.reduce(function (a, t) { return Math.max(a, t.length); }, 1); fs = Math.min(fs, (w - 24) / (hossz * .5));
   var s = '<g transform="translate(' + x + ' ' + y + ')"><g class="' + (cl || "") + '"><rect x="' + -w / 2 + '" y="' + pcF(-h / 2) + '" width="' + w + '" height="' + pcF(h) + '" rx="22" fill="' + szin + '" stroke="#c9a24f" stroke-width="2.4"/>';
   sorok.forEach(function (t, i) { s += '<text y="' + pcF((i - (sorok.length - 1) / 2) * fs * 1.18 + fs * .35) + '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="' + fs + '" fill="#5a3f66">' + t + '</text>'; });
   return s + '</g></g>';
 }
 function zfTor(t, w, fs) { var S = [], s = ""; t.split(" ").forEach(function (z) { if (s && (s + " " + z).length * fs * .52 > w) { S.push(s); s = z; } else s = s ? s + " " + z : z; }); S.push(s); return S; }
+/* ── EGY ELEM KÉPE ── a 92 × 102-es helyen (a zászló mérete); lyuk: csak a minta sejlik. A csíkos zászló a ZT_RAJZ-é (stílusminta), a többi ugyanazzal az
+   eszközkészlettel: formás zászló · kapu két lobogóval · kézfogás (két sisakos lovag) · polc ládákkal. gomb(): amire az asztalon koppint. */
+var ZF_ELEM = (function (E, Z) {
+  var P = E.P, L = E.L, F = E.F, T = E.T, El = E.El, K = E.K, mix = E.mix, SZ = E.SZIN, KON = "#5a3f66", VAS = "#aeb9d2";
+  var ALAK = { N: "M-46 0 H46 V102 H-46Z", H: "M-46 0 H46 L0 104Z", F: "M-46 0 H46 V102 L0 70 L-46 102Z" };
+  function bojt(y) { return L("M-34 " + (y - 14) + " V" + (y + 2) + " M34 " + (y - 14) + " V" + (y + 2), "#8a5a3a", 6, 1) + L("M-34 " + (y - 14) + " V" + (y + 2) + " M34 " + (y - 14) + " V" + (y + 2), E.ARANY, 3.4, 1); }
+  function keret(d, lyuk) { return '<path d="' + d + '" fill="' + (lyuk ? "#ffffff" : "none") + '" fill-opacity=".3" stroke="' + (lyuk ? "#c8871f" : KON) + '" stroke-width="' + (lyuk ? 4 : 2.6) + '" stroke-linejoin="round"' + (lyuk ? ' stroke-dasharray="11 8"' : "") + "/>"; }
+  function jel(j, y, m) {   /* arany csillag vagy hold */
+    var s = "", i, a, q;
+    if (j === "2") s = P("M8 -19 C-12 -19 -22 -4 -18 8 C-14 21 4 25 16 14 C4 14 -5 7 -5 -3 C-5 -11 1 -17 8 -19Z", E.ARANY, 2.2);
+    else { for (i = 0; i < 10; i++) { a = -Math.PI / 2 + i * Math.PI / 5; q = i % 2 ? 9.5 : 21; s += (i ? "L" : "M") + E.R(q * Math.cos(a)) + " " + E.R(q * Math.sin(a)); } s = P(s + "Z", E.ARANY, 2.2); }
+    return '<g transform="translate(0 ' + y + ') scale(' + m + ')">' + s + "</g>";
+  }
+  function formas(sor, lyuk) {
+    var a = ALAK[sor.charAt(0)], c = SZ[sor.charAt(1)], j = sor.charAt(2), s = lyuk ? "" : bojt(0), d = a || ALAK.N;
+    if (c) s += '<path d="' + d + '" fill="' + c + '" fill-opacity="' + (lyuk ? .55 : 1) + '"/>';
+    else if (!lyuk) s += '<path d="' + d + '" fill="#fff" fill-opacity="' + (a ? .6 : .3) + '"/>';
+    if (!lyuk && c) s += T("M-30 2 H-12 C-14 22 -8 40 -8 56 L-16 58 C-24 40 -24 20 -30 2Z", "#ffffff", .3) + T("M16 2 H30 C26 20 18 36 12 52 L6 50 C12 34 16 18 16 2Z", "#4a2f5a", .07);
+    return s + keret(d, lyuk || !a) + (j === "1" || j === "2" ? jel(j, 37, .95) : "");
+  }
+  function lobogo(c, m, lyuk) {   /* a kapu egyik lobogója, (0,0) a felső közepe */
+    var d = "M-17 0 H17 V62 L0 50 L-17 62Z";
+    return '<g transform="scale(' + m + ')">' + (c ? '<path d="' + d + '" fill="' + SZ[c] + '"' + (lyuk ? ' fill-opacity=".55"' : "") + "/>" + T("M-11 1 H-4 C-5 20 -2 36 -4 50 L-10 54 C-8 36 -11 18 -11 1Z", "#ffffff", .32) : "") + keret(d, lyuk || !c) + (c && !lyuk ? P("M-20 -5 H20 V2 H-20Z", E.FA, 1.6) : "") + "</g>";
+  }
+  function kapu(sor, lyuk) {
+    if (lyuk) return keret("M-46 0 H46 V102 H-46Z", true) + '<g transform="translate(-24 18)">' + lobogo(sor.charAt(0), 1, true) + '</g><g transform="translate(24 18)">' + lobogo(sor.charAt(1), 1, true) + "</g>";
+    return bojt(4) + P("M-47 102 V14 H-41 V4 H-32 V14 H-27 V4 H-18 V14 H-12 V22 H12 V14 H18 V4 H27 V14 H32 V4 H41 V14 H47 V102Z", E.KO, 2.4) + '<path d="M-8 102 V62 C-8 50 8 50 8 62 V102Z" fill="#6a4a5f" stroke="' + K(E.KO) + '" stroke-width="1.8"/>' + F("M-42 96 V20", 2) +
+      '<g transform="translate(-27 28)">' + lobogo(sor.charAt(0), 1.02) + '</g><g transform="translate(27 28)">' + lobogo(sor.charAt(1), 1.02) + "</g>";
+  }
+  function sisak(c, lyuk) {   /* (0,0) a nyak; jobbra néz; tollbokréta és köpeny a saját színével */
+    if (!c) return keret("M-20 24 C-20 2 -18 -34 0 -40 C18 -34 20 2 20 24Z", true);
+    var b = SZ[c], vil = c === "f" ? "#8a7a86" : 0;
+    return '<g' + (lyuk ? ' opacity=".55"' : "") + ">" + P("M-4 -38 C-10 -54 -26 -56 -30 -42 C-33 -30 -27 -20 -25 -10 C-21 -20 -18 -28 -8 -32Z", b, 2, vil) + P("M-22 28 C-22 8 -14 2 0 2 C14 2 22 8 22 28Z", b, 2.2, vil) +
+      P("M-17 2 C-23 -20 -15 -38 1 -40 C17 -38 24 -20 17 2 C8 8 -8 8 -17 2Z", mix(VAS, "#ffffff", .25), 2.2) + P("M-8 -20 C2 -26 16 -24 22 -18 C23 -10 20 -4 16 0 C6 3 -4 1 -9 -3Z", VAS, 1.8) + L("M-3 -15 C4 -18 12 -17 18 -13", "#3d3558", 3.4, 1) + F("M-11 -28 C-8 -33 -3 -35 2 -35", 2) + "</g>";
+  }
+  function kezfogas(sor, lyuk) {
+    if (lyuk) return keret("M-46 0 H46 V102 H-46Z", true) + '<g transform="translate(-23 60) scale(.86)">' + sisak(sor.charAt(0), true) + '</g><g transform="translate(23 60) scale(-.86 .86)">' + sisak(sor.charAt(1), true) + "</g>";
+    return bojt(2) + P("M-47 0 H47 V102 H-47Z", "#f6ead2", 2.6, K(E.FA)) + '<g transform="translate(-23 58) scale(.9)">' + sisak(sor.charAt(0)) + '</g><g transform="translate(23 58) scale(-.9 .9)">' + sisak(sor.charAt(1)) + "</g>" +
+      (sor.length > 1 ? P("M-30 84 C-20 78 -10 80 0 84 C10 80 20 78 30 84 V94 C20 92 12 94 4 97 C-2 99 -8 97 -12 94 C-18 92 -24 93 -30 94Z", VAS, 2) + L("M-4 85 C2 88 8 90 11 94 M-10 92 C-6 90 -2 88 0 84", K(VAS), 1.6, .8) : "");
+  }
+  function kendok(n, c, w, h, lyuk) { for (var s = "", i = 0; i < n; i++) s += P("M" + -w / 2 + " " + -i * h + " C" + (-w / 2 - 3) + " " + (-i * h - h) + " " + -w / 2 + " " + (-i * h - h) + " " + (-w / 2 + 3) + " " + (-i * h - h) + " H" + (w / 2 - 3) + " C" + w / 2 + " " + (-i * h - h) + " " + (w / 2 + 3) + " " + (-i * h - h) + " " + w / 2 + " " + -i * h + "Z", SZ[c], 1.7, c === "f" ? "#8a7a86" : 0); return lyuk ? '<g opacity=".55">' + s + "</g>" : s; }
+  function lada1(w, h) { return P("M" + -w / 2 + " 0 H" + w / 2 + " L" + (w / 2 - 2) + " " + h + " H" + (-w / 2 + 2) + "Z", E.FA, 2) + F("M" + (-w / 2 + 4) + " 4 H" + (w / 2 - 5), 1.4) + P(El(0, h * .45, w * .12, w * .13), E.ARANY, 1.3); }
+  function polc(fal, sor, lyuk) {
+    var n = fal.csik, w = Math.min(30, 82 / n), s = lyuk ? keret("M-46 0 H46 V102 H-46Z", true) : bojt(2) + P("M-47 0 H47 V102 H-47Z", "#f6ead2", 2.6, K(E.FA));
+    for (var i = 0; i < n; i++) s += '<g transform="translate(' + E.R((i - (n - 1) / 2) * (82 / n)) + ' 74)">' + kendok(+sor.charAt(i) || 0, fal.szin[0], w - 6, 12, lyuk) + (lyuk ? '<g opacity=".5">' + lada1(w - 2, 22) + "</g>" : lada1(w - 2, 22)) + "</g>";
+    return s;
+  }
+  function elem(fal, sor, cl, k, lyuk) {
+    if (fal.fajta === "csik") return Z.zaszlo(sor, fal.csik, cl, k, lyuk);
+    return '<g class="' + (cl || "zt-leng") + '" style="animation-delay:-' + (k || 0) + 's">' + (fal.fajta === "valaszt" ? formas(sor, lyuk) : fal.fajta === "lada" ? polc(fal, sor, lyuk) : fal.mi === "lovag" ? kezfogas(sor, lyuk) : kapu(sor, lyuk)) + "</g>";
+  }
+  /* ami az asztal fölött épül: a ládáknál a még szét nem rakott kendők lógnak a rúdon */
+  function epul(fal, m) {
+    if (fal.fajta !== "lada") return elem(fal, m, "zt-all", 0);
+    for (var n = fal.kendo - mkSum(m), s = "", i = 0; i < n; i++) s += '<g transform="translate(' + E.R((i - (n - 1) / 2) * 23) + ' -14)"><g class="zt-leng" style="animation-delay:-' + i * .6 + 's">' + P("M-13 0 H13 C10 18 13 34 9 50 L0 40 L-9 50 C-13 34 -10 18 -13 0Z", SZ[fal.szin[0]], 2) + F("M-6 6 C-5 20 -6 30 -6 38", 1.8) + "</g></g>";
+    return '<rect x="-60" y="-20" width="120" height="90" fill="transparent"/>' + s;
+  }
+  function gomb(fal, k, m) {
+    var arny = '<ellipse cx="0" cy="46" rx="46" ry="6" fill="#5a3a58" opacity=".16"/>';
+    if (fal.fajta === "lada") return '<ellipse cx="0" cy="46" rx="62" ry="7" fill="#5a3a58" opacity=".16"/><g transform="translate(0 6)">' + kendok(+m.charAt(+k), fal.szin[0], 74, 10) + lada1(104, 38) + "</g>";
+    if (fal.mi === "lovag") return arny + '<g transform="translate(0 16) scale(1.06)">' + sisak(k) + "</g>";
+    if (fal.mi === "kapu") return arny + '<g transform="translate(0 -38)">' + lobogo(k, 1.3) + "</g>";
+    if (MK_ALAK[k]) return arny + '<g transform="translate(0 -40) scale(.8)">' + '<path d="' + ALAK[k] + '" fill="#fffaf0"/>' + keret(ALAK[k]) + P("M-50 -6 H50 V2 H-50Z", E.FA, 1.8) + "</g>";
+    if (MK_JEL[k]) return arny + jel(k, 2, 1.75);
+    return Z.vaszon(k);
+  }
+  return { elem: elem, epul: epul, gomb: gomb, forma: function (a) { return '<path d="' + ALAK[a] + '" fill="#fffaf0"/>' + keret(ALAK[a]); } };
+})(ZT_RAJZ.eszkoz, ZT_RAJZ);
+/* az asztalon lévő gombok helye: [{ k, x, y, m, hasznalt }] */
+function zfGombHelyek(JL) {
+  var x = JL.f.zf, E = zfElr(JL), V = E.vaszon, g = mkGombok(x.fal), n = g.length, bal = V[0] - (n - 1) / 2 * V[3], koz = V[3], volt = {};
+  if (n > 4) { koz = (E.sok[1] - E.sok[0]) / n; bal = E.sok[0] + koz / 2; }
+  return g.map(function (k, i) { volt[k] = (volt[k] || 0) + 1; return { k: k, x: bal + i * koz, y: V[1], m: V[2] * Math.min(1, koz / V[3]), hasznalt: x.fal.fajta === "csik" || x.fal.fajta === "par" ? x.most.split(k).length - 1 >= volt[k] : x.fal.fajta === "valaszt" && x.most.charAt(mkHelyOf(k)) === k }; });
+}
 /* hol áll egy zászló: rendezetlenül a kirakás sorrendjében, rendezve a csoportja rúdján: h[sor] = [x, y, nagyság] */
 function zfRend(JL) {
   var x = JL.f.zf, E = zfElr(JL), h = {}, rudak = [], a = E.sor[0], b = E.sor[1], m = E.sor[2];
+  if (x.kerd) {   /* „Hány zászló lesz összesen?”: formánként egy sor; az elsőt ő rakta ki */
+    var Q = E.kerd, kw = (Q.sor[1] - Q.sor[0]) / x.mind.length;
+    x.fal.alak.forEach(function (al, i) {
+      var y = Q.rud + i * Q.koz; rudak.push([Q.sor[0], Q.sor[1], y]);
+      x.mind.forEach(function (s, j) { h[al + s.charAt(1)] = [Q.sor[0] + kw * (j + .5), y + 13 * Q.sor[2], Q.sor[2]]; });
+    });
+    return { h: h, rudak: rudak };
+  }
   if (!x.rend) {
-    var n = E.egy ? 6 : 3, r, db = Math.max(1, Math.ceil(x.fent.length / n));
+    var N = x.mind.length, n = E.egy ? Math.max(6, N) : N > 6 ? 4 : 3, r, db = Math.max(1, Math.ceil(x.fent.length / n)); m = Math.min(m, (b - a) / n / 104);
     for (r = 0; r < db; r++) rudak.push([a, b, E.rud + r * 124]);
     x.fent.forEach(function (s, i) { h[s] = [a + (b - a) * (i % n + .5) / n, E.rud + Math.floor(i / n) * 124 + 13 * m, m]; });
     return { h: h, rudak: rudak };
   }
+  if (x.fal.sor) {   /* egy forma, csupa egyes csoport: egy sorban, a helyükön */
+    rudak.push([a, b, E.rud]); var sk = Math.min(118, (b - a) / x.mind.length), sm = Math.min(m, sk / 104);
+    x.mind.forEach(function (s, j) { h[s] = [(a + b) / 2 + (j - (x.mind.length - 1) / 2) * sk, E.rud + 13 * sm, sm]; });
+    return { h: h, rudak: rudak };
+  }
+  /* laptop: a csoportok egymás mellett · telefon: egymás alatt, négy csoportnál 2 × 2 */
+  var G = x.csop.length, oszl = E.egy ? G : G > 3 ? 2 : 1, koz = G > 2 && oszl === 1 ? 90 : 98, cw = (b - a) / oszl, be = E.egy || oszl > 1 ? 10 : 30, leg = x.csop.reduce(function (n, g) { return Math.max(n, g.mind.length); }, 1);
+  var kb = Math.min(118, (cw - 2 * be) / leg), mm = Math.min(E.egy ? m : .72 * koz / 98, kb / 104);
   x.csop.forEach(function (g, i) {
-    var cw = (b - a) / x.csop.length, x0 = E.egy ? a + i * cw + 10 : a + 30, x1 = E.egy ? a + (i + 1) * cw - 10 : b - 30, y = E.egy ? E.rud : E.rud + i * 98, kb = Math.min(118, (x1 - x0) / g.mind.length);
+    var x0 = a + (i % oszl) * cw + be, x1 = a + (i % oszl + 1) * cw - be, y = E.rud + Math.floor(i / oszl) * koz;
     if (g.mind.some(function (s) { return x.fent.indexOf(s) >= 0 || (x.lyuk && x.lyuk.sor === s); })) rudak.push([x0, x1, y]);   /* egészen hiányzó csoport rúdja csak akkor, ha ott a lyuk */
-    g.mind.forEach(function (s, j) { h[s] = [(x0 + x1) / 2 + (j - (g.mind.length - 1) / 2) * kb, y + 13 * m, E.egy ? m : .72]; });
+    g.mind.forEach(function (s, j) { h[s] = [(x0 + x1) / 2 + (j - (g.mind.length - 1) / 2) * kb, y + 13 * mm, mm]; });
   });
   return { h: h, rudak: rudak };
 }
 function zfRajz(JL) {
-  var x = JL.f.zf, E = zfElr(JL), F = x.fal, R = zfRend(JL), Z = ZT_RAJZ, csopOf = {}, s = '<g pointer-events="none">' + Z.fal(E.w, E.pult);
+  var x = JL.f.zf, E = zfElr(JL), F = x.fal, R = zfRend(JL), Z = ZT_RAJZ, El = ZF_ELEM.elem, Q = x.kerd ? E.kerd : null, csopOf = {}, s = '<g pointer-events="none">' + Z.fal(E.w, E.pult);
   x.csop.forEach(function (g, i) { g.mind.forEach(function (m) { csopOf[m] = i; }); });
   var allit = function (p, b, cl, st) { return '<g transform="translate(' + pcF(p[0]) + ' ' + pcF(p[1]) + ') scale(' + p[2] + ')"><g class="' + (cl || "") + '"' + (st ? ' style="' + st + '"' : "") + '>' + b + '</g></g>'; };
   R.rudak.forEach(function (r) { s += Z.rud(r[0], r[1], r[2]); });
@@ -63,62 +159,80 @@ function zfRajz(JL) {
       var p = R.h[z], cs = csopOf[z], g = x.csop[cs], m = 102 / F.csik, st = "", k = "";
       if (D.cs < 0) st = "--dx:" + pcF((regi[z][0] - p[0]) / p[2]) + "px;--dy:" + pcF((regi[z][1] - p[1]) / p[2]) + "px;animation-delay:" + (i * .12).toFixed(2) + "s";
       else if (cs > D.cs) st = "opacity:.35";
-      if (cs === D.cs) k = '<rect x="-49" y="' + pcF(g.hely * m - 2) + '" width="98" height="' + pcF(m + 4) + '" rx="6" fill="none" stroke="#e8a800" stroke-width="6"/>';
-      s += allit(p, Z.zaszlo(z, F.csik, D.cs === cs ? "zt-all" : "zt-leng", i * .7) + k, D.cs < 0 ? "zt-atrepul" : cs === D.cs ? "zt-minta" : "", st);
+      if (cs === D.cs && F.fajta === "csik") k = '<rect x="-49" y="' + pcF(g.hely * m - 2) + '" width="98" height="' + pcF(m + 4) + '" rx="6" fill="none" stroke="#e8a800" stroke-width="6"/>';
+      s += allit(p, El(F, z, D.cs === cs ? "zt-all" : "zt-leng", i * .7) + k, D.cs < 0 ? "zt-atrepul" : cs === D.cs ? "zt-minta" : "", st);
       return;
     }
     var cl = x.kesz ? "zt-sorfeny" : x.villan === z ? "zt-villan" : x.friss === z ? "zt-felszall" : x.minta === csopOf[z] ? "zt-minta" : "";
-    s += allit(R.h[z], Z.zaszlo(z, F.csik, "zt-leng", i * .7), cl, x.kesz ? "animation-delay:" + (csopOf[z] * .35).toFixed(2) + "s" : "");
+    s += allit(R.h[z], El(F, z, "zt-leng", i * .7), cl, x.kesz ? "animation-delay:" + (csopOf[z] * .35).toFixed(2) + "s" : "");
   });
-  if (D && D.cs >= 0 && x.csop[D.cs].mind.length === 2) {   /* a két zászló között: az alsó kettő helyet cserél */
+  if (D && D.cs >= 0 && mkParos(F, x.csop[D.cs])) {   /* a két zászló között: az alsó kettő helyet cserél */
     var q = x.csop[D.cs].mind, q0 = R.h[q[0]], q1 = R.h[q[1]];
     s += '<g transform="translate(' + pcF((q0[0] + q1[0]) / 2) + ' ' + pcF(q0[1] + (102 - 102 / F.csik) * q0[2]) + ')"><g class="zt-sejt"><circle r="17" fill="#fffaf0" stroke="#e8a800" stroke-width="3"/><path d="M-5 9 V-8 M-9.5 -3.5 L-5 -9 L-.5 -3.5 M5 -9 V8 M.5 3.5 L5 9 L9.5 3.5" fill="none" stroke="#5a3f66" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
   }
-  if (x.lyuk && !x.kesz) s += allit(R.h[x.lyuk.sor], Z.zaszlo(x.lyuk.mutat || "", F.csik, "zt-sejt", 0, true));
-  s += '</g>';
-  /* az épülő zászló */
-  if (!x.kesz) s += Z.rud(E.most[0] - 62 * E.most[2], E.most[0] + 62 * E.most[2], E.most[1] - 12) + '<g class="zf-most">' + allit(E.most, Z.zaszlo(x.most, F.csik, "zt-all", 0), x.raz ? "zt-raz" : "") + '</g>';
-  /* a vásznak (végigvezetésnél a következő lüktet) */
-  var kov = x.vez && x.lyuk ? x.lyuk.sor.charAt(x.most.length) : null;
-  F.szin.forEach(function (c, i) {
-    var px = E.vaszon[0] + (i - (F.szin.length - 1) / 2) * E.vaszon[3];
-    s += '<g class="zf-vaszon" data-szin="' + c + '" transform="translate(' + pcF(px) + ' ' + E.vaszon[1] + ') scale(' + E.vaszon[2] + ')"' + (x.most.indexOf(c) >= 0 || x.kesz ? ' opacity=".38"' : '') + '><rect x="-65" y="-46" width="130" height="96" fill="transparent"/><g class="' + (kov === c ? "zt-sejt" : "") + '">' + Z.vaszon(c) + '</g></g>';
+  if (x.lyuk && !x.kesz) s += allit(R.h[x.lyuk.sor], El(F, x.lyuk.mutat || "", "zt-sejt", 0, true));
+  if (Q) F.alak.forEach(function (al, i) {   /* a sorok elején a forma; a többi sor helye csak rossz szám után látszik, a zászlók a jó válasznál repülnek fel */
+    s += '<g transform="translate(' + Q.jel[0] + ' ' + (Q.rud + i * Q.koz + 13 * Q.sor[2]) + ') scale(' + Q.jel[1] + ')">' + ZF_ELEM.forma(al) + '</g>';
+    if (i) x.mind.forEach(function (m, j) { var z = al + m.charAt(1); if (x.kesz) s += allit(R.h[z], El(F, z, "zt-leng", j * .7), "zt-felszall", "animation-delay:" + (i * .4 + j * .1).toFixed(1) + "s"); else if (x.kerd.hiba) s += allit(R.h[z], El(F, al, "", 0, true)); });
   });
+  s += '</g>';
+  /* az épülő zászló és az asztal (végigvezetésnél a következő lüktet); a kérdésnél a szám és a számjegyek */
+  if (Q) { if (!x.kesz) s += zfSzamok(x, Q); }
+  else {
+    if (!x.kesz) s += Z.rud(E.most[0] - 62 * E.most[2], E.most[0] + 62 * E.most[2], E.most[1] - 12) + '<g class="zf-most">' + allit(E.most, ZF_ELEM.epul(F, x.most), x.raz ? "zt-raz" : "") + '</g>';
+    var kov = x.vez && x.lyuk ? mkKov(F, x.lyuk.sor, x.most)[0] : null;
+    zfGombHelyek(JL).forEach(function (g) {
+      s += '<g class="zf-vaszon" data-szin="' + g.k + '" transform="translate(' + pcF(g.x) + ' ' + g.y + ') scale(' + pcF(g.m * 100) / 100 + ')"' + (g.hasznalt || x.kesz ? ' opacity=".38"' : '') + '><rect x="-65" y="-46" width="130" height="96" fill="transparent"/><g class="' + (kov === g.k ? "zt-sejt" : "") + '">' + ZF_ELEM.gomb(F, g.k, x.most) + '</g></g>';
+    });
+  }
   if (!x.kesz) {
-    var G = E.gomb;
-    s += '<g class="zf-nincs" transform="translate(' + G[0] + ' ' + G[1] + ')"><g class="' + (x.vez && !x.lyuk ? "zt-sejt" : "") + '"><rect x="' + -G[2] / 2 + '" y="' + -G[3] / 2 + '" width="' + G[2] + '" height="' + G[3] + '" rx="' + G[3] / 2 + '" fill="#8a5fb0" stroke="#5a3f78" stroke-width="3"/><path d="M' + (-G[2] / 2 + 26) + ' ' + (-G[3] / 2 + 9) + ' H' + (G[2] / 2 - 26) + '" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/><text y="9" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="26" fill="#fff">Nincs több!</text></g></g>';
+    var G = Q ? Q.gomb : E.gomb;
+    s += '<g class="' + (Q ? "zf-kesz" : "zf-nincs") + '" transform="translate(' + G[0] + ' ' + G[1] + ')"><g class="' + (x.vez && !x.lyuk ? "zt-sejt" : "") + '"><rect x="' + -G[2] / 2 + '" y="' + -G[3] / 2 + '" width="' + G[2] + '" height="' + G[3] + '" rx="' + G[3] / 2 + '" fill="#8a5fb0" stroke="#5a3f78" stroke-width="3"/><path d="M' + (-G[2] / 2 + 26) + ' ' + (-G[3] / 2 + 9) + ' H' + (G[2] / 2 - 26) + '" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/><text y="9" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="26" fill="#fff">' + (Q ? "Kész ✓" : "Nincs több!") + '</text></g></g>';
   }
   /* a feladat (lüktet, ha épp a feltételt sértette meg) és az üzenet */
-  var T = E.szov;
-  s += '<g pointer-events="none">' + zfTabla(T[0], T[1], T[2], T[3], JL.keskeny ? x.sorok : [x.sorok.join(" ")], T[4], "#fffaf0", x.feltHiba ? "zt-sejt" : "");
+  var T = E.szov, TW = E.egy ? Math.max(T[2], Math.min(860, x.sorok.join(" ").length * T[4] * .5 + 40)) : T[2];
+  s += '<g pointer-events="none">' + zfTabla(T[0], T[1], TW, T[3], JL.keskeny ? x.sorok : [x.sorok.join(" ")], T[4], "#fffaf0", x.feltHiba ? "zt-sejt" : "");
   if (x.uzen && D) { var dw = JL.keskeny ? 336 : 520, df = JL.keskeny ? 18 : 23, ds = []; x.uzen.replace(/\. /g, ".|").split("|").forEach(function (t) { ds = ds.concat(zfTor(t, dw - 30, df)); }); s += zfTabla(E.w / 2, JL.keskeny ? 440 : 290, dw, ds.length * df * 1.18 + 24, ds, df, "#fff3c8"); }
-  else if (x.uzen) { var U = E.uzen, uf = JL.keskeny ? 18 : 22, us = zfTor(x.uzen, U[2] - 30, uf); s += zfTabla(JL.keskeny && x.kesz ? 180 : U[0], JL.keskeny && x.kesz ? 440 : U[1], U[2], us.length * uf * 1.18 + 20, us, uf, "#fff3c8"); }
+  else if (x.uzen) { var U = Q ? Q.uzen : E.uzen, uf = JL.keskeny ? 18 : 22, us = zfTor(x.uzen, U[2] - 30, uf); s += zfTabla(JL.keskeny && x.kesz ? 180 : U[0], JL.keskeny && x.kesz ? 440 : U[1], U[2], us.length * uf * 1.18 + 20, us, uf, "#fff3c8"); }
   return s + '</g>' + Z.defs();
+}
+
+/* a kérdés táblája és a számjegyek az asztalon (⌫ az utolsó) */
+function zfSzamok(x, Q) {
+  var I = Q.ir, D = Q.szam, s = '<g pointer-events="none" transform="translate(' + I[0] + ' ' + I[1] + ')"><g class="' + (x.raz ? "zt-raz" : "") + '"><rect x="' + -I[2] / 2 + '" y="' + -I[3] / 2 + '" width="' + I[2] + '" height="' + I[3] + '" rx="14" fill="#fffaf0" stroke="#c9a24f" stroke-width="4"/><text y="16" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="46" fill="' + (x.kerd.ir ? "#5a3f66" : "#c3b3cc") + '">' + (x.kerd.ir || "?") + '</text></g></g>';
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "x"].forEach(function (d, i) {
+    var sor = Math.floor(i / D[2]), n = Math.min(D[2], 11 - sor * D[2]), px = D[0] + (i % D[2] - (n - 1) / 2) * D[3], py = D[1] + sor * D[5], f = D[4] / 2;
+    s += '<g class="zf-szam" data-n="' + d + '" transform="translate(' + pcF(px) + ' ' + py + ')"><rect x="' + -f + '" y="' + -f + '" width="' + D[4] + '" height="' + D[4] + '" rx="13" fill="#fffaf0" stroke="#8a5fb0" stroke-width="2.6"/>' +
+      (d === "x" ? '<path d="M-14 0 L-5 -10 H14 V10 H-5Z M0 -4 L8 4 M8 -4 L0 4" fill="none" stroke="#8a5fb0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' : '<text y="10" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="29" fill="#5a3f66">' + d + '</text>') + '</g>';
+  });
+  return s;
 }
 
 /* ═════════════════ A MENET ═════════════════ */
 function zfSzol(x, t, tart) { x.uzen = t; x.uzenTart = !!tart; jlRajz(); mondd(t); }   /* tart: a felirat a következő koppintásnál is marad */
 function zfVar(L, ms, k) { L.lezart = true; kcVar(L.f, ms, function () { L.lezart = false; k(); jlRajz(); }); }   /* ms múlva vagy koppintásra tovább */
 function zfLyuk(x) { x.lyuk = mkHiany(x.csop, x.fent); x.minta = null; if (x.lyuk && x.vez) x.lyuk.mutat = x.lyuk.sor; }
+function zfUjra(x) { x.most = mkUres(x.fal); x.tort = []; }
 function zfSzin(L, c) {
-  var x = L.f.zf, F = x.fal, kell = x.vez && x.lyuk ? x.lyuk.sor.charAt(x.most.length) : null;
-  if (x.most.indexOf(c) >= 0) { zfSzol(x, "Ez a szín már rajta van."); return; }
+  var x = L.f.zf, F = x.fal, kell = x.vez && x.lyuk ? mkKov(F, x.lyuk.sor, x.most) : null;
   if (x.vez && !x.lyuk) return;                                                           /* már mind fent van: a gomb lüktet */
-  if (kell && kell !== c) { zfSzol(x, "Most a " + MK_SZIN[kell] + " jön.", true); return; }
+  var uj = mkTesz(F, x.most, c); if (uj === x.most) return;                                /* ugyanaz a forma / szín még egyszer */
+  if (uj == null) { zfSzol(x, mkElfogyott(F)); return; }
+  if (kell && kell.indexOf(c) < 0) { zfSzol(x, mkMostJon(F, kell[0]), true); return; }
   if (!x.uzenTart) x.uzen = "";
   x.friss = null; hangGomb();
-  x.most += c;
-  if (x.most.length < F.csik) { jlRajz(); return; }
-  var z = x.most;
+  x.tort.push(x.most); x.most = uj;
+  if (!mkKesz(F, uj)) { jlRajz(); return; }
+  var z = mkKanon(F, uj);
   if (!mkJo(F, z)) {
     x.raz = true; x.feltHiba = true; zfSzol(x, mkFeltHiba(F));
-    zfVar(L, 2000, function () { x.raz = false; x.feltHiba = false; x.most = ""; x.uzen = ""; }); return;
+    zfVar(L, 2000, function () { x.raz = false; x.feltHiba = false; zfUjra(x); x.uzen = ""; }); return;
   }
   if (x.fent.indexOf(z) >= 0) {
-    x.villan = z; zfSzol(x, "Ez már fent van.");
-    zfVar(L, 1700, function () { x.villan = null; x.most = ""; x.uzen = ""; }); return;
+    x.villan = z; zfSzol(x, mkMarVan(F, uj));
+    zfVar(L, mkKanon(F, uj) === uj ? 1700 : 2600, function () { x.villan = null; zfUjra(x); x.uzen = ""; }); return;
   }
-  x.fent.push(z); x.most = ""; x.friss = z; hangCsilla();
+  x.fent.push(z); zfUjra(x); x.friss = z; hangCsilla();
   if (x.vez) { zfLyuk(x); x.uzen = x.lyuk ? "" : "Most már mind fent van!"; if (x.uzen) mondd(x.uzen); }
   else if (x.lyuk && x.lyuk.sor === z) { x.lyuk = null; x.minta = null; x.uzen = ""; }
   jlRajz();
@@ -127,18 +241,37 @@ function zfNincs(L) {
   var f = L.f, x = f.zf;
   x.friss = null; hangGomb();
   if (!x.fent.length) { zfSzol(x, "Előbb rakj ki egyet!"); return; }
-  if (x.fent.length === x.mind.length) { zfIgaz(L); return; }
+  if (x.fent.length === x.mind.length) { if (x.fal.sor) zfKerd(L); else zfIgaz(L); return; }
   if (x.vez) { zfSzol(x, "Itt még hiányzik egy.", true); return; }   /* végigvezetés közben: nem új tévedés */
-  x.tev++; x.most = ""; x.rend = true;
+  x.tev++; zfUjra(x); x.rend = true;
   jlRossz("Nincs több! (" + x.fent.length + "/" + x.mind.length + ")", f.naplo);
   if (x.tev >= 3) x.vez = true;
   zfLyuk(x);
   if (x.vez) { zfSzol(x, "Nézzük meg együtt, lépésről lépésre!", true); return; }
   if (x.tev === 1) { zfSzol(x, "Valami még hiányzik.", true); return; }
-  var m = mkMinta(x.csop, x.fent, x.lyuk);
-  if (m >= 0) { x.minta = m; zfSzol(x, "Itt is cseréld meg az alsó kettőt!", true); return; }
-  x.lyuk.mutat = x.lyuk.sor.slice(0, x.csop[x.lyuk.cs].hely + 1);
-  zfSzol(x, "Így kezdődik. Folytasd!", true);
+  var m = mkMinta(x.fal, x.csop, x.fent, x.lyuk), S = mkSegit(x.fal, x.csop, x.lyuk, m);
+  if (m >= 0) x.minta = m; else x.lyuk.mutat = S[1];
+  zfSzol(x, S[0], true);
+}
+/* csak egy formát rakott ki, és mind megvan: „Hány zászló lesz összesen?” — számjegyekkel (a billentyűzet is jó) */
+function zfKerd(L) {
+  var x = L.f.zf;
+  x.kerd = { ir: "", hiba: 0 }; x.rend = false; x.lyuk = null; x.minta = null; x.friss = null; x.uzen = "";
+  x.sorok = ["Mindhárom formából kell minden szín.", "Hány zászló lesz összesen?"];
+  hangCsilla(); jlRajz(); mondd(x.sorok.join(" "));
+}
+function zfSzamjegy(L, d) {
+  var k = L.f.zf.kerd; if (L.f.zf.kesz) return;
+  if (d === "x") k.ir = k.ir.slice(0, -1); else if (k.ir.length < 3) k.ir += d; else return;
+  hangGomb(); jlRajz();
+}
+function zfSzamKesz(L) {
+  var f = L.f, x = f.zf, k = x.kerd; if (!k.ir || x.kesz) return;
+  if (+k.ir === mkOsszes(x.fal, x.mind)) { hangGomb(); zfIgaz(L); return; }
+  x.tev++; k.hiba++;
+  jlRossz("összesen " + k.ir, f.naplo);
+  if (x.tev >= 3) x.vez = true;   /* a helyeken megszámolhatja, de ez már nem önálló megoldás */
+  k.ir = ""; zfSzol(x, k.hiba === 1 ? "Minden formához ennyi szín jár." : "Számold meg a zászlók helyét!", true);
 }
 /* a rend-mutató: ⓪ repülés a csoportokba → csoportonként egy mondat. Egy játékban egyszer teljes, utána csak a rendeződés látszik.
    Csak kép: a válasz már el van könyvelve, semmit nem vesz el és nem ad. Minden lépés koppintásra továbbmegy. */
@@ -148,7 +281,7 @@ function zfRendMutat(L, regi, kesz) {
   (function lep(cs) {
     if (!el()) return;
     if (cs >= (teljes ? x.csop.length : 0)) { x.demo = null; x.uzen = "Igaz!"; kesz(); return; }
-    x.demo = { cs: cs, regi: regi }; x.uzen = cs < 0 ? "Nézd, rendben kirakva nem marad ki egy sem!" : mkRendMondat(x.csop, cs);
+    x.demo = { cs: cs, regi: regi }; x.uzen = cs < 0 ? "Nézd, rendben kirakva nem marad ki egy sem!" : mkRendMondat(x.fal, x.csop, cs);
     jlRajz(); mondd(x.uzen);
     kcVar(f, cs < 0 ? 3600 : x.uzen.length > 30 ? 4600 : 2800, function () { lep(cs + 1); });
   })(-1);
@@ -159,8 +292,8 @@ function zfIgaz(L) {
   vtKonyvel(t, { lep: x.fal.lep, kicsi: x.fal.kicsi, elsore: !x.tev, vezetett: !!x.vez }, MK_LEP_MAX);
   J.zfKicsi = x.vez ? x.fal.lep : 0;   /* végigvezetés után a következő fal ugyanerről a lépcsőről, kicsiben */
   ment();
-  var mutat = !x.vez && !mkVoltRend(x.fent), regi = mutat ? zfRend(L).h : null;   /* a végigvezetés már megmutatta a rendet */
-  x.kesz = true; if (!mutat) x.rend = true; x.lyuk = null; x.minta = null; x.most = ""; x.uzen = "Igaz!";
+  var mutat = !x.vez && !mkVoltRend(x.fal, x.fent, x.csop), regi = mutat ? zfRend(L).h : null;   /* a végigvezetés már megmutatta a rendet */
+  x.kesz = true; if (!mutat) x.rend = true; x.lyuk = null; x.minta = null; x.uzen = "Igaz!";
   hangCsilla(); mondd("Igaz!");
   var allVege = taModE() && taAllomasVege();   /* a jó válasz pillanatában kell eldönteni (az értékelés lépteti a számlálót) */
   jlJo("Igaz!", null, function (tovabb) {
@@ -171,18 +304,26 @@ function zfIgaz(L) {
 JELENETEK.zaszlofal = {
   kep: function (L) { var E = zfElr(L); return { vb: "0 0 " + E.w + " " + E.h, tabla: null, uni: E.uni }; },
   indit: function (L) { return bhBelep(L, "zaszloterem"); },
-  utan: function (L) { if (L.uni && L.keskeny) L.uni.style.display = "none"; },   /* telefonon nincs hely az asztal mellett */
+  utan: function (L) {   /* telefonon nincs hely az asztal mellett; a kérdésnél lejjebb áll, hogy a 3. sor elejét ne takarja */
+    if (!L.uni) return; if (L.keskeny) { L.uni.style.display = "none"; return; }
+    var u = zfElr(L).uni; jlUniAllit(u[0], L.f.zf.kerd ? 508 : u[1]);
+  },
   rajz: function (L) { return bhRajz(L, zfRajz(L), "zaszloterem"); },
   katt: function (L, t) {
     var x = L.f.zf, v; if (x.kesz || !t.closest) return;
     if ((v = t.closest(".zf-vaszon"))) zfSzin(L, v.getAttribute("data-szin"));
+    else if ((v = t.closest(".zf-szam"))) zfSzamjegy(L, v.getAttribute("data-n"));
+    else if (t.closest(".zf-kesz")) zfSzamKesz(L);
     else if (t.closest(".zf-nincs")) zfNincs(L);
-    else if (t.closest(".zf-most") && x.most) { x.most = x.most.slice(0, -1); hangGomb(); jlRajz(); }
+    else if (t.closest(".zf-most") && x.tort.length) { x.most = x.tort.pop(); hangGomb(); jlRajz(); }
   },
-  gepi: function (L) {   /* a hiányzó zászlók csíkonként, a végén „Nincs több!”; rossz: a korai „Nincs több!” */
-    var x = L.f.zf, k = [], fent = x.fent.slice(), h, i; if (x.kesz) return { katt: [] };
-    for (i = 0; i < x.most.length; i++) k.push("#jl-svg .zf-most");
-    while ((h = mkHiany(x.csop, fent))) { h.sor.split("").forEach(function (c) { k.push('#jl-svg .zf-vaszon[data-szin="' + c + '"]'); }); fent.push(h.sor); }
-    return { katt: k.concat("#jl-svg .zf-nincs"), rossz: x.fent.length < x.mind.length ? "#jl-svg .zf-nincs" : null };
+  bill: function (L, d) { if (!L.f.zf.kerd) return false; if (d === "Enter") zfSzamKesz(L); else zfSzamjegy(L, d === "Backspace" ? "x" : d); return true; },   /* fizikai billentyűk a kérdésnél */
+  gepi: function (L) {   /* a hiányzó zászlók darabonként, a végén „Nincs több!” (és a szám); rossz: a korai „Nincs több!”, illetve a rossz szám */
+    var x = L.f.zf, F = x.fal, k = [], fent = x.fent.slice(), h, i, m, q, jegy = function (n) { return String(n).split("").map(function (d) { return '#jl-svg .zf-szam[data-n="' + d + '"]'; }).concat("#jl-svg .zf-kesz"); };
+    if (x.kesz) return { katt: [] };
+    if (x.kerd) { for (i = 0; i < x.kerd.ir.length; i++) k.push('#jl-svg .zf-szam[data-n="x"]'); return { katt: k.concat(jegy(mkOsszes(F, x.mind))) }; }
+    for (i = 0; i < x.tort.length; i++) k.push("#jl-svg .zf-most");
+    while ((h = mkHiany(x.csop, fent))) { m = mkUres(F); while (!mkKesz(F, m)) { q = mkKov(F, h.sor, m)[0]; k.push('#jl-svg .zf-vaszon[data-szin="' + q + '"]'); m = mkTesz(F, m, q); } fent.push(h.sor); }
+    return { katt: k.concat("#jl-svg .zf-nincs", F.sor ? jegy(mkOsszes(F, x.mind)) : []), rossz: x.fent.length < x.mind.length ? "#jl-svg .zf-nincs" : null };
   }
 };

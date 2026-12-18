@@ -165,8 +165,10 @@ function jlAktiv() { return JL && J && J.feladat === JL.f && JL.f && JL.f.jelene
 function jlBillentyu(e) {
   if (!jlAktiv() || BILL_GAZDA === "fuzet") return;   /* 📓 a saját füzeté a billentyű (sajat-fuzet.js) */
   if (e.key === "Escape" && JL.fog) { e.preventDefault(); var F = JL.fog; JL.fog = null; jlJeloles(null); JL.def.letesz(JL, F.id, F.n, null); jlRajz(); return; }
-  if (!jlTablaNyitva() || document.activeElement === $("jl-beiras")) return;   /* a mező maga kezeli a számjegyeket */
   var d = /^Digit[0-9]$/.test(e.code) ? e.code.charAt(5) : /^Numpad[0-9]$/.test(e.code) ? e.code.charAt(6) : /^[0-9]$/.test(e.key) ? e.key : null;   /* a fizikai hely (magyar kiosztás), mint events.js */
+  var be = d !== null ? d : e.key === "Enter" || e.key === "Backspace" ? e.key : null;
+  if (JL.def.bill && be && !e.repeat && JL.def.bill(JL, be)) { e.preventDefault(); return; }   /* a kép maga kéri a számot, beíró mező nélkül (🚩 zászlófal) */
+  if (!jlTablaNyitva() || document.activeElement === $("jl-beiras")) return;   /* a mező maga kezeli a számjegyeket */
   if (d !== null) { e.preventDefault(); if (JL.beirt.length < jlJegyek()) { JL.beirt += d; JL.rossz = null; hangGomb(); jlTablaRajz(); } }
   else if (e.key === "Backspace") { e.preventDefault(); JL.beirt = JL.beirt.slice(0, -1); jlTablaRajz(); }
   else if (e.key === "Enter") { e.preventDefault(); jlBekuld(); }

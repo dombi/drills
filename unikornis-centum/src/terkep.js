@@ -263,11 +263,24 @@ function ligetUniReteg() {
   r.innerHTML = '<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><g class="liget-uni-hely"><g class="liget-uni-irany" style="--dir:1;transform:scale(var(--dir,1),1)">' +
     unikornisSVG("li-uni", LENYEK[mentes.leny], window.innerWidth < 600 ? 0.44 : 0.6, P().oltozet) + '</g></g></svg>';
   k.appendChild(r);
+  if (!k._ligetSeta) { k._ligetSeta = true; k.addEventListener("click", ligetSeta); }
   LIGET_UNI = { reteg: r, hely: r.querySelector(".liget-uni-hely"), el: r.querySelector(".liget-uni-irany"), x: 0, y: 0, fut: null };
   uniNezoAdat(LIGET_UNI.el, { rajz: LENYEK[mentes.leny].rajz, kinezet: P().kinezet || null, oltozet: P().oltozet });
   ligetUniAlap();
 }
 function ligetUniAllit(x, y) { var U = LIGET_UNI; if (!U) return; U.x = x; U.y = y; U.hely.setAttribute("transform", "translate(" + ltF(x) + " " + ltF(y) + ")"); }
+/* 🐴 szabad séta a régi belsőben is (a producer, 2026-12-18): az üres részre koppintva az unikornis odasétál, és nem indul el semmi. A térképen és a
+   közelképeken ugyanezt a helySzabadSeta tudja (hely.js). A padló sávjában marad; közben a pálya-választás azonnal átveszi (ligetUget). */
+function ligetSeta(e) {
+  var U = LIGET_UNI; if (!U || !FOMENU_LIGET || !U.reteg.isConnected || (U.fut && !U.fut.seta) || !e.target.closest || !e.target.closest("#palya-racs")) return;
+  if (e.target.closest("button, a, input, select, label, [role=button], [tabindex], [onclick]") || getComputedStyle(e.target).cursor === "pointer") return;
+  var rr = U.reteg.getBoundingClientRect(), also = rr.height - 10, ot = U.otthon || [U.x, U.y];
+  var tx = Math.max(50, Math.min(rr.width - 50, e.clientX - rr.left)), ty = Math.max(Math.min(ot[1] - 36, also), Math.min(also, e.clientY - rr.top));
+  if (Math.hypot(tx - U.x, ty - U.y) < 12) return;
+  if (nyugiMod()) { ligetUniAllit(tx, ty); return; }
+  var tok = U.fut = { seta: true };
+  uniUtvonal({ el: U.el, allit: ligetUniAllit, egyseg: function () { return 1; } }, [[U.x, U.y], [tx, ty]], {}, function () { if (U.fut === tok) U.fut = null; });
+}
 function ligetUniAlap() {   /* bal lent, a kártyák alatt — a napi statisztika sora fölött (különben eltakarná) */
   var U = LIGET_UNI; if (!U || U.fut) return;
   var pult = document.querySelector("#palya-racs .bkt-pult");   /* 📚 a Bagolykönyvtárban az olvasópult mellett áll (konyvtar-terem.js) */
@@ -275,15 +288,16 @@ function ligetUniAlap() {   /* bal lent, a kártyák alatt — a napi statisztik
     var pr = pult.getBoundingClientRect(), rr = U.reteg.getBoundingClientRect();
     var jobbra = window.innerWidth <= 820 || (window.innerWidth <= 1000 && window.innerHeight > window.innerWidth);   /* álló tablet, telefon: a pult jobb oldalán van hely */
     var ux = jobbra ? Math.min(rr.width - 40, pr.right - rr.left + 34) : Math.max(40, pr.left - rr.left - 30);
-    if (pr.bottom > rr.top && pr.top < rr.bottom) { ligetUniAllit(ux, Math.min(rr.height - 10, pr.bottom - rr.top - 2)); return; }
+    if (pr.bottom > rr.top && pr.top < rr.bottom) { ligetUniAllit(ux, Math.min(rr.height - 10, pr.bottom - rr.top - 2)); U.otthon = [U.x, U.y]; return; }
   }
   var y = (U.reteg.clientHeight || window.innerHeight) - 10, st = $("ma-statisztika");
   if (st && st.offsetParent && st.textContent.trim()) y = Math.min(y, st.getBoundingClientRect().top - U.reteg.getBoundingClientRect().top - 2);
-  ligetUniAllit(window.innerWidth < 600 ? 58 : 92, y);
+  ligetUniAllit(window.innerWidth < 600 ? 58 : 92, y); U.otthon = [U.x, U.y];
 }
 /* a kártya választásakor: odaüget a kártya alá (kb. 1 mp), aztán indit(). Közben még egy választás = azonnal indul (az új). */
 function ligetUget(kart, indit) {
   var U = LIGET_UNI;
+  if (U && U.fut && U.fut.seta) { U.fut = null; uniUtvonalAll(U.el); }   /* épp sétált: onnan üget a kártyához, ahol tart */
   if (U && U.fut) { U.fut = null; uniUtvonalAll(U.el); indit(); return; }
   if (!U || !U.reteg.isConnected || nyugiMod() || window.__UC_GYORS) { indit(); return; }
   var rr = U.reteg.getBoundingClientRect(), kr = kart.getBoundingClientRect();
