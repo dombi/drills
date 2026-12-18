@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zászlóterem — tervlap (Matekász-kastély, 1. terem)</title>
+<style>
+:root{--bg:#f4f2fb;--panel:#fff;--ink:#22213a;--muted:#66637f;--violet:#6a55b8;--violet-soft:#ece8fa;--green:#3f9e6a;--green-soft:#dff3e7;--line:#e4e0f2;--warn:#b86a00;--warn-soft:#fff3dc}
+@media (prefers-color-scheme: dark){:root{--bg:#17162a;--panel:#211f38;--ink:#eeecfb;--muted:#b0acc9;--line:#34314f;--violet-soft:#2e2950;--green-soft:#1f3a2b;--warn-soft:#3d2f14}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;padding:22px 16px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header{background:linear-gradient(120deg,#7a3f5f,#b8657f 55%,#e0a35a);color:#fff;border-radius:20px;padding:20px 22px}
+header h1{margin:0 0 4px;font-size:25px}
+.chip{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;margin:8px 6px 0 0}
+h2{font-size:18px;margin:26px 0 8px;padding-left:10px;border-left:5px solid var(--violet)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.ok{background:var(--green-soft)} .warn{background:var(--warn-soft)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.n{font-weight:800;color:var(--violet);white-space:nowrap}
+.opt{margin:4px 0 10px 0;padding-left:18px} .opt li{margin:2px 0}
+.jav{font-weight:700;color:var(--green)}
+small,.muted{color:var(--muted)}
+code{background:var(--violet-soft);padding:1px 5px;border-radius:5px;font-size:13px}
+.mf{display:flex;flex-wrap:wrap;gap:10px;min-height:74px;align-items:flex-start;margin:8px 0}
+.zl{width:58px;height:54px;border-radius:4px 4px 12px 12px;overflow:hidden;border:2px solid #8a6a4a;display:flex;flex-direction:column;background:#fff8ee}
+.zl i{flex:1;display:block}.zl.lyuk{border-style:dashed;animation:lk 1s infinite alternate}.zl.van{animation:vi .35s 4 alternate}
+@keyframes lk{to{box-shadow:0 0 0 6px #f2c14e88}}@keyframes vi{to{transform:scale(1.18)}}
+.sor{display:flex;gap:10px;width:100%}
+.mb{font:inherit;font-weight:700;min-height:44px;min-width:58px;border-radius:12px;border:2px solid #8a6a4a;padding:6px 14px;cursor:pointer;margin:3px;color:#33261c;background:#fff3dc}
+.mb:disabled{opacity:.35}.tw{overflow-x:auto}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>🚩 Zászlóterem — a Matekász-kastély 1. terme</h1>
+  <div>A gyerek színes zászlókat rak ki, és ő dönti el, mikor van kész: <b>„Nincs több!”</b>. Közben megtanulja, hogyan lehet úgy felsorolni valamit, hogy semmi ne maradjon ki.</div>
+  <span class="chip">tervlap · 2026-12-18 · jóváhagyásra vár (4 döntés a végén)</span><span class="chip">tervlap: közepes · rajzterv: nagy · kód: nagy (3 kör)</span>
+</header>
+
+<h2>0. Szabálylista (mini világ) — indulás</h2>
+<div class="panel ok"><div class="tw"><table>
+<tr><td class="n">1–2</td><td>A pálya a terem belseje, ösvény nincs. Egy állomás = egy zászlófal; utána kilépünk a feladatból, és a gyerek a helyére tesz egy elemet („Tedd a helyére!”).</td></tr>
+<tr><td class="n">3–4</td><td>5 elem = 1 tárgy, a tárgy megmarad. 8 tárgy után új ajtó, variált tárgyakkal.</td></tr>
+<tr><td class="n">5</td><td>A hátralévő nem látszik. A gyerek lépcsőt, szintet, visszatérést sem lát, és a falon nincs kiírva, hány zászló kell.</td></tr>
+<tr><td class="n">6–8</td><td>Szépen rajzolt belső, nagy főtárgy, lakó nincs, a végén a varázsalak → rajzterv.</td></tr>
+<tr><td class="n">9–10</td><td>Hang nélkül is érthető; jó válasznál „Igaz!”. A feladat közös modulban él, a terem csak kapcsolódik hozzá.</td></tr>
+</table></div><p class="muted">Eltérés egyik szabálytól sincs.</p></div>
+
+<h2>1. Próbáld ki: így működik egy fal</h2>
+<div class="panel">
+<p>Rakj ki minden zászlót, amelyikben a három szín egyszer szerepel! Próbáld ki úgy is, hogy túl korán mondod: „Nincs több!”. <span class="muted">(Csak a működést mutatja, a rajz nem ilyen lesz.)</span></p>
+<div id="fal" class="mf"></div>
+<div><span class="zl" id="most" style="display:inline-flex;vertical-align:middle"></span>
+<button class="mb" data-c="0" style="background:#6fa8e0">kék</button><button class="mb" data-c="1" style="background:#ec7a7a">piros</button><button class="mb" data-c="2" style="background:#fffdf6">fehér</button>
+<button class="mb" id="nincs">Nincs több!</button><button class="mb" id="ujra">Újra</button></div>
+<p id="uz" role="status" style="font-weight:700;min-height:1.6em"></p>
+</div>
+
+<h2>2. Mit tanul, és mit csinál a képen?</h2>
+<div class="panel">
+<p><b>A gondolat:</b> rend nélkül nem tudhatod, hogy megvan-e mind. Ha egy dolgot megtartasz, és csak a többit cseréled, akkor biztosan tudod.</p>
+<div class="tw"><table>
+<tr><th>Amit a gyerek csinál</th><th>Amit a kép mutat</th></tr>
+<tr><td>Színekre koppint, felülről lefelé megtelik a zászló.</td><td>A kész zászló magától felszáll a falra, és ott marad.</td></tr>
+<tr><td>Olyat rak ki, ami már van.</td><td>A régi megvillan a falon. Ez nem hiba, csak nem kerül fel még egyszer.</td></tr>
+<tr><td>Kimondja: „Nincs több!”, pedig van.</td><td>A zászlók sorokba rendeződnek a felső csík szerint, és a rövidebb sorban lüktet a lyuk. Azt, hogy mi való oda, neki kell kitalálnia.</td></tr>
+<tr><td>Kimondja, és igaza van.</td><td>„Igaz!” A sorok sorban felfénylenek. Később itt jön a kérdés: „Hány zászló van?”</td></tr>
+</table></div>
+<p><b>A kép lassan elhalványul:</b> először mindent kirak · aztán ő kezdi a rendet · majd csak egy sort rak ki, és megmondja, hány lenne összesen · végül a sorokból ágrajz, az ágrajzból szorzás lesz.</p>
+</div>
+
+<h2>3. Könyv-átnézés</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th>Osztály</th><th>Mit találtam</th></tr>
+<tr><td class="n">1–3.</td><td>2–4 dolog kirakása, színezése: libasor, labdák, póló és nadrág, gyöngysor két egyforma gyönggyel, utak a barlangtól a tóig.</td></tr>
+<tr><td class="n">4.</td><td>A téma fő helye: plüssök a polcon ágrajzzal, futóverseny, táncpárok kétféle rendezéssel, fagyi, kézfogás, mackó színezése („művelettel is ki tudod számolni?”).</td></tr>
+<tr><td class="n">5.</td><td>Külön fejezet nincs, csak elszórt feladatok (számjegyösszeg, legrövidebb út, három pénzérme).</td></tr>
+<tr><td class="n">6.</td><td>Az első fejezet: „Hány eset van?” Ágrajzból szorzás.</td></tr>
+</table></div>
+<p><b>A könyvből jön:</b> a feladattípusok és az ágrajz. <b>Saját hozzáadás:</b> a gyerek maga dönti el, kész-e a lista (Pósa: „van-e még?”); ugyanaz a gondolat zászlón, páron, ládán, számkártyán (Dienes); a kép mutatja meg, mi hiányzik (Varga).</p>
+<p><b>Kimarad:</b> a képletből számolt nagy sorrendek, az esély-kérdések, és az olyan feladat, ahol ugyanazon belül egyszer számít a sorrend, egyszer nem.</p></div>
+
+<h2>4. Az öt lépcső</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th>Lépcső</th><th>Kicsi fal</th><th>Rendes fal</th><th>Amire rájön</th></tr>
+<tr><td class="n">① Sorrend</td><td>2 szín → 2 zászló</td><td>3 szín → 6</td><td>A felsőt megtartom, a többit cserélem.</td></tr>
+<tr><td class="n">② Feltétel</td><td>3 szín, a kék felül → 2</td><td>a kék nem lehet alul → 4 · a piros és a fehér egymás mellett → 4 · 4 szín, a kék felül → 6</td><td>A feltétellel kezdem, utána sorolok.</td></tr>
+<tr><td class="n">③ Választás</td><td>2 alak, 2 szín → 4</td><td>2 alak, 3 szín → 6 · 2 alak, 2 szín, 2 jel → 8 · 3 alak, 4 szín → 12, de csak egy sort rak ki</td><td>Minden sor ugyanolyan hosszú, ezért szorozhatok.</td></tr>
+<tr><td class="n">④ Új vagy ugyanaz?</td><td>2 piros és 1 fehér csík → 3 · 3 kendő 2 egyforma ládába → 2</td><td>2 piros és 2 kék csík → 6 · 4 zászlóból egy pár a kapuhoz → 6 · 4 lovag kezet fog → 6 · 5 kendő 4 egyforma ládába → 6</td><td>Előbb eldöntöm, mi számít ugyanannak.</td></tr>
+<tr><td class="n">⑤ Számkártyák</td><td>kétjegyű, a jegyek összege 3 → 3 (12, 21, 30)</td><td>0, 2, 5 egyszer → 4 · 1, 2, 4 egyszer, páros szám → 4 · 3 jegy szorzata 12, nincs 1-es → 3 · 2020-nál nagyobb négyjegyű, a jegyek összege 4 → 7</td><td>Ugyanaz a rend a számjegyekkel is megy. A 0 nem állhat elöl.</td></tr>
+</table></div>
+<p class="muted">Minden darabszám géppel ellenőrizve. Egy falon legfeljebb kb. 8 zászló van, hogy telefonon is elférjen, és ne legyen fárasztó. Most az 5. osztályos sor készül el, de az osztály beállítható adat lesz. A körbe rakás (gyertyák a tortán) a próbateremé.</p></div>
+
+<h2>5. Haladás és visszatérés</h2>
+<div class="panel">
+<p>Egy játék = 5 fal. Mindenki az ① lépcsőn kezd. Feljebb akkor lép, ha <b>két egymás utáni falnál</b> elsőre igaz a „Nincs több!”. <b>Ez csak azt jelenti, hogy jöhet az új gondolat, azt nem, hogy a régi már stabil.</b> Azt a visszatérő falak mutatják meg.</p>
+<div class="tw"><table>
+<tr><th>Egy korábbi lépcső…</th><th>Mikor tartunk annak?</th><th>Milyen gyakran jön vissza?</th></tr>
+<tr><td class="n">friss</td><td>még nincs meg 3 különböző napon segítség nélkül</td><td><b>minden játékban 1 fal</b> az 5-ből; több friss lépcső felváltva</td></tr>
+<tr><td class="n">ingadozik</td><td>végig kellett vezetni, vagy kétszer egymás után elsőre nem volt igaz a „Nincs több!”</td><td><b>minden játékban 2 fal</b> az 5-ből, amíg 2 különböző napon újra tiszta nem lesz</td></tr>
+<tr><td class="n">stabil</td><td>3 különböző napon segítség nélkül ment</td><td>ritkábban, de nem tűnik el: <b>legalább minden második játékban 1 fal</b>; a legrégebben látott jön</td></tr>
+</table></div>
+<ul>
+<li><b>Egyetlen botlás még nem ingadozás:</b> olyankor a következő játékban visszajön ugyanaz a lépcső, és az dönt.</li>
+<li><b>Nem esik vissza:</b> 5-ből mindig legalább 3 fal az ő mostani lépcsőjéről jön, és új elem is ugyanúgy jár minden falért.</li>
+<li><b>Keverve jön:</b> a régi fal nem elöl és nem külön blokkban van, és más színekkel, más feltétellel tér vissza. Így azt is gyakorolja, hogy felismerje, melyik gondolat kell.</li>
+<li>Ha egyszerre több lépcső ingadozik, akkor is csak 2 régi fal jön egy játékban, felváltva.</li>
+</ul></div>
+
+<h2>6. Ha elakad</h2>
+<div class="panel"><div class="tw"><table>
+<tr><td class="n">1. tévedés</td><td>A fal sorokba rendeződik, a lyuk lüktet. „Valami még hiányzik.”</td></tr>
+<tr><td class="n">2. tévedés</td><td>A hiányos sor mellé kerül egy teljes sor. „Itt is cseréld meg az alsó kettőt!” (a mondat a lépcsőhöz igazodik)</td></tr>
+<tr><td class="n">3. tévedés</td><td>Helyben végigvezetés: „Nézzük meg együtt, lépésről lépésre!” A zászlókat akkor is ő rakja ki.</td></tr>
+<tr><td class="n">Utána</td><td>A <b>következő</b> fal ugyanerről a lépcsőről jön, kicsiben. A félbehagyott feladat helyére nem teszünk könnyebbet.</td></tr>
+</table></div>
+<p><b>Kiskapu zárva:</b> a korai „Nincs több!” semmit nem ad; a darabszámot csak a teljes fal után kérdezzük; végigvezetett fal nem számít bele sem a feljebb lépésbe, sem a jelvénybe.</p></div>
+
+<h2>7. Jelvények</h2>
+<div class="panel">
+<p>Új jelvénycsalád a jelvényfalon: <b>🏰 Matekász-kastély</b>. Minden terem ugyanazzal a hármassal dolgozik, így a következő termekhez is kész a minta.</p>
+<div class="tw"><table>
+<tr><th>Keret</th><th>Jelvény neve itt</th><th>Amit a gyerek olvas</th><th>Mögötte</th></tr>
+<tr><td class="n">fa</td><td>Zászlóbontó</td><td>„Elsőre igaz volt: Nincs több!”</td><td>az első teljes fal segítség nélkül (gyors siker)</td></tr>
+<tr><td class="n">ezüst</td><td>Zászlómester</td><td>„Mindenféle zászlófalat kiraktál.”</td><td>mind az 5 lépcsőn volt segítség nélküli fal</td></tr>
+<tr><td class="n">arany</td><td>A Zászlóterem őre</td><td>„Sok napon át biztosan ment.”</td><td>mind az 5 lépcső <b>stabil</b> (3–3 különböző napon)</td></tr>
+</table></div>
+<p>Az <b>arany a valódi tudást jelzi</b>, nem a végigjátszást. Megszerzett jelvényt soha nem veszünk vissza, akkor sem, ha egy lépcső később ingadozik. Ha mind az 5 tanító terem arany, jár a nagy <b>Matekász</b> jelvény.</p></div>
+
+<h2>8. A terem és a 8 tárgy (javaslat a rajztervhez)</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th>#</th><th>Tárgy</th><th>5 elem</th></tr>
+<tr><td class="n">1</td><td>Nagy címerpajzs (középen)</td><td>pajzs · szegély · unikornis-alak · korona · ragyogás</td></tr>
+<tr><td class="n">2</td><td>Színes üvegablak</td><td>keret · alsó üvegek · középső üvegek · rózsa · átsüt a nap</td></tr>
+<tr><td class="n">3</td><td>Kandalló</td><td>talapzat · oszlopok · párkány · fahasábok · fellobban a tűz</td></tr>
+<tr><td class="n">4</td><td>Lovagi páncél</td><td>csizma · mellvért · karok · sisak · tollbokréta</td></tr>
+<tr><td class="n">5</td><td>Trónszék</td><td>lépcső · ülés · háttámla · baldachin · csillagok</td></tr>
+<tr><td class="n">6</td><td>Ünnepi asztal</td><td>lábak · asztallap · terítő · serlegek · gyertyák</td></tr>
+<tr><td class="n">7</td><td>Falikárpit</td><td>rúd · erdő · hegyek · unikornis · rojtok</td></tr>
+<tr><td class="n">8</td><td>Toronyajtó</td><td>kőív · ajtószárnyak · vasalás · kilincs · kinyílik (új rész)</td></tr>
+</table></div>
+<p class="muted">A feladat zászlói egyszerűek és egyformák, mert azokon gondolkodik. A díszes rész a terem.</p></div>
+
+<h2>9. Műszaki rész</h2>
+<div class="panel"><div class="tw"><table>
+<tr><td class="n">Közös modul</td><td>„Mindet kirakom” motor: kirakás, fal, ismétlés, „Nincs több!”, rendezés, lyuk. A lépcsők csak adatot adnak neki. A gép minden falnál maga számolja ki az összes jó megoldást, nem kézzel írjuk be.</td></tr>
+<tr><td class="n">Visszatérés-modul</td><td>Friss / ingadozik / stabil lépcsőnként. Közös, hogy a többi terem és később más pálya is használja. A 3 különböző nap ugyanaz a mérce, mint a meglévő tudás-naplóban (<code>tudas.js</code>); az viszont pályánként mér, ez lépcsőnként.</td></tr>
+<tr><td class="n">Jelvény</td><td>Új család a meglévő <code>JELVENYEK</code> táblában (<code>badges.js</code>), teremenként 3 sor.</td></tr>
+<tr><td class="n">Pult</td><td>Gyerekenként látszik, melyik lépcső friss, ingadozik vagy stabil. A számok (5-ből 1, 5-ből 2, 3 nap) innen állíthatók.</td></tr>
+<tr><td class="n">Nyitás</td><td>Gyereknek zárva, amíg élőben meg nem nézted.</td></tr>
+<tr><td class="n">Felvételi-csíra</td><td>„Írd le mind!”, és honnan tudod, hogy kész a lista.</td></tr>
+</table></div></div>
+
+<h2>10. Döntések</h2>
+<div class="panel warn">
+<p class="n">D1 · Milyen sűrűn jöjjön vissza a régi?</p>
+<ul class="opt"><li><span class="jav">A (javasolt):</span> 5 falból 1, ingadozásnál 2; stabil után legalább minden második játékban 1.</li><li>B: Sűrűbben: 5-ből 2, ingadozásnál 3. Biztosabb, de lassabban jön új, és hamarabb unalmas.</li></ul>
+<p class="n">D2 · Ha egy régi lépcső ingadozik, nyílhat közben új?</p>
+<ul class="opt"><li><span class="jav">A (javasolt):</span> Nem. A mostani lépcsőjén játszik tovább, és új gondolat akkor jön, ha a régi megerősödött.</li><li>B: Igen, attól függetlenül halad.</li></ul>
+<p class="n">D3 · Jelvények</p>
+<ul class="opt"><li><span class="jav">A (javasolt):</span> Teremenként 3 (fa, ezüst, arany) és a végén a nagy Matekász.</li><li>B: Lépcsőnként is egy, vagyis teremenként 5 és a terem őre. Több siker, de a jelvény kevesebbet ér.</li></ul>
+<p class="n">D4 · A 8 tárgy</p>
+<ul class="opt"><li><span class="jav">A (javasolt):</span> A fenti nyolc.</li><li>B: Cserélnél köztük (melyiket mire?).</li></ul>
+</div>
+
+<h2>11. Következő lépések</h2>
+<div class="panel"><ol>
+<li>Döntések után <b>rajzterv</b>: előbb stílusminta (a terem fala és a címerpajzs), utána a hegyi hasadék mint bejárat, a kastély kívülről és a 8 tárgy.</li>
+<li><b>1. kód-kör:</b> közös motor, ①–② lépcső, visszatérés, fa jelvény, 1. tárgy. <b>2. kör:</b> ③–④, ezüst és arany jelvény, pult. <b>3. kör:</b> ⑤ és a többi tárgy.</li>
+<li>Minden kör végén gépi próba és 4 képernyőkép, utána élő megnézés. Az élő próbán azt nézzük: magától kezd-e rendet tartani, és nem sok-e a visszatérő fal.</li>
+</ol><p class="muted">Szabálylista — zárás: mind a 10 pont tervezve van; a 6–8. pontot a rajzterv dönti el.</p></div>
+</div>
+<script>
+(function(){var C=["#6fa8e0","#ec7a7a","#fffdf6"],fal=[],most=[],rend=false,kesz=false,$=function(i){return document.getElementById(i)};
+function z(a,o){return '<span class="zl '+(o||'')+'">'+a.map(function(c){return '<i style="background:'+C[c]+'"></i>'}).join('')+'</span>'}
+function rajz(v){var h='';if(!rend)h=fal.map(function(s){return z(s.split(''),s===v?'van':'')}).join('');
+else [0,1,2].forEach(function(c){var r=fal.filter(function(s){return +s[0]===c});h+='<div class="sor">'+r.map(function(s){return z(s.split(''),s===v?'van':'')}).join('')+(r.length<2?'<span class="zl lyuk"></span>'.repeat(2-r.length):'')+'</div>'});
+$('fal').innerHTML=h;$('most').innerHTML=[0,1,2].map(function(i){return '<i style="background:'+(most[i]==null?'transparent':C[most[i]])+'"></i>'}).join('');
+document.querySelectorAll('[data-c]').forEach(function(b){b.disabled=kesz||most.indexOf(+b.dataset.c)>=0});$('nincs').disabled=kesz}
+document.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){most.push(+b.dataset.c);var v=null;$('uz').textContent='';if(most.length===3){var s=most.join('');if(fal.indexOf(s)>=0){v=s;$('uz').textContent='Ez már fent van.'}else fal.push(s);most=[]}rajz(v)}});
+$('nincs').onclick=function(){most=[];rend=true;if(fal.length===6){kesz=true;$('uz').textContent='Igaz!'}else $('uz').textContent='Valami még hiányzik.';rajz()};
+$('ujra').onclick=function(){fal=[];most=[];rend=kesz=false;$('uz').textContent='';rajz()};rajz()})();
+</script>
+</body></html>
