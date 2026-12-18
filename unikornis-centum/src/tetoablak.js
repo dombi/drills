@@ -62,7 +62,7 @@ function taLakas(pid) {
   if (kulcs === "csengokert" && !L.ck13) { L.lakott = 0; L.ck13 = true; }   /* 🔔 a Csengőkert is a gyerek saját építése (12-13), ugyanígy nulláról */
   return L;
 }
-function taPalyaVege(pid) { if (!TA_HAZ[pid]) return; var L = taLakas(pid); L.lakott++; }
+function taPalyaVege(pid) { if (!TA_HAZ[pid]) return; var L = taLakas(pid), D = BH_HAZ[TA_HAZ[pid]]; if (D && D.max && L.lakott >= D.max) return; L.lakott++; }   /* 🏰 épülő terem: a még meg nem rajzolt tárgy ne számítson késznek */
 function taVarialt(pid) { return taLakas(pid).lakott >= 8; }
 
 /* ── az állomás vége / a pálya vége (a jó válasz pillanatában, az ertekel előtt: a J.feladatKesz még a régi) ── */
@@ -111,6 +111,7 @@ function taMod(pa) {
   k.classList.toggle("ta-egigfa", h === "egigfa");
   k.classList.toggle("ta-csengokert", h === "csengokert");   /* 🔔 a Csengős lugas kertje (csengokert.js, 12-13) */
   k.classList.toggle("ta-ketarcu", h === "ketarcu");   /* 💎 a Kétarcú kristály terme (ketarcu-terem.js, 12-15) */
+  k.classList.toggle("ta-zaszloterem", h === "zaszloterem");   /* 🏰 a Matekász-kastély Zászlóterme (zaszloterem.js, 12-18) */
   bhVilagTorol();   /* 🏠 a babház-szoba teljes képernyős rétege üresen indul (babhaz.js; a Lámpásházban a bhBelep rajzolja újra) */
 }
 function taModE() { var k = $("kepernyo-jatek"); return !!(k && k.classList.contains("ta-mod")); }

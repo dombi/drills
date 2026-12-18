@@ -21,11 +21,24 @@ var FOMENU_BELSO = { konyvtar: true, fejtoro: true };
 var FOMENU_LIGET = null;
 var LIGET_NEV = { egyeni: ["💖", "Neked készült"], fejtoro: ["🏔️", "Fejtörő-hegy"], osszeado: ["🌳", "Összeadó liget"], szorzo: ["🌙", "Szorzós liget"],
                   szabo: ["🧵", "Szabóműhely"], bajital: ["🧪", "Bájitalkonyha"], pekseg: ["🧁", "Mézes pékség"], konyvtar: ["📚", "Bagolykönyvtár"], vasar: ["🧺", "Tündérvásár"],
-                  piac: ["🏪", "Piactér"], magyar: ["🔮", "Visszhang-barlang"] };   /* a falu csírája (piac.js) */
+                  piac: ["🏪", "Piactér"], magyar: ["🔮", "Visszhang-barlang"], matekasz: ["🏰", "Matekász-kastély"] };   /* a falu csírája (piac.js) */
 function palyaLiget(pa) { return pa.egyeni ? "egyeni" : (pa.regio || "osszeado"); }
 function ligetJegyez(r) {
   FOMENU_LIGET = r; TERKEP_HOL = { leny: mentes.leny, id: r };   /* a térképen is itt áll majd */
   if (P().utolsoLiget !== r) { P().utolsoLiget = r; ment(); }
+}
+/* 🏔️ a régi belső (Fejtörő-hegy) egy közelkép háza mögött van-e: { tabla, hely } — vagy null (egyenesen a tájról nyílik: Bagolykönyvtár) */
+function ligetKozelkep(r) {
+  var ki = null;
+  if (FOMENU_BELSO[r]) Object.keys(HELYEK).forEach(function (t) { if (t !== "vilag") HELYEK[t].helyek.forEach(function (h) { if (h.cel.regio === r) ki = { tabla: t, hely: h.id }; }); });
+  return ki;
+}
+/* a régi belsőből egy szinttel feljebb: a közelképbe, a háza elé (Zrínyi-bástya → Fejtörő-völgy), vagy a tájra */
+function ligetbolVissza() {
+  var r = FOMENU_LIGET, k = ligetKozelkep(r);
+  VILAG_KIZOOM = r; FOMENU_LIGET = null;
+  if (k) TERKEP_HOL = { leny: mentes.leny, id: k.hely, kozel: k.tabla };
+  renderFomenu(); fomenuFelulre();
 }
 /* a térkép; ha hol adott (odu / utca / kert / egy liget), az unikornis ott áll majd — onnan jött ki (TERKEP_HOL) */
 function terkepNyit(hol) {
@@ -204,7 +217,8 @@ function renderFomenu() {
   $("kepernyo-fomenu").classList.toggle("liget-bent", !!bent);
   $("kepernyo-fomenu").classList.toggle("terkep-mod", !bent);
   if (!bent) $("kepernyo-fomenu").classList.remove("bkt-mod");
-  $("fomenu-vissza").textContent = bent ? VISSZA.liget.felirat : "🦄 Váltás";
+  var bentK = bent && ligetKozelkep(bent);
+  $("fomenu-vissza").textContent = bentK ? "← " + HELYEK[bentK.tabla].nev : bent ? VISSZA.liget.felirat : "🦄 Váltás";
   $("fomenu-cim").textContent = bent ? (LIGET_NEV[bent] || ["", ""]).join(" ").trim() : "Hová menjünk ma?";
   var ossz = 0, jo = 0;
   (P().naplo || []).forEach(function (r) { ossz++; if (r.elsore) jo++; });

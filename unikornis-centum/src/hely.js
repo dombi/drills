@@ -450,7 +450,7 @@ function helyKepAllapot(h, j, rejt) {
   if (h.posta) return postaAllapot(h);
   var harom = h.lepes === 3;
   if (rejt || (j && j.ny === "alszik")) return harom ? "kopar" : "epul";
-  if (h.cel.palyak) return (harom ? HELY_HELY_ALLAPOT : HELY_HAZ_ALLAPOT)[Math.max.apply(null, h.cel.palyak.map(piacHazLepes))] || (harom ? "berendezett" : "kesz");
+  if (h.cel.palyak) return h.kapus && Math.max.apply(null, h.cel.palyak.map(piacHazLepes)) < 6 ? "berendezett" : (harom ? HELY_HELY_ALLAPOT : HELY_HAZ_ALLAPOT)[Math.max.apply(null, h.cel.palyak.map(piacHazLepes))] || (harom ? "berendezett" : "kesz");
   if (j && j.ossz && j.kesz >= j.ossz) return "viragos";
   return "kesz";
 }
@@ -872,7 +872,7 @@ function renderVilag(racs, L) {
   var hol0 = TERKEP_HOL && TERKEP_HOL.leny === mentes.leny ? TERKEP_HOL : null;
   postafaKioszt();
   helyOrszem();
-  if (hol0 && hol0.kozel && HELYEK[hol0.kozel]) { renderKozelkep(host, L, hol0.kozel, hol0.id, true, true); return; }   /* újrarajzolás (ablakméret) közben a közelképben marad */
+  if (hol0 && hol0.kozel && HELYEK[hol0.kozel]) { renderKozelkep(host, L, hol0.kozel, hol0.id, true, !VILAG_KIZOOM); return; }   /* újrarajzolás (ablakméret) közben a közelképben marad */
   /* közelképből jött (pl. a Szabóműhelyből): a közelkép nyílik, ott áll az unikornis */
   var kozel = hol0 && !helyKeres(HELYEK.vilag, hol0.id) && hol0.id && helyRegiobol(hol0.id, "vilag");
   var U = VILAG_UTOLSO;   /* több hely viszi ugyanazt a ligetet (Erdőszél + Összeadó utca): amelyik közelképen át ment be */

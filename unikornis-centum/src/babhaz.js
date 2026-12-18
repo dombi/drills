@@ -206,7 +206,7 @@ var BH_HAZ = {
                lebeg: BH_LEBEG, lebegX: 1.15, nev: BH_NEV, nyit: "Kinyílt a Csillagpadlás!", kulcs: function (L) { return !!L.csFel; }, fejFlip: true,
                vege8: function (L) { L.bhBabak = true; } } };
 function bhD(L) { return BH_HAZ[(L && L.bhHaz) || "lampashaz"]; }
-function bhMax(L) { return bhD(L).masodik ? 16 : 8; }   /* ennyi végigjátszásig épül valami (a második 8: masodik8.js) */
+function bhMax(L) { var D = bhD(L); return D.max || (D.masodik ? 16 : 8); }   /* max: épülő háznál a kódban kész tárgyak száma (Zászlóterem) */   /* ennyi végigjátszásig épül valami (a második 8: masodik8.js) */
 
 /* ═════════════════ 🖼️ A MINI VILÁG TELJES KÉPERNYŐN (a producer, 12-13) ═════════════════
    A szoba NEM a matek-buborék képén él, hanem a játéktér saját rétegén (#bh-vilag, a buborék alatt), és kitölti a képernyőt.

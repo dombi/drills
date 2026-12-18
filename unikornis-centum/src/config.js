@@ -236,6 +236,7 @@ function palyaRejtve(pa) {
   if (pa && pa.szerszam && pa.fok === "tabla" && !szerszamBeall().tabla) return true;   /* 📋 a Nyomozótábla a pultról kikapcsolható (alap: látszik) */
   if (pa && pa.meres && !meresLathato()) return true;   /* mérés-ligetek: élesítve 2026-09-27 (meres.js meresLathato) */
   if (pa && pa.dolgozat && pa.dolgozat.rejtett && palyaFelulir(pa.id).enabled !== true) return true;   /* 📝 a próba-recept: csak a pultról (Látszik = igen) */
+  if (pa && pa.probara && !probaraLatszik(pa)) return true;   /* 🏰 élő megnézésre vár (volgy.js): pult, MRZS-kód vagy ?kastelyproba */
   return !!pa && palyaFelulir(pa.id).enabled === false;
 }
 function palyaAjanlott(pa) { return !!pa && palyaFelulir(pa.id).recommended === true; }

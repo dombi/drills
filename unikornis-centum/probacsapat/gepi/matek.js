@@ -163,6 +163,20 @@
         hiba("piros", "matek:ketarcu:" + pid, "Rossz kristálylapok — " + pid, pelda + " → " + JSON.stringify([h, kl]));
       return f;
     }
+    if (f.csalad === "jelenet" && f.jelenet === "zaszlofal") {
+      /* 🚩 Zászlófal: a megoldásokat itt másképp számoljuk (minden betűsor végigpróbálva), nem a játék motorjával */
+      var zf = f.zf || {}, zw = zf.fal || {}, zs = zw.szin || [], zn = zw.csik, zj = [], zk, zi, zo, za, zb, zF = zw.felt;
+      for (zk = 0; zk < Math.pow(zs.length, zn); zk++) {
+        for (zo = "", zi = 0, za = zk; zi < zn; zi++) { zo += zs[za % zs.length]; za = Math.floor(za / zs.length); }
+        if (zo.split("").some(function (c, i) { return zo.indexOf(c) !== i; })) continue;
+        za = zF ? zo.indexOf(zF.a) : 0; zb = zF && zF.b ? zo.indexOf(zF.b) : 0;
+        if (zF && (zF.t === "felul" ? za !== 0 : zF.t === "nemalul" ? za === zn - 1 : Math.abs(za - zb) !== 1)) continue;
+        zj.push(zo);
+      }
+      if (!zj.length || zj.length > 6 || zj.slice().sort().join() !== (zf.mind || []).slice().sort().join() || (zs.indexOf("p") >= 0 && zs.indexOf("z") >= 0) || /undefined|NaN/.test(fel))
+        hiba("piros", "matek:zaszlofal:" + pid, "Rossz zászlófal — " + pid, pelda + " → várt: " + zj.join(",") + " · a játéké: " + (zf.mind || []).join(","));
+      return f;
+    }
     if (h == null || typeof h !== "number" || isNaN(h)) {
       hiba("piros", "matek:helyes:" + pid, "Nincs (vagy nem szám) a helyes válasz — " + pid, pelda + " → " + JSON.stringify(h));
       return f;
