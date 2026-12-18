@@ -3742,5 +3742,6 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 @keyframes zt-villan{ 0%,100%{ transform:scale(1); filter:none; } 50%{ transform:scale(1.14); filter:drop-shadow(0 0 10px #ffd75e) brightness(1.08); } }
 .zt-minta{ animation:zt-minta 1.4s ease-in-out infinite; } @keyframes zt-minta{ 0%,100%{ filter:none; } 50%{ filter:drop-shadow(0 0 9px #ffcf4a) brightness(1.06); } }
 .zt-felszall{ animation:zt-felszall .6s ease-out both; } @keyframes zt-felszall{ 0%{ transform:translateY(150px) scale(1.15); opacity:.2; } 70%{ transform:translateY(-8px); opacity:1; } 100%{ transform:none; opacity:1; } }
+.zt-atrepul{ animation:zt-atrepul 1.3s cubic-bezier(.45,0,.25,1) both; } @keyframes zt-atrepul{ 0%{ transform:translate(var(--dx),var(--dy)); } 100%{ transform:none; } }
 .zt-raz{ animation:zt-raz .45s ease-in-out 2; } @keyframes zt-raz{ 0%,100%{ transform:none; } 25%{ transform:translateX(-7px); } 75%{ transform:translateX(7px); } }
-@media (prefers-reduced-motion:reduce){ .zt-csillan, .zt-lukt, .zt-forog, .zt-leng, .zt-lang, .zt-pihe, .zt-sejt, .zt-villan, .zt-sorfeny, .zt-minta, .zt-felszall, .zt-raz{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .zt-csillan, .zt-lukt, .zt-forog, .zt-leng, .zt-lang, .zt-pihe, .zt-sejt, .zt-villan, .zt-sorfeny, .zt-minta, .zt-felszall, .zt-atrepul, .zt-raz{ animation:none; } }
