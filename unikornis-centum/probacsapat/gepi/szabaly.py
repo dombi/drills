@@ -101,7 +101,7 @@ def elso_helyere(l, pid, J, kepek, nev, mp=150):
     return True
 
 
-def vegig_hetbol(l, pid, haz, J, naplo):
+def vegig_hetbol(l, pid, haz, J, naplo, cel=8):
     """7 kész tárgyból a 8. végigjátszása: minden állomás végén a lebegő darab a helyére (a vegig.jatszik keze koppint rá),
     a végén „Kész …!” és az ajtó felirata (4. szabály)."""
     l.js(vegig.GYORSIT % vegig.TEMPO)
@@ -118,7 +118,7 @@ def vegig_hetbol(l, pid, haz, J, naplo):
                "„Tedd a helyére!” %d-szer (várt: 4 + az első) · feliratok: %s" % (helyere, " | ".join(f)[:300]))
     if not any(s.startswith("Kész ") for s in f):
         J.hiba(OR, "piros", "szabaly:kesz:" + pid, "SZABÁLY 3: a pálya végén nincs „Kész …!” — " + pid, " | ".join(f)[:300])
-    if nyit not in f:
+    if cel == 8 and nyit not in f:
         J.hiba(OR, "piros", "szabaly:ajto:" + pid, "SZABÁLY 4: a 8. tárgy után nem nyílik az új ajtó — " + pid,
                "várt felirat: „%s” · volt: %s" % (nyit, " | ".join(f)[:300]))
     naplo.append("szabály-őr: %s — 8. tárgy %d válasszal, feliratok: %s" % (pid, lepes, " | ".join(f)[:200]))
@@ -130,14 +130,15 @@ def egy_vilag(l, cim, pid, haz, J, mappa):
         try: l.kep(os.path.join(mappa, "%s-%d-%s-%s.png" % (pid, n, mi, nev)))
         except Exception as e: J.naplo.append("szabály-őr: a kép nem készült el (%s %s): %s" % (pid, mi, e))
     # telefon: belépés, matek, „Tedd a helyére!” (7 kész tárggyal) — utána kilép, a lakott-szám 7 marad
-    ujra(l, cim, TELEFON); lakott_allit(l, pid, 7)
+    cel = min(8, l.belul("bhMax({ bhHaz: %s })" % json.dumps(haz)) or 8)   # épülő terem (BH_HAZ max): az utolsó kész tárgyig
+    ujra(l, cim, TELEFON); lakott_allit(l, pid, cel - 1)
     if belepes(l, pid, J, kepek, "telefon"): elso_helyere(l, pid, J, kepek, "telefon")
     kilep(l)
     # laptop: ugyanez + végig a 8. tárgyig
-    ujra(l, cim, LAPTOP); lakott_allit(l, pid, 7)
+    ujra(l, cim, LAPTOP); lakott_allit(l, pid, cel - 1)
     t0 = len(l.hibak)
     if belepes(l, pid, J, kepek, "laptop") and elso_helyere(l, pid, J, kepek, "laptop"):
-        vegig_hetbol(l, pid, haz, J, J.naplo)
+        vegig_hetbol(l, pid, haz, J, J.naplo, cel)
     for h in l.hibak[t0:]:
         J.hiba(OR, "piros", "szabaly:konzol:%s:%s" % (pid, h["szoveg"][:60]), "Konzolhiba a mini világban — %s: %s" % (pid, h["szoveg"][:140]),
                h.get("verem", h["szoveg"])[:600])
@@ -146,9 +147,9 @@ def egy_vilag(l, cim, pid, haz, J, mappa):
     for meret, nev in ((LAPTOP, "laptop"), (TELEFON, "telefon")):
         ujra(l, cim, meret)
         n = lakott(l, pid)
-        if n != 8 and nev == "laptop":
+        if n != cel and nev == "laptop":
             J.hiba(OR, "piros", "szabaly:megmarad:" + pid, "SZABÁLY 3: újratöltés után nincs meg a kész tárgy — " + pid,
-                   "a lakott-szám a 8. tárgy után %s (várt: 8)" % n)
+                   "a lakott-szám a 8. tárgy után %s (várt: %d)" % (n, cel))
         l.js(kiskapu.INDIT % json.dumps(pid)); l.varj(LATSZIK, 6); l.pihen(0.8)
         kepek(4, "kesz-targy", nev)
         kilep(l)

@@ -21,7 +21,7 @@ var HELY_HATAR = { taj: 16, kozelkep: 8, targy: 4 };   /* több hely a táblába
 var HELYEK = {};
 HELYEK.vilag = {
   nev: VILAG_NEV,
-  kep: { w: 1600, h: 900, zona: [0.05, 0.05, 0.90, 0.90], hatter: "vilag", mappa: "kepek/vilag/", v: "20261126-2",
+  kep: { w: 1600, h: 900, zona: [0.05, 0.05, 0.90, 0.90], hatter: "vilag", mappa: "kepek/vilag/", v: "20261218-1",
          kifestve: [-560, -160, 2720, 1220] },   /* a rajz vektoros: 1600×900 is éles nagyításkor · kifestve: a rétegek a széleken túl is rajzolnak
             (px, [x, y, w, h]; 21:9-től 4:3-ig fed) — a nézet ezen belül marad, így nincs üres sáv (2026-11-24) */
   retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",   /* alulról felfelé: rétegek · mozgó (alsó) · díszlet · helyek · mozgó (felső) · unikornis · előtér */
@@ -45,7 +45,7 @@ HELYEK.vilag = {
     { id: "domboldal",     x: 0.40, y: 0.50, w: 0.10, h: 0.13, all: [0.485, 0.468], jel: [0.385, 0.35], kep: "domboldal", doboz: [0.3475, 0.3622, 0.1075, 0.1511],  cel: { kozelkep: "domboldal" },   /* táj-kép 2026-11-24: szerpentin, Garas tornya, Jósda, Déli vásár (taj_domboldal) */
       palyak: ["vasar-4", "irasbeli-szorzas", "irasbeli-osztas", "josda-eloszoba", "josda-1em"] },
     { id: "konyvtar",      x: 0.63, y: 0.40, w: 0.06, h: 0.17, all: [0.67, 0.415], jel: [0.63, 0.22], kep: "konyvtar", doboz: [0.5938, 0.2111, 0.0725, 0.2022], cel: { regio: "konyvtar" } },
-    { id: "fejtoro",       x: 0.78, y: 0.26, w: 0.12, h: 0.18, all: [0.72, 0.275], jel: [0.775, 0.195], kep: "fejtoro", doboz: [0.7475, 0.0333, 0.0612, 0.2422], cel: { regio: "fejtoro" } },
+    { id: "fejtoro",       x: 0.78, y: 0.26, w: 0.12, h: 0.18, all: [0.72, 0.275], jel: [0.735, 0.17], kep: "fejtoro", doboz: [0.74125, 0.03333, 0.07, 0.26667], cel: { kozelkep: "fejtoro-volgy", atmenet: "hasadek" } },   /* 🏔️ 12-18: hasadék a hegyen, mögötte a völgy (volgy.js; terv/kastely-export.py) */
     { id: "felveteli",     x: 0.91, y: 0.20, w: 0.08, h: 0.14, all: [0.86, 0.215], jel: [0.91, 0.08], kep: "felveteli", doboz: [0.8063, 0.0222, 0.2562, 0.2444],   cel: { kod: true } },
     /* 🔮 Visszhang-barlang (Barlangvilág, 1. kód-kör 12-14; terv: terv/barlangvilag-tervlap.html, rajzterv ✅ 1–3 A): a mai barlang-ígéret helyén.
        kapu: amíg zárva (HELY_KAPU.barlang, barlang.js: a barlang egy pályája sem látszik a pulton — B3), a hely NINCS (h.nincs, helyKapuk),
@@ -367,6 +367,27 @@ HELYEK.barlang = {
     { id: "akna", x: 0.50, y: 0.99, w: 0.15, h: 0.09, mondat: "Mély akna. Lent még sötét." }
   ]
 };
+/* ── 🏔️ FEJTÖRŐ-VÖLGY (Matekász-kastély 1. kód-kör, 2026-12-18; terv: terv/kastely-rendszerterv.md, rajz: terv/kastely-export.py) ──
+   A hegy belseje: egy verseny = egy épület. Zrínyi-bástya → a „fejtoro” régi belső VÁLTOZATLANUL; kastélykapu → egyenesen a Zászlóterem
+   (a 2. teremnél kap előcsarnokot); jobbra köd: egy későbbi verseny helye. kodNelkul: a zárt kastélynak csukott a kapuja (kopar), nem ködös; kapus: ha bemehet, az első játék előtt is nyitva áll. */
+HELYEK["fejtoro-volgy"] = {
+  nev: "Fejtörő-völgy", vissza: "vilag", kodNelkul: true,
+  kep: { w: 1600, h: 900, zona: [0.05, 0.08, 0.90, 0.90], hatter: "volgy", mappa: "kepek/volgy/", v: "20261218-1", kifestve: [-560, -160, 2720, 1220] },
+  retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo",
+  uni: 0.95, jk: 2.2,
+  pontok: { kapu: [0.12, 0.925] },   /* a hasadék szája belülről */
+  helyek: [
+    { id: "zrinyi",  x: 0.249, y: 0.824, w: 0.16, h: 0.30, all: [0.275, 0.895], jel: [0.249, 0.50], kep: "zrinyi", rk: 2.2, doboz: [0.15, 0.48889, 0.20, 0.36667], cel: { regio: "fejtoro" } },
+    { id: "kastely", x: 0.5125, y: 0.702, w: 0.26, h: 0.50, all: [0.5125, 0.79], jel: [0.5125, 0.13], kep: "kastely", lepes: 3, kapus: true, rk: 3.0, doboz: [0.33125, 0.13333, 0.3625, 0.62222],
+      ajto: [0.5125, 0.64], cel: { palyak: ["zaszlofal"] }, miau: "A kapu még zárva van." }
+  ],
+  utak: [["kapu", "zrinyi", []], ["zrinyi", "kastely", [[0.375, 0.878], [0.47, 0.83]]]],
+  jarhato: [[[-0.05, 0.95], [0.17, 0.89], [0.36, 0.86], [0.45, 0.80], [0.62, 0.80], [0.83, 0.90], [1.10, 0.92], [1.10, 1.03], [-0.05, 1.03]]],
+  diszlet: [
+    { id: "hasadek", x: 0.07, y: 0.92, w: 0.07, h: 0.33, mondat: "Itt jöttünk be." },
+    { id: "kod", x: 0.86, y: 0.86, w: 0.24, h: 0.34, mondat: "Arra még köd van." }
+  ]
+};
 /* a helyek neve (átnevezés = egy sor; a mai LIGET_NEV mintájára) · felveteli: „Doromboló-hegy” (producer, 2026-11-25: lakója majd a pékség macskája) */
 var HELY_NEV = {
   odu: "Odú", kert: "Kert", postafa: "Postafa", erdoszel: "Erdőszél", utca: "Utca", ter: "Nagyfa tér", "osszeado-utca": "Kanyargó utca",
@@ -377,9 +398,9 @@ var HELY_NEV = {
   kovek: "Ugrókövek", kerites: "Kerítés-lépcső", bokroskert: "Bokros kert", bogyo: "Bogyó rétje",
   kisgomba: "Kis gombaház", nagygomba: "Nagy gombaház", ret: "Rét", tolgy: "Öreg tölgy",
   kerekhaz: "Kerek ház", holdfeny: "Holdfény-ház", kamra: "Répás kamra", harangjatek: "Harangjátékos ház", kut: "Kút", harang: "Harangláb", lugas: "Csengős lugas",
-  barlang: "Visszhang-barlang", kristalyterem: "Kétarcú terem",   /* 🔮 az id marad kristalyterem */
+  barlang: "Visszhang-barlang", kristalyterem: "Kétarcú terem", zrinyi: "Zrínyi-bástya", kastely: "Matekász-kastély",   /* 🔮 az id marad kristalyterem */
   duc: "Galambdúc", lada: "Levelesláda"   /* a levelek neve: a pálya neve (helyNevOf → postafa) */
 };
 /* „hol?” alak a közelképekhez (8. hullám: a vers-hívás mondja — nyitas.js nyitasVersHivas) */
 var HELY_BEN = { erdoszel: "az Erdőszélen", "osszeado-utca": "a Kanyargó utcában", "dallam-ter": "a Dallam-téren", kezmuvesek: "a Kézműveseknél",
-                 domboldal: "a Domboldalon", ter: "a Nagyfa téren", postafa: "a Postafánál", barlang: "a Visszhang-barlangban" };
+                 domboldal: "a Domboldalon", ter: "a Nagyfa téren", postafa: "a Postafánál", barlang: "a Visszhang-barlangban", "fejtoro-volgy": "a Fejtörő-völgyben" };

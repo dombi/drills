@@ -170,7 +170,7 @@ function esemenyek() {
   hosszuNyomas($("nyito-szuloi"), belepSzuloi);
   hosszuNyomas($("fomenu-szuloi"), belepSzuloi);
   $("fomenu-vissza").addEventListener("click", function () {   /* a régi belsőből (Bagolykönyvtár, Fejtörő-hegy) a világképre, onnan a legelőre (🦄 Váltás) */
-    if (FOMENU_LIGET) { hangGomb(); VILAG_KIZOOM = FOMENU_LIGET; FOMENU_LIGET = null; renderFomenu(); fomenuFelulre(); return; }
+    if (FOMENU_LIGET) { hangGomb(); ligetbolVissza(); return; }
     hangGomb(); sorozatMegtor(); legeloNyit(); });
   $("jatek-haza").addEventListener("click", function () { hangGomb(); figyelStop();
     if (J && J.palya) esemeny("palya_kilep", { palyaId: J.palya.id, allomas: J.allomasIdx, feladat: J.futoOssz, idoMp: Math.round((Date.now() - (J.indultMs || Date.now())) / 1000) });

@@ -24,7 +24,7 @@ function meresKesz(p, liga, osztaly) {
 }
 var MERES_LIGAK = ["szabo", "bajital", "pekseg"];
 var MERES_SZIN = { szabo: "#f4a6c8", bajital: "#8fd3e0", pekseg: "#f5c97f" };
-var JELV_CSALAD = { A: "🌲 Ösvény (haladás)", B: "✨ Mesteri tudás", C: "💪 Kitartás", D: "🏡 Gyűjtő / berendező" };
+var JELV_CSALAD = { A: "🌲 Ösvény (haladás)", B: "✨ Mesteri tudás", C: "💪 Kitartás", D: "🏡 Gyűjtő / berendező", E: "🏰 Matekász-kastély" };
 var JELVENYEK = [
   /* A · Ösvény (haladás) */
   { id: "elso-bontas", csalad: "A", nev: "Első bontás mestere", felt: "Az 1. pálya kész", szin: "#f6a5c0",
@@ -100,7 +100,10 @@ var JELVENYEK = [
   { id: "gyujto", csalad: "D", nev: "Gyűjtő", felt: "10 különböző holmi megvan", szin: "#fce49a",
     teljesul: function (p) { return Object.keys(p.oltozet.van || {}).length >= 10; } },
   { id: "otthonteremto", csalad: "D", nev: "Otthonteremtő", felt: "10 dísz az odúban", szin: "#f6a5c0",
-    teljesul: function (p) { var d = p.odu.disz || {}, n = 0, k; for (k in d) if (d[k]) n++; n += Object.keys(p.odu.vitrin || {}).length; return n >= 10; } }
+    teljesul: function (p) { var d = p.odu.disz || {}, n = 0, k; for (k in d) if (d[k]) n++; n += Object.keys(p.odu.vitrin || {}).length; return n >= 10; } },
+  /* E · Matekász-kastély — teremenként fa / ezüst / arany (tervlap 7. pont); az ezüst és az arany a 2. körben */
+  { id: "mk-zaszlo-fa", csalad: "E", palya: "zaszlofal", ikon: "zaszlo", nev: "Zászlóbontó", felt: "Elsőre igaz volt: Nincs több!", szin: "#d9a066",
+    teljesul: function (p) { return !!((p.visszater || {}).zaszlofal || {}).elso; } }
 ];
 function jelvenyEllenoriz() {
   var p = P(), ujak = [];
@@ -148,18 +151,21 @@ function jelvIkon(n, x, y, s, van) {
     case "tekercs": return g + '<rect x="-8" y="-7" width="16" height="14" rx="2" fill="#fff" stroke="#6a4a8a" stroke-width="1.5"/><path d="M-5 -3 H5 M-5 0 H5 M-5 3 H2" stroke="#6a4a8a" stroke-width="1.2"/>' + e;
     case "korte": return g + '<path d="M0 -10 Q8 -10 8 -2 Q8 3 3 6 V8 H-3 V6 Q-8 3 -8 -2 Q-8 -10 0 -10 Z" fill="#fff6c0" stroke="#c77d12" stroke-width="1.5"/><rect x="-3" y="8" width="6" height="2.5" fill="#8a7a6a"/>' + e;
     case "level": return g + '<circle cx="-3.5" cy="-6" r="2.6" fill="#cbc1da" stroke="#6a4a8a" stroke-width="1"/><circle cx="3.5" cy="-6" r="2.6" fill="#cbc1da" stroke="#6a4a8a" stroke-width="1"/><path d="M-9 9 C-11 0 -1 -7 10 -6 C11 3 3 11 -9 9 Z" fill="#9ed686" stroke="#4f8f42" stroke-width="1.5" stroke-linejoin="round"/><path d="M-8 8 Q1 3 9 -5" fill="none" stroke="#4f8f42" stroke-width="1.2" stroke-linecap="round"/>' + e;   /* 🌿 Cincin a levél mögött */
+    case "zaszlo": return g + '<path d="M-7 -10 V10" stroke="#6a4a8a" stroke-width="2" stroke-linecap="round"/><path d="M-6 -9 H9 V-4 H-6Z" fill="#6fa8e0"/><path d="M-6 -4 H9 V1 H-6Z" fill="#ec7a7a"/><path d="M-6 1 H9 V6 H-6Z" fill="#fff"/><path d="M-6 -9 H9 V6 H-6Z" fill="none" stroke="#6a4a8a" stroke-width="1.5"/>' + e;   /* 🚩 Zászlóterem */
     case "naptar": return g + '<rect x="-8" y="-7" width="16" height="15" rx="2" fill="#fff" stroke="#6a4a8a" stroke-width="1.5"/><rect x="-8" y="-7" width="16" height="4" fill="#e2589b"/><path d="M-4 1 l2 2 l4 -4" stroke="#2e9e6a" stroke-width="2" fill="none"/>' + e;
   }
   return "";
 }
+/* egy még rejtett pálya jelvénye nem látszik, amíg nincs meg */
+function jelvLatszik(j) { return !j.palya || !!P().jelvenyek[j.id] || !palyaRejtve(palyaKeres(j.palya)); }
 function renderJelveny() {
   $("odu-lap-cim").textContent = "🏅 Jelvények";
   var host = $("odu-lap-tartalom"); host.innerHTML = "";
   var p = P();
-  var megvan = JELVENYEK.filter(function (j) { return p.jelvenyek[j.id]; }).length;
-  host.appendChild(el("div", "jelveny-osszeg", megvan + " / " + JELVENYEK.length + " jelvény megvan"));
-  ["A", "B", "C", "D"].forEach(function (cs) {
-    var lista = JELVENYEK.filter(function (j) { return j.csalad === cs; });
+  var JV = JELVENYEK.filter(jelvLatszik), megvan = JV.filter(function (j) { return p.jelvenyek[j.id]; }).length;
+  host.appendChild(el("div", "jelveny-osszeg", megvan + " / " + JV.length + " jelvény megvan"));
+  ["A", "B", "C", "D", "E"].forEach(function (cs) {
+    var lista = JV.filter(function (j) { return j.csalad === cs; });
     if (!lista.length) return;
     host.appendChild(el("div", "jelveny-csalad-fej", JELV_CSALAD[cs] || ""));
     var racs = el("div", "jelveny-racs"), alcimVolt = false;

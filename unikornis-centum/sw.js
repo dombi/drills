@@ -15,7 +15,7 @@ var SDK_FAJLOK = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase
 var BETU = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 var ATMEGY = ["admin/", "helyreallitas.html", "sw.js"];
 /* 🐴 a világkép (Thinking horses) rajzfájljai — a helyek.js kep.v-jével együtt emeld a VILAG_V-t, új fájlnévnél bővítsd a listát */
-var VILAG_V = "20261126-2", VILAG_KEPEK = ["eg", "tavoli", "kozep", "hid", "eloter", "mozgo", "felveteli-kod",
+var VILAG_V = "20261218-1", VILAG_KEPEK = ["eg", "tavoli", "kozep", "hid", "eloter", "mozgo", "felveteli-kod",
                                     "steg", "steg-csonak", "steg-kacsa", "barlang", "barlang-kristaly", "barlang-hang"];   /* 7. kör: az ígéret-kapuk */
 ["odu", "kert", "postafa", "erdoszel", "utca", "ter", "osszeado-utca", "dallam-ter", "kezmuvesek", "domboldal", "konyvtar", "fejtoro", "felveteli", "barlang"].forEach(function (h) { ["epul", "kesz", "viragos"].forEach(function (a) { VILAG_KEPEK.push(h + "-" + a); }); });
 /* 🌳☀️ a közelképek rajzfájljai (3. kör: Nagyfa tér, Domboldal; 4. kör: Kézművesek; 5. kör: Erdőszél, Összeadó utca; 6. kör: Dallam-tér; 7. kör: Postafa) — a helyek.js kep.v-jével együtt emeld a KOZEL_V-t; exportáló: terv/kozelkep-export.py */
@@ -26,7 +26,8 @@ var KOZEL_V = "20261127-1", KOZEL_KEPEK = { ter: ["eg", "tavoli", "kozep", "elot
                                    "dallam-ter": ["eg", "tavoli", "kozep", "eloter", "mozgo", "madarak", "szelcsengo"],
                                    postafa: ["eg", "tavoli", "kozep", "eloter", "mozgo", "level-lepecsetelt", "level-megkezdett", "level-viragos",
                                              "duc-level", "duc-ures", "duc-repul", "lada-teli", "lada-zaszlo"],   /* 7. kör: a Postafa */
-                                   barlang: ["eg", "tavoli", "kozep", "eloter", "mozgo", "terem-kopar", "terem-berendezett", "terem-viragos"] };   /* 🔮 12-14: Visszhang-barlang (terv/barlang-export.py) */
+                                   barlang: ["eg", "tavoli", "kozep", "eloter", "mozgo", "terem-kopar", "terem-berendezett", "terem-viragos"],
+                                   volgy: ["eg", "tavoli", "kozep", "mozgo", "zrinyi-epul", "zrinyi-kesz", "zrinyi-viragos", "kastely-kopar", "kastely-berendezett", "kastely-viragos"] };   /* 🔮 12-14: Visszhang-barlang (terv/barlang-export.py) */
 [["ter", ["bolt", "vasar", "zsib", "szalag"]], ["domboldal", ["deli", "irasbeli", "josda"]], ["kezmuvesek", ["pekseg", "bajital", "szabo"]], ["erdoszel", ["kisgomba", "nagygomba"]],
  ["osszeado-utca", ["letra", "csalad", "nagyhaz"]], ["dallam-ter", ["kerekhaz", "holdfeny", "kamra", "harangjatek"]]].forEach(function (m) {
   m[1].forEach(function (h) { ["epul", "teto", "ajto", "kesz", "viragos"].forEach(function (a) { KOZEL_KEPEK[m[0]].push(h + "-" + a); }); });
@@ -34,6 +35,8 @@ var KOZEL_V = "20261127-1", KOZEL_KEPEK = { ter: ["eg", "tavoli", "kozep", "elot
 [["erdoszel", ["tolgy", "ret"]], ["osszeado-utca", ["favago", "korte", "kovek", "kerites", "bokroskert"]], ["dallam-ter", ["harang", "kut", "lugas"]]].forEach(function (m) {   /* 5. kör: a nem-ház helyek 3 állapota */
   m[1].forEach(function (h) { ["kopar", "berendezett", "viragos"].forEach(function (a) { KOZEL_KEPEK[m[0]].push(h + "-" + a); }); });
 });
+/* ahol a helyek.js kep.v-je eltér a KOZEL_V-től (12-18: eddig ezeket a telepítés rossz ?v=-vel tette el, net nélkül csak egy látogatás után voltak meg) */
+var KOZEL_SAJAT_V = { erdoszel: "20261128-1", "osszeado-utca": "20261212-2", postafa: "20261205-6", barlang: "20261214-2", volgy: "20261218-1" };
 var LEALL = false;   /* ?friss vészfék jött: ez a worker már semmit nem tesz el (az oldal közben üríti a tárat és leiratkoztatja) */
 
 function atmegy(u) { var ut = u.split(/[?#]/)[0]; return ATMEGY.some(function (a) { return ut.indexOf(HATOKOR + a) === 0; }); }
@@ -79,7 +82,7 @@ function eloreLetolt() {
       return m;
     });
     VILAG_KEPEK.forEach(function (f) { sajatok[HATOKOR + "kepek/vilag/" + f + ".svg?v=" + VILAG_V] = 1; });
-    Object.keys(KOZEL_KEPEK).forEach(function (m) { KOZEL_KEPEK[m].forEach(function (f) { sajatok[HATOKOR + "kepek/" + m + "/" + f + ".svg?v=" + KOZEL_V] = 1; }); });
+    Object.keys(KOZEL_KEPEK).forEach(function (m) { KOZEL_KEPEK[m].forEach(function (f) { sajatok[HATOKOR + "kepek/" + m + "/" + f + ".svg?v=" + (KOZEL_SAJAT_V[m] || KOZEL_V)] = 1; }); });
     var egy = Object.keys(sajatok).map(function (u) {
       return fetch(u).then(function (v) { if (v.ok) return tarol(u, v); }).catch(function () {});
     });

@@ -36,6 +36,7 @@ MODULES = [
     "mester-valtozat.js", # 3f2) 🏅 Mesterpróba-változatok közös szabálya: eredeti / számváltozat, visszatérés-számláló, melyik jön vissza (P().mv)
     "gondozas.js",        # 3c) 🌱 gondozás: gyakorlós nap, igény, napi meglepetés, érés — a visszatérés közös alapja
     "tudas.js",           # 3c2) 📒 tudás-napló: pályánként a tiszta napok, „megy-e már” (láthatatlan; P().tud)
+    "visszater.js",       # 3c3) 🔁 visszatérés: friss / ingadozik / stabil lépcsőnként, a játék terve (láthatatlan; P().visszater)
     "nyitas.js",          # 3c2b) 🚪 újonc-menet: mi mikor ébred (osztály, gyakorlós nap, napi 1 új dolog), „ébren vagyok?” — P().uj
     "megf-naplo.js",      # 3c4) 🔍 megfigyelő napló: napi összesítő (indít, végigvisz, kilép, idő, pálya után hová megy; P().mf) — a pult jellemzéséhez
     "megfigyeles.js",     # 3c5) 🔍 megfigyelés: a gyerek-jellemzés mondatai (🧭 😊 🌳🌿🌱) a napi naplóból + tudás-naplóból + tény-motorból — közös a pulttal (tiszta függvények)
@@ -110,6 +111,7 @@ MODULES = [
     "piac.js",            # 6j2) 🏪 Piactér: a hely a nagy térképen + a kis falutérkép (bolt-ház állapotai, épülő utca, Dallam-tér helye)
     "hely.js",            # 6j0) 🐴 hely-keret: teljes képernyős táj, „cover” + zóna, ráközelítés, szabad séta, sarok-gombok (renderVilag)
     "barlang.js",         # 6j0b) 🔮 Visszhang-barlang: mikor nyílik (HELY_KAPU, ?barlangproba) + a lemenetel (HELY_ATMENET.lemenet)
+    "volgy.js",           # 6j0c) 🏔️ Fejtörő-völgy: a hasadék-átmenet (HELY_ATMENET.hasadek) + a kastély zárása (probara, ?kastelyproba)
     "palyahely.js",       # 6j3) 🛖 pálya-hely: palyaJelek (a pálya jelei EGY helyen) + a hely-készlet (cégér, bódé…) — a liget csak megnevezi (LIGET_HELY)
     "irasbeli-gen.js",    # 6j4b) ✍️ írásbeli műveletek: a mondóka-gyártó (irGyart → a füzetlap: kiosztás, célok, tankönyvi lépések + tálca-mozdulatok)
     "fuzet.js",           # 6j4c) 📓 a közös füzet-modul: kockás lap, ceruza (jegy · pont · vessző · vonal), radír, ellenőrzés, gép ír, ?fuzetproba
@@ -123,6 +125,10 @@ MODULES = [
     "szavak-ketarcu.js",  # 6j4j) 💎 Kétarcú kristály szókészlete (csak adat; ellenőrzés: terv/ketarcu-szokeszlet-build.py)
     "ketarcu-terem.js",   # 6j4k) 💎 Kétarcú terem: a Kétarcú kristály mini világa a Visszhang-barlangban (8 tárgy × 5 darab, kz-rajzkészlet; a váz a babhaz.js-é)
     "magyar-ketarcu.js",  # 6j4l) 💎 Kétarcú kristály: az első magyar pálya (F1 arc, F2 szó, F3 hiány; 1–2. fok), GEN.ketarcu, JELENETEK.ketarcu
+    "kastely-rajz.js",    # 6j5a) 🏰 a Matekász-kastély rajzkészlete (ZT_RAJZ: terem, címerpajzs, zászlófal, hasadék-kockák)
+    "mindet.js",          # 6j5b) 🚩 „mindet kirakom” motor: megoldások, csoportok, lyuk, lépcső-adatok (csak számol)
+    "zaszloterem.js",     # 6j5c) 🏰 Zászlóterem: a mini világ (BH_HAZ.zaszloterem, mozgó kép, 1. tárgy: címerpajzs)
+    "zaszlofal.js",       # 6j5d) 🚩 a zászlófal képe és menete (GEN.zaszlofal, JELENETEK.zaszlofal)
     "josda.js",          # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
     "josda-emelet.js", 
     "szamzar.js",         # 6m) 🔐 Számzár: a Dolgozat-gyakorló képe + feladatai (tárcsák, kar, lakatok; formák: alak talany sorba valogat szomszed kerekit muvelet)

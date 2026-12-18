@@ -279,3 +279,24 @@ RECEPT({
     { nev: "Odú-küszöb", forma: "vegyes", darab: 4, cel: true }
   ]
 });
+
+/* ══ 🚩 ZÁSZLÓFAL — a Matekász-kastély 1. terme (kép + menet: zaszlofal.js · számolás: mindet.js · visszatérés: visszater.js · terem: zaszloterem.js ·
+   terv: terv/kastely-zaszloterem-tervlap.html, ✅ D1–D4 A) ══
+   Egy játék = 5 fal. A lépcsőt a visszatérés-modul adja, nem az állomás. probara: amíg a producer élőben meg nem nézte, a gyereknek rejtve
+   (volgy.js probaraLatszik); NYITÁS = a probara sor törlése. */
+RECEPT({
+  id: "zaszlofal", nev: "Zászlóterem", ikon: "🚩", regio: "matekasz",
+  palcim: "rakj ki minden zászlót",
+  alap: { tipus: "zaszlofal" },
+  probara: true,
+  darabFix: true,
+  segit: ["kep", "lepesenkent"],
+  allomasok: [
+    { nev: "Rajt" },
+    { nev: "Zászlófal", darab: 1 },
+    { nev: "Zászlófal", darab: 1 },
+    { nev: "Zászlófal", darab: 1 },
+    { nev: "Zászlófal", darab: 1 },
+    { nev: "Odú-küszöb", darab: 1, cel: true }
+  ]
+});
