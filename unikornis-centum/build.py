@@ -126,6 +126,7 @@ MODULES = [
     "ketarcu-terem.js",   # 6j4k) 💎 Kétarcú terem: a Kétarcú kristály mini világa a Visszhang-barlangban (8 tárgy × 5 darab, kz-rajzkészlet; a váz a babhaz.js-é)
     "magyar-ketarcu.js",  # 6j4l) 💎 Kétarcú kristály: az első magyar pálya (F1 arc, F2 szó, F3 hiány; 1–2. fok), GEN.ketarcu, JELENETEK.ketarcu
     "kastely-rajz.js",    # 6j5a) 🏰 a Matekász-kastély rajzkészlete (ZT_RAJZ: terem, címerpajzs, zászlófal, hasadék-kockák)
+    "kastely-targyak.js", # 6j5a2) 🏰 a Zászlóterem 2–8. tárgya (ZT_TARGYAK: üvegablak, kandalló, páncél, trónszék, asztal, falikárpit, toronyajtó)
     "mindet.js",          # 6j5b) 🚩 „mindet kirakom” motor: megoldások, csoportok, lyuk, lépcső-adatok (csak számol)
     "zaszloterem.js",     # 6j5c) 🏰 Zászlóterem: a mini világ (BH_HAZ.zaszloterem, mozgó kép, 1. tárgy: címerpajzs)
     "zaszlofal.js",       # 6j5d) 🚩 a zászlófal képe és menete (GEN.zaszlofal, JELENETEK.zaszlofal)

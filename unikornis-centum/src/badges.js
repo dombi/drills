@@ -101,10 +101,21 @@ var JELVENYEK = [
     teljesul: function (p) { return Object.keys(p.oltozet.van || {}).length >= 10; } },
   { id: "otthonteremto", csalad: "D", nev: "Otthonteremtő", felt: "10 dísz az odúban", szin: "#f6a5c0",
     teljesul: function (p) { var d = p.odu.disz || {}, n = 0, k; for (k in d) if (d[k]) n++; n += Object.keys(p.odu.vitrin || {}).length; return n >= 10; } },
-  /* E · Matekász-kastély — teremenként fa / ezüst / arany (tervlap 7. pont); az ezüst és az arany a 2. körben */
-  { id: "mk-zaszlo-fa", csalad: "E", palya: "zaszlofal", ikon: "zaszlo", nev: "Zászlóbontó", felt: "Elsőre igaz volt: Nincs több!", szin: "#d9a066",
-    teljesul: function (p) { return !!((p.visszater || {}).zaszlofal || {}).elso; } }
+  /* E · Matekász-kastély — teremenként három jelvény, MINDIG arany, három méretben: kicsi · közepes · nagy (a producer, 2026-12-18; a „-fa” azonosító
+     a régi névből maradt, a mentésekben ez van). A közepeshez és a nagyhoz mind az 5 lépcső kell (az ⑤ a 3. kódkörben jön): */
+  { id: "mk-zaszlo-fa", csalad: "E", palya: "zaszlofal", ikon: "zaszlo", nev: "Zászlóbontó", felt: "Elsőre igaz volt: Nincs több!", szin: "#f3bf45", meret: 0.72,
+    teljesul: function (p) { return !!((p.visszater || {}).zaszlofal || {}).elso; } },
+  { id: "mk-zaszlo-kozepes", csalad: "E", palya: "zaszlofal", ikon: "zaszlo", nev: "Zászlómester", felt: "Mindenféle zászlófalat kiraktál.", szin: "#f3bf45", meret: 0.88,
+    teljesul: function (p) { return mkLepcsok(p, function (l) { return l.napok.length >= 1; }); } },
+  { id: "mk-zaszlo-nagy", csalad: "E", palya: "zaszlofal", ikon: "zaszlo", nev: "A Zászlóterem őre", felt: "Sok napon át biztosan ment.", szin: "#f3bf45", meret: 1.08, arany: true,
+    teljesul: function (p) { return mkLepcsok(p, function (l, t, i) { return vtAllapot(t, i) === "stabil"; }); } }
 ];
+/* a Zászlóterem mind az 5 lépcsőjére igaz-e jo(l, t, i); csak olvas, a mentésbe nem ír */
+function mkLepcsok(p, jo) {
+  var t = (p.visszater || {}).zaszlofal; if (!t || !t.l) return false;
+  for (var i = 1; i <= MK_LEP_OSSZ; i++) if (!t.l[i] || !Array.isArray(t.l[i].napok) || !jo(t.l[i], t, i)) return false;
+  return true;
+}
 function jelvenyEllenoriz() {
   var p = P(), ujak = [];
   JELVENYEK.forEach(function (j) {
@@ -127,7 +138,8 @@ function jelvenyMedalSVG(j, van, rejt) {
     ? '<text x="30" y="33" font-size="21" font-weight="800" fill="#9a86c0" text-anchor="middle">?</text>'
     : j.ikon ? jelvIkon(j.ikon, 30, 26, 1.05, van)
     : csillagSVG(30, 26, 9, van ? "#fff6d8" : "#efeaf6");
-  return '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">' +
+  var m = j.meret ? 60 / j.meret : 60;   /* 🏰 a méret jelzi a fokozatot (kicsi · közepes · nagy) */
+  return '<svg viewBox="' + (30 - m / 2).toFixed(1) + ' ' + (30 - m / 2).toFixed(1) + ' ' + m.toFixed(1) + ' ' + m.toFixed(1) + '" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">' +
     '<path d="M22 40 L14 58 L24 52 L30 60 L36 52 L46 58 L38 40 Z" fill="' + (van ? "#f6a5c0" : "#d8cfe8") + '"/>' +
     '<circle cx="30" cy="26" r="20" fill="' + (rejt ? "#d8cfe8" : szin) + '" stroke="#6a4a8a" stroke-width="2.5"/>' +
     (j.arany && !rejt ? '<circle cx="30" cy="26" r="21" fill="none" stroke="' + (van ? "#e0a800" : "#bdb2d4") + '" stroke-width="4"/>' : '') +

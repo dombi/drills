@@ -7,7 +7,7 @@
    Állapotok: friss (nincs meg 3 különböző tiszta nap) → játékonként 1 régi · ingadozik (végig kellett vezetni, vagy kétszer egymás után
    nem volt elsőre jó) → 2 régi, amíg 2 különböző napon újra tiszta · stabil → legalább minden 2. játékban 1, a legrégebben látott.
    Egy botlás: a következő játékban visszajön. Régi lépcső ingadozásánál nem nyílik új (D2). Visszaesés nincs. */
-var VT = { nap: 3, ingNap: 2, sor: 2, regiMax: 2 };   /* a számok később a pultról állíthatók */
+var VT = { nap: 3, ingNap: 2, sor: 2, regiMax: 2 };   /* a pultról (mátrix, 🏰 Ismétlés): overrides[pálya].regi = 2 → minden játékban 2 régi */
 
 function vtTar(kulcs, p) {
   p = p || P(); if (!p.visszater || typeof p.visszater !== "object") p.visszater = {};
@@ -27,7 +27,7 @@ function vtLep(t, i) {
 }
 function vtAllapot(t, i) { var l = vtLep(t, i); return l.ing ? "ingadozik" : l.napok.length >= VT.nap ? "stabil" : "friss"; }
 /* egy játék terve: db hely; 0 = a mostani lépcső, különben a régi lépcső száma. A régi soha nem elöl van, és kettő nem egymás mellett. */
-function vtTerv(t, db) {
+function vtTerv(t, db, surun) {   /* surun: a pult kérése — ennyi régi jöjjön, ha van miből */
   var terv = [], regi = [], i;
   var csak = function (fn) { var r = []; for (var k = 1; k < t.lep; k++) if (fn(k)) r.push(k); return r.sort(function (a, b) { return vtLep(t, a).ut - vtLep(t, b).ut; }); };
   for (i = 0; i < db; i++) terv.push(0);
@@ -38,6 +38,7 @@ function vtTerv(t, db) {
     if (bot.length) regi.push(bot[0]); else if (fr.length) regi.push(fr[0]);
     if (st.length && t.jatek > t.regi && regi.indexOf(st[0]) < 0) regi.push(st[0]);   /* a legutóbbi játékban nem volt régi: most jön */
   }
+  if (surun >= 2 && regi.length === 1) regi.push(csak(function (k) { return k !== regi[0]; })[0] || regi[0]);
   regi = regi.slice(0, Math.min(VT.regiMax, db - 3));   /* legalább 3 a mostani lépcsőről */
   var hely = regi.length === 2 ? [[1, 3], [2, 4], [1, 4]][veletlen(0, 2)] : [veletlen(1, db - 1)];
   regi.forEach(function (l, k) { terv[hely[k]] = l; });

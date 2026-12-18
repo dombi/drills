@@ -3730,7 +3730,9 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 #kepernyo-jatek.ta-zaszloterem .valaszter{ z-index:6; }   /* a „hosszú út” gomb a fal képe fölött */
 #kepernyo-jatek.ta-zaszloterem #halld-ujra{ position:relative; z-index:1; }
 #kepernyo-jatek.ta-zaszloterem .jl-kep{ width:min(100%, calc((100vh - 190px) * var(--jl-arany, 1.73))); }
-.zf-vaszon, .zf-nincs, .zf-most{ cursor:pointer; } .zf-vaszon:hover, .zf-nincs:hover{ filter:brightness(1.06); }
+.zf-vaszon, .zf-nincs, .zf-most, .zf-kesz, .zf-szam, .zt-lapoz{ cursor:pointer; } .zf-vaszon:hover, .zf-nincs:hover, .zf-kesz:hover, .zf-szam:hover, .zt-lapoz:hover{ filter:brightness(1.06); }
+.zt-terem{ transition:transform .7s ease-in-out; }   /* lapozás a kész tárgyak között */
+.zt-lobog{ transform-box:fill-box; transform-origin:0 50%; animation:zt-lobog 2.6s ease-in-out infinite; } @keyframes zt-lobog{ 0%,100%{ transform:skewY(-3deg) scaleX(1); } 50%{ transform:skewY(4deg) scaleX(.94); } }
 .zt-csillan{ animation:zt-csillan 2.6s ease-in-out infinite; } @keyframes zt-csillan{ 0%,100%{ transform:scale(.55); opacity:.4; } 50%{ transform:scale(1.1); opacity:1; } }
 .zt-lukt{ animation:zt-lukt 3.2s ease-in-out infinite; } @keyframes zt-lukt{ 0%,100%{ opacity:.55; } 50%{ opacity:1; } }
 .zt-forog{ animation:zt-forog 60s linear infinite; } @keyframes zt-forog{ to{ transform:rotate(360deg); } }
@@ -3744,4 +3746,4 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .zt-felszall{ animation:zt-felszall .6s ease-out both; } @keyframes zt-felszall{ 0%{ transform:translateY(150px) scale(1.15); opacity:.2; } 70%{ transform:translateY(-8px); opacity:1; } 100%{ transform:none; opacity:1; } }
 .zt-atrepul{ animation:zt-atrepul 1.3s cubic-bezier(.45,0,.25,1) both; } @keyframes zt-atrepul{ 0%{ transform:translate(var(--dx),var(--dy)); } 100%{ transform:none; } }
 .zt-raz{ animation:zt-raz .45s ease-in-out 2; } @keyframes zt-raz{ 0%,100%{ transform:none; } 25%{ transform:translateX(-7px); } 75%{ transform:translateX(7px); } }
-@media (prefers-reduced-motion:reduce){ .zt-csillan, .zt-lukt, .zt-forog, .zt-leng, .zt-lang, .zt-pihe, .zt-sejt, .zt-villan, .zt-sorfeny, .zt-minta, .zt-felszall, .zt-atrepul, .zt-raz{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .zt-csillan, .zt-lukt, .zt-forog, .zt-leng, .zt-lang, .zt-pihe, .zt-sejt, .zt-villan, .zt-sorfeny, .zt-minta, .zt-felszall, .zt-atrepul, .zt-raz, .zt-lobog{ animation:none; } .zt-terem{ transition:none; } }

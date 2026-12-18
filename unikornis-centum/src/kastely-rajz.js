@@ -113,6 +113,7 @@ function atmenet(n) {
 /* ── a játékhoz igazított részek ── */
 var HELYE = { 1: [1200, 256, .82], 2: [714, 250, .92], 3: [238, 602, 1.02], 4: [1532, 622, 1.02], 5: [1200, 640, .97], 6: [714, 646, .98], 7: [1752, 330, .98], 8: [2170, 602, 1.06] };   /* a 8 tárgy helye a 2400 × 720-as teremben (rajzterv) */
 function pihek(n, x0, w, y0, h) { for (var s = '', i = 0; i < n; i++) s += '<circle class="zt-pihe" style="animation-delay:-' + R(i * .7) + 's" cx="' + R(x0 + vel(i + 3) * w) + '" cy="' + R(y0 + vel(i + 9) * h) + '" r="' + R(1.8 + vel(i) * 2) + '" fill="#fffbe6"/>'; return s; }
+function szinfolt(x, y) { return '<g class="zt-lukt" transform="translate(' + x + ' ' + y + ')"><g opacity=".5">' + ['#f09ab0', '#8fc4f2', '#fbd77a', '#c5a5ec'].map(function (c, q) { return T('M' + (-100 + q * 48) + ' -24 h42 l26 44 h-44Z', c, .42); }).join('') + '</g></g>'; }   /* az üvegablak színes fénye */
 /* a széles terem (rajzterv: szeles()), a széleken túl is kifestve; a tárgyak nélkül. hatul: minden, ami a tárgyak mögött van · elol: az oszlopok */
 var TEREM = null;
 function terem() {
@@ -166,8 +167,13 @@ function defs() {
     '<linearGradient id="ta-zt-nap" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff3c8" stop-opacity=".75"/><stop offset="1" stop-color="#fff3c8" stop-opacity="0"/></linearGradient>' +
     '<linearGradient id="ta-zt-nap2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c8" stop-opacity=".6"/><stop offset=".6" stop-color="#fff3c8" stop-opacity="0"/></linearGradient>' +
     '<clipPath id="ta-zt-pajzs"><path d="' + PAJZS + '"/></clipPath><clipPath id="ta-zt-fulke"><path d="M352 590 V230 C352 110 480 44 600 22 C720 44 848 110 848 230 V590Z"/></clipPath>';
+  s += '<clipPath id="ta-zt-uveg"><path d="M-100 130 V-30 C-100 -88 -50 -130 0 -155 C50 -130 100 -88 100 -30 V130Z"/></clipPath>' +   /* 2. kör: az üvegablak, a kandalló és a falikárpit */
+    '<clipPath id="ta-zt-kep"><path d="M-92 -144 C-40 -140 40 -140 92 -144 C89 -60 95 50 92 132 C40 137 -40 137 -92 132 C-95 50 -89 -60 -92 -144Z"/></clipPath>' +
+    '<linearGradient id="ta-zt-kormos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d4a6c"/><stop offset="1" stop-color="#8a6a78"/></linearGradient>' +
+    '<linearGradient id="ta-zt-karpit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe4f6"/><stop offset="1" stop-color="#fdeed6"/></linearGradient>';
   for (var k in GR) s += GR[k];
   return s + '</defs>';
 }
-return { HELYE: HELYE, cimer: cimer, terem: terem, fal: fal, rud: rud, zaszlo: zaszlo, vaszon: vaszon, atmenet: atmenet, pihek: pihek, csillan: Sz, defs: defs };
+return { eszkoz: { G: G, K: K, P: P, L: L, F: F, T: T, El: El, Sz: Sz, Fo: Fo, R: R, vel: vel, mix: mix, tincs: tincs, cimerKep: cimerKep, ARANY: ARANY, KO: KO, FA: FA, BOR: BOR, KEK: KEK, LILA: LILA, SZIN: SZIN },
+  HELYE: HELYE, cimer: cimer, terem: terem, fal: fal, rud: rud, zaszlo: zaszlo, vaszon: vaszon, atmenet: atmenet, pihek: pihek, szinfolt: szinfolt, csillan: Sz, defs: defs };
 })();
