@@ -196,7 +196,24 @@ function mondatvegiSzam(s) {
     return n < 1000000 ? szamSzoval(n) + "." : egesz;
   });
 }
-function kiejtesJavit(s) { s = String(s == null ? "" : s); KIEJTES.forEach(function (k) { s = s.replace(k[0], k[1]); }); return mondatvegiSzam(s); }
+/* Számjegyes melléknév (2026-12-19): a Szabolcs-hang a „2-es”-t „kettőes”-nek olvassa → a beszéd a kiírt szót kapja: 2-es → kettes,
+   0-ás / 0-s → nullás, 12-esből → tizenkettesből, 100-as → százas. 1000 fölött, tizedes törtnél és „M12-es”-nél marad az eredeti. */
+var SZAM_MN = ["nullás", "egyes", "kettes", "hármas", "négyes", "ötös", "hatos", "hetes", "nyolcas", "kilences"];
+var SZAM_MNT = ["", "tízes", "húszas", "harmincas", "negyvenes", "ötvenes", "hatvanas", "hetvenes", "nyolcvanas", "kilencvenes"];
+function szamMelleknev(n) {
+  if (n < 10) return SZAM_MN[n];
+  if (n % 10) return szamHarom(n - n % 10 + 1, false).slice(0, -3) + SZAM_MN[n % 10];   /* „tizenegy” − „egy” + „kettes” */
+  if (n % 100) return (n > 100 ? szamHarom(n - n % 100, false) : "") + SZAM_MNT[n % 100 / 10];
+  return szamHarom(n, false) + "as";
+}
+function szamosMelleknev(s) {
+  return s.replace(/(\d+)[-‑–](?:[eaoöá]s|s(?![a-záéíóöőúüű]))(?!z)/g, function (egesz, szam, hol, teljes) {
+    var elotte = teljes.slice(0, hol), n = parseInt(szam, 10);
+    if (szam.length > 3 || (szam.length > 1 && szam.charAt(0) === "0") || /[\d,.\/:A-Za-zÁÉÍÓÖŐÚÜŰáéíóöőúüű]$/.test(elotte) || (szam.length === 3 && /\d[  ]$/.test(elotte))) return egesz;
+    return szamMelleknev(n);
+  });
+}
+function kiejtesJavit(s) { s = String(s == null ? "" : s); KIEJTES.forEach(function (k) { s = s.replace(k[0], k[1]); }); return mondatvegiSzam(szamosMelleknev(s)); }
 function mondd(szoveg, kesz) {
   szoveg = kiejtesJavit(szoveg);
   bagolyAnimal(true);
