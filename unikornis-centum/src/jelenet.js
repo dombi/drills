@@ -37,10 +37,12 @@ function jlPanel() {
     $("bagoly-buborek").insertBefore(p, $("halld-ujra"));
     var svg = p.querySelector("svg");
     svg.addEventListener("click", jlKatt);
+    svg.addEventListener("mousedown", function (e) { if (JL && JL.def.beir) e.preventDefault(); });   /* 📱 a „Kész” ne csukja be a telefon billentyűzetét */
     svg.addEventListener("pointermove", jlMozog);
     $("jl-gombok").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-g]"); if (b && jlAktiv()) { hangGomb(); jlBekuld(); } });
     var be = $("jl-beiras");
-    be.addEventListener("input", function () { if (!jlAktiv() || !jlTablaNyitva()) { be.value = ""; return; } JL.beirt = be.value.replace(/[^0-9]/g, "").slice(0, jlJegyek()); be.value = JL.beirt; JL.rossz = null; jlTablaRajz(); });
+    be.autocapitalize = "off"; be.spellcheck = false; be.setAttribute("autocorrect", "off"); be.setAttribute("enterkeyhint", "done");
+    be.addEventListener("input", function (e) { if (jlAktiv() && JL.def.beir) { JL.def.beir(JL, be, e.isComposing); return; } if (!jlAktiv() || !jlTablaNyitva()) { be.value = ""; return; } JL.beirt = be.value.replace(/[^0-9]/g, "").slice(0, jlJegyek()); be.value = JL.beirt; JL.rossz = null; jlTablaRajz(); });
     be.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); if (jlAktiv()) jlBekuld(); } });
   }
   return p;
@@ -68,7 +70,7 @@ function jelenetMutat(f) {
 }
 /* hány jegy fér a táblára (alap 3; a kép kérhet többet: 🔭 Jósda 1. emelet, 1000-ig) */
 function jlJegyek() { return (JL && JL.def.jegyek && JL.def.jegyek(JL)) || 3; }
-function jlFokusz() { try { if (jlTablaNyitva() && !(window.matchMedia && matchMedia("(pointer: coarse)").matches)) $("jl-beiras").focus({ preventScroll: true }); } catch (e) {} }
+function jlFokusz() { try { if ((jlTablaNyitva() || jlKep().mezo) && !(window.matchMedia && matchMedia("(pointer: coarse)").matches)) $("jl-beiras").focus({ preventScroll: true }); } catch (e) {} }
 
 /* ═════════════════ RAJZ ═════════════════ */
 function jlKep() { return JL.def.kep(JL); }
@@ -91,11 +93,12 @@ function jlRajz() {
   uniNezoAdat(JL.svg.querySelector(".pc-uni-irany"), { rajz: LENYEK[mentes.leny].rajz, kinezet: P().kinezet || null, oltozet: P().oltozet });
   /* a beíró mező a táblán ül (a tábla helye a viewBox %-ában); ha nincs tábla, vagy még nem ide írunk, a mező nincs útban */
   var be = $("jl-beiras"), T = k.tabla;
-  be.hidden = !T; $("jl-gombok").hidden = !T;
+  var M = k.mezo;   /* mezo: [közép x, y, szél., mag., inputmode] — a kép maga rajzolja, amit beírnak (🎼 kottaállvány) */
+  be.hidden = !T && !M; $("jl-gombok").hidden = !T; be.inputMode = (M && M[4]) || "numeric"; T = T || M;
   if (T) {
     be.style.left = ((T[0] - T[2] / 2 - 9 - vb[0]) / vb[2] * 100) + "%"; be.style.top = ((T[1] - T[3] / 2 - 9 - vb[1]) / vb[3] * 100) + "%";
     be.style.width = ((T[2] + 18) / vb[2] * 100) + "%"; be.style.height = ((T[3] + 18) / vb[3] * 100) + "%";
-    be.style.pointerEvents = jlTablaNyitva() ? "" : "none";
+    be.style.pointerEvents = M || jlTablaNyitva() ? "" : "none";
   }
   jlTablaRajz();
   if (JL.fog) jlFogRajz();
@@ -161,11 +164,12 @@ function jlMozog(e) {
 }
 
 /* ═════════════════ BEÍRÁS + VÁLASZ ═════════════════ */
+var JL_JELEK = { "+": "+", "-": "−", "−": "−", "–": "−", "*": "·", "·": "·", "•": "·", "x": "·", "X": "·", "×": "·", ".": "·", "/": ":", ":": ":", "÷": ":", "=": "=" };
 function jlAktiv() { return JL && J && J.feladat === JL.f && JL.f && JL.f.jelenet && J.joVolt !== JL.f && !JL.lezart; }
 function jlBillentyu(e) {
   if (!jlAktiv() || BILL_GAZDA === "fuzet") return;   /* 📓 a saját füzeté a billentyű (sajat-fuzet.js) */
   if (e.key === "Escape" && JL.fog) { e.preventDefault(); var F = JL.fog; JL.fog = null; jlJeloles(null); JL.def.letesz(JL, F.id, F.n, null); jlRajz(); return; }
-  var mj = JL.def.billJel && !e.repeat && { "+": "+", "-": "−", "−": "−", "*": "·", "·": "·", "x": "·", "X": "·", "×": "·", ".": "·", "/": ":", ":": ":", "=": "=" }[e.key];   /* a karakter dönt (magyar kiosztáson a + a Shift+3) */
+  var mj = JL.def.billJel && !e.repeat && JL_JELEK[e.key];   /* a karakter dönt (magyar kiosztáson a + a Shift+3) */
   if (mj && JL.def.billJel(JL, mj)) { e.preventDefault(); return; }
   var d = /^Digit[0-9]$/.test(e.code) ? e.code.charAt(5) : /^Numpad[0-9]$/.test(e.code) ? e.code.charAt(6) : /^[0-9]$/.test(e.key) ? e.key : null;   /* a fizikai hely (magyar kiosztás), mint events.js */
   var be = d !== null ? d : e.key === "Enter" || e.key === "Backspace" ? e.key : null;
