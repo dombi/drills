@@ -2,7 +2,7 @@
    Forrás: terv/utca-rajzok/kastely-bal.js, -bal-targyak.js, -bal-elv.js, -bal-muvelet.js (stílusminta, rajzterv, számolós képernyő ✅), VÁLTOZATLAN
    formákkal, zárt névtérben; az eszközöket (P, L, F, G …) a ZT_RAJZ.eszkoz adja. Azonosítók: ta-bt-…, a mozgások a zt-… osztályok (style.css).
    Kifelé: csillar() · terem() a 2400 × 720-as terem · hatter() a számolós kép fala és márványpadlója · lap() a kottaállvány a művelettel ·
-   kep(k, n) a segítő kép (n = 1…3: ennyi látszik belőle; annyi szintje van, ahány lépése a feladatnak). */
+   elem(m, i) egy báb, ruha, cipő, kalap, maszk, öv vagy kocka · suruKod() köd, ami nem árulja el, mi van mögötte (a végigvezetés táblája: vegigvezetes.js). */
 var BT_RAJZ = (function (E) {
 var G = E.G, K = E.K, P = E.P, L = E.L, F = E.F, T = E.T, El = E.El, Sz = E.Sz, Fo = E.Fo, R = E.R, vel = E.vel, mix = E.mix, ARANY = E.ARANY, BOR = E.BOR;
 var DEFS = '<linearGradient id="ta-bt-fal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebfa"/><stop offset=".6" stop-color="#dddcf2"/><stop offset="1" stop-color="#d2cbe8"/></linearGradient><linearGradient id="ta-bt-eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c8f0"/><stop offset=".7" stop-color="#d9dff6"/><stop offset="1" stop-color="#fbdfe2"/></linearGradient><linearGradient id="ta-bt-fenylo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".08"/><stop offset="1" stop-color="#7a5a9a" stop-opacity=".18"/></linearGradient><linearGradient id="ta-bt-sugar" gradientUnits="userSpaceOnUse" x1="0" y1="-90" x2="0" y2="-300"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".7"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient><radialGradient id="ta-bt-kod"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".55" stop-color="#f6f1ff" stop-opacity=".5"/><stop offset="1" stop-color="#eee8fb" stop-opacity="0"/></radialGradient><radialGradient id="ta-bt-kod2"><stop offset="0" stop-color="#d9cff0" stop-opacity=".8"/><stop offset=".6" stop-color="#e3dbf5" stop-opacity=".4"/><stop offset="1" stop-color="#e3dbf5" stop-opacity="0"/></radialGradient><radialGradient id="ta-bt-kodM"><stop offset="0" stop-color="#ece6f9"/><stop offset=".5" stop-color="#ece6f9" stop-opacity=".95"/><stop offset="1" stop-color="#ece6f9" stop-opacity="0"/></radialGradient><linearGradient id="ta-bt-selyem" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fdf1f1"/><stop offset=".55" stop-color="#f6dde4"/><stop offset="1" stop-color="#eac9d8"/></linearGradient><radialGradient id="ta-bt-selyemF"><stop offset="0" stop-color="#fff8f4" stop-opacity=".95"/><stop offset="1" stop-color="#fff8f4" stop-opacity="0"/></radialGradient><clipPath id="ta-bt-fulke"><path d="M410 538 V302 C410 220 494 188 600 182 C706 188 790 220 790 302 V538Z"/></clipPath>';
@@ -137,9 +137,9 @@ function bab(c, vil) {
   return s + P('M-19 -66 C-8 -60 8 -60 19 -66 C23 -60 22 -55 18 -52 C12 -38 6 -30 0 -26 C-6 -30 -12 -38 -18 -52 C-22 -55 -23 -60 -19 -66Z', c, 2.1, kvonal(c)) + T('M6 -58 C12 -59 16 -61 19 -66 C23 -60 22 -55 18 -52 C12 -38 6 -30 0 -26 C4 -36 7 -46 6 -58Z', '#4a2f5a', .13) + P('M-2 -59 C-12 -70 -20 -62 -15 -55 C-12 -51 -6 -53 -2 -56Z M2 -59 C12 -70 20 -62 15 -55 C12 -51 6 -53 2 -56Z', c, 1.8, kvonal(c)) + csomo(c) + F('M-14 -50 C-10 -42 -6 -37 -3 -34', 2, .6);
 }
 function csomo(c) { return P(El(0, -57, 5.4, 5.6), mix(c, '#ffffff', .2), 1.7, kvonal(c)); }
-function kod(x, y, w, h, n, suru) {
+function suruKod(x, y, w, h) { return '<g class="zt-kodu">' + [[-.25, -.22], [.25, -.22], [0, 0], [-.25, .24], [.25, .24], [0, -.1], [0, .2]].map(function (q) { return '<ellipse cx="' + R(x + q[0] * w) + '" cy="' + R(y + q[1] * h) + '" rx="' + R(w * .42) + '" ry="' + R(h * .34) + '" fill="url(#ta-bt-kodM)"/>'; }).join('') + '</g>'; }
+function kod(x, y, w, h, n) {
   var s = '', i;
-  if (suru) [[0, 0, .46, .46], [-.24, -.2, .28, .3], [.24, -.2, .28, .3], [-.24, .2, .28, .3], [.24, .2, .28, .3], [0, -.24, .3, .28], [0, .24, .3, .28]].forEach(function (q) { s += '<ellipse cx="' + R(x + q[0] * w) + '" cy="' + R(y + q[1] * h) + '" rx="' + R(q[2] * w) + '" ry="' + R(q[3] * h) + '" fill="url(#ta-bt-kodM)"/>'; });
   for (i = 0; i < 16; i++) { var a = vel(n + i * 3.1), b = vel(n + i * 5.7); s += '<ellipse cx="' + R(x + (a - .5) * w * .66) + '" cy="' + R(y + (b - .5) * h * .7) + '" rx="' + R(w * (.24 + .1 * vel(n + i))) + '" ry="' + R(h * (.22 + .1 * vel(n + i * 2))) + '" fill="url(#' + (i % 3 ? 'ta-bt-kod' : 'ta-bt-kod2') + ')"/>'; }
   for (i = 0; i < 3; i++) { var kx = x + (i - 1) * w * .24, ky = y + [-.16, .12, -.04][i] * h; s += F('M' + R(kx - 34) + ' ' + R(ky + 4) + ' C' + R(kx - 16) + ' ' + R(ky - 12) + ' ' + R(kx + 10) + ' ' + R(ky + 12) + ' ' + R(kx + 26) + ' ' + R(ky - 2) + ' C' + R(kx + 34) + ' ' + R(ky - 12) + ' ' + R(kx + 18) + ' ' + R(ky - 16) + ' ' + R(kx + 18) + ' ' + R(ky - 7), 3, .85); }
   return '<g class="zt-kodu" style="animation-delay:-' + R(vel(n) * 7) + 's">' + s + '</g>';
@@ -165,7 +165,6 @@ function bagolyMaszk() {
   return s + P('M0 -8 C9 -2 10 12 0 26 C-10 12 -9 -2 0 -8Z', ARANY, 1.8) + F('M-2 0 C-5 6 -4 12 -2 17 M-70 -66 C-64 -52 -62 -40 -62 -26', 2.2) + tuk(L('M26 22 q5 5 10 0 q5 4 10 -2', K(c), 1.5, .55));
 }
 var BHELY = { 1: [1200, 334, .96], 2: [588, 354, .94], 3: [862, 640, .92], 4: [199, 606, .84], 5: [1556, 640, .94], 6: [1988, 678, .8], 7: [1832, 356, .8], 8: [2212, 604, .98] };
-function lapka(W, H) { return balfal(W, H) + '<rect width="' + W + '" height="' + H + '" fill="#fffaf4" opacity=".5"/>' + keretlec(10, 10, W - 10, H - 10, 18); }
 function kocka(c) { return P('M-26 -14 L0 -26 L26 -14 V16 L0 28 L-26 16Z', c, 2.2) + T('M-26 -14 L0 -26 L26 -14 L0 -2Z', '#ffffff', .4) + T('M0 -2 L26 -14 V16 L0 28Z', '#4a2f5a', .18) + L('M-26 -14 L0 -2 L26 -14 M0 -2 V28', K(c), 1.6, .7); }
 
 /* ═════ a széles terem, 2400 × 720, a széleken és fölül-alul is tovább festve; tárgyak nélkül ═════ */
@@ -225,7 +224,7 @@ function lap(a, e, jo, o) {
   return s + '<g transform="translate(' + R(-(x - 8) * sc / 2) + ',120) scale(' + R(sc * 100) / 100 + ')"><g class="' + (o.raz ? 'zt-raz' : '') + '">' + db + '</g></g>' + (jo ? Sz(-330, 60, 13, 0) + Sz(330, 70, 12, .8) + Sz(290, 176, 10, 1.5) + Sz(-280, 180, 10, 2) : '');
 }
 
-/* ═════ segítő képek ═════ */
+/* ═════ a feladatok tárgyai ═════ */
 var SZK = ['#e4636a', '#4f93dc', '#f2bf3f', '#6dbb7c', '#a07fd8', '#fffaf2'];
 function ov(c) { return P('M-40 -8 C-20 2 20 2 40 -8 V10 C20 20 -20 20 -40 10Z', c, 2.2) + F('M-34 -2 C-18 5 4 6 16 4', 2) + P('M-13 -8 H13 C17 -8 18 -6 18 -2 V16 C18 20 17 22 13 22 H-13 C-17 22 -18 20 -18 16 V-2 C-18 -6 -17 -8 -13 -8Z M-9 0 V14 H9 V0Z', ARANY, 1.9); }
 /* egy elem rajza, középre igazítva, kb. 90 × 90-es helyen */
@@ -239,43 +238,6 @@ function elem(m, i) {
   if (m === 'kocka') return Fo(0, 0, 0, 1.25, kocka(c));
   return Fo(0, 42, 0, .74, bab(c));   /* báb */
 }
-/* ágrajz tetszőleges számú szinttel (a toronyAg általánosítva). sz = [{ m: mi, n: hány }], kiesik: amit már választott, nem jöhet újra.
-   n = 1: egy ág végig nyitva · 2: az első gyökér minden ága · 3: minden */
-function fa(sz, kiesik, n) {
-  var S = sz.length, W = 900, H = S > 3 ? 500 : S > 2 ? 470 : 430, y0 = 70, dy = (H - y0 - 62) / (S - 1), lev = 0, ag = '', k = '', kodok = '', fej = '', meret = [];
-  var db = function (d) { for (var p = 1, i = d; i < S; i++) p *= kiesik ? sz[0].n - i : sz[i].n; return p; }, LV = db(0), koz = 820 / (LV + (sz[0].n - 1) * .6), rec, x = 40;
-  for (var i = 0; i < S; i++) meret.push(Math.min(i ? .8 : 1, koz * db(i + 1) / 92, dy / 108));
-  rec = function (d, volt, lat) {   /* vissza: a csúcs x-e; lat: látszik-e (ami ködben van, azt meg sem rajzolja: nem is számolható meg) */
-    var mi = volt[volt.length - 1], y = y0 + d * dy, gx = [], cx, r, j, ki;
-    if (d === S - 1) { cx = x + koz / 2; x += koz; }
-    else {
-      for (j = 0; j < sz[d + 1].n; j++) { if (kiesik && volt.indexOf(j) >= 0) continue; ki = lat && (n > 1 || S < 3 || d > 0 || !gx.length); gx.push([rec(d + 1, volt.concat(j), ki), ki]); }
-      cx = (gx[0][0] + gx[gx.length - 1][0]) / 2;
-      if (!gx.some(function (g) { return g[1]; })) { if (!d) ag += L('M' + R(cx) + ' ' + R(y + 40 * meret[0]) + ' v46', '#6a4a2a', 8, 1) + L('M' + R(cx) + ' ' + R(y + 40 * meret[0]) + ' v46', '#e8b84a', 4.8, 1); }
-      gx.forEach(function (g) { if (!g[1]) return; r = [cx, y + 40 * meret[d], g[0], y + dy - 44 * meret[d + 1]]; var q = 'M' + R(r[0]) + ' ' + R(r[1]) + ' C' + R(r[0]) + ' ' + R(r[1] + (r[3] - r[1]) * .55) + ' ' + R(r[2]) + ' ' + R(r[1] + (r[3] - r[1]) * .45) + ' ' + R(r[2]) + ' ' + R(r[3]); var w = Math.max(3.4, 8 - d * 2); ag += L(q, '#6a4a2a', w, 1) + L(q, '#e8b84a', w * .6, 1); });
-    }
-    var b = Fo(R(cx), R(y), 0, R(meret[d] * 100) / 100, elem(sz[d].m, mi)); if (!d) fej += b; else if (lat) k += b;
-    return cx;
-  };
-  var hat = [];
-  for (var g = 0; g < sz[0].n; g++) { var bal = x; rec(0, [g], n > 2 || !g); hat.push([bal, x]); x += koz * .6; }
-  /* a köd: az ágak fölé, nem árulja el, mennyi van mögötte */
-  var fed = function (a, b, t, m) { return kod((a + b) / 2, (t + H - 8) / 2, (b - a) * 1.04 + 10, (H - 8 - t) * 1.12, m, true); };
-  if (n < 3 && sz[0].n > 1) kodok += fed(hat[1][0], hat[hat.length - 1][1], y0 + 46, 9);
-  if (n < 2 && S > 2) { var resz = (hat[0][1] - hat[0][0]) / (kiesik ? sz[0].n - 1 : sz[1].n); kodok += fed(hat[0][0] + resz * 1.02, hat[0][1], y0 + 46 + dy * .25, 4); }
-  return { h: H, s: lapka(W, H) + ag + k + kodok + fej };
-}
-/* futók: aki beért, kiáll a sorból. N futó, k hely; n: ennyien értek be */
-function futok(N, k, n) {
-  var s = lapka(900, 400), i, hely = [[660, 240, 120], [540, 280, 80], [780, 300, 60]], koz = Math.min(82, 430 / N);
-  for (i = k - 1; i >= 0; i--) { var h = hely[i]; s += P('M' + (h[0] - 56) + ' 360 V' + h[1] + ' H' + (h[0] + 56) + ' V360Z', i ? BAL.krem : mix(ARANY, '#ffffff', .25), 2.3) + F('M' + (h[0] - 50) + ' ' + (h[1] + 6) + ' H' + (h[0] + 48), 2.4) + '<text x="' + h[0] + '" y="' + (h[1] + 44) + '" text-anchor="middle" font-size="30" ' + BETU + ' fill="#4a3a6e">' + (i + 1) + '.</text>'; if (i < n) s += Fo(h[0], h[1] - 2, 0, 1, bab(SZK[i])); else if (i === n) s += '<ellipse class="zt-lukt" cx="' + h[0] + '" cy="' + (h[1] - 3) + '" rx="46" ry="12" fill="#ffd95e"/>'; }
-  for (i = 0; i < N; i++) { var x = R(34 + koz * (i + .5)); s += i < n ? '<ellipse cx="' + x + '" cy="352" rx="28" ry="7" fill="none" stroke="#b9a8d8" stroke-width="2.4" stroke-dasharray="6 6"/>' : Fo(x, 350, 0, R(Math.min(1, koz / 78) * 100) / 100, bab(SZK[i])); }
-  return { h: 400, s: s };
-}
-function kep(q, n) {
-  if (q.fajta === 'futok') return futok(q.N, q.k, Math.min(n - 1, q.k - 1));
-  return fa(q.sz, !!q.kiesik, n);
-}
 var DAM = '<pattern id="ta-bt-dam" width="74" height="124" patternUnits="userSpaceOnUse"><g fill="#ffffff">' + damaszt(37, 30, .78, '#ffffff', .34) + damaszt(0, 92, .78, '#ffffff', .34) + damaszt(74, 92, .78, '#ffffff', .34) + '</g></pattern>';
-return { BHELY: BHELY, csillar: csillar, terem: terem, feny: feny, hatter: hatter, lap: lap, kep: kep, elem: elem, bab: bab, defs: '<defs>' + DEFS + DAM + '</defs>' };
+return { BHELY: BHELY, csillar: csillar, terem: terem, feny: feny, hatter: hatter, lap: lap, elem: elem, bab: bab, suruKod: suruKod, defs: '<defs>' + DEFS + DAM + '</defs>' };
 })(ZT_RAJZ.eszkoz);
