@@ -39653,7 +39653,7 @@ var ZF_ELEM = (function (E, Z) {
 function zfGombHelyek(JL) {
   var x = JL.f.zf, E = zfElr(JL), V = E.vaszon, g = mkGombok(x.fal), n = g.length, bal = V[0] - (n - 1) / 2 * V[3], koz = V[3], volt = {};
   if (n > 4) { koz = (E.sok[1] - E.sok[0]) / n; bal = E.sok[0] + koz / 2; }
-  return g.map(function (k, i) { volt[k] = (volt[k] || 0) + 1; return { k: k, x: bal + i * koz, y: V[1], m: V[2] * Math.min(1, koz / V[3]), hasznalt: x.fal.fajta === "csik" || x.fal.fajta === "par" || mkEgyszer(x.fal) ? x.most.split(k).length - 1 >= volt[k] : x.fal.fajta === "valaszt" && x.most.charAt(mkHelyOf(k)) === k }; });
+  return g.map(function (k, i) { volt[k] = (volt[k] || 0) + 1; return { k: k, x: bal + (x.ladaHely ? x.ladaHely[+k] : i) * koz, y: V[1], m: V[2] * Math.min(1, koz / V[3]), hasznalt: x.fal.fajta === "csik" || x.fal.fajta === "par" || mkEgyszer(x.fal) ? x.most.split(k).length - 1 >= volt[k] : x.fal.fajta === "valaszt" && x.most.charAt(mkHelyOf(k)) === k }; });
 }
 /* hol áll egy zászló: rendezetlenül a kirakás sorrendjében, rendezve a csoportja rúdján: h[sor] = [x, y, nagyság] */
 function zfRend(JL) {
@@ -39722,7 +39722,7 @@ function zfRajz(JL) {
     if (!x.kesz) s += Z.rud(E.most[0] - 62 * E.most[2], E.most[0] + 62 * E.most[2], E.most[1] - 12) + '<g class="zf-most">' + allit(E.most, ZF_ELEM.epul(F, x.most), x.raz ? "zt-raz" : "") + '</g>';
     var kov = x.vez && x.lyuk ? mkKov(F, x.lyuk.sor, x.most)[0] : null;
     zfGombHelyek(JL).forEach(function (g) {
-      s += '<g class="zf-vaszon" data-szin="' + g.k + '" transform="translate(' + pcF(g.x) + ' ' + g.y + ') scale(' + pcF(g.m * 100) / 100 + ')"' + (g.hasznalt || x.kesz ? ' opacity=".38"' : '') + '><rect x="-65" y="-46" width="130" height="96" fill="transparent"/><g class="' + (kov === g.k ? "zt-sejt" : "") + '">' + ZF_ELEM.gomb(F, g.k, x.most) + '</g></g>';
+      s += '<g class="zf-vaszon" data-szin="' + g.k + '" transform="translate(' + pcF(g.x) + ' ' + g.y + ') scale(' + pcF(g.m * 100) / 100 + ')"' + (g.hasznalt || x.kesz ? ' opacity=".38"' : '') + '><rect x="-65" y="-46" width="130" height="96" fill="transparent"/><g class="' + (kov === g.k ? "zt-sejt" : x.csusz ? "zt-atrepul" : "") + '"' + (x.csusz ? ' style="--dx:' + pcF((x.csusz[+g.k] - g.x) / g.m) + 'px;--dy:0px"' : '') + '>' + ZF_ELEM.gomb(F, g.k, x.most) + '</g></g>';
     });
   }
   if (!x.kesz) {
@@ -39752,7 +39752,7 @@ function zfSzamok(x, Q) {
 function zfSzol(x, t, tart) { x.uzen = t; x.uzenTart = !!tart; jlRajz(); mondd(t); }   /* tart: a felirat a következő koppintásnál is marad */
 function zfVar(L, ms, k) { L.lezart = true; kcVar(L.f, ms, function () { L.lezart = false; k(); jlRajz(); }); }   /* ms múlva vagy koppintásra tovább */
 function zfLyuk(x) { x.lyuk = mkHiany(x.csop, x.fent); x.minta = null; if (x.lyuk && x.vez) x.lyuk.mutat = x.lyuk.sor; }
-function zfUjra(x) { x.most = mkUres(x.fal); x.tort = []; }
+function zfUjra(x) { x.most = mkUres(x.fal); x.tort = []; x.ladaHely = null; x.csusz = null; }
 function zfSzin(L, c) {
   var x = L.f.zf, F = x.fal, kell = x.vez && x.lyuk ? mkKov(F, x.lyuk.sor, x.most) : null;
   if (x.vez && !x.lyuk) return;                                                           /* már mind fent van: a gomb lüktet */
@@ -39764,6 +39764,20 @@ function zfSzin(L, c) {
   x.tort.push(x.most); x.most = uj;
   if (!mkKesz(F, uj)) { jlRajz(); return; }
   var z = mkKanon(F, uj);
+  if (F.fajta === "lada" && z !== uj) { zfSorba(L, uj); return; }
+  zfKeszElem(L, uj, z);
+}
+/* egyforma ládák: ha mind a kendő bent van, a ládák a szem láttára csökkenő sorba csúsznak (a legtelibb előre), és csak utána kerül fel a falra.
+   Pakolás közben nem rendez: az „új vagy ugyanaz?” a gyerek gondolata marad. (Gergő visszajelzése, 2026-12-19: a képből nem látszott, hogy a sorrend nem számít) */
+function zfSorba(L, uj) {
+  var x = L.f.zf, regi = {}, rend = uj.split("").map(function (c, i) { return i; }).sort(function (a, b) { return +uj.charAt(b) - +uj.charAt(a) || a - b; });
+  zfGombHelyek(L).forEach(function (g) { regi[+g.k] = g.x; });
+  x.ladaHely = []; rend.forEach(function (k, h) { x.ladaHely[k] = h; });
+  x.csusz = regi; zfSzol(x, "A legtelibb láda áll előre.");
+  zfVar(L, 2200, function () { x.csusz = null; x.uzen = ""; zfKeszElem(L, uj, mkKanon(x.fal, uj)); });
+}
+function zfKeszElem(L, uj, z) {
+  var x = L.f.zf, F = x.fal;
   if (!mkJo(F, z)) {
     x.raz = true; x.feltHiba = true; zfSzol(x, mkFeltHiba(F, z));
     zfVar(L, F.fajta === "szam" ? 2800 : 2000, function () { x.raz = false; x.feltHiba = false; zfUjra(x); x.uzen = ""; }); return;
