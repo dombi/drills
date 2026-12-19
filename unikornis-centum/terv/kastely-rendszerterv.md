@@ -21,8 +21,8 @@ A váz mértana (`hova`, `lebeg`, `uni`) már az ablak koordinátáiban számol,
 `BH_HAZ[…].max` = ennyi tárgy van kész kódban (most 7). Utána a fal játszható marad, de új darab nem jön; a számláló megáll a `max`-nál, így a következő körben az új tárgy elölről épül.
 
 ## 4. Zárás
-A `zaszlofal` pálya `probara: true`: a gyereknek rejtve. Látszik: a pulton „Látszik = igen”, a producer MRZS kódjánál, vagy `?kastelyproba` címmel. Nyitás = a `probara` sor törlése.
-A völgy és a Zrínyi-bástya mindenkinek él; a zárt kastély kapuja csukott: „A kapu még zárva van.”
+✅ NYITVA a gyerekeknek 2026-12-19 óta (a producer kérésére; a `probara` sor törölve). A következő, próbára váró teremhez ugyanez a zár használható: `probara: true` a receptben. Ekkor látszik: a pulton „Látszik = igen”, a producer MRZS kódjánál, vagy `?kastelyproba` címmel. Nyitás = a `probara` sor törlése.
+A völgy és a Zrínyi-bástya mindenkinek él; ha a pulton a Zászlóterem „Látszik = nem”, a kapu csukott: „A kapu még zárva van.”
 
 ## 5. Vissza-út
 A „fejtoro” egyszerre világ-hely és régi liget-belső. `ligetKozelkep(regio)` mondja meg, melyik közelkép melyik helye viszi a ligetet:

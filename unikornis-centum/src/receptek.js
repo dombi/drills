@@ -282,13 +282,12 @@ RECEPT({
 
 /* ══ 🚩 ZÁSZLÓFAL — a Matekász-kastély 1. terme (kép + menet: zaszlofal.js · számolás: mindet.js · visszatérés: visszater.js · terem: zaszloterem.js ·
    terv: terv/kastely-zaszloterem-tervlap.html, ✅ D1–D4 A) ══
-   Egy játék = 5 fal. A lépcsőt a visszatérés-modul adja, nem az állomás. probara: amíg a producer élőben meg nem nézte, a gyereknek rejtve
-   (volgy.js probaraLatszik); NYITÁS = a probara sor törlése. */
+   Egy játék = 5 fal. A lépcsőt a visszatérés-modul adja, nem az állomás. Nyitva a gyerekeknek: 2026-12-19, a producer kérésére.
+   (Új, próbára váró pályához: probara: true sor a receptben → volgy.js probaraLatszik.) */
 RECEPT({
   id: "zaszlofal", nev: "Zászlóterem", ikon: "🚩", regio: "matekasz",
   palcim: "rakj ki minden zászlót",
   alap: { tipus: "zaszlofal" },
-  probara: true,
   darabFix: true,
   segit: ["kep", "lepesenkent"],
   allomasok: [
