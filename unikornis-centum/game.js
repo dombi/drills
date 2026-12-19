@@ -22545,7 +22545,7 @@ function bhBub(op) {
 }
 function bhFelirat(sz) { var f = $("bh-felirat"); if (!f) return; f.textContent = sz || ""; f.hidden = !sz; }
 /* elhagyva a házat (más pálya): minden vissza a szokásosra (tetoablak.js taMod hívja) */
-function bhVilagTorol() { var r = $("bh-vilag"); if (r) { r.innerHTML = ""; r._kulcs = ""; } bhBub(null); bhFelirat(""); }
+function bhVilagTorol() { var r = $("bh-vilag"); if (r) { r.innerHTML = ""; r._kulcs = ""; r.classList.remove("bh-varkopp"); } bhBub(null); bhFelirat(""); }
 /* a ráközelítés mértani adatai: a réteg „meet” illesztése (o, sc), a babház-ablakok közepe (c) és a matek-kép közepe (T), px-ben */
 function bhGeo(L) {
   var D = bhD(L), r = L.bhReteg, E = D.elr(L), w = r.clientWidth, h = r.clientHeight, sc = Math.min(w / E.w, h / E.h) || 1;
@@ -22586,7 +22586,17 @@ function bhRajz(L, matek, haz) {
   return matek;
 }
 /* koppintásra (a szobában bárhol) vagy Enterre, vagy ms múlva tovább */
-function bhVar(L, ms, k) {
+/* ⏸️ varKopp-os háznál (🏰 Zászlóterem; a producer, 2026-12-19: „nem koppintok és odamegy magától”) a sz feliratú helyeken nincs időzítő: a kép
+   a koppintásig marad, hogy a gyerek nyugodtan megnézhesse a termet. A felirat mondja meg, mit tegyen (hang nélkül is). */
+function bhVarKopp(L, sz, k) {
+  var kesz = false, r = L.bhReteg;
+  var f = function () { if (kesz) return; kesz = true; r.removeEventListener("click", f); document.removeEventListener("keydown", bill); if (JL !== L) return; r.classList.remove("bh-varkopp"); bhFelirat(""); k(); };
+  var bill = function (e) { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); f(); } };
+  bhFelirat(sz); mondd(sz); r.classList.add("bh-varkopp");
+  setTimeout(function () { if (!kesz) { r.addEventListener("click", f); document.addEventListener("keydown", bill); } }, 400);   /* a lerakó koppintás (dupla koppintás) még ne vigye tovább */
+}
+function bhVar(L, ms, k, sz) {
+  if (sz && ms && bhD(L).varKopp && !window.__UC_GYORS) { bhVarKopp(L, sz, k); return; }
   var kesz = false, r = L.bhReteg, t = null;
   var f = function () { if (kesz) return; kesz = true; if (r) r.removeEventListener("click", f); document.removeEventListener("keydown", bill); clearTimeout(t); if (JL === L) k(); };
   var bill = function (e) { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); f(); } };
@@ -22607,7 +22617,7 @@ function bhBelep(L, haz, utana) {
       if (utana) { utana(); return; }   /* a kép maga folytatja (pl. a létra magától kitölt) */
       jlRajz(); mondd(L.f.felolvas); jlFokusz();
     });
-  });
+  }, "Koppints, és kezdjük!");
   return true;
 }
 /* kihúzódik a szobába; ha épül valami: „Tedd a helyére!” (addig nézegetheti, ameddig akarja), utána utana() */
@@ -22664,16 +22674,17 @@ function bhHelyre(L, kesz) {
   setTimeout(function () { if (!volt) { r.addEventListener("click", kopp); document.addEventListener("keydown", bill); } }, 300);
 }
 /* egy állomás vége (nem az utolsó): kihúzódik, a gyerek a helyére teszi az új darabot → ~1,2 mp vagy koppintás → a következő állomás (ott vissza) */
+var BH_TOVABB = "Koppints, ha mehetünk!";
 function bhAllomas(L, tov) {
   bhKi(L, function () {
-    bhVar(L, 1200, function () { J.bhBent = false; J.bhAzonnal = true; tov(); });
+    bhVar(L, 1200, function () { J.bhBent = false; J.bhAzonnal = true; tov(); }, BH_TOVABB);
   });
 }
 /* 🏠 a pálya vége: kihúzódik, az 5. darabot a helyére teszi → „Kész a …!” → (8.: a babák beköltöznek, „Kinyílt a Csillagpadlás!”) → lefekvés */
 function bhVege(L, tov) {
   var D = bhD(L), lak = D.lakott();
   bhKi(L, function () {
-    if (lak >= bhMax(L)) { setTimeout(function () { if (JL === L) bhLefekszik(L, tov); }, taVar_ms(600)); return; }
+    if (lak >= bhMax(L)) { setTimeout(function () { if (JL === L) bhVar(L, 1, function () { bhLefekszik(L, tov); }, BH_TOVABB); }, taVar_ms(600)); return; }
     setTimeout(function () {
       if (JL !== L) return;
       L.bhVege = true; if (lak === 7 && D.vege8) D.vege8(L); jlRajz();
@@ -22682,7 +22693,7 @@ function bhVege(L, tov) {
       setTimeout(function () {
         if (JL !== L) return;
         if (lak === 7) { L.bhNyit = true; jlRajz(); hangCsilla(); bhFelirat(D.nyit); mondd(D.nyit); setTimeout(function () { if (JL === L) bhLefekszik(L, tov); }, taVar_ms(1800)); return; }
-        bhLefekszik(L, tov);
+        if (D.varKopp) bhVar(L, 1, function () { bhLefekszik(L, tov); }, BH_TOVABB); else bhLefekszik(L, tov);
       }, taVar_ms(1700));
     }, taVar_ms(700));
   });
@@ -39406,7 +39417,7 @@ BH_HAZ.zaszloterem = {
     var h = ztHova(L), E = ztElr(L), w = L.bhKesk ? 300 : 660;
     return [Math.max(0, Math.min(E.w - w, h[0] - w / 2)), (L.bhKesk ? 66 : 76) + E.dy, w, L.bhKesk ? 480 : 390];
   },
-  hova: ztHova, lebeg: { get teljes() { return ztLebeg("teljes"); }, get keskeny() { return ztLebeg("keskeny"); } }, lebegX: 1.15,
+  hova: ztHova, lebeg: { get teljes() { return ztLebeg("teljes"); }, get keskeny() { return ztLebeg("keskeny"); } }, lebegX: 1.15, varKopp: true,
   nev: ZT_NEV, nyit: "Kinyílt a toronyajtó!", kulcs: function (L) { return !!L.zfAll; }, fejFlip: false };
 /* ============ 6j5d) 🚩 ZÁSZLÓFAL — „Rakj ki minden zászlót!” · „Nincs több!” (Matekász-kastély, Zászlóterem; 1–2. kód-kör, 2026-12-18) ============
    Tervlap: terv/kastely-zaszloterem-tervlap.html (✅ D1–D4 A). A számolás a mindet.js-é, a lépcsők és a visszatérés a visszater.js-é, a terem a

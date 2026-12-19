@@ -127,7 +127,7 @@ window.__KK = (function () {
      a mozgókép (mérés / könyvtár bemutató, hiba utáni magyarázat) „Tovább” gombja, a kész felmondás gombja */
   function akadaly() {
     var l = ["#mk-reteg .mk-tovabb", "#buborek-feladat .oe-keret", "#vs-tovabb", "#bontas-kesz-gomb", '#bk-gombok [data-g="vissza"]',   /* 🏪 hibás ✓ után: „Vissza a blokkhoz” */
-             '[data-bl="targy"]', "#bh-vilag .bh-lebego-in"];   /* 🍄 a ház-belső „Tedd a helyére!” tárgya · 🏠 a mini világok lebegő darabja (12-13) */
+             '[data-bl="targy"]', "#bh-vilag .bh-lebego-in", "#bh-vilag.bh-varkopp"];   /* ⏸️ a koppintásra váró terem (12-19) */   /* 🍄 a ház-belső „Tedd a helyére!” tárgya · 🏠 a mini világok lebegő darabja (12-13) */
     for (var i = 0; i < l.length; i++) { var e = document.querySelector(l[i]); if (e && !e.hidden && e.getClientRects().length) return l[i]; }
     return null;
   }
