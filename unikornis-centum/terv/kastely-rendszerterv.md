@@ -67,6 +67,8 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **Végigvezetés** (`vegigvezetes.js`, 2026-12-19; tervlap: `terv/kastely-balterem-vegigvezetes-tervlap.html`, ✅ mind A). A játék nem tanítással kezd.
   - Elsőre jó: „Igaz!”, jön a következő, elv-mondat nélkül. 1. tévedés: egy kérdés a saját hibájához (`vzOka` → `sug`: `ossze` · `nemesik` · `sok` · `fogy` · `mas`). 2. tévedés vagy „Segíts!”: végigvezetés. Jó művelet + rossz eredmény: csak újraszámolás, ebből végigvezetés nem lesz (`x.szam`).
   - Lépések (`x.vez.fazis`): `rak` → `egy` → `elso` → `mind` → `jos` → `muv` → (3–4. helynél `tobb` → `muv`) → `vege`. Mindet a gyerek csinálja; a kép az oszlopos tábla, mellette füzetlap. A régi ágrajz (`BT_RAJZ.kep`) és a „Mutass képet!” megszűnt.
+  - **A helyek a kártyákon is látszanak** (a producer, 12-19): futóknál minden pár dobogón áll (`vzPar`, `vzFok`; az 1. fok magasabb), a sornál egyforma, számozott fokon.
+  - **A kép maga a szorzás** (a producer, 12-19): a művelet kérdésénél a kék keretesek száma a kék tényező, egy oszlop narancs kerete a narancs tényező (`vzSzorzas`, `VZ_SZIN`). Az eredményt és a műveletet a gyerek írja be; a testvérfeladatban már nincs kép.
   - Mind a hat feladatfajtára működik (futók, sor, torony, ruha–cipő, kalap–maszk, kalap–maszk–öv). Új fajta: a mondatai a `vzSzov`-ba, a tárgyai az `mvFeladat` `sz` listájába.
   - Utána testvérfeladat (`mvTestver`): ugyanaz a fajta, ugyanannyi hely, más számok. A mentésben várja a gyereket (`P().visszater.balterem.testver`), amíg meg nem oldja: kilépés vagy a pálya vége után is ez jön.
   - Telefonon saját elrendezés (`VZ_ELR.keskeny`, `vzHely`): minden egymás alatt, a kép a teljes szélességet kapja.
