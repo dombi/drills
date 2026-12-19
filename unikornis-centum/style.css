@@ -3731,6 +3731,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 #kepernyo-jatek.ta-zaszloterem #halld-ujra{ position:relative; z-index:1; }
 #kepernyo-jatek.ta-zaszloterem .jl-kep{ width:min(100%, calc((100vh - 190px) * var(--jl-arany, 1.73))); }
 .zf-vaszon, .zf-nincs, .zf-most, .zf-kesz, .zf-szam, .zt-lapoz{ cursor:pointer; } .zf-vaszon:hover, .zf-nincs:hover, .zf-kesz:hover, .zf-szam:hover, .zt-lapoz:hover{ filter:brightness(1.06); }
+#bh-vilag.bh-varkopp{ cursor:pointer; }
 .zt-terem{ transition:transform .7s ease-in-out; }   /* lapozás a kész tárgyak között */
 .zt-lobog{ transform-box:fill-box; transform-origin:0 50%; animation:zt-lobog 2.6s ease-in-out infinite; } @keyframes zt-lobog{ 0%,100%{ transform:skewY(-3deg) scaleX(1); } 50%{ transform:skewY(4deg) scaleX(.94); } }
 .zt-csillan{ animation:zt-csillan 2.6s ease-in-out infinite; } @keyframes zt-csillan{ 0%,100%{ transform:scale(.55); opacity:.4; } 50%{ transform:scale(1.1); opacity:1; } }
