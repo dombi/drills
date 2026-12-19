@@ -37,7 +37,7 @@ var KOZEL_V = "20261127-1", KOZEL_KEPEK = { ter: ["eg", "tavoli", "kozep", "elot
   m[1].forEach(function (h) { ["kopar", "berendezett", "viragos"].forEach(function (a) { KOZEL_KEPEK[m[0]].push(h + "-" + a); }); });
 });
 /* ahol a helyek.js kep.v-je eltér a KOZEL_V-től (12-18: eddig ezeket a telepítés rossz ?v=-vel tette el, net nélkül csak egy látogatás után voltak meg) */
-var KOZEL_SAJAT_V = { erdoszel: "20261128-1", "osszeado-utca": "20261212-2", postafa: "20261205-6", barlang: "20261214-2", volgy: "20261218-1", csarnok: "20261219-1" };
+var KOZEL_SAJAT_V = { erdoszel: "20261128-1", "osszeado-utca": "20261212-2", postafa: "20261205-6", barlang: "20261214-2", volgy: "20261218-1", csarnok: "20261219-2" };
 var LEALL = false;   /* ?friss vészfék jött: ez a worker már semmit nem tesz el (az oldal közben üríti a tárat és leiratkoztatja) */
 
 function atmegy(u) { var ut = u.split(/[?#]/)[0]; return ATMEGY.some(function (a) { return ut.indexOf(HATOKOR + a) === 0; }); }
