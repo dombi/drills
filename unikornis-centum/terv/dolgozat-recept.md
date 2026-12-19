@@ -10,7 +10,7 @@ Tervlap: `terv/dolgozat-gyakorlo-tervlap.html` · recept-fájl: `src/dolgozatok.
 
 ```js
 DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio: "piac", kinek: "Fanni", tema: "Számok 1000-ig",
-  kod: "FANNI-XX", szin: "rozsa", nyitva: "2026-12-03", napok: 10, szamkor: 1000,
+  gazda: "FANNI", szin: "rozsa", nyitva: "2026-12-03", napok: 10, szamkor: 1000,
   formak: ["alak", "talany", "sorba", "valogat", "szomszed", "kerekit"] });
 ```
 
@@ -22,7 +22,7 @@ DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio
 | `nev` | a cégéren és a bódé belsejében (a krétatáblán a `kinek` áll) (pl. „Lili dolgozatára”) |
 | `kinek` | a gyerek neve: csak kiírjuk, mindenki játszhatja; üres = nincs név |
 | `tema` | rövid leírás (pult, felolvasás) — a tutaj krétatábláján NAGY betűvel ez áll, alatta kicsiben a `kinek` |
-| `kod` | a gazda belépőkódja (pl. `FANNI-XX`): csak az ő gépén evez át a zárt tutaj a kikötőbe, ott kapja a 9 zászlós Révész-sapkát; másoknál a tutaj 3 nappal a zárás után magától a kikötőben áll |
+| `gazda` | a gazda neve ékezet nélkül, nagybetűvel (pl. `FANNI`; ⛔ belépőkód soha, a kód nyilvános): csak az ő gépén evez át a zárt tutaj a kikötőbe, ott kapja a 9 zászlós Révész-sapkát; másoknál a tutaj 3 nappal a zárás után magától a kikötőben áll |
 | `szin` | a dolgozat színe (tutaj, lakat a hídon): `rozsa` · `menta` · `citrom` · … (`DZ_SZIN` a `src/dolgozatok.js`-ben); ha nincs, magától választ |
 | `nyitva` | kezdőnap `ÉÉÉÉ-HH-NN` |
 | `napok` | ennyi napig nyitva (alap 10); utána látszik, de zárva (ponyva + lakat) |
