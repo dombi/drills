@@ -16,6 +16,7 @@ kitalált mentéssel, mindegyikkel a fő képernyők is.
 
 A láthatatlan Edge üres, ideiglenes profillal fut, a felhő elzárva; semmi nem marad utána.
 Adagokban fut (gepi\\sav.py); ha a próba maga akad el, az az adag egyszer újrakezdődik.
+A teljes próba kész adagjai egy napig megmaradnak (.git\\uc-proba\\adagok): ha a próba megszakad, ugyanarra a játékra onnan folytatódik.
 Élesítés: ne ezt indítsd, hanem az elesit.py-t — az futtatja, és csak tiszta próba után enged ki bármit.
 Kimenet: egy-két sor összegzés ide, a részletek a gepi-jelentesek\\ mappába.
 Kilépési kód: 1 = új 🔴 hiba (a gepi\\ismert.txt-ben nem szereplő) · 2 = a próba nem futott végig (nem a játék hibája).
@@ -54,7 +55,7 @@ def futas(teljes=False, csak=(), hol=(), n=300):
         # a szöveg-őr a többi őr szövegeit olvassa: ha egyedül hívják, az indulás és a matek is kell hozzá
         kell = csak | ({"indulas", "matek"} if "szoveg" in csak else set())
         L = sav.adagok(kell, teljes, egyedul, hol, n, os.path.join(ITT, "gepi-jelentesek", "kepek", ido))
-        if L: szovegek, nem = sav.futtat(L, J, ISMERT)
+        if L: szovegek, nem = sav.futtat(L, J, ISMERT, sav.raktar(n) if teljes else None)
         if "szoveg" in csak:
             szoveg.futtat(szovegek, J, GEPI); J.naplo.append("szöveg-őr: %d szöveg" % len(szovegek))
     finally:
@@ -62,7 +63,7 @@ def futas(teljes=False, csak=(), hol=(), n=300):
     mp = time.time() - t0
     mappa = os.path.join(ITT, "gepi-jelentesek"); os.makedirs(mappa, exist_ok=True)
     fajl = os.path.join(mappa, ido + "_" + fajta.split()[0] + ("-resz" if "csak" in fajta else "") + ".md")
-    ossz = J.osszegzes(fajta)
+    ossz = motor.ep(J.osszegzes(fajta))
     if nem: ossz = "⚠️ A próba nem futott végig (ez nem a játék hibája):\n" + "\n".join("  " + x for x in nem) + "\n" + ossz
     with open(fajl, "w", encoding="utf-8", newline="\n") as f:
         f.write(J.markdown(fajta, mp, ossz))

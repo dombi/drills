@@ -8,8 +8,8 @@ Ha másodszor sem megy végig → J.nemfutott, és a próba nem számít lefutot
 A képernyő-nyitogató őrök (indulás, méret, net nélkül) új pirosát egy második futás erősíti meg; ami csak egyszer jött elő,
 sárga lesz „(csak egyszer fordult elő)” megjegyzéssel. Konzolhibára, matekra, kiskapura, mentésre ez NEM vonatkozik: azok elsőre is pirosak.
 """
-import os, queue, threading, time
-import motor, indulas, kiskapu, matek_or, meret, mentes, offline, szabaly, ujonc, vegig
+import hashlib, json, os, queue, shutil, threading, time
+import kapu, motor, indulas, kiskapu, matek_or, meret, mentes, offline, szabaly, ujonc, vegig
 
 SAVOK = max(1, int(os.environ.get("GEPI_SAV", "1")))
 ELAKADT = ("kiskapu:motor:", "vegig:motor:", "szabaly:motor:", "mentes:motor:", "ujonc:motor:")
@@ -19,7 +19,7 @@ MEGEROSIT = ("indulas", "meret", "offline")
 class Adag:
     def __init__(self, orr, nev, fv, suly):
         self.orr, self.nev, self.fv, self.suly = orr, nev, fv, suly   # suly: becsült mp — a hosszúk mennek előre
-        self.J, self.szovegek, self.mp, self.hiba = None, [], 0, ""
+        self.J, self.szovegek, self.mp, self.hiba, self.regi = None, [], 0, "", False
 
 
 def adagok(csak, teljes, egyedul, hol, n, kepmappa):
@@ -66,7 +66,48 @@ def egyszer(e, a, ismert):
         e.lapok_zar(); k.leall()
 
 
-def _sav(sor, ismert):
+# ── a kész adagok raktára (teljes próba): megszakadás után onnan folytatódik ──
+def raktar(n):
+    """A mappa, ahová a kész adagok kerülnek; a játék ÉS a próba-kód lenyomata szerint. Nem mentett játékfájlnál: None."""
+    if kapu.piszkos(): return None
+    h = hashlib.sha256(("%s %d" % (kapu.lenyomat("HEAD"), n)).encode())
+    gyoker = os.path.dirname(os.path.abspath(__file__))
+    for ut, mappak, fajlok in os.walk(gyoker):
+        mappak[:] = sorted(m for m in mappak if m != "__pycache__")
+        for f in sorted(fajlok):
+            if f == "ismert.txt": continue                       # az ismert hibák listája bővülhet: attól az adag még érvényes
+            h.update(f.encode("utf-8")); h.update(open(os.path.join(ut, f), "rb").read())
+    fo = os.path.join(kapu._mappa(), "adagok"); os.makedirs(fo, exist_ok=True)
+    for m in os.listdir(fo):                                     # egy napnál régebbi raktár: törlés
+        if time.time() - os.path.getmtime(os.path.join(fo, m)) > 86400: shutil.rmtree(os.path.join(fo, m), ignore_errors=True)
+    r = os.path.join(fo, h.hexdigest()[:24]); os.makedirs(r, exist_ok=True)
+    return r
+
+
+def _ut(r, a): return os.path.join(r, hashlib.sha256(a.nev.encode("utf-8")).hexdigest()[:16] + ".json")
+
+
+def lerak(r, a):
+    if not r or a.hiba or not a.J: return
+    ut = _ut(r, a)
+    with open(ut + ".uj", "w", encoding="utf-8") as f:
+        json.dump({"nev": a.nev, "mp": a.mp, "talalatok": a.J.talalatok, "naplo": a.J.naplo, "szovegek": a.szovegek}, f)
+    os.replace(ut + ".uj", ut)
+
+
+def elovesz(r, a, ismert):
+    """Kész adag a raktárból. Ha nem ismert pirosa van, nem számít késznek: újra lefut."""
+    if not r: return False
+    try: d = json.load(open(_ut(r, a), encoding="utf-8"))
+    except (OSError, ValueError): return False
+    J = motor.Jelentes(ismert)
+    J.talalatok = [dict(t, ismert=t["kulcs"] in J.ismert) for t in d["talalatok"]]; J.naplo = d["naplo"]
+    if any(t["suly"] == "piros" for t in J.uj()): return False
+    a.J, a.szovegek, a.mp, a.regi = J, d["szovegek"], d["mp"], True
+    return True
+
+
+def _sav(sor, ismert, r=None):
     e = None
     try:
         while True:
@@ -95,6 +136,7 @@ def _sav(sor, ismert):
                     elozo = J; continue
                 break
             a.mp = time.time() - t0
+            lerak(r, a)
     finally:
         if e:
             try: e.leall()
@@ -110,14 +152,15 @@ def megerosit(elso, J):
         J.talalatok.append(t)
 
 
-def futtat(L, J, ismert):
+def futtat(L, J, ismert, r=None):
     """Lefuttatja az adagokat, J-be gyűjti az eredményt. Vissza: (szövegek, ami nem futott le)."""
     sor = queue.Queue()
-    for a in L: sor.put(a)
+    for a in L:
+        if not elovesz(r, a, ismert): sor.put(a)
     hibak = []
 
     def szal():
-        try: _sav(sor, ismert)
+        try: _sav(sor, ismert, r)
         except Exception as h: hibak.append("%s: %s" % (type(h).__name__, h))
     szalak = [threading.Thread(target=szal, daemon=True) for _ in range(min(SAVOK, len(L)))]
     for i, s in enumerate(szalak):
@@ -129,5 +172,5 @@ def futtat(L, J, ismert):
     for a in L:
         if a.J: J.beolvaszt(a.J); szovegek += a.szovegek
         if a.hiba or not a.J: nem.append("%s — %s" % (a.nev, a.hiba or "; ".join(hibak) or "nem került sorra"))
-        J.naplo.append("%s: %.0f mp%s" % (a.nev, a.mp, " — ⚠️ NEM FUTOTT LE" if a.hiba or not a.J else ""))
+        J.naplo.append("%s: %.0f mp%s" % (a.nev, a.mp, " — ⚠️ NEM FUTOTT LE" if a.hiba or not a.J else " (a megszakadt próbából)" if a.regi else ""))
     return szovegek, nem

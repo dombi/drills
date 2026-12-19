@@ -428,6 +428,11 @@ class Edge:
 SULY = {"piros": "🔴", "sarga": "🟡", "zold": "🟢"}
 
 
+def ep(s):
+    """A levágott szöveg végén félbevágott emoji maradhat (magányos surrogate), azt nem lehet kiírni: „�” lesz belőle."""
+    return s.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+
+
 class Jelentes:
     """Az őrök ide írják, amit találtak. kulcs: rövid, állandó azonosító (az „ismert” listához)."""
     def __init__(self, ismert_fajl):
@@ -474,6 +479,9 @@ class Jelentes:
         return "\n".join(sorok)
 
     def markdown(self, fajta, ido, ossz=None):
+        return ep(self._markdown(fajta, ido, ossz))
+
+    def _markdown(self, fajta, ido, ossz=None):
         s = ["# 🤖 Gépi próba — %s" % fajta, "", "Futás: %s · %.0f mp" % (time.strftime("%Y-%m-%d %H:%M"), ido), "",
              "```", ossz or self.osszegzes(fajta), "```", "", "## Menet", ""]
         s += ["- " + n for n in self.naplo]
