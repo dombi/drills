@@ -1,7 +1,7 @@
 /* ============ 6j5a2) 🏰 A ZÁSZLÓTEREM 2–8. TÁRGYA — a jóváhagyott rajzterv tárgyai (2. kód-kör, 2026-12-18) ============
    Forrás: terv/utca-rajzok/kastely-targyak.js (terv/kastely-zaszloterem-rajzterv.html ✅) — VÁLTOZATLAN formákkal, zárt névtérben; az eszközöket
    (P, L, F, G …) a ZT_RAJZ.eszkoz adja. Egy tárgy: { d: [5 darab], sor: [rajzolási sorrend], elo: ami a kész tárgyon csillan }.
-   Eltérés: a falikárpiton a gyerek SAJÁT unikornisa van. A 8. (toronyajtó) rajza kész, a kódja a 3. körben (a 2. résszel együtt) él. */
+   Eltérés: a falikárpiton a gyerek SAJÁT unikornisa van. A 2. részben ugyanezek más színnel (ZT_RAJZ.szinek). */
 var ZT_TARGYAK = (function (E) {
 var G = E.G, K = E.K, P = E.P, L = E.L, F = E.F, T = E.T, El = E.El, Sz = E.Sz, Fo = E.Fo, R = E.R, vel = E.vel, mix = E.mix, tincs = E.tincs, cimerKep = E.cimerKep;
 var ARANY = E.ARANY, KO = E.KO, FA = E.FA, BOR = E.BOR, KEK = E.KEK, LILA = E.LILA;

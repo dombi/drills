@@ -1,4 +1,4 @@
-# 🏰 Matekász-kastély — rendszerterv (1–2. kód-kör, 2026-12-18)
+# 🏰 Matekász-kastély — rendszerterv (1–3. kód-kör, 2026-12-19)
 
 Alap: `SZABALYOK-mini-vilag.md`, `kastely-zaszloterem-tervlap.html` (D1–D4 A), `-stilusminta.html`, `-rajzterv.html` (mind ✅).
 1. kör: hasadék · átmenet · völgy · Zászlóterem 1. tárgya (címerpajzs) · ①–② lépcső · visszatérés · kis jelvény. 2. kör: lásd a 6. pontot.
@@ -18,7 +18,7 @@ A terem 2400 × 720. A váz 1200 × 720-as (telefonon 480 × 720) ablakot lát: 
 A váz mértana (`hova`, `lebeg`, `uni`) már az ablak koordinátáiban számol, ezért a `babhaz.js` nem változik. Kézi lapozás: 6. pont.
 
 ## 3. Mennyi tárgy épül
-`BH_HAZ[…].max` = ennyi tárgy van kész kódban (most 7). Utána a fal játszható marad, de új darab nem jön; a számláló megáll a `max`-nál, így a következő körben az új tárgy elölről épül.
+`BH_HAZ[…].max` = ennyi tárgy van kész kódban (most 16: két rész, 8–8). Utána a fal játszható marad, de új darab nem jön; a számláló megáll a `max`-nál, így a következő körben az új tárgy elölről épül.
 
 ## 4. Zárás
 ✅ NYITVA a gyerekeknek 2026-12-19 óta (a producer kérésére; a `probara` sor törölve). A következő, próbára váró teremhez ugyanez a zár használható: `probara: true` a receptben. Ekkor látszik: a pulton „Látszik = igen”, a producer MRZS kódjánál, vagy `?kastelyproba` címmel. Nyitás = a `probara` sor törlése.
@@ -36,11 +36,18 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **③ 12-es fal**: csak egy formát rak ki (4), aztán „Hány zászló lesz összesen?”. Rossz számnál megjelenik a többi sor helye, azon megszámolható; ez már nem elsőre jó.
 - **Tárgyak (`kastely-targyak.js`, `ZT_TARGYAK`)**: a rajzterv formái. Eltérés: a falikárpiton a gyerek saját unikornisa van.
 - **Lapozás**: csak „Tedd a helyére!” közben, csak kész tárgyhoz (`ztLapoz`). Ha minden kész, állomásonként más tárgyhoz megy a kép.
-- **Jelvény**: mindig arany, három méret (`badges.js`, `meret`). A közepes és a nagy mind az 5 lépcsőt kéri, ezért a 3. körig nem szerezhető meg.
+- **Jelvény**: mindig arany, három méret (`badges.js`, `meret`). A közepes és a nagy mind az 5 lépcsőt kéri, a 3. kör óta megszerezhető.
 - **Pult**: gyereklap „🏰 Matekász-kastély” rovat (lépcsőnként friss / ingadozik / stabil) és a mátrixban „🏰 Ismétlés” (`overrides[pálya].regi`, 1–2).
-- **3. kör**: ⑤ számkártyák, 8. tárgy (toronyajtó), 2. rész.
 
 ## 7. Élő megnézés után (2026-12-19)
 - **A sorrend nem számít**: a ládás és a kapus feladat ki is mondja; ismétlésnél: „Ez ugyanaz, csak más a sorrend.”
 - **Egész terem**: a 2. pont ablaka mellé egy kicsinyített nézet (`ztEgesz`, `ztTranszf`). Magától: belépéskor és egy tárgy elkészültekor, ha már van kész tárgy. Gombbal („Egész terem” ⇄ „Közelebb”): „Tedd a helyére!” és „Koppints…” közben; ugyanekkor a nyilakkal sétálni is lehet. Matek közben nincs.
 - A váz két új horga (`babhaz.js`): `nezelod(L, sz)` és `haza(L)`. Új kastélyteremnél ugyanez használható.
+
+## 8. 3. kód-kör (2026-12-19)
+- **⑤ számkártyák** (`fajta: "szam"`): az elem számjegyek balról jobbra, álló sávokon; 0 nem állhat elöl. Szabályok (`fal.szab.t`): `egyszer`, `paros`, `osszeg`, `szorzat`, `tizes`. Számbillentyűvel is megy.
+  - `tizes` (10 | 20, 21 | 30, 31, 32): a producerrel megbeszélt új fal, ellenpélda a ③-hoz: a sorok nem egyforma hosszúak, nem lehet szorozni.
+  - Egy játékban előbb minden fajta sorra kerül (`zfSzamFajta`); a négyjegyű csak akkor jön, ha a lépcső egyszer már segítség nélkül ment.
+- **8. tárgy**: toronyajtó, az 5. darabnál kinyílik. A „Kinyílt a toronyajtó!” is koppintásra vár.
+- **2. rész**: `ztResz` (0, 1), `ZT_RAJZ.HELYE2` (tükrözött helyek), `ZT_RAJZ.szinek(1)` (színcsere a `G` és `K` színezőben; rajzolás után mindig vissza 0-ra). 16 tárgy után nem épül új.
+- **Vissza az első terembe**: a 2. részben „Az első terem” gomb (`ztMasik`, `ztAtmegy`), hogy ne tűnjön el, amit a gyerek épített.
