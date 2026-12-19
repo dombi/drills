@@ -39,3 +39,8 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **Jelvény**: mindig arany, három méret (`badges.js`, `meret`). A közepes és a nagy mind az 5 lépcsőt kéri, ezért a 3. körig nem szerezhető meg.
 - **Pult**: gyereklap „🏰 Matekász-kastély” rovat (lépcsőnként friss / ingadozik / stabil) és a mátrixban „🏰 Ismétlés” (`overrides[pálya].regi`, 1–2).
 - **3. kör**: ⑤ számkártyák, 8. tárgy (toronyajtó), 2. rész.
+
+## 7. Élő megnézés után (2026-12-19)
+- **A sorrend nem számít**: a ládás és a kapus feladat ki is mondja; ismétlésnél: „Ez ugyanaz, csak más a sorrend.”
+- **Egész terem**: a 2. pont ablaka mellé egy kicsinyített nézet (`ztEgesz`, `ztTranszf`). Magától: belépéskor és egy tárgy elkészültekor, ha már van kész tárgy. Gombbal („Egész terem” ⇄ „Közelebb”): „Tedd a helyére!” és „Koppints…” közben; ugyanekkor a nyilakkal sétálni is lehet. Matek közben nincs.
+- A váz két új horga (`babhaz.js`): `nezelod(L, sz)` és `haza(L)`. Új kastélyteremnél ugyanez használható.

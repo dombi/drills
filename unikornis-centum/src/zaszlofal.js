@@ -36,7 +36,7 @@ var ZF_ELR = {
              kerd: { sor: [72, 342, .6], rud: 78, koz: 80, jel: [34, .34], ir: [92, 408, 100, 62], gomb: [252, 408, 176, 58], szam: [180, 480, 6, 57, 50, 56], uzen: [180, 340, 340] } } };
 function zfElr(JL) { return ZF_ELR[JL.keskeny ? "keskeny" : "teljes"]; }
 function zfTabla(x, y, w, h, sorok, fs, szin, cl) {   /* szöveg egy krém szalagon (a hosszú mondat kisebb betűvel fér el) */
-  var hossz = sorok.reduce(function (a, t) { return Math.max(a, t.length); }, 1); fs = Math.min(fs, (w - 24) / (hossz * .5));
+  var hossz = sorok.reduce(function (a, t) { return Math.max(a, t.length); }, 1); fs = Math.min(fs, (w - 24) / (hossz * .5), sorok.length > 2 ? (h - 2) / (sorok.length * 1.18) : fs);
   var s = '<g transform="translate(' + x + ' ' + y + ')"><g class="' + (cl || "") + '"><rect x="' + -w / 2 + '" y="' + pcF(-h / 2) + '" width="' + w + '" height="' + pcF(h) + '" rx="22" fill="' + szin + '" stroke="#c9a24f" stroke-width="2.4"/>';
   sorok.forEach(function (t, i) { s += '<text y="' + pcF((i - (sorok.length - 1) / 2) * fs * 1.18 + fs * .35) + '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="' + fs + '" fill="#5a3f66">' + t + '</text>'; });
   return s + '</g></g>';
