@@ -275,6 +275,7 @@ class Lap:
             elif k == "Enter": p = {"key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13, "text": "\r"}
             elif k == "Backspace": p = {"key": "Backspace", "code": "Backspace", "windowsVirtualKeyCode": 8}
             elif k == "-": p = {"key": "-", "code": "Minus", "windowsVirtualKeyCode": 189, "text": "-"}
+            elif k in ":+": p = {"key": k, "code": "Period" if k == ":" else "Digit3", "windowsVirtualKeyCode": 190 if k == ":" else 51, "text": k}
             elif k == ",": p = {"key": ",", "code": "Comma", "windowsVirtualKeyCode": 188, "text": ","}
             elif len(k) == 1 and k.isalpha(): p = {"key": k, "code": "Key" + k.upper(), "windowsVirtualKeyCode": ord(k.upper()), "text": k}
             else: raise ValueError("ismeretlen billentyű: " + k)
@@ -348,10 +349,11 @@ class Edge:
         exe = next((p for p in EDGE_HELYEK if os.path.isfile(p)), None)
         if not exe: raise RuntimeError("nem találom az Edge-et")
         arvak_takaritasa()
+        # --edge-skip-compat-layer-relaunch: enélkül az Edge újraindítja magát, a self.proc már nem élő folyamat, és a leall() után bent ragad (2026-12-19)
         self.profil = tempfile.mkdtemp(prefix="uc-gepi-")
         self.proc = subprocess.Popen([exe, "--headless=new", "--remote-debugging-port=0",
                                       "--user-data-dir=" + self.profil, "--no-first-run",
-                                      "--no-default-browser-check", "--disable-extensions", "--mute-audio",
+                                      "--no-default-browser-check", "--edge-skip-compat-layer-relaunch", "--disable-extensions", "--mute-audio",
                                       "--disable-features=Translate,msEdgeSidebarV2", "--window-size=1366,768",
                                       "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         fajl = os.path.join(self.profil, "DevToolsActivePort")
