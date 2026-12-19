@@ -163,7 +163,7 @@ function mkRendHely(fal, fent, csop) {
 function mkEleje(fal, h) {
   if (fal.fajta === "par") return "a bal oldali " + (fal.mi === "lovag" ? "lovag" : "zászló");
   if (fal.fajta === "lada") return h >= fal.csik ? "az, hány ládában van kendő" : !h ? "a legtelibb láda" : "a " + ["", "második", "harmadik", "negyedik"][h] + " legtelibb láda";
-  if (fal.fajta === "szam") return ["az első", "a második", "a harmadik", "a negyedik"][h] + " jegy";
+  if (fal.fajta === "szam") return ["az első", "a második", "a harmadik", "a negyedik"][h] + " számjegy";
   if (fal.fajta === "valaszt") return ["a forma", "a szín", "a jel"][h];
   var n = fal.csik; return (!h ? "a felső" : h === n - 1 ? "az alsó" : n === 3 ? "a középső" : h === 1 ? "a második" : "a harmadik") + " csík";
 }
@@ -221,13 +221,13 @@ function mkFal(lep, kicsi, elozo, sorszam) {
 function mkFeladat(fal) {
   var F = fal.felt, a = F && MK_SZIN[F.a], b = F && MK_SZIN[F.b], mind = "Rakj ki minden zászlót!";
   if (fal.fajta === "szam") {
-    var B = fal.szab, hany = { 2: "kétjegyű", 3: "háromjegyű", 4: "négyjegyű" }[fal.csik], tobb = "Egy jegy többször is jöhet.", ki = "Rakj ki minden ";
+    var B = fal.szab, hany = { 2: "kétjegyű", 3: "háromjegyű", 4: "négyjegyű" }[fal.csik], tobb = "Egy számjegy többször is jöhet.", ki = "Rakj ki minden ", oly = ki + "olyan ";   /* a producer mondata (12-19): „Rakj ki minden olyan … számot, ahol …” */
     if (B.t === "egyszer") return [ki + hany + " számot!", "Mindegyik kártya egyszer kell."];
     if (B.t === "paros") return [ki + "páros számot!", "Mindegyik kártya egyszer kell."];
-    if (B.t === "tizes") return [ki + hany + " számot,", "ahol a tízes nagyobb az egyesnél!"];
-    if (B.t === "szorzat") return [ki + hany + " számot!", "A jegyek szorzata " + B.ert + ", és nincs benne 1-es.", tobb];
-    if (B.tul) return [ki + B.tul + "-nál nagyobb számot!", "Négyjegyű, a jegyek összege " + B.ert + ".", tobb];
-    return [ki + hany + " számot,", "ahol a jegyek összege " + B.ert + "!"];
+    if (B.t === "tizes") return [oly + hany + " számot,", "ahol a tízes nagyobb az egyesnél!"];
+    if (B.t === "szorzat") return [oly + hany + " számot, ahol", "a számjegyek szorzata " + B.ert + ", és nincs köztük 1-es!", tobb];
+    if (B.tul) return [oly + B.tul + "-nál nagyobb számot,", "ahol a szám " + hany + ", és a számjegyek összege " + B.ert + "!", tobb];
+    return [oly + hany + " számot,", "ahol a számjegyek összege " + B.ert + "!"];
   }
   if (fal.sor) return ["Rakj ki minden " + MK_ALAK[fal.alak[0]][2] + "!", "Mindegyik más színű legyen."];
   if (fal.fajta === "valaszt") return [mind, fal.jel ? "Egy forma, egy szín, egy jel." : "Egy forma, egy szín."];
@@ -242,8 +242,8 @@ function mkFeltHiba(fal, m) {
     var S = fal.szab;
     if (S.t === "paros") return "Ez a szám páratlan.";
     if (S.t === "tizes") return "Itt a tízes nem nagyobb az egyesnél.";
-    if (S.t === "szorzat") return "Itt a jegyek szorzata " + mkSzorzat(m) + ".";
-    return mkSum(m) !== S.ert ? "Itt a jegyek összege " + mkSum(m) + "." : m === String(S.tul) ? "Ez épp " + S.tul + ", nem nagyobb." : "Ez kisebb, mint " + S.tul + ".";
+    if (S.t === "szorzat") return "Itt a számjegyek szorzata " + mkSzorzat(m) + ".";
+    return mkSum(m) !== S.ert ? "Itt a számjegyek összege " + mkSum(m) + "." : m === String(S.tul) ? "Ez épp " + S.tul + ", nem nagyobb." : "Ez kisebb, mint " + S.tul + ".";
   }
   var F = fal.felt, a = MK_SZIN[F.a], b = MK_SZIN[F.b];
   return F.t === "felul" ? "Itt nem a " + a + " van felül." : F.t === "nemalul" ? "Itt a " + a + " alul van." : "Itt a " + a + " és a " + b + " nem ér össze.";

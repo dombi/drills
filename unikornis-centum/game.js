@@ -39313,7 +39313,7 @@ function mkRendHely(fal, fent, csop) {
 function mkEleje(fal, h) {
   if (fal.fajta === "par") return "a bal oldali " + (fal.mi === "lovag" ? "lovag" : "zászló");
   if (fal.fajta === "lada") return h >= fal.csik ? "az, hány ládában van kendő" : !h ? "a legtelibb láda" : "a " + ["", "második", "harmadik", "negyedik"][h] + " legtelibb láda";
-  if (fal.fajta === "szam") return ["az első", "a második", "a harmadik", "a negyedik"][h] + " jegy";
+  if (fal.fajta === "szam") return ["az első", "a második", "a harmadik", "a negyedik"][h] + " számjegy";
   if (fal.fajta === "valaszt") return ["a forma", "a szín", "a jel"][h];
   var n = fal.csik; return (!h ? "a felső" : h === n - 1 ? "az alsó" : n === 3 ? "a középső" : h === 1 ? "a második" : "a harmadik") + " csík";
 }
@@ -39371,13 +39371,13 @@ function mkFal(lep, kicsi, elozo, sorszam) {
 function mkFeladat(fal) {
   var F = fal.felt, a = F && MK_SZIN[F.a], b = F && MK_SZIN[F.b], mind = "Rakj ki minden zászlót!";
   if (fal.fajta === "szam") {
-    var B = fal.szab, hany = { 2: "kétjegyű", 3: "háromjegyű", 4: "négyjegyű" }[fal.csik], tobb = "Egy jegy többször is jöhet.", ki = "Rakj ki minden ";
+    var B = fal.szab, hany = { 2: "kétjegyű", 3: "háromjegyű", 4: "négyjegyű" }[fal.csik], tobb = "Egy számjegy többször is jöhet.", ki = "Rakj ki minden ", oly = ki + "olyan ";   /* a producer mondata (12-19): „Rakj ki minden olyan … számot, ahol …” */
     if (B.t === "egyszer") return [ki + hany + " számot!", "Mindegyik kártya egyszer kell."];
     if (B.t === "paros") return [ki + "páros számot!", "Mindegyik kártya egyszer kell."];
-    if (B.t === "tizes") return [ki + hany + " számot,", "ahol a tízes nagyobb az egyesnél!"];
-    if (B.t === "szorzat") return [ki + hany + " számot!", "A jegyek szorzata " + B.ert + ", és nincs benne 1-es.", tobb];
-    if (B.tul) return [ki + B.tul + "-nál nagyobb számot!", "Négyjegyű, a jegyek összege " + B.ert + ".", tobb];
-    return [ki + hany + " számot,", "ahol a jegyek összege " + B.ert + "!"];
+    if (B.t === "tizes") return [oly + hany + " számot,", "ahol a tízes nagyobb az egyesnél!"];
+    if (B.t === "szorzat") return [oly + hany + " számot, ahol", "a számjegyek szorzata " + B.ert + ", és nincs köztük 1-es!", tobb];
+    if (B.tul) return [oly + B.tul + "-nál nagyobb számot,", "ahol a szám " + hany + ", és a számjegyek összege " + B.ert + "!", tobb];
+    return [oly + hany + " számot,", "ahol a számjegyek összege " + B.ert + "!"];
   }
   if (fal.sor) return ["Rakj ki minden " + MK_ALAK[fal.alak[0]][2] + "!", "Mindegyik más színű legyen."];
   if (fal.fajta === "valaszt") return [mind, fal.jel ? "Egy forma, egy szín, egy jel." : "Egy forma, egy szín."];
@@ -39392,8 +39392,8 @@ function mkFeltHiba(fal, m) {
     var S = fal.szab;
     if (S.t === "paros") return "Ez a szám páratlan.";
     if (S.t === "tizes") return "Itt a tízes nem nagyobb az egyesnél.";
-    if (S.t === "szorzat") return "Itt a jegyek szorzata " + mkSzorzat(m) + ".";
-    return mkSum(m) !== S.ert ? "Itt a jegyek összege " + mkSum(m) + "." : m === String(S.tul) ? "Ez épp " + S.tul + ", nem nagyobb." : "Ez kisebb, mint " + S.tul + ".";
+    if (S.t === "szorzat") return "Itt a számjegyek szorzata " + mkSzorzat(m) + ".";
+    return mkSum(m) !== S.ert ? "Itt a számjegyek összege " + mkSum(m) + "." : m === String(S.tul) ? "Ez épp " + S.tul + ", nem nagyobb." : "Ez kisebb, mint " + S.tul + ".";
   }
   var F = fal.felt, a = MK_SZIN[F.a], b = MK_SZIN[F.b];
   return F.t === "felul" ? "Itt nem a " + a + " van felül." : F.t === "nemalul" ? "Itt a " + a + " alul van." : "Itt a " + a + " és a " + b + " nem ér össze.";
@@ -39594,6 +39594,10 @@ function zfTabla(x, y, w, h, sorok, fs, szin, cl) {   /* szöveg egy krém szala
   sorok.forEach(function (t, i) { s += '<text y="' + pcF((i - (sorok.length - 1) / 2) * fs * 1.18 + fs * .35) + '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="' + fs + '" fill="#5a3f66">' + t + '</text>'; });
   return s + '</g></g>';
 }
+function zfKetSor(S) {   /* mondathatáron két, nagyjából egyforma sorba */
+  var jo = null, k, a, b, h; for (k = 1; k < S.length; k++) { a = S.slice(0, k).join(" "); b = S.slice(k).join(" "); h = Math.max(a.length, b.length); if (!jo || h < jo.h) jo = { h: h, s: [a, b] }; }
+  return jo ? jo.s : S;
+}
 function zfTor(t, w, fs) { var S = [], s = ""; t.split(" ").forEach(function (z) { if (s && (s + " " + z).length * fs * .52 > w) { S.push(s); s = z; } else s = s ? s + " " + z : z; }); S.push(s); return S; }
 /* ── EGY ELEM KÉPE ── a 92 × 102-es helyen (a zászló mérete); lyuk: csak a minta sejlik. A csíkos zászló a ZT_RAJZ-é (stílusminta), a többi ugyanazzal az
    eszközkészlettel: formás zászló · kapu két lobogóval · kézfogás (két sisakos lovag) · polc ládákkal. gomb(): amire az asztalon koppint. */
@@ -39757,8 +39761,9 @@ function zfRajz(JL) {
     s += '<g class="' + (Q ? "zf-kesz" : "zf-nincs") + '" transform="translate(' + G[0] + ' ' + G[1] + ')"><g class="' + (x.vez && !x.lyuk ? "zt-sejt" : "") + '"><rect x="' + -G[2] / 2 + '" y="' + -G[3] / 2 + '" width="' + G[2] + '" height="' + G[3] + '" rx="' + G[3] / 2 + '" fill="#8a5fb0" stroke="#5a3f78" stroke-width="3"/><path d="M' + (-G[2] / 2 + 26) + ' ' + (-G[3] / 2 + 9) + ' H' + (G[2] / 2 - 26) + '" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/><text y="9" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="26" fill="#fff">' + (Q ? "Kész ✓" : "Nincs több!") + '</text></g></g>';
   }
   /* a feladat (lüktet, ha épp a feltételt sértette meg) és az üzenet */
-  var T = E.szov, TW = E.egy ? Math.max(T[2], Math.min(860, x.sorok.join(" ").length * T[4] * .5 + 40)) : T[2];
-  s += '<g pointer-events="none">' + zfTabla(T[0], T[1], TW, T[3], JL.keskeny ? x.sorok : [x.sorok.join(" ")], T[4], "#fffaf0", x.feltHiba ? "zt-sejt" : "");
+  var T = E.szov, egy = x.sorok.join(" "), ket = E.egy && egy.length > 92, SOR = !E.egy ? x.sorok : ket ? zfKetSor(x.sorok) : [egy];   /* laptopon a hosszú feladat két sor, hogy a betű nagy maradjon */
+  var TW = E.egy ? Math.max(T[2], Math.min(860, Math.max.apply(null, SOR.map(function (t) { return t.length; })) * T[4] * .5 + 40)) : T[2];
+  s += '<g pointer-events="none">' + zfTabla(T[0], T[1] + (ket ? 6 : 0), TW, T[3] + (ket ? 16 : 0), SOR, ket ? 21 : T[4], "#fffaf0", x.feltHiba ? "zt-sejt" : "");
   if (x.uzen && D) { var dw = JL.keskeny ? 336 : 520, df = JL.keskeny ? 18 : 23, ds = []; x.uzen.replace(/\. /g, ".|").split("|").forEach(function (t) { ds = ds.concat(zfTor(t, dw - 30, df)); }); s += zfTabla(E.w / 2, JL.keskeny ? 440 : 290, dw, ds.length * df * 1.18 + 24, ds, df, "#fff3c8"); }
   else if (x.uzen) { var U = Q ? Q.uzen : E.uzen, uf = JL.keskeny ? 18 : 22, us = zfTor(x.uzen, U[2] - 30, uf); s += zfTabla(JL.keskeny && x.kesz ? 180 : U[0], JL.keskeny && x.kesz ? 440 : U[1], U[2], us.length * uf * 1.18 + 20, us, uf, "#fff3c8"); }
   return s + '</g>' + Z.defs();
