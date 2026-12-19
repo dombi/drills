@@ -161,13 +161,13 @@ function mkFal(lep, kicsi, elozo, sorszam) {
   if (fal.fajta === "lada") { fal.kendo = m.kendo; fal.csik = m.lada; }
   return fal;
 }
-/* a feladat két rövid mondata, és amit a feltételt sértő zászlónál mondunk */
+/* a feladat két-három rövid mondata (a „mi számít ugyanannak” mindig benne van: a sorrend nem számít), és amit a feltételt sértő zászlónál mondunk */
 function mkFeladat(fal) {
   var F = fal.felt, a = F && MK_SZIN[F.a], b = F && MK_SZIN[F.b], mind = "Rakj ki minden zászlót!";
   if (fal.sor) return ["Rakj ki minden " + MK_ALAK[fal.alak[0]][2] + "!", "Mindegyik más színű legyen."];
   if (fal.fajta === "valaszt") return [mind, fal.jel ? "Egy forma, egy szín, egy jel." : "Egy forma, egy szín."];
-  if (fal.fajta === "lada") return ["Rakd szét a" + (fal.kendo === 5 ? "z 5" : " " + fal.kendo) + " kendőt minden módon!", "A ládák egyformák. Üres is lehet."];
-  if (fal.mi === "kapu") return ["Rakj ki minden párt!", "A sorrend mindegy."];
+  if (fal.fajta === "lada") return ["Rakd szét a" + (fal.kendo === 5 ? "z 5" : " " + fal.kendo) + " kendőt minden módon!", "A ládák sorrendje nem számít.", "Üres is lehet."];
+  if (fal.mi === "kapu") return ["Rakj ki minden párt!", "A sorrend nem számít."];
   if (fal.mi === "lovag") return ["Mindenki mindenkivel kezet fog.", "Rakj ki minden kézfogást!"];
   if (fal.tekercs) return [mind, ("Két " + MK_SZIN[fal.szin[0]] + " és " + (fal.csik === 4 ? "két " : "egy ") + MK_SZIN[fal.szin[1]] + " csík kell.")];
   return [mind, !F ? "Mindegyik szín egyszer kell." : F.t === "felul" ? "Mindig a " + a + " legyen felül." : F.t === "nemalul" ? "A " + a + " ne legyen alul." : "A " + a + " és a " + b + " érjen össze."];
@@ -179,7 +179,7 @@ function mkFeltHiba(fal) {
 /* ismétlés: ha ugyanaz, csak másképp van kirakva, azt mondjuk ki */
 function mkMarVan(fal, m) {
   if (mkKanon(fal, m) === m) return "Ez már fent van.";
-  return fal.fajta === "lada" ? "Ez ugyanaz: a ládák egyformák." : fal.mi === "lovag" ? "Ez ugyanaz a kézfogás." : "Ez ugyanaz a pár.";
+  return fal.fajta === "lada" ? "Ez ugyanaz, csak más a sorrend." : fal.mi === "lovag" ? "Ez ugyanaz a kézfogás." : "Ez ugyanaz a pár, csak más a sorrend.";
 }
 /* a végigvezetés mondata, és amit akkor mondunk, ha egy szín elfogyott */
 function mkMostJon(fal, k) { return fal.fajta === "lada" ? "Most a villogó ládába tedd!" : "Most a " + (MK_ALAK[k] ? MK_ALAK[k][0] : MK_SZIN[k] || MK_JEL[k]) + (fal.mi === "lovag" ? " lovag" : "") + " jön."; }

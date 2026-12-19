@@ -4,7 +4,9 @@
    épülő tárgyhoz megy (ztCam). A vázhoz adott számok (hova, lebeg, uni) már az ablak koordinátái, ezért a váz nem változott.
    MARADANDÓ: 8 tárgy × 5 elem; az 1–7. kész: ① címerpajzs ② üvegablak ③ kandalló ④ páncél ⑤ trónszék ⑥ asztal ⑦ falikárpit. A 8. (toronyajtó)
    a 3. körben jön, a 2. résszel és az ⑤ lépcsővel együtt. max = ennyi van kész a kódban.
-   Lapozás: „Tedd a helyére!” közben a nyilakkal a már kész tárgyakhoz lehet átnézni (ztLapoz); ami még nincs meg, arra nem mutat nyíl.
+   KÖRÜLNÉZÉS (ztLapoz), amíg a kép a gyerekre vár („Koppints…”, „Tedd a helyére!”): a nyilakkal a már kész tárgyakhoz lehet átnézni (ami még
+   nincs meg, arra nem mutat nyíl), az „Egész terem” gombbal egyben látszik a terem (a producer, 2026-12-19: „nem látja, mit épített, csak egy
+   részét”). Belépéskor és egy tárgy elkészültekor magától is egyben látszik, ha már van kész tárgy; a koppintás visz közel (ztHaza).
    Lakó nincs; mozog: lángok, porszemek, ragyogás, csillanás, rojtok, tollbokréta, zászló. A hátralévő nem látszik (sem üres hely, sem szám). */
 TA_HAZ.zaszlofal = "zaszloterem";
 var ZT_NEV = ["a címerpajzs", "a színes üvegablak", "a kandalló", "a lovagi páncél", "a trónszék", "az ünnepi asztal", "a falikárpit"];
@@ -32,6 +34,10 @@ function ztDarabok(i) {
   return { d: [D[0], D[1], D[2], D[3], D[4]], z: [4, 0, 1, 2, 3], elol: D.csillag };
 }
 function ztDarabSzam(L) { return Math.min(5, Math.max(0, J.allomasIdx - 1) + (L.zfAll && L.bhUj ? 1 : 0)); }   /* az új elem csak az állomás végén jelenik meg */
+/* 📱 egyben nézve a terem alacsonyabb a képernyőnél: a fal és a padló fölül-alul lágyan folytatódik */
+var ZT_SZEL = '<defs><linearGradient id="zt-szel-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe4d6"/><stop offset="1" stop-color="#efe4d6" stop-opacity="0"/></linearGradient>' +
+  '<linearGradient id="zt-szel-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a878" stop-opacity="0"/><stop offset="1" stop-color="#d9a878"/></linearGradient></defs>' +
+  '<path d="M-500 -3000H2900V-400H-500Z" fill="#efe4d6"/><path d="M-500 -402H2900V-60H-500Z" fill="url(#zt-szel-f)"/><path d="M-500 800H2900V1142H-500Z" fill="url(#zt-szel-a)"/><path d="M-500 1140H2900V4000H-500Z" fill="#d9a878"/>';
 function ztSzoba(L) {
   var E = ztElr(L), lak = ztLakott(), tele = lak >= ZT_NEV.length, cam = ztCam(L), TR = ZT_RAJZ.terem();
   var d = tele ? 0 : (L.bhVege ? 5 : ztDarabSzam(L)), hely = !!L.bhHelyre && !tele && d > 0, uj = !!L.bhUj && !tele;
@@ -46,16 +52,24 @@ function ztSzoba(L) {
     if (db === 5 && !(i === lak && hely)) b += D.elol;
     return '<g transform="translate(' + R[0] + ' ' + R[1] + ') scale(' + R[2] + ')">' + b + '</g>';
   };
-  var s = '<g class="zt-terem" style="transform:translate(' + -cam + 'px,' + E.dy + 'px)">' + TR.hatul;
+  L.ztKam = cam;
+  var T = ztTranszf(L), s = '<g class="zt-terem" style="transform:' + T[0] + '">' + TR.hatul + (L.bhKesk ? ZT_SZEL : "");
   if (lak > 1 || (lak === 1 && d === 5 && !hely)) s += ZT_RAJZ.szinfolt(ZT_RAJZ.HELYE[2][0] + 190, 668);   /* a kész üvegablak színes fénye a padlón */
   s += targy(1) + targy(6) + targy(2) + TR.elol + targy(4) + targy(0) + targy(3) + targy(5);
   s += ZT_RAJZ.pihek(16, cam + 40, E.w - 80, 160, 400) + '</g>';
-  s += '<g class="bh-uni" transform="translate(' + E.uni[0] + ' ' + E.uni[1] + ')" pointer-events="none"><g class="bh-uni-irany">' + unikornisSVG("bh-uni", LENYEK[mentes.leny], E.uni[2], P().oltozet) + '</g></g>';
-  L.ztKam = cam;
-  if (hely) s += '<g class="bh-lebego"><circle r="' + (L.bhKesk ? 105 : 135) + '" fill="url(#bh-feny)" class="ta-ragyog"/><g class="bh-lebeg"><g class="bh-lebego-in">' + ztDarabok(lak).d[d - 1] + '</g></g></g><g class="zt-nyilak">' + ztNyilak(L) + '</g>';
+  s += '<g class="zt-uni" style="transform:' + T[1] + '"><g class="bh-uni" transform="translate(' + E.uni[0] + ' ' + E.uni[1] + ')" pointer-events="none"><g class="bh-uni-irany">' + unikornisSVG("bh-uni", LENYEK[mentes.leny], E.uni[2], P().oltozet) + '</g></g></g>';
+  if (hely) s += '<g class="bh-lebego"' + (L.ztEgesz ? ' visibility="hidden"' : '') + '><circle r="' + (L.bhKesk ? 105 : 135) + '" fill="url(#bh-feny)" class="ta-ragyog"/><g class="bh-lebeg"><g class="bh-lebego-in">' + ztDarabok(lak).d[d - 1] + '</g></g></g>';
+  s += '<g class="zt-nyilak">' + (hely || L.ztNezelod ? ztNyilak(L) : "") + '</g>';
   return TA_DEFS + TA_CSS + BH_CSS + ZT_RAJZ.defs() + s;   /* a színátmenetek a rajzolás közben gyűlnek: a defs a végén készül */
 }
-/* ── lapozás a kész tárgyak között ── */
+/* ── körülnézés: lapozás a kész tárgyak között, és az egész terem egyben ── */
+/* hol a terem és az unikornis: közelről (ablak) vagy egyben. Az unikornis az ablak koordinátáiban áll, ezért a teremmel együtt kicsinyedik */
+function ztTranszf(L) {
+  var E = ztElr(L); if (!L.ztEgesz) return ["translate(" + -L.ztKam + "px," + E.dy + "px) scale(1)", "translate(0px,0px) scale(1)"];
+  var k = E.w / 2400, y = (E.h - 720 * k) / 2;
+  return ["translate(0px," + y + "px) scale(" + k + ")", "translate(" + ztCam(L) * k + "px," + (y - E.dy * k) + "px) scale(" + k + ")"];
+}
+function ztVanKesz() { return ztLakott() > 0; }   /* van-e már mit egyben megnézni */
 function ztKovKam(L, irany) {   /* a legközelebbi megálló balra / jobbra: a kész tárgyak és az épülő; null: arra nincs */
   var w = ztElr(L).w, lak = ztLakott(), leg = null, i, k;
   for (i = 0; i <= Math.min(lak, ZT_NEV.length - 1); i++) { k = ztKam(i, w); if ((k - L.ztKam) * irany > 90 && (leg == null || (k - leg) * irany < 0)) leg = k; }
@@ -63,21 +77,34 @@ function ztKovKam(L, irany) {   /* a legközelebbi megálló balra / jobbra: a k
 }
 function ztNyilak(L) {
   var E = ztElr(L);
-  return [-1, 1].map(function (ir) {
+  return (L.ztEgesz ? [] : [-1, 1]).map(function (ir) {
     if (ztKovKam(L, ir) == null) return "";
     return '<g class="zt-lapoz" data-ir="' + ir + '" transform="translate(' + (ir < 0 ? 46 : E.w - 46) + ' ' + E.h * .5 + ') scale(' + ir + ' 1)"><circle r="40" fill="transparent"/><circle r="29" fill="#fffaf0" stroke="#c9a24f" stroke-width="4"/><path d="M-6 -13 L9 0 L-6 13" fill="none" stroke="#5a3f66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>';
-  }).join("");
+  }).join("") + (ztVanKesz() ? ztNagyito(L, E) : "");
+}
+function ztNagyito(L, E) {   /* nagyító jellel és szóval: „Egész terem” ⇄ „Közelebb” */
+  var w = L.ztEgesz ? 158 : 188;
+  return '<g class="zt-nagyito" transform="translate(' + (E.w - w / 2 - 14) + ' ' + (L.bhKesk ? 100 : 44) + ')"><rect x="' + -w / 2 + '" y="-25" width="' + w + '" height="50" rx="25" fill="#fffaf0" stroke="#c9a24f" stroke-width="4"/><g transform="translate(' + (-w / 2 + 29) + ' -2)" fill="none" stroke="#5a3f66" stroke-width="4" stroke-linecap="round"><circle r="10"/><path d="M7.5 7.5 L14 14 M-4.5 0 H4.5' + (L.ztEgesz ? ' M0 -4.5 V4.5' : '') + '"/></g><text x="20" y="7.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="21" fill="#5a3f66">' + (L.ztEgesz ? "Közelebb" : "Egész terem") + '</text></g>';
 }
 function ztMegy(L, kam) {
-  var r = L.bhReteg, t = r.querySelector(".zt-terem"), n = r.querySelector(".zt-nyilak"); if (!t) return;
-  L.ztKam = kam; t.style.transform = "translate(" + -kam + "px," + ztElr(L).dy + "px)"; if (n) n.innerHTML = ztNyilak(L);
+  L.ztKam = kam; ztAllit(L);
 }
-/* a réteg kattintásai előbb ide jönnek: a nyíl lapoz; ha épp máshol néz körül és a lebegő darabra koppint, a kép előbb visszamegy a helyéhez */
+function ztAllit(L) {   /* a kép a mostani nézet szerint (a CSS-átmenet viszi oda) */
+  var r = L.bhReteg, t = r.querySelector(".zt-terem"), u = r.querySelector(".zt-uni"), n = r.querySelector(".zt-nyilak"), b = r.querySelector(".bh-lebego"), T = ztTranszf(L); if (!t) return;
+  t.style.transform = T[0];
+  if (u) u.style.transform = T[1];   /* lapozáskor az unikornis is jön: együtt sétálnak */
+  if (b) b.setAttribute("visibility", L.ztEgesz ? "hidden" : "visible");
+  if (n) n.innerHTML = L.ztNezelod || L.bhHelyre ? ztNyilak(L) : "";
+}
+function ztNezelod(L, sz) { L.ztNezelod = true; L.ztEgesz = ztVanKesz() && (sz !== BH_TOVABB || !!L.bhVege || ztLakott() >= ZT_NEV.length); ztAllit(L); }
+function ztHaza(L) { L.ztNezelod = false; L.ztEgesz = false; ztMegy(L, ztCam(L)); var n = L.bhReteg.querySelector(".zt-nyilak"); if (n) n.innerHTML = ""; }
+/* a réteg kattintásai előbb ide jönnek: a nyíl lapoz, a nagyító vált. „Tedd a helyére!” közben az egész termen bárhová koppintva a kép visszamegy az
+   épülő tárgyhoz; a lerakás és a továbblépés előtt is (ztHaza, a váz hívja) */
 function ztLapoz(e) {
-  if (!JL || JL.bhHaz !== "zaszloterem" || !JL.bhHelyre) return;
-  var n = e.target.closest && e.target.closest(".zt-lapoz"), b = JL.bhReteg.querySelector(".bh-lebego-in"), q = b && b.getBoundingClientRect();
+  if (!JL || JL.bhHaz !== "zaszloterem" || !(JL.bhHelyre || JL.ztNezelod)) return;
+  var n = e.target.closest && e.target.closest(".zt-lapoz"), g = e.target.closest && e.target.closest(".zt-nagyito");
   if (n) { e.stopImmediatePropagation(); var k = ztKovKam(JL, +n.getAttribute("data-ir")); if (k != null) { hangGomb(); ztMegy(JL, k); } return; }
-  if (JL.ztKam !== ztCam(JL) && q && e.clientX > q.left - 34 && e.clientX < q.right + 34 && e.clientY > q.top - 34 && e.clientY < q.bottom + 34) ztMegy(JL, ztCam(JL));
+  if (g || (JL.ztEgesz && !JL.ztNezelod)) { e.stopImmediatePropagation(); hangGomb(); JL.ztEgesz = !JL.ztEgesz; ztMegy(JL, ztCam(JL)); }
 }
 BH_HAZ.zaszloterem = {
   lakott: ztLakott, elr: ztElr, max: ZT_NEV.length,
@@ -86,5 +113,5 @@ BH_HAZ.zaszloterem = {
     var h = ztHova(L), E = ztElr(L), w = L.bhKesk ? 300 : 660;
     return [Math.max(0, Math.min(E.w - w, h[0] - w / 2)), (L.bhKesk ? 66 : 76) + E.dy, w, L.bhKesk ? 480 : 390];
   },
-  hova: ztHova, lebeg: { get teljes() { return ztLebeg("teljes"); }, get keskeny() { return ztLebeg("keskeny"); } }, lebegX: 1.15, varKopp: true,
+  hova: ztHova, lebeg: { get teljes() { return ztLebeg("teljes"); }, get keskeny() { return ztLebeg("keskeny"); } }, lebegX: 1.15, varKopp: true, nezelod: ztNezelod, haza: ztHaza,
   nev: ZT_NEV, nyit: "Kinyílt a toronyajtó!", kulcs: function (L) { return !!L.zfAll; }, fejFlip: false };

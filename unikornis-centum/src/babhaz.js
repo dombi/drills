@@ -200,6 +200,7 @@ function bhSzoba(L) {
    szoba(L) — a teljes szoba SVG-je · keret(L) — a ráközelítés célja a szoba koordinátáiban · hova(L) — [x, y, nagyság]: a darabok csoportja
    (a darab helye = x + nagyság · a darab saját koordinátája) · lebeg — „Tedd a helyére!”: hol lebeg az új darab · lebegX — legfeljebb ennyiszer
    nagyobb lebegve · nev — „Kész …!” (8) · nyit — a 8. után · kulcs(L) — a szoba-specifikus újrarajzolási jelek · fejFlip — fekvéskor tükrözzük-e ·
+   nezelod(L, sz) / haza(L) — körülnézés a nagy teremben, amíg a kép koppintásra vár, és vissza az épülő tárgyhoz (Zászlóterem) ·
    vege8(L) — a 8. rész után (pl. a babák beköltöznek). A L.bhHaz mondja meg, melyik ház (alap: lampashaz). */
 var BH_HAZ = {
   lampashaz: { lakott: function () { return cslLakott(); }, elr: bhElr, szoba: function (L) { return bhSzoba(L); }, keret: bhKeret, hova: function (L) { return bhElr(L).bh; },
@@ -288,8 +289,9 @@ function bhRajz(L, matek, haz) {
 /* ⏸️ varKopp-os háznál (🏰 Zászlóterem; a producer, 2026-12-19: „nem koppintok és odamegy magától”) a sz feliratú helyeken nincs időzítő: a kép
    a koppintásig marad, hogy a gyerek nyugodtan megnézhesse a termet. A felirat mondja meg, mit tegyen (hang nélkül is). */
 function bhVarKopp(L, sz, k) {
-  var kesz = false, r = L.bhReteg;
-  var f = function () { if (kesz) return; kesz = true; r.removeEventListener("click", f); document.removeEventListener("keydown", bill); if (JL !== L) return; r.classList.remove("bh-varkopp"); bhFelirat(""); k(); };
+  var kesz = false, r = L.bhReteg, D = bhD(L);
+  if (D.nezelod) D.nezelod(L, sz);
+  var f = function () { if (kesz) return; kesz = true; r.removeEventListener("click", f); document.removeEventListener("keydown", bill); if (JL !== L) return; r.classList.remove("bh-varkopp"); bhFelirat(""); if (D.haza) D.haza(L); k(); };
   var bill = function (e) { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); f(); } };
   bhFelirat(sz); mondd(sz); r.classList.add("bh-varkopp");
   setTimeout(function () { if (!kesz) { r.addEventListener("click", f); document.addEventListener("keydown", bill); } }, 400);   /* a lerakó koppintás (dupla koppintás) még ne vigye tovább */
@@ -349,7 +351,7 @@ function bhHelyre(L, kesz) {
   bhFelirat("Tedd a helyére!"); mondd("Tedd a helyére!");
   var volt = false;
   var lerak = function () {
-    if (volt || JL !== L) return; volt = true;
+    if (volt || JL !== L) return; volt = true; if (D.haza) D.haza(L);
     r.removeEventListener("click", kopp); document.removeEventListener("keydown", bill);
     bhFelirat("");
     var lent = false, veg = function () { if (lent || JL !== L) return; lent = true; L.bhHelyre = false; jlRajz(); hangCsilla(); kesz(); };
