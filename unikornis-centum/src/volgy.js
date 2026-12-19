@@ -5,7 +5,8 @@
    Első alkalommal kb. 3 mp, utána rövid; koppintásra átugorható; nyugalmas módban csak a mondat. Vissza: „Ki a hegyből!”. */
 var KASTELY_PROBA = /[?&]kastelyproba\b/.test(location.search);
 /* a próbára váró pálya (recept: probara: true) kinek látszik: a pulton „Látszik = igen”, a producer MRZS-kódja, vagy ?kastelyproba */
-function probaraLatszik(pa) { return palyaFelulir(pa.id).enabled === true || KASTELY_PROBA || (FELHO.aktiv && /^MRZS/.test(FELHO.kod || "")); }
+function probaraLatszik(pa) { return palyaFelulir(pa.id).enabled === true || kastelyProba(); }
+function kastelyProba() { return KASTELY_PROBA || !!(FELHO.aktiv && /^MRZS/.test(FELHO.kod || "")); }   /* a producer nézi (a még meg nem nézett lépcsők is csak neki jönnek: muvelet.js) */
 
 function vgyUni(x, y, m) { return '<g transform="translate(' + x + ' ' + y + ')">' + unikornisSVG("vgy-uni", LENYEK[mentes.leny], m, P().oltozet) + '</g>'; }
 function vgyReteg(M) {

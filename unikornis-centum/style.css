@@ -3742,7 +3742,13 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
   #kepernyo-jatek.ta-kastely:has(.jl-panel.ka-vez) .valaszter button{ pointer-events:auto; }
   #kepernyo-jatek.ta-kastely:has(.jl-panel.ka-vez) .kerulo-gomb, #kepernyo-jatek.ta-kastely:has(.jl-panel.ka-vez) .haladas-pottyok{ display:none !important; }
 }
-@media (prefers-reduced-motion:reduce){ .vz-uj{ animation:none; } }
+.vz-halv{ opacity:.16; animation:vz-halv .9s ease-in; } @keyframes vz-halv{ from{ opacity:1; } }   /* ami kétszer volt, elhalványul */
+.bt-hur{ animation:bt-hur .5s ease-in-out infinite; } @keyframes bt-hur{ 0%,100%{ transform:translateX(-.5px); } 50%{ transform:translateX(.5px); } }   /* 💃 Bálterem: húrok, hangjegyek, víz, lepkék */
+.bt-hangj{ animation:bt-hangj 5s ease-in-out infinite; } @keyframes bt-hangj{ 0%{ transform:translate(0,22px); opacity:0; } 25%,70%{ opacity:1; } 100%{ transform:translate(8px,-30px); opacity:0; } }
+.bt-foly{ animation:bt-foly 1s linear infinite; } @keyframes bt-foly{ to{ stroke-dashoffset:-27; } }
+.bt-repul{ animation:bt-repul 9s ease-in-out infinite; } @keyframes bt-repul{ 0%,100%{ transform:translate(0,0); } 30%{ transform:translate(40px,-30px); } 65%{ transform:translate(-26px,-46px); } }
+.bt-szarny{ animation:bt-szarny .5s ease-in-out infinite alternate; } @keyframes bt-szarny{ to{ transform:scaleX(.45); } }
+@media (prefers-reduced-motion:reduce){ .vz-uj, .vz-halv, .bt-hur, .bt-hangj, .bt-foly, .bt-repul, .bt-szarny{ animation:none; } }
 #kepernyo-jatek.ta-kastely .bagoly-buborek{ background:transparent; border:none; box-shadow:none; }
 #kepernyo-jatek.ta-kastely .bk-panel svg{ background:transparent; overflow:visible; }
 #kepernyo-jatek.ta-kastely .buborek-feladat, #kepernyo-jatek.ta-kastely #visszajelzes{ display:none; }

@@ -182,10 +182,17 @@
       return f;
     }
     if (f.csalad === "jelenet" && f.jelenet === "balterem") {
-      /* 💃 Bálterem: az összes lehetőséget egyenként végigjárjuk (nem szorzunk), és a kért művelet a gép szerint is ennyi */
-      var bm = (f.ka || {}).m || {}, bs = bm.sz || [], bn = bs.length, bd = 0;
-      (function jar(i, volt) { if (i === bn) { bd++; return; } for (var q = 0; q < bs[i].n; q++) if (!bm.kies || volt.indexOf(q) < 0) jar(i + 1, volt.concat(q)); })(0, []);
-      if (!bn || bd !== h || bm.e !== h || kiertekel((bm.t || []).join("·")) !== h || /undefined|NaN/.test(fel))
+      /* 💃 Bálterem: az összes lehetőséget egyenként végigjárjuk (nem szorzunk, és a játék „hányan gondoltak rá” jelét sem kérdezzük) */
+      var bm = (f.ka || {}).m || {}, bs = bm.sz || [], bn = bs.length, bd = 0, bf = bm.fajta, bv = {};
+      var ertek = function (j) { var q = bs[j]; return function (i) { return q.v ? q.v[i] : i; }; };
+      var egyforma = /^(kez|foci|sakk|kendo|atlo|orseg|gomboc)$/.test(bf);   /* a két hely felcserélhető */
+      (function jar(i, volt) { if (i === bn) {
+        var ki = volt.map(function (q, j) { return ertek(j)(q); }), szam = ki.join("");
+        if (bf === "nullas" && ki[0] === "0" || bf === "paros" && +szam % 2 || bf === "paratlan" && !(+szam % 2)) return;
+        if (bf === "atlo" && (Math.abs(volt[0] - volt[1]) === 1 || Math.abs(volt[0] - volt[1]) === bs[0].n - 1)) return;
+        bv[egyforma ? volt.slice().sort().join() : bf === "csik" ? ki.map(function (c) { return c.slice(0, 1); }).join() : volt.join()] = 1; return; } for (var q = 0; q < bs[i].n; q++) if (!bm.kies || bf === "gomboc" || volt.indexOf(q) < 0) jar(i + 1, volt.concat(q)); })(0, []);
+      bd = Object.keys(bv).length;
+      if (!bn || bd !== h || bm.e !== h || /undefined|NaN/.test(fel))
         hiba("piros", "matek:balterem:" + pid, "Rossz báltermi feladat — " + pid, pelda + " → várt: " + bd + " · a játéké: " + h);
       return f;
     }
@@ -244,6 +251,9 @@
 
   if (document.querySelector("#kepernyo-nyito.aktiv")) UC.terkepNyit();   /* a legelőről (a választó) egyenesen a térképre */
   await pihen(300);
+  if (UC.mvMind) UC.mvMind().forEach(function (m) {   /* 💃 a Bálterem minden mintája, a még zárt lépcsőké is */
+    ellenoriz({ csalad: "jelenet", jelenet: "balterem", ka: { m: m }, helyes: m.e, felolvas: m.sorok.join(" ") }, {}, "balterem", m.minta);
+  });
   var palyak = UC.PALYAK.filter(function (p) { return !p.hamarosan; });
   for (var pi = 0; pi < palyak.length; pi++) {
     var pa = palyak[pi], pid = pa.id, db = 0, dupla = 0;

@@ -2,7 +2,7 @@
    Forrás: terv/utca-rajzok/kastely-bal.js, -bal-targyak.js, -bal-elv.js, -bal-muvelet.js (stílusminta, rajzterv, számolós képernyő ✅), VÁLTOZATLAN
    formákkal, zárt névtérben; az eszközöket (P, L, F, G …) a ZT_RAJZ.eszkoz adja. Azonosítók: ta-bt-…, a mozgások a zt-… osztályok (style.css).
    Kifelé: csillar() · terem() a 2400 × 720-as terem · hatter() a számolós kép fala és márványpadlója · lap() a kottaállvány a művelettel ·
-   elem(m, i) egy báb, ruha, cipő, kalap, maszk, öv vagy kocka · suruKod() köd, ami nem árulja el, mi van mögötte (a végigvezetés táblája: vegigvezetes.js). */
+   elem(m, i) egy báb, ruha, cipő, kalap, maszk, öv, kocka, számkártya … · jel(fajta, a, b) egy pár egy kártyán · suruKod() köd, ami nem árulja el, mi van mögötte (a végigvezetés táblája: vegigvezetes.js). */
 var BT_RAJZ = (function (E) {
 var G = E.G, K = E.K, P = E.P, L = E.L, F = E.F, T = E.T, El = E.El, Sz = E.Sz, Fo = E.Fo, R = E.R, vel = E.vel, mix = E.mix, ARANY = E.ARANY, BOR = E.BOR;
 var DEFS = '<linearGradient id="ta-bt-fal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebfa"/><stop offset=".6" stop-color="#dddcf2"/><stop offset="1" stop-color="#d2cbe8"/></linearGradient><linearGradient id="ta-bt-eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c8f0"/><stop offset=".7" stop-color="#d9dff6"/><stop offset="1" stop-color="#fbdfe2"/></linearGradient><linearGradient id="ta-bt-fenylo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".08"/><stop offset="1" stop-color="#7a5a9a" stop-opacity=".18"/></linearGradient><linearGradient id="ta-bt-sugar" gradientUnits="userSpaceOnUse" x1="0" y1="-90" x2="0" y2="-300"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".7"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient><radialGradient id="ta-bt-kod"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".55" stop-color="#f6f1ff" stop-opacity=".5"/><stop offset="1" stop-color="#eee8fb" stop-opacity="0"/></radialGradient><radialGradient id="ta-bt-kod2"><stop offset="0" stop-color="#d9cff0" stop-opacity=".8"/><stop offset=".6" stop-color="#e3dbf5" stop-opacity=".4"/><stop offset="1" stop-color="#e3dbf5" stop-opacity="0"/></radialGradient><radialGradient id="ta-bt-kodM"><stop offset="0" stop-color="#ece6f9"/><stop offset=".5" stop-color="#ece6f9" stop-opacity=".95"/><stop offset="1" stop-color="#ece6f9" stop-opacity="0"/></radialGradient><linearGradient id="ta-bt-selyem" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fdf1f1"/><stop offset=".55" stop-color="#f6dde4"/><stop offset="1" stop-color="#eac9d8"/></linearGradient><radialGradient id="ta-bt-selyemF"><stop offset="0" stop-color="#fff8f4" stop-opacity=".95"/><stop offset="1" stop-color="#fff8f4" stop-opacity="0"/></radialGradient><clipPath id="ta-bt-fulke"><path d="M410 538 V302 C410 220 494 188 600 182 C706 188 790 220 790 302 V538Z"/></clipPath>';
@@ -227,7 +227,38 @@ function lap(a, e, jo, o) {
 /* ═════ a feladatok tárgyai ═════ */
 var SZK = ['#e4636a', '#4f93dc', '#f2bf3f', '#6dbb7c', '#a07fd8', '#fffaf2'];
 function ov(c) { return P('M-40 -8 C-20 2 20 2 40 -8 V10 C20 20 -20 20 -40 10Z', c, 2.2) + F('M-34 -2 C-18 5 4 6 16 4', 2) + P('M-13 -8 H13 C17 -8 18 -6 18 -2 V16 C18 20 17 22 13 22 H-13 C-17 22 -18 20 -18 16 V-2 C-18 -6 -17 -8 -13 -8Z M-9 0 V14 H9 V0Z', ARANY, 1.9); }
-/* egy elem rajza, középre igazítva, kb. 90 × 90-es helyen */
+/* ═════ a ③–⑤ lépcső tárgyai és párjai (2. kód-kör; a rajzterv bajnoki táblájának mezőrajzai) ═════ */
+function szkartya(t) { return P('M-21 -28 H21 C26 -28 27 -27 27 -22 V22 C27 27 26 28 21 28 H-21 C-26 28 -27 27 -27 22 V-22 C-27 -27 -26 -28 -21 -28Z', '#fffaf0', 2.2, '#6a5484') + F('M-21 20 V-22 H14', 2.2, .95) + '<text x="0" y="12" text-anchor="middle" font-size="34" font-weight="700" font-family="Fredoka,Segoe UI,sans-serif" fill="#4a3a6e">' + t + '</text>'; }
+function kez(c) {   /* (0,0) = a csukló, jobbra nyúlik, kb. 43 hosszú */
+  return P('M2 -8 C9 -13 14 -12 18 -10 C18 -17 22 -21 26 -19 C29 -17 27 -12 27 -9 C35 -9 43 -7 43 -3 C44 0 42 1 41 1.5 C43 4 41 7 38 7.5 C38 10 35 12 32 12 C22 14 10 13 2 8Z', '#fffdf8', 2, '#6a5484') + L('M30 1 H40 M29 7 H37', '#6a5484', 1.5, .55) + T('M4 4 C14 9 26 8 34 10 C24 14 10 13 2 8Z', '#b79ae0', .35) + P('M-4 -10 C0 -12 5 -11 6 -9 C8 -3 8 4 6 10 C4 12 0 12 -4 10 C-6 4 -6 -4 -4 -10Z', c, 1.9, kvonal(c)) + F('M-1 -7 C0 -3 0 1 -1 4', 1.8, .7);
+}
+function ajandek(c) { var k = kvonal(c); return P('M-15 -8 H15 V15 C6 18 -6 18 -15 15Z', c, 2, k) + P('M-18 -14 H18 V-5 H-18Z', mix(c, '#ffffff', .25), 1.9, k) + P('M-4 -14 H4 V16.6 H-4Z', ARANY, 1.4) + P('M0 -14 C-12 -26 -18 -14 -8 -13Z M0 -14 C12 -26 18 -14 8 -13Z', ARANY, 1.6) + F('M-11 -2 V10', 2); }
+function koszoru() { var s = P('M-29 -104 C-20 -116 20 -116 29 -104 C30 -98 26 -94 22 -97 C10 -105 -10 -105 -22 -97 C-26 -94 -30 -98 -29 -104Z', '#8ecb93', 1.8); return s + [[-24, -102, '#f09ab0'], [-12, -108, '#fbe3e0'], [0, -110, '#f09ab0'], [12, -108, '#fbe3e0'], [24, -102, '#f09ab0']].map(function (q) { return rozsa(q[0], q[1], .58, q[2]); }).join(''); }
+function fog(c1, c2) { return Fo(-34, 0, 0, 1, kez(c1)) + '<g transform="translate(34,2) scale(-1,1)">' + kez(c2) + '</g>'; }
+function gyalog(x, c) { return Fo(x, 22, 0, .9, P('M-15 0 C-15 -8 -9 -8 -8 -14 C-5 -22 -6 -28 -6 -32 C-14 -38 -12 -54 0 -54 C12 -54 14 -38 6 -32 C6 -28 5 -22 8 -14 C9 -8 15 -8 15 0Z', c, 1.9) + F('M-6 -44 C-5 -48 -3 -49 0 -50', 2)); }
+function mez(x, c) { return Fo(x, 0, 0, .86, P('M-9 -20 C-4 -15 4 -15 9 -20 L24 -11 L18 2 L12 -1 V21 H-12 V-1 L-18 2 L-24 -11Z', c, 1.9) + F('M-8 -10 V14', 2)); }
+function labda(s) { var b = P(El(0, 0, 12, 12), '#fffdf8', 1.8, '#5a4a6e') + T('M0 -5.5 L5.3 -1.7 L3.2 4.4 H-3.2 L-5.3 -1.7Z', '#5a4a6e'), i; for (i = 0; i < 5; i++) b += '<g transform="rotate(' + i * 72 + ')">' + L('M0 -5.5 V-11', '#5a4a6e', 1.5, 1) + '</g>'; return Fo(0, 0, 0, s, b); }
+function gomboc(x, y, c) { return Fo(x, y, 0, 1, P('M-19 8 C-22 -22 22 -22 19 8 C16 14 11 8 7 13 C3 17 -3 8 -8 13 C-12 16 -17 13 -19 8Z', c, 2) + F('M-12 -4 C-10 -10 -6 -13 0 -13', 2.4)); }
+var IZ = ['#a8704a', '#f3a8c0', '#f6df9a', '#a9d9a4', '#9fb0ee'];
+function csikKep(v, w, h, szam) {   /* egy csík: v = színindex, és ha van, a két egyforma közül melyik */
+  var c = SZK[+v.charAt(0)], s = P('M' + -w / 2 + ' ' + -h / 2 + ' H' + w / 2 + ' V' + h / 2 + ' H' + -w / 2 + 'Z', c, 1.8, kvonal(c));
+  return s + (szam && v.length > 1 ? '<circle r="' + R(h * .42) + '" fill="#fffdf8"/><text y="' + R(h * .3) + '" text-anchor="middle" font-size="' + R(h * .8) + '" ' + BETU + ' fill="#4a3a6e">' + v.charAt(1) + '</text>' : '');
+}
+function kendoKep(c) { return Fo(0, 0, 0, 1, P('M-40 -24 C-18 -14 18 -14 40 -24 C46 -14 44 -6 36 -2 C24 22 12 36 0 42 C-12 36 -24 22 -36 -2 C-44 -6 -46 -14 -40 -24Z', c, 2.4, kvonal(c)) + F('M-32 -12 C-18 -5 -4 -4 10 -5', 2.4) + P(El(0, -15, 8, 8), mix(c, '#ffffff', .25), 1.8, kvonal(c))); }
+/* egy pár egy kártyán, kb. 130 × 80; fajta: a feladaté */
+function jel(fajta, a, b) {
+  var p = SZK[a], q = SZK[b], i, s;
+  if (fajta === 'kez') return Fo(0, 2, 0, 1.15, fog(p, q));
+  if (fajta === 'foci') return mez(-36, p) + mez(36, q) + labda(.95);
+  if (fajta === 'sakk') { for (s = '', i = 0; i < 10; i++) s += '<rect x="' + (-45 + (i % 5) * 18) + '" y="' + (14 + Math.floor(i / 5) * 9) + '" width="18" height="9" fill="' + (i % 2 ? '#fff4e2' : '#b98a6a') + '" stroke="#7d5438" stroke-width=".8"/>'; return s + gyalog(-24, p) + gyalog(24, q); }
+  if (fajta === 'atlo') return L('M-38 14 L38 -14', '#5a4a86', 5, 1) + P(El(-38, 14, 13, 13), p, 2, kvonal(p)) + P(El(38, -14, 13, 13), q, 2, kvonal(q));
+  if (fajta === 'ajandek') return Fo(-30, 4, 0, 1.5, ajandek(p)) + P('M0 -4 H16 V-13 L32 1 L16 15 V6 H0Z', '#b9a8d8', 1.4) + P(El(50, 1, 13, 13), q, 2, kvonal(q));
+  if (fajta === 'kendo') return Fo(-30, -3, 0, .72, kendoKep(p)) + Fo(30, -3, 0, .72, kendoKep(q));
+  if (fajta === 'gomboc') return P('M-50 10 H50 C46 34 22 40 0 40 C-22 40 -46 34 -50 10Z', '#cfe0f6', 2) + gomboc(-21, 2, IZ[a]) + gomboc(21, 2, IZ[b]) + F('M-38 18 C-34 27 -26 31 -16 33', 2);
+  if (fajta === 'tanc') return Fo(-26, 38, 0, .56, bab(p) + koszoru()) + Fo(26, 38, 0, .56, bab(q) + kalap());
+  return Fo(-26, 38, 0, .6, bab(p)) + Fo(26, 38, 0, .6, bab(q));   /* két báb egymás mellett */
+}
+/* egy elem rajza, középre igazítva, kb. 90 × 90-es helyen; számkártyánál és csíknál i = a felirata */
 function elem(m, i) {
   var c = SZK[i];
   if (m === 'ruha') return Fo(0, 0, 0, .86, ruha(['#f09ab0', '#8fb8ee', '#c0a2ea', '#9ad0a8'][i]));
@@ -236,8 +267,18 @@ function elem(m, i) {
   if (m === 'maszk') return Fo(0, 10, 0, .62, i === 1 ? bagolyMaszk() : rokaMaszk(i ? '#7fb2e6' : 0));
   if (m === 'ov') return Fo(0, -6, 0, 1, ov(c));
   if (m === 'kocka') return Fo(0, 0, 0, 1.25, kocka(c));
+  if (m === 'szk') return Fo(0, 0, 0, 1.45, szkartya(i));
+  if (m === 'csik') return csikKep(i, 92, 34, true);
+  if (m === 'mez') return Fo(0, 0, 0, 1.75, mez(0, c));
+  if (m === 'gyalog') return Fo(0, 2, 0, 1.5, gyalog(0, c));
+  if (m === 'kendo') return kendoKep(c);
+  if (m === 'pont') return P(El(0, 0, 24, 24), c, 2.4, kvonal(c)) + F('M-14 -4 C-12 -12 -6 -16 0 -16', 2.6);
+  if (m === 'gomboc') return Fo(0, 4, 0, 1.9, gomboc(0, 4, IZ[i]));
+  if (m === 'lany') return Fo(0, 42, 0, .72, bab(c) + koszoru());
+  if (m === 'fiu') return Fo(0, 46, 0, .68, bab(c) + kalap());
   return Fo(0, 42, 0, .74, bab(c));   /* báb */
 }
 var DAM = '<pattern id="ta-bt-dam" width="74" height="124" patternUnits="userSpaceOnUse"><g fill="#ffffff">' + damaszt(37, 30, .78, '#ffffff', .34) + damaszt(0, 92, .78, '#ffffff', .34) + damaszt(74, 92, .78, '#ffffff', .34) + '</g></pattern>';
-return { BHELY: BHELY, csillar: csillar, terem: terem, feny: feny, hatter: hatter, lap: lap, elem: elem, bab: bab, suruKod: suruKod, defs: '<defs>' + DEFS + DAM + '</defs>' };
+return { BHELY: BHELY, csillar: csillar, terem: terem, feny: feny, hatter: hatter, lap: lap, elem: elem, jel: jel, csik: csikKep, bab: bab, suruKod: suruKod,
+  eszkoz: { BAL: BAL, tuk: tuk, szalag: szalag, iv: iv, rozsa: rozsa, toll: toll, rokaMaszk: rokaMaszk, bagolyMaszk: bagolyMaszk }, defs: '<defs>' + DEFS + DAM + '</defs>' };
 })(ZT_RAJZ.eszkoz);
