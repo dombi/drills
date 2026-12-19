@@ -1298,7 +1298,7 @@ var HELY_BEN = { erdoszel: "az Erdőszélen", "osszeado-utca": "a Kanyargó utc�
      napok (ennyi napig nyitva, alap 10; utána látszik, de zárva — a pult 📝 oszlopa újranyithatja), szamkor (100 → 2 tárcsa, 1000 → 3 …),
      formak (a szamzar.js SZZ_GYART kulcsai, sorrendben: alak · talany · sorba · valogat · szomszed · kerekit · muvelet),
      muv (csak a muvelet formánál: osszead · kivon · vegyes), rejtett: true (csak a pultról nyitható: Látszik = igen),
-     🛶 kinézet-kör (12-05): kod (a gazda belépőkódja, pl. "FANNI-XX": csak ő kapja a saját tutajos sárkányát, a 9 zászlót és a díjat),
+     🛶 kinézet-kör (12-05): gazda (a gazda neve ékezet nélkül, nagybetűvel, pl. "FANNI" — belépőkód SOHA nem kerülhet ide, a kód nyilvános: csak ő kapja a saját tutajos sárkányát, a 9 zászlót és a díjat),
      szin (a dolgozat színe, EGYSZER választva, végleges: rozsa · barack · citrom · menta · eg · levendula · korall · turkiz — két egymás
      utáni dolgozat ne kapjon hasonlót). A tutaj tábláján a `tema` áll nagyban, alatta a `kinek`.
    A DOLGOZAT() állítja össze a pályát (RECEPT) — 2. kör (12-04): a pálya a BÓDÉ BELSEJÉBEN (belso: "bode", szamzar.js BELSO.bode), ösvény nélkül:
@@ -1384,7 +1384,7 @@ var DZ_ZARVA_MONDAT = "Ez a tutaj most zárva. Ez a gyakorló véget ért.";
 /* 12-04: + a könyv-összevetés 7 új formája (terv/dolgozat-fanni-7-forma-tervlap.html, ✅ mind A): 4 lakat = a röpdolgozat 4 témája,
    zsákból húzva; az ismétlés = súly (ami alap és csapdás, az jön többször); a láda = a négy csapda (0 a kártyán, kerekítés-határ, jel, váltás).
    (a szomszed minden 3. feladata kerek szám — szamzar.js) */
-DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio: "piac", kinek: "Fanni", kod: "FANNI-XX", szin: "rozsa", tema: "Számok 1000-ig",
+DOLGOZAT({ id: "dolg-fanni-1000", nev: "Fanni dolgozatára", ikon: "🔐", regio: "piac", kinek: "Fanni", gazda: "FANNI", szin: "rozsa", tema: "Számok 1000-ig",
   nyitva: "2026-12-03", napok: 10, szamkor: 1000, zsak: true,
   formak: ["alak", "valtas", "talany", "kartya", "helyiertek", "relacio", "sorba", "szamegyenes", "valogat", "szomszed", "kerekit", "visszakerek"],
   lakatNev: ["Helyi érték", "Melyik nagyobb?", "Szomszédok", "Kerekítés"],
@@ -1417,7 +1417,7 @@ var DZ_LILI_FELEK = [
       ["sokszog", "racsrajz", "lec", "szakasz"]],
     lada: ["lec", "racsrajz", "szog", "sokszog"] }
 ];
-DOLGOZAT({ id: "dolg-lili-alakzatok", nev: "Lili dolgozatára", ikon: "🔐", regio: "piac", kinek: "Lili", kod: "LILI-XX", szin: "menta", tema: "Alakzatok",
+DOLGOZAT({ id: "dolg-lili-alakzatok", nev: "Lili dolgozatára", ikon: "🔐", regio: "piac", kinek: "Lili", gazda: "LILI", szin: "menta", tema: "Alakzatok",
   nyitva: "2026-12-04", napok: 12, szamkor: 100, zsak: true, dij: "bekacsizma", forgat: [9, 2, 1, 0],
   formak: ["alaprajz", "kockaszam", "hiany", "nezet", "lec", "elpar", "halo-el", "halo-hajt", "szakasz", "szog", "sokszog", "racsrajz"],
   felek: DZ_LILI_FELEK, lakatNev: DZ_LILI_FELEK[0].lakatNev, lakatok: DZ_LILI_FELEK[0].lakatok, lada: DZ_LILI_FELEK[0].lada });
@@ -1428,7 +1428,7 @@ DOLGOZAT({ id: "dolg-lili-alakzatok", nev: "Lili dolgozatára", ikon: "🔐", re
    (a háló élhosszai 12-05-én a producer kérésére kikerültek). A szögek és az építmények NEM kerültek bele (nem voltak a képeken).
    A változatok a pályán körbejárnak (terzar.js: J.tzElpar, J.tzSzak, J.tzRacs, J.tzLec), így egy leülésben mind sorra kerül.
    20 feladat: lec 3 · élpár 4 · szakasz 4 · rácsrajz 3 · sokszög 3 · kocka lesz? 3. Külön díja (9 kör): a Kristálykocka-medál. */
-DOLGOZAT({ id: "dolg-lili-alakzatok-sjo", nev: "Lili dolgozatára", ikon: "🔐", regio: "piac", kinek: "Lili", kod: "LILI-XX", szin: "levendula", tema: "Alakzatok sjö",
+DOLGOZAT({ id: "dolg-lili-alakzatok-sjo", nev: "Lili dolgozatára", ikon: "🔐", regio: "piac", kinek: "Lili", gazda: "LILI", szin: "levendula", tema: "Alakzatok sjö",
   nyitva: "2026-12-05", napok: 11, szamkor: 100, zsak: true, dij: "kockamedal", racsFajtak: ["par", "mero"],   /* 12-05, Gabi: téglalap-rajzolás NEM, csak párhuzamos / merőleges */
   formak: ["lec", "elpar", "szakasz", "racsrajz", "sokszog", "halo-hajt"],
   lakatNev: ["Testek", "Élek, szakaszok", "Rajzolj!", "Síkidomok, hálók"],
@@ -1443,7 +1443,7 @@ DOLGOZAT({ id: "dolg-lili-alakzatok-sjo", nev: "Lili dolgozatára", ikon: "🔐"
        neve (a producer, 12-05: „Alakzatok”, alatta „Lili” — bárki játszhatja, amíg nyitva van) → koppintás = a bódé-belső
      • zárt, a helyén: felcsavart ponyva, spaletta, a lapát a falnak dől; akkor evez a kikötőbe, amikor a GAZDÁJA jön ide (egyszer)
      • a kikötőben (hátul, a híd mögött, 3 sor × 6): kicsi; koppintásra kiírja, kié, mi volt, mikor, és a lakatja felcsillan a hídon
-   A gazda = a recept `kod` mezője (a belépőkód, pl. FANNI-XX). Más gyereknél a bezárt tutaj 3 nap múlva magától a kikötőben van
+   A gazda = a recept `gazda` mezője (a név, pl. FANNI). Más gyereknél a bezárt tutaj 3 nap múlva magától a kikötőben van
    (a gazda mentését nem látjuk). Visszahozás csak a pultról (📝 Dolgozat nyitva = igen) → a gazdánál visszaúszik.
    A tutajos: a SAJÁT tutajon a gyerek kissárkánya a saját ruháiban, lapáttal (tojás: kosárban a tojás); MÁS tutaján véletlen
    kissárkány a legújabb holmikban + „új” csillag → koppintásra „Ezt is megszerezheted: …” (csak mutat, kiskapu nincs).
@@ -1457,7 +1457,7 @@ function dzSzin(dz) {   /* a recept `szin` mezője (egyszer választott, végleg
 }
 function dzSotet(c, k) { k = k || .72; var n = parseInt(c.slice(1), 16); return "rgb(" + [n >> 16, (n >> 8) & 255, n & 255].map(function (x) { return Math.round(x * k); }).join(",") + ")"; }
 function dzKod() { return String((typeof FELHO !== "undefined" && (FELHO.kod || (FELHO.offline && FELHO.offline.kod))) || "").toUpperCase(); }
-function dzSajat(dz) { return !!(dz && dz.kod && dzKod() === String(dz.kod).toUpperCase()); }
+function dzSajat(dz) { return !!(dz && dz.gazda && dzKod().split("-")[0] === String(dz.gazda).toUpperCase()); }
 function dzLakatAdat(id) { var T = typeof P === "function" && P() && P().lakatok; return (T && T[id]) || null; }
 /* a láda kinyitása (szamzar.js dzBodeVege): +1 fok (max. 5), +1 kör; a gazda 9. körénél a díj „vár” (a Posta-kertben adjuk át) */
 function dzLakatKor(dz, datum) {
@@ -1472,7 +1472,7 @@ function dzZarIdo(pa) { var p = String(pa.dolgozat.nyitva).split("-"); return ne
 function dzHol(pa) {
   if (dolgozatNyitva(pa)) return "nyitott";
   var dz = pa.dolgozat;
-  if (!dz.kod) return "kikoto";
+  if (!dz.gazda) return "kikoto";
   if (dzSajat(dz)) return (P().dzKikoto || {})[dz.id] ? "kikoto" : "zart";
   return Date.now() > dzZarIdo(pa) + 3 * 864e5 ? "kikoto" : "zart";
 }

@@ -7,7 +7,7 @@
   function seed(p, d) { docs[p] = JSON.parse(JSON.stringify(d)); }
   seed("users/u-fanni", { kod: "FANNI-12" });
   seed("users/u-fanni/unicorns/ragyogas", { csillampor: 120, palyak: {} });
-  seed("users/u-lili", { kod: "LILI-XX" });
+  seed("users/u-lili", { kod: "LILI-99" });
   seed("users/u-lili/unicorns/tuz", { csillampor: 300, palyak: {} });
   seed("groups/g-2b", { name: "2.b", members: ["u-fanni"], overrides: { "egy-szam": { tablak: [2, 5, 10] }, "holdfeny-bujocska": { enabled: false } } });
   seed("producerConfig/u-fanni", { overrides: { "oszkiv-10": { recommended: true, extraReward: 1.5 }, "oszkiv-20": { darab: 3, korlat: 2 } }, bank: { "csilla-harmat": { ar: 50, mod: "palya", palyak: ["oszkiv-10"] } } });

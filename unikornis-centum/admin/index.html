@@ -420,7 +420,7 @@ function palyaSorrend(id) { return PALYA[id] ? PALYA[id].sorrend : 999; }
 function palyaNev(id) { var p = PALYA[id]; if (!p && A.ft.palyak[id]) return "🏔️ " + A.ft.palyak[id].nev; return p ? p.ikon + " " + p.nev : (id || "–"); }
 function lenyNev(k) { return (LENY_IKON[k] || "🦄") + " " + (LENY_NEV[k] || k || "–"); }
 
-/* ── játékos megnevezése: a játék által felírt kód (LILI-XX), különben becenév / uid-eleje ── */
+/* ── játékos megnevezése: a játék által felírt kód (NÉV-szám), különben becenév / uid-eleje ── */
 function jNev(uid) {
   var u = userById(uid);
   if (!u) return "? " + String(uid).slice(0, 6);
@@ -677,7 +677,7 @@ function rajzol() {
 var AKTIV_NAP = 14;       /* a „milyen gyakran játszik” sor ennyi napból */
 var PIHENO_NAP = 10;      /* ennyi nap szünet után 💤 sor a kártyán */
 
-function gyNev(uid) {   /* „LILI-XX” → „Lili” */
+function gyNev(uid) {   /* „NÉV-szám” → „Lili” */
   var u = userById(uid), k = u && u.doc.kod;
   if (!k) return jNev(uid);
   var n = String(k).split("-")[0].toLowerCase();

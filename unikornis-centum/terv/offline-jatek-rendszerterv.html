@@ -148,7 +148,7 @@
     <h3>Közös gépen, net nélkül: hogyan lép be a gyerek?</h3>
     <p><b>A)</b> Ugyanúgy, mint nettel: névkártya + kód. A játék a legutóbbi netes belépéskor eltesz egy „ujjlenyomatot” a kódról (nem magát a kódot), és net nélkül ehhez hasonlítja. A gyerek szokása nem változik, Petra nem játszhat Andor nevében.</p>
     <p><b>B)</b> Net nélkül elég a névkártya, kód nélkül. Egyszerűbb, de a testvérek könnyen egymás unikornisával játszhatnak (és az a felhőbe is felmegy).</p>
-    <p class="lead">Őszintén: a kódok rövidek (ANDOR-X), az „ujjlenyomat” nem bankszéf, de testvérek között bőven elég, és ma sem erősebb a védelem.</p>
+    <p class="lead">Őszintén: a kódok rövidek (név és szám), az „ujjlenyomat” nem bankszéf, de testvérek között bőven elég, és ma sem erősebb a védelem.</p>
     <span class="ok">✅ Döntés (2026-10-20): A</span>
   </div>
 
@@ -198,7 +198,7 @@
     <li><b>Gépi próba, új „📴 net nélkül” rész:</b> a próba-böngésző net nélkülire kapcsol → játék indul → 2 pálya + 1 vásárlás → net vissza → ellenőrzi, hogy a felhőben (a teszt-fiókon) <b>több</b> ✨ van, és megvan az új pálya és a tárgy. Ugyanez közös gépre két teszt-fiókkal.</li>
     <li><b>Mentés-őr:</b> a 6 kitalált teli mentéssel is lefut (semmi nem tűnhet el).</li>
     <li><b>Kiskapu-őr:</b> ne lehessen ✨-ot duplázni azzal, hogy a gyerek ki-be kapcsolja a netet (ugyanaz a vásárlás vagy jutalom ne számítson kétszer). 🔴 szintű, ha mégis.</li>
-    <li><b>Élő próba:</b> a producer a saját laptopján (TESZT-X): Wi-Fi ki → játék → Wi-Fi be → a pulton látszik.</li>
+    <li><b>Élő próba:</b> a producer a saját laptopján (teszt-fiók): Wi-Fi ki → játék → Wi-Fi be → a pulton látszik.</li>
   </ul>
 </div>
 
@@ -261,7 +261,7 @@
     <li><b><code>?friss</code> vészfék:</b> a worker a <code>?friss</code>-es oldalkérésnél leáll (onnantól semmit nem tesz el, nem szolgál ki), az oldal törli a tárat, leiratkoztatja a workert, és a <code>?friss</code> nélküli címre tölt újra (a <code>?felho</code> megmarad). Első próbán kiderült, hogy enélkül a még futó worker a lap betöltése közben visszaírt egy tárat — ezért kell a leállás.</li>
     <li><b>Tüneménykert — alvó felhő:</b> <code>tkAlszik()</code> = a böngésző „offline” jele, vagy az RTDB <code>.info/connected</code> 6 mp-ig hamis (induláskor egy pillanatig mindig hamis, ezért a türelmi idő). Net nélkül a <code>kertJog</code> nem jön le, ezért a gép megjegyzi, kinek volt lépcsője (<code>uc_tk_jog_&lt;uid&gt;</code>): neki „💤 alszik” feliratú lépcső + koppintásra a mondat („A felhőkert most alszik. Ha lesz net, újra nyílik.”); akinek sosem volt, annak net nélkül sincs. Bent a kertben: ha elmegy a net, az unikornis hazarepül ugyanezzel a mondattal. A kilépés már csak a saját <code>.info/connected</code>-figyelőjét veszi le (azelőtt mindet vitte volna).</li>
     <li><b>Gépi próba — új ⑧ „📴 net nélkül” őr</b> (<code>probacsapat/gepi/offline.py</code>, a gyors próbában is): nettel betölt <code>?sw</code>-vel → megvárja az előre letöltést → még egyszer nettel (már a worker szolgál ki) → <b>leállítja a próba-szervert</b> (ez a „nincs net”) → újratöltés: elindul-e a tárolt példányból (stílus, profilválasztó, első pálya, konzolhiba nincs) → a Tüneménykert kapuja net nélkül alvó felhőt ad-e → a szerver vissza ugyanazon a porton → <code>?friss</code> után üres-e a tár és nincs-e worker.</li>
-    <li><b>Nem gépi próbálható:</b> a tablet/telefon felolvasó hangja net nélkül (a láthatatlan böngészőnek nincs hangja) és a valódi felhős net nélküli indulás (a próba a felhőt elzárja, gyerek- vagy teszt-kóddal nem lépünk be gépből). Ezt a producer élő próbája fedi (TESZT-X, Wi-Fi ki → <b>a játék újranyitása</b> → játék → Wi-Fi be).</li>
+    <li><b>Nem gépi próbálható:</b> a tablet/telefon felolvasó hangja net nélkül (a láthatatlan böngészőnek nincs hangja) és a valódi felhős net nélküli indulás (a próba a felhőt elzárja, gyerek- vagy teszt-kóddal nem lépünk be gépből). Ezt a producer élő próbája fedi (teszt-fiók, Wi-Fi ki → <b>a játék újranyitása</b> → játék → Wi-Fi be).</li>
   </ul>
 
   <h3>3. kör — közös gép</h3>
