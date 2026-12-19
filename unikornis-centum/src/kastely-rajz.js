@@ -6,8 +6,11 @@ var ZT_RAJZ = (function () {
 function hx(c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); }
 function mix(a, b, t) { a = hx(a); b = hx(b); return '#' + a.map(function (v, i) { return ('0' + Math.round(v + (b[i] - v) * t).toString(16)).slice(-2); }).join(''); }
 var GR = {};
-function G(c) { var id = 'ta-zt-' + c.slice(1); GR[id] = '<linearGradient id="' + id + '" x1="0.2" y1="0" x2="0.45" y2="1"><stop offset="0" stop-color="' + mix(c, '#ffffff', .5) + '"/><stop offset=".45" stop-color="' + c + '"/><stop offset="1" stop-color="' + mix(c, '#5a3a78', .36) + '"/></linearGradient>'; return 'url(#' + id + ')'; }
-function K(c) { return mix(c, '#2a1f3c', .74); }
+/* a 2. rész: ugyanezek a formák más színnel (rajzterv: masodik()); szinek(1) bekapcsolja, szinek(0) vissza */
+var CSERE = {}, CSERE2 = { '#c9657f': '#5fa39a', '#7f9be0': '#e39ab0', '#b79ae0': '#f0b48c', '#d98aa8': '#86b8dc', '#f2d9d6': '#dcebe2', '#e98aa4': '#86b8dc', '#b9794a': '#a67a8c', '#c98a58': '#b98a9c', '#d9a878': '#cfa9a0', '#b9855c': '#a67a8c' };
+function szinek(r) { CSERE = r ? CSERE2 : {}; }
+function G(c) { c = CSERE[c] || c; var id = 'ta-zt-' + c.slice(1); GR[id] = '<linearGradient id="' + id + '" x1="0.2" y1="0" x2="0.45" y2="1"><stop offset="0" stop-color="' + mix(c, '#ffffff', .5) + '"/><stop offset=".45" stop-color="' + c + '"/><stop offset="1" stop-color="' + mix(c, '#5a3a78', .36) + '"/></linearGradient>'; return 'url(#' + id + ')'; }
+function K(c) { return mix(CSERE[c] || c, '#2a1f3c', .74); }
 function P(d, c, w, r) { return '<path d="' + d + '" fill="' + G(c) + '" stroke="' + (r || K(c)) + '" stroke-width="' + (w || 2.3) + '" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>'; }
 function L(d, c, w, o) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 1.5) + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + (o || .8) + '"/>'; }
 function F(d, w, o) { return L(d, '#ffffff', w || 2.4, o || .65); }
@@ -112,12 +115,13 @@ function atmenet(n) {
 
 /* ── a játékhoz igazított részek ── */
 var HELYE = { 1: [1200, 256, .82], 2: [714, 250, .92], 3: [238, 602, 1.02], 4: [1532, 622, 1.02], 5: [1200, 640, .97], 6: [714, 646, .98], 7: [1752, 330, .98], 8: [2170, 602, 1.06] };   /* a 8 tárgy helye a 2400 × 720-as teremben (rajzterv) */
+var HELYE2 = { 1: [1200, 232, .82], 2: [1686, 250, .92], 3: [2162, 602, 1.02], 4: [868, 622, 1.02], 5: [1200, 640, .97], 6: [1686, 646, .98], 7: [648, 330, .98], 8: [232, 602, 1.06] };   /* a 2. rész: tükrözve */
 function pihek(n, x0, w, y0, h) { for (var s = '', i = 0; i < n; i++) s += '<circle class="zt-pihe" style="animation-delay:-' + R(i * .7) + 's" cx="' + R(x0 + vel(i + 3) * w) + '" cy="' + R(y0 + vel(i + 9) * h) + '" r="' + R(1.8 + vel(i) * 2) + '" fill="#fffbe6"/>'; return s; }
 function szinfolt(x, y) { return '<g class="zt-lukt" transform="translate(' + x + ' ' + y + ')"><g opacity=".5">' + ['#f09ab0', '#8fc4f2', '#fbd77a', '#c5a5ec'].map(function (c, q) { return T('M' + (-100 + q * 48) + ' -24 h42 l26 44 h-44Z', c, .42); }).join('') + '</g></g>'; }   /* az üvegablak színes fénye */
 /* a széles terem (rajzterv: szeles()), a széleken túl is kifestve; a tárgyak nélkül. hatul: minden, ami a tárgyak mögött van · elol: az oszlopok */
-var TEREM = null;
-function terem() {
-  if (TEREM) return TEREM;
+var TEREM = [null, null];
+function terem(r) {   /* r: 0 = 1. rész · 1 = 2. rész (a hívó előtte: szinek(r)) */
+  r = r ? 1 : 0; if (TEREM[r]) return TEREM[r];
   var W = 2400, al = 590, te = 224, X0 = -500, X1 = 2900, i, s = kofal(X0, -410, X1, al, 50, 5), ful = 'M952 590 V230 C952 110 1080 44 1200 22 C1320 44 1448 110 1448 230 V590Z';
   s += '<g transform="translate(600,0)"><path d="M352 590 V230 C352 110 480 44 600 22 C720 44 848 110 848 230 V590Z" fill="' + G('#f2d9d6') + '"/><g clip-path="url(#ta-zt-fulke)">';
   for (i = 0; i < 60; i++) s += Fo(380 + (i % 9) * 55 + (Math.floor(i / 9) % 2) * 27, 92 + Math.floor(i / 9) * 76, 0, .9, T('M0 -11 C5 -5 5 -3 0 0 C-5 -3 -5 -5 0 -11Z M0 11 C5 5 5 3 0 0 C-5 3 -5 5 0 11Z M-11 0 C-5 -5 -3 -5 0 0 C-3 5 -5 5 -11 0Z M11 0 C5 -5 3 -5 0 0 C3 5 5 5 11 0Z', '#d9a0ac', .3));
@@ -134,8 +138,8 @@ function terem() {
   s += '<rect x="' + X0 + '" y="' + al + '" width="' + (X1 - X0) + '" height="26" fill="#5a3a58" opacity=".13"/>';
   var e = '';
   [0, 476, 1924, 2400].forEach(function (x) { e += oszlop(x, te - 10, al, 24); });
-  e += [952, 1448].map(function (x) { return oszlop(x, te - 10, al, 27); }).join('') + P('M1200 8 C1216 14 1224 26 1222 42 L1200 58 L1178 42 C1176 26 1184 14 1200 8Z', ARANY, 2) + lampas(876, 330, .3);
-  return (TEREM = { hatul: s, elol: e });
+  e += [952, 1448].map(function (x) { return oszlop(x, te - 10, al, 27); }).join('') + P('M1200 8 C1216 14 1224 26 1222 42 L1200 58 L1178 42 C1176 26 1184 14 1200 8Z', ARANY, 2) + lampas(r ? 1524 : 876, 330, .3);
+  return (TEREM[r] = { hatul: s, elol: e });
 }
 /* a zászlófal: kőfal + asztal, a képen túl is (a feladat képe kitölti a képernyőt). a = az asztal felső éle */
 var FAL = {};
@@ -175,5 +179,5 @@ function defs() {
   return s + '</defs>';
 }
 return { eszkoz: { G: G, K: K, P: P, L: L, F: F, T: T, El: El, Sz: Sz, Fo: Fo, R: R, vel: vel, mix: mix, tincs: tincs, cimerKep: cimerKep, ARANY: ARANY, KO: KO, FA: FA, BOR: BOR, KEK: KEK, LILA: LILA, SZIN: SZIN },
-  HELYE: HELYE, cimer: cimer, terem: terem, fal: fal, rud: rud, zaszlo: zaszlo, vaszon: vaszon, atmenet: atmenet, pihek: pihek, szinfolt: szinfolt, csillan: Sz, defs: defs };
+  HELYE: HELYE, HELYE2: HELYE2, szinek: szinek, cimer: cimer, terem: terem, fal: fal, rud: rud, zaszlo: zaszlo, vaszon: vaszon, atmenet: atmenet, pihek: pihek, szinfolt: szinfolt, csillan: Sz, defs: defs };
 })();

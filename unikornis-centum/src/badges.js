@@ -102,7 +102,7 @@ var JELVENYEK = [
   { id: "otthonteremto", csalad: "D", nev: "Otthonteremtő", felt: "10 dísz az odúban", szin: "#f6a5c0",
     teljesul: function (p) { var d = p.odu.disz || {}, n = 0, k; for (k in d) if (d[k]) n++; n += Object.keys(p.odu.vitrin || {}).length; return n >= 10; } },
   /* E · Matekász-kastély — teremenként három jelvény, MINDIG arany, három méretben: kicsi · közepes · nagy (a producer, 2026-12-18; a „-fa” azonosító
-     a régi névből maradt, a mentésekben ez van). A közepeshez és a nagyhoz mind az 5 lépcső kell (az ⑤ a 3. kódkörben jön): */
+     a régi névből maradt, a mentésekben ez van). A közepeshez és a nagyhoz mind az 5 lépcső kell: */
   { id: "mk-zaszlo-fa", csalad: "E", palya: "zaszlofal", ikon: "zaszlo", nev: "Zászlóbontó", felt: "Elsőre igaz volt: Nincs több!", szin: "#f3bf45", meret: 0.72,
     teljesul: function (p) { return !!((p.visszater || {}).zaszlofal || {}).elso; } },
   { id: "mk-zaszlo-kozepes", csalad: "E", palya: "zaszlofal", ikon: "zaszlo", nev: "Zászlómester", felt: "Mindenféle zászlófalat kiraktál.", szin: "#f3bf45", meret: 0.88,

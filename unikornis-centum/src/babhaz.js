@@ -393,7 +393,7 @@ function bhVege(L, tov) {
       if (lak >= 8 && D.masodik && D.masodik.kesz) D.masodik.kesz(L, lak - 8);   /* 🚂 a vonat utat tesz · 🎈 a léghajó kört repül */
       setTimeout(function () {
         if (JL !== L) return;
-        if (lak === 7) { L.bhNyit = true; jlRajz(); hangCsilla(); bhFelirat(D.nyit); mondd(D.nyit); setTimeout(function () { if (JL === L) bhLefekszik(L, tov); }, taVar_ms(1800)); return; }
+        if (lak === 7) { L.bhNyit = true; jlRajz(); hangCsilla(); bhFelirat(D.nyit); mondd(D.nyit); setTimeout(function () { if (JL !== L) return; if (D.varKopp) bhVar(L, 1, function () { bhLefekszik(L, tov); }, D.nyit + " " + BH_TOVABB); else bhLefekszik(L, tov); }, taVar_ms(1800)); return; }
         if (D.varKopp) bhVar(L, 1, function () { bhLefekszik(L, tov); }, BH_TOVABB); else bhLefekszik(L, tov);
       }, taVar_ms(1700));
     }, taVar_ms(700));
