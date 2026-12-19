@@ -156,17 +156,19 @@ def egy_vilag(l, cim, pid, haz, J, mappa):
     l.meret(*LAPTOP[:2]); l.js("window.__UC_GYORS = true")
 
 
-def futtat(l, cim, J, jatszva=True, hol=(), kepmappa=None):
+def futtat(l, cim, J, jatszva=True, hol=(), kepmappa=None, resz=(0, 1)):
+    """resz = (i, n): a végigjátszandó világok n részéből az i-edik (a rajzot csak a 0. nézi)."""
     if not l.js("!!(window.UC && UC.PALYAK)"): l.betolt(cim)
     if not l.js("!!document.querySelector('#kepernyo-fomenu.aktiv')"): indulas.profil_valaszt(l)
     vilagok = l.belul(VILAGOK)
-    for pid, haz in sorted(vilagok.items()):   # rajz: mindig, minden mini világ
+    for pid, haz in sorted(vilagok.items()) if resz[0] == 0 else ():   # rajz: mindig, minden mini világ
         r = l.belul(SZ_JS.replace("SZ_HAZ", json.dumps(haz)).replace("SZ_PID", json.dumps(pid)))
         for h in r["hibak"]: J.hiba(OR, h["suly"], h["kulcs"], h["szoveg"], h["pelda"])
         s = r["stat"]
         J.naplo.append("szabály-őr (rajz): %s / %s — %d állapot, %d épülő darab, ebből %d fény-átmenetes, firka-szűrős elem: %d"
                        % (pid, haz, s["allapot"], s["darab"], s["atmenetes"], s["firka"]))
     ki = [p for p in sorted(vilagok) if jatszva or any(h in p.lower() or h in vilagok[p].lower() for h in hol)]
+    ki = ki[resz[0]::resz[1]]
     if not ki:
         J.naplo.append("szabály-őr: végigjátszás kimaradt (gyors próba; --hol <pálya> vagy --csak szabaly vagy --teljes)")
         return

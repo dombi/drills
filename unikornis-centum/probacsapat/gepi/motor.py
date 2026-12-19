@@ -90,6 +90,7 @@ class Kiszolgalo:
 
         class Szerver(socketserver.ThreadingMixIn, http.server.HTTPServer):
             daemon_threads = True
+            def handle_error(s, *a): pass          # a böngésző félbehagyott letöltései: nem hiba, csak zaj
         self.szerver = Szerver(("127.0.0.1", port), Kezelo)   # port: a 📴 net nélkül-őr ugyanott indítja újra
         self.port = self.szerver.server_address[1]
         threading.Thread(target=self.szerver.serve_forever, daemon=True).start()
@@ -105,7 +106,7 @@ class Kiszolgalo:
 class Websocket:
     def __init__(self, url):
         m = re.match(r"ws://([^:/]+):(\d+)(/.*)", url)
-        self.s = socket.create_connection((m.group(1), int(m.group(2))), timeout=120)
+        self.s = socket.create_connection((m.group(1), int(m.group(2))), timeout=300)   # két sáv egyszerre: egy hosszú őr (matek) tovább tarthat
         kulcs = base64.b64encode(os.urandom(16)).decode()
         self.s.sendall(("GET %s HTTP/1.1\r\nHost: %s:%s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                         "Sec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n"
@@ -229,8 +230,8 @@ class Lap:
     def betolt(self, url, kesz="window.UC && window.UC.PALYAK"):
         """kesz: mikor számít betöltöttnek (a régi változatoknak még nem volt UC-fogantyújuk → a gyártó mást ad)."""
         self.parancs("Page.navigate", {"url": url})
-        if not self.varj("document.readyState === 'complete' && " + kesz, 30):
-            raise RuntimeError("a játék nem töltődött be 30 mp alatt: " + url)
+        if not self.varj("document.readyState === 'complete' && " + kesz, 90):
+            raise RuntimeError("a játék nem töltődött be 90 mp alatt: " + url)
 
     def katt(self, selector, mp=0):
         """Valódi egérkattintás az elem közepére (a böngésző bemenetén át, mint egy gyerek keze).
@@ -309,7 +310,28 @@ class Lap:
         self.ws.zar()
 
 
+_TAKARITAS = threading.Lock()
+_takaritva = False
+
+
+def ebren(be=True):
+    """A próba alatt a gép ne aludjon el magától (12-14: két futás 3–5 órára megszakadt). A fő szálból hívd."""
+    if os.name != "nt": return
+    try:
+        import ctypes
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001 if be else 0x80000000)
+    except Exception: pass
+
+
 def arvak_takaritasa():
+    """Futásonként egyszer, a két sáv közül az első indulónál: egy futó sáv Edge-éhez így biztosan nem nyúl."""
+    global _takaritva
+    with _TAKARITAS:
+        if _takaritva: return
+        _arvak_takaritasa(); _takaritva = True
+
+
+def _arvak_takaritasa():
     """Egy megszakított próba (időkorlát, leállított beszélgetés) Edge-je bent ragad: a `finally` nem fut le,
     a láthatatlan lapok órákig viszik a gépet (2026-10-21: 6 ragadt bent, 41 folyamat). Induláskor leállítjuk
     azokat, amelyek indító Pythonja már nem él, és töröljük a gazdátlan uc-gepi-* profilmappákat.
@@ -355,6 +377,7 @@ class Edge:
                                       "--user-data-dir=" + self.profil, "--no-first-run",
                                       "--no-default-browser-check", "--edge-skip-compat-layer-relaunch", "--disable-extensions", "--mute-audio",
                                       "--disable-features=Translate,msEdgeSidebarV2", "--window-size=1366,768",
+                                      *os.environ.get("GEPI_EDGE", "").split(),   # mérésekhez: plusz böngésző-kapcsolók
                                       "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         fajl = os.path.join(self.profil, "DevToolsActivePort")
         t0, tart = time.time(), ""
@@ -374,8 +397,16 @@ class Edge:
         req = urllib.request.Request("http://127.0.0.1:%d/json/new?about:blank" % self.port, method="PUT")
         with urllib.request.urlopen(req, timeout=10) as r:
             cel = json.loads(r.read().decode())
-        lap = Lap(cel["webSocketDebuggerUrl"]); self.lapok.append(lap)
+        lap = Lap(cel["webSocketDebuggerUrl"]); lap.az = cel["id"]; self.lapok.append(lap)
         return lap
+
+    def lapok_zar(self):
+        """Minden fül bezárása (két adag között): a nyitva maradt lapok tovább futnának."""
+        for l in self.lapok:
+            l.zar()
+            try: urllib.request.urlopen("http://127.0.0.1:%d/json/close/%s" % (self.port, l.az), timeout=10).read()
+            except Exception: pass
+        self.lapok = []
 
     def leall(self):
         for l in getattr(self, "lapok", []): l.zar()
@@ -417,6 +448,14 @@ class Jelentes:
         self.talalatok.append({"or": orr, "suly": suly, "kulcs": kulcs, "szoveg": szoveg, "db": 1,
                                "peldak": [reszlet] if reszlet else [], "ismert": kulcs in self.ismert})
 
+    def beolvaszt(self, masik):
+        """Egy adag (őr-darab) eredménye a közös jelentésbe."""
+        self.naplo += masik.naplo
+        for m in masik.talalatok:
+            t = next((t for t in self.talalatok if t["kulcs"] == m["kulcs"]), None)
+            if t: t["db"] += m["db"]; t["peldak"] = (t["peldak"] + m["peldak"])[:5]
+            else: self.talalatok.append(m)
+
     def uj(self):
         return [t for t in self.talalatok if not t["ismert"]]
 
@@ -434,9 +473,9 @@ class Jelentes:
                     sorok.append("%s %s%s" % (SULY[s], t["szoveg"], " (%d×)" % t["db"] if t["db"] > 1 else ""))
         return "\n".join(sorok)
 
-    def markdown(self, fajta, ido):
+    def markdown(self, fajta, ido, ossz=None):
         s = ["# 🤖 Gépi próba — %s" % fajta, "", "Futás: %s · %.0f mp" % (time.strftime("%Y-%m-%d %H:%M"), ido), "",
-             "```", self.osszegzes(fajta), "```", "", "## Menet", ""]
+             "```", ossz or self.osszegzes(fajta), "```", "", "## Menet", ""]
         s += ["- " + n for n in self.naplo]
         s += ["", "## Részletek", ""]
         if not self.talalatok: s.append("Nincs találat.")

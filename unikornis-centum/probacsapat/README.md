@@ -6,13 +6,21 @@ A siker fő mérője a gyerekek viselkedése (játékadatok + élő próba).
 
 ## ⭐ Új rend (a producer döntése, 2026-10-13) — ez felülírja az alábbi szint-táblát
 
-1. **Gépi próba** (token nélkül, minden kód-kör után, commit előtt) — tervlap: `terv/gepi-proba-terv.html`.
-   Indítás a `drills` mappából: `PYTHONIOENCODING=utf-8 py -3 unikornis-centum/probacsapat/gepi_proba.py`
-   (`--teljes` élesítés előtt · `--n 50` kevesebb minta · `--csak matek,szoveg` ·
-   `--hol odu,vasar-3` = a gyors próba ② méret-, ⑤ kiskapu- és ⑥ végigjátszás-őre az épp módosított képernyőt / pályát is nézze).
-   Gyors ≈ 3,5 perc, teljes ≈ 10 perc; nem nyit fület, nem foglal portot. A végén 1–2 sor összegzés; a részletek
+1. **Gépi próba + kapu** (token nélkül) — tervlap: `terv/kod-rendrakas-1-elesites-elotti-proba-tervlap.html`, az őröké: `terv/gepi-proba-terv.html`.
+   ⭐ **Élesítés kizárólag így:** commit, aztán a `drills` mappából, háttérben: `python unikornis-centum/probacsapat/elesit.py`.
+   Lefuttatja a kellő próbát, tiszta eredménynél push-ol, végül megnézi, hogy a valódi oldal az új változatot adja-e.
+   Új 🔴 vagy elakadt próba → nem megy ki semmi. A `git push` magában a horgon akad fenn, ha a játék változott és nincs rá pecsét
+   (tervlap, jelentés, `probacsapat/` szabadon mehet). Új gépen egyszer: `elesit.py --telepit`.
+   Teljes próba magától fut, ha az utolsó tiszta teljes 7 napnál régebbi, vagy a változásban nyitás van (probara / `_NYITVA` / hamarosan / zarva);
+   `vX-stabil` tag csak teljes próbával megy ki. `--atlepes "ok"`: CSAK a producer kifejezett szavára; a `kapu-atlepesek.md`-be kerül.
+   Próba önmagában, kódolás közben: `PYTHONIOENCODING=utf-8 python unikornis-centum/probacsapat/gepi_proba.py`
+   (`--teljes` · `--n 50` kevesebb minta · `--csak matek,szoveg` ·
+   `--hol odu,vasar-3` = a gyors próba ②⑤⑥⑪ őre az épp módosított képernyőt / pályát is nézze; az `elesit.py` ezt a módosított fájlok nevéből magától adja).
+   Adagokban fut (`gepi/sav.py`): tiszta lappal induló adagok; elakadt adag egyszer újrakezdődik friss Edge-dzsel, és ha akkor sem megy:
+   „a próba nem futott végig” (kilépési kód 2), ami nem a játék hibája, de nem is tiszta. Egyszerre csak EGY próbát indíts (kettő már túlterheli a laptopot: ≈ 10 perc helyett 13–16, és álhibák).
+   Nem nyit fület, nem foglal portot. A végén 1–2 sor összegzés; a részletek
    a `gepi-jelentesek/` mappába kerülnek (a méret-őr képei a `kepek/` almappába — nincs a git-ben).
-   Kilépési kód 1 = új 🔴. Ismert („maradjon így”) hibák kulcsa: `gepi/ismert.txt`.
+   Kilépési kód 1 = új 🔴. Ismert („maradjon így” és rajz-tartozás) hibák kulcsa: `gepi/ismert.txt`.
    ✅ 1. kód-kör: ① indulás (26 képernyő, `gepi/kepernyok.py` — **új helyszín = új sor**) · ③ matek (minden pálya
    300 feladat) · ④ szöveg (`gepi/tiltolista.txt`) · ⑦ verzió.
    ✅ 2. kód-kör: ② méret (`gepi/meret.js`: kilóg / levágva / eltakarja / oldalra görget, 4 méret; szándékos

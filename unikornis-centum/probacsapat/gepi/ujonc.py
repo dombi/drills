@@ -15,7 +15,7 @@ A napok táblázata a jelentés „Menet” részébe kerül (a producernek), az
 Gyors próbában nem fut (≈ 8–10 perc); --teljes vagy --csak ujonc.
 """
 import json, os
-import motor, mentes
+import indulas, motor, mentes
 
 OR = "újonc-menet"
 ITT = os.path.dirname(os.path.abspath(__file__))
@@ -77,12 +77,8 @@ def odu_jelenet(l):
 
 
 def terkepre(l):
-    for _ in range(4):
-        if l.js("!!document.querySelector('#kepernyo-fomenu.aktiv .terkep-hely')"): return True
-        for v in ("vege-terkep", "utca-vissza", "odu-vissza", "kert-vissza", "fomenu-vissza"):
-            if v == "fomenu-vissza" and "Váltás" in (l.js("(document.getElementById('fomenu-vissza')||{}).textContent||''") or ""): continue
-            if l.katt("#" + v): l.pihen(1.2); break
-    return l.js("!!document.querySelector('#kepernyo-fomenu.aktiv .terkep-hely')")
+    """A közös visszaút (közelképből is). A belépő-képernyőn nem: ott az indulás-őr kikapcsolná az újonc-menetet."""
+    return l.aktiv() not in indulas.BELEPO and indulas.terkepre(l)
 
 
 def egy_menet(e, J, nev, o, kezd, extra, szovegek, tabla):
@@ -159,12 +155,13 @@ def egy_menet(e, J, nev, o, kezd, extra, szovegek, tabla):
 def ellenoriz_reggel(l, J, nev, n, o, s):
     hol = l.hol
     # térkép rajza = menet
-    for id, a in s.get("ligT", s["lig"]).items():   # 🧺 a hely fénye a benne lakó ligetekkel együtt (a Vásár a Piactéren)
+    for id, a in s["terv"].items():   # 🐴 a világkép helyei: köd ⇔ minden alszik benne; fény csak ott, ahol van hova hívni
         d = s["dom"].get(id)
-        if id not in s["van"]:   # a térképen nincs ilyen hely (a Fejtörő-hegy a liget-belsőből nyílik) → nem nézzük
-            continue
-        if (a == "alszik") != (d == "kod") or (a == "vil") != (d == "vil"):
+        if id not in s["van"]: continue
+        if a["alszik"] != (d == "kod") or (d == "vil" and not a["vil"] and id != "postafa"):   # a Postafa új levélre is világít
             J.hiba(OR, "piros", "ujonc:dom:%s" % id, "ÚJONC: a térkép rajza nem egyezik a menettel (köd / fény)", "%s: %s — menet: %s, rajz: %s" % (hol, id, a, d))
+    if any(a["vil"] for a in s["terv"].values()) and "vil" not in s["dom"].values():
+        J.hiba(OR, "piros", "ujonc:nincsfeny", "ÚJONC: a menet hívna valahova, de a térképen semmi nem világít", hol)
     if not any(a == "vil" for a in s["lig"].values()):
         J.hiba(OR, "sarga", "ujonc:nincsvil", "ÚJONC: a térképen nem világít semmi (az unikornis nem hív sehova)", hol)
     if n == 1:
@@ -180,7 +177,7 @@ def ellenoriz_reggel(l, J, nev, n, o, s):
         if s["hely"].get("utca") != "alszik":
             J.hiba(OR, "sarga", "ujonc:utca1", "ÚJONC: az 1. napon az utca már az első pálya előtt ébren", hol)
         # valódi kattintás egy alvó ligetre: nem léphet be
-        alvo = [id for id, a in s["lig"].items() if a == "alszik" and s["dom"].get(id) == "kod"]
+        alvo = [id for id, d in s["dom"].items() if d == "kod"]
         if alvo:
             l.katt('#kepernyo-fomenu .terkep-hely[data-id="%s"] .hb' % alvo[0]) or l.katt('#kepernyo-fomenu .terkep-hely[data-id="%s"]' % alvo[0])
             l.pihen(2.0)
@@ -253,16 +250,19 @@ def regi_jatekos(e, J):
         k.leall()
 
 
-def futtat(e, J):
+def futtat(e, J, resz=None):
+    """resz: egyetlen menet neve, vagy "regi" (a régi játékos) — a kétsávos futás adagjai; None = mind."""
     szovegek, tabla = [], []
     csak = [x.strip() for x in os.environ.get("GEPI_UJONC_CSAK", "").split(",") if x.strip()]   # pl. "3. o.,4. o." — csak ezek a menetek
     for nev, o, kezd, extra in menetek():
+        if resz is not None and nev != resz: continue
         if csak and not any(nev.startswith(c) for c in csak): continue
         try:
             egy_menet(e, J, nev, o, kezd, extra, szovegek, tabla)
         except Exception as h:
             J.hiba(OR, "sarga", "ujonc:motor:%s" % nev, "Az újonc-próba elakadt — %s" % nev, str(h)[:300])
-    try: regi_jatekos(e, J)
+    try:
+        if resz in (None, "regi"): regi_jatekos(e, J)
     except Exception as h: J.hiba(OR, "sarga", "ujonc:motor:regi", "Az újonc-próba elakadt — régi játékos", str(h)[:300])
     for nev, sorok in tabla:
         J.naplo.append("újonc-menet **%s** — %d nap:\n\n| nap | óra | ma nyílt | világít | ébren (liget) | játszott | ✨ · 💧 | sárkány |\n|---|---|---|---|---|---|---|---|\n%s\n"

@@ -21,7 +21,7 @@ def futtat(uc, jelentes):
     build = importlib.util.module_from_spec(spec); spec.loader.exec_module(build)
     friss = build.osszerak()
     meglevo = open(os.path.join(uc, "game.js"), encoding="utf-8", newline="").read()
-    if friss != meglevo:
+    if friss.replace("\r\n", "\n") != meglevo.replace("\r\n", "\n"):   # a friss másolat CRLF-fel is kijöhet a gitből
         jelentes.hiba(OR, "piros", "verzio:build", "A game.js nem a mostani src/ modulokból készült — futtasd: py -3 build.py", "")
     kimaradt = sorted(set(f for f in os.listdir(os.path.join(uc, "src")) if f.endswith(".js")) - set(build.MODULES))
     for f in kimaradt:

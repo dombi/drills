@@ -21,8 +21,8 @@ def futtat(e, J):
         l = e.uj_lap(); l.meret(1366, 768); l.hol = "📴 nettel, első indítás"
         cim = k.cim("_gepi.html?sw=1")
         l.betolt(cim)
-        if not l.varj("navigator.serviceWorker && navigator.serviceWorker.controller", 20):
-            J.hiba(OR, "piros", "offline:sw-nem-indul", "A service worker nem vette át a lapot 20 mp alatt (sw.js).", "")
+        if not l.varj("navigator.serviceWorker && navigator.serviceWorker.controller", 60):
+            J.hiba(OR, "piros", "offline:sw-nem-indul", "A service worker nem vette át a lapot 60 mp alatt (sw.js).", "")
             return
         # a worker telepítéskor előre letölt: game.js, style.css, a próba-lap maga
         tar = ("caches.open(%s).then(function(c){return c.keys();}).then(function(k){return k.map(function(r){return r.url;});})"

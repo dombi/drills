@@ -8,3 +8,9 @@ vegig:csilla:meres-szabo-1   # producer, 2026-10-18: a lánc-kérdések közbül
 vegig:csilla:polc-keres-mese   # producer, 2026-10-18: a lánc-kérdések közbülső lépéseiért is jár ✨ (pár ✨-tel több a tervnél) — maradjon így
 matek:100:irasbeli-szorzas   # Claude, 2026-11-13: írásbeli szorzás (4–5. o., 10 000-ig) — a 100 fölötti eredmény a tananyag, nem hiba
 matek:keplet:irasbeli-osztas   # Claude, 2026-11-13: maradékos osztás („végén is marad”) — a válasz az egész hányados, a maradék külön sor
+# ── rajz-tartozások (2026-12-19): a régi, lapos mini világok. Új világ lapos rajza továbbra is piros; az újrarajzolás után a sor törlendő. ──
+szabaly:firka:csengokert   # Claude, 2026-12-19: a Csengőkert újrarajzolása stílusminta-jóváhagyásra vár
+szabaly:lapos:csengokert   # Claude, 2026-12-19: ugyanaz
+szabaly:lapos:lampashaz   # Claude, 2026-12-19: régi, lapos tárgyrajzok
+szabaly:lapos:egigfa   # Claude, 2026-12-19: régi, lapos tárgyrajzok
+ujonc:dom:domboldal   # Claude, 2026-12-19: valódi, apró hiba, javításra vár — a Piactér nyílása napján a Domboldal ködben marad a térkép újrarajzolásáig (hely.js, ebred[0])

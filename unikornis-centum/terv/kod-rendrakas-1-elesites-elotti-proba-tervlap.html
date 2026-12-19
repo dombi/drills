@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatikus próba élesítés előtt — tervlap</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f7f2fb;color:#3f3358;font:17px/1.55 Fredoka,"Segoe UI",sans-serif} main{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:29px;line-height:1.2;margin:0 0 4px} h2{font-size:22px;margin:36px 0 8px} p{max-width:780px;margin:6px 0 12px} .al{color:#665880}
+table{border-collapse:collapse;width:100%;background:#fffdf8;border-radius:14px;overflow:hidden} th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid #e6dbf0} th{background:#efe5f7}
+.gorg{overflow-x:auto} li{max-width:780px;margin:8px 0}
+.ut{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0;padding:0;list-style:none} .ut li{margin:0;background:#fffdf8;border:2px solid #c9b3de;border-radius:16px;padding:12px 14px} .ut b{display:block;margin-bottom:4px}
+.ut .kapu{border-color:#c9a24f;background:#fff6dc} .ut .kint{border-color:#7fb58f;background:#eef8ef}
+.dont{background:#fffdf8;border:2px solid #c9a24f;border-radius:16px;padding:12px 18px;margin:12px 0} .dont p{margin:4px 0} .dont h3{margin:0 0 4px;font-size:18px}
+@media (max-width:760px){.ut{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Automatikus próba élesítés előtt</h1>
+<p class="al">Kód-rendrakás, 1. lépés · tervlap, 2026-12-19 · mind a négy döntés: A (műszaki kérdés, Claude döntött a producer kérésére)</p>
+<p><b>A lényeg:</b> a játék új változata csak akkor juthat ki a gyerekekhez, ha a gépi próba pontosan azt a változatot átnézte, és nem talált benne új súlyos hibát.</p>
+
+<h2>1. Mi a baj most?</h2>
+<p>A gépi próba megvan, és 11 dolgot tud ellenőrizni. De nekem kell eszembe jutnia, hogy elindítsam, és a gyerekek akkor is megkapják az új változatot, ha elmaradt.</p>
+<div class="gorg"><table>
+<tr><th>Amit találtam</th><th>Miért gond?</th></tr>
+<tr><td>Decemberben az összes ellenőrzés együtt négyszer futott végig. A többi futás (60) csak egy-egy részt nézett.</td><td>Ha az egyik teremben dolgozom, és közben az odú romlik el, azt könnyen nem veszi észre senki.</td></tr>
+<tr><td>A minden pályát és képernyőt bejáró „teljes” próba utoljára október 18-án futott.</td><td>Azóta készült többek között a Kanyargó utca, a barlang és a kastély.</td></tr>
+<tr><td>Négy piros jelzés mindig ott van: a Csengőkert, a Lámpásház és az Égigfa régi, lapos rajzai.</td><td>Ha mindig van piros, az új pirosat nehezebb észrevenni.</td></tr>
+<tr><td>Néha maga a próba akad el. Ma háromszor szakadt meg, és kétszer jelzett hibát csak azért, mert túl keveset várt.</td><td>Nem lehet tudni, hogy a játék rossz, vagy a próba.</td></tr>
+<tr><td>Az új gyerekek első napjait ellenőrző rész november 27. óta nem működik.</td><td>Ha egy új gyerek elakad az elején, azt most semmi nem jelzi.</td></tr>
+</table></div>
+
+<h2>2. Hogyan működne?</h2>
+<ol class="ut">
+<li><b>1. Elkészül valami</b>Megírom a kódot, és egyetlen paranccsal élesítek.</li>
+<li><b>2. Lefut a próba</b>Minden ellenőrzés, magától. Amin épp dolgoztam, azt alaposabban nézi.</li>
+<li class="kapu"><b>3. Kapu</b>Új piros hiba: megáll, a gyerekeknél marad a régi, jó változat.</li>
+<li class="kint"><b>4. Kimegy</b>Utána megnézi a valódi oldalt is, hogy tényleg az új változat van-e kint.</li>
+</ol>
+<ul>
+<li><b>A kaput nem lehet véletlenül kikerülni.</b> Ha a próba után még egy sort is átírok a játékban, újra le kell futnia.</li>
+<li><b>Tervlapnál nem indul el.</b> Csak akkor, ha maga a játék változott.</li>
+<li><b>Neked nincs vele teendőd.</b> A végén egy sort kapsz: „Próba tiszta, kint van”, vagy azt, hogy mi állította meg.</li>
+<li><b>Tokenbe alig kerül.</b> A próba a gépeden fut, én csak az eredményt olvasom el.</li>
+</ul>
+
+<h2>3. Mit kell hozzá megcsinálni?</h2>
+<ol>
+<li><b>Tiszta jelzés.</b> A négy régi rajz-piros „ismert tartozás” lesz: a jelentésben látszik, de nem állít meg semmit. Ha egy <i>új</i> helyszín rajza lapos, az továbbra is piros.</li>
+<li><b>Megbízható próba.</b> Ha a próba maga akad el, azt a részt egyszer újrakezdi. Ha másodszor sem megy, azt írja: „a próba nem futott le”, és nem azt, hogy a játék hibás. Ilyenkor sem élesít. Futás közben a gépet ébren tartja, mert az alvás többször megszakította.</li>
+<li><b>Gyorsabb próba: nem sikerült.</b> Két csoportban, egyszerre futtatva a géped túlterhelődött, és a próba lassabb lett (13–16 perc), álhibákkal. Ezért marad az egymás utáni futás, kb. 10 perc.</li>
+<li><b>Az új gyerekek próbájának javítása.</b></li>
+<li><b>Maga a kapu</b>, és utána a kint lévő oldal ellenőrzése.</li>
+<li><b>A kapu kipróbálása.</b> Egy másolatban szándékosan elrontok három dolgot: rossz lesz egy helyes válasz, nem nyílik meg egy képernyő, és kimarad a játék összerakása. A kapunak mind a hármat meg kell fognia.</li>
+<li><b>Egy teljes próba.</b> Két hónap után valószínűleg több régi hibát is talál. Ezeket összegyűjtve hozom eléd, nem javítom ki őket kérdés nélkül.</li>
+</ol>
+<p><b>Méret:</b> közepes, egy kód-kör. A játékhoz nem nyúl, csak a próbához és az élesítéshez.</p>
+
+<h2>4. Mit nem tud?</h2>
+<ul>
+<li>Nem mondja meg, hogy egy feladat érthető-e, vagy tetszik-e a gyereknek. Ehhez továbbra is az élő megnézés kell.</li>
+<li>Csak a te gépeden véd. Ha Gergő a sajátjáról élesít, ott külön be kell állítani.</li>
+</ul>
+
+<h2>5. Eldöntendő (mindenhol az A-t javaslom)</h2>
+<div class="dont"><h3>1. Mi állítsa meg az élesítést?</h3><p><b>A)</b> Csak az új piros hiba. A sárgát megírom neked, de nem állít meg.</p><p><b>B)</b> Az új sárga is. Szigorúbb, de apróságok miatt is sokszor megállna.</p></div>
+<div class="dont"><h3>2. Apró javításnál is fusson le minden?</h3><p><b>A)</b> Igen, ha a játék változott, mindig. Egy elírás javítása is vár kb. 10 percet, cserébe nincs kivétel, amin átcsúszhat valami.</p><p><b>B)</b> Apró javításnál csak egy 1–2 perces rövid próba. Ekkor nekem kell eldöntenem, mi számít aprónak, és ebben tévedhetek.</p></div>
+<div class="dont"><h3>3. Mikor fusson a teljes próba?</h3><p>Októberben 18 perc volt, azóta nőtt a játék, tehát hosszabb lesz.</p><p><b>A)</b> Mielőtt új pálya nyílik a gyerekeknek, minden „stabil” jelölés előtt, és ha az utolsó egy hétnél régebbi.</p><p><b>B)</b> Csak ha te kéred.</p></div>
+<div class="dont"><h3>4. Ha sürgős a javítás, át lehessen lépni a kaput?</h3><p><b>A)</b> Igen, de csak a te kifejezett szavadra. Feljegyzi, és a próba utólag lefut.</p><p><b>B)</b> Soha.</p></div>
+
+<h2>6. Utána</h2>
+<p>A rendrakás további lépései külön tervlapot kapnak: az elnyelt hibák jelzése a pultra, a kódellenőrző, végül falak a játék részei közé. Ez az első azért, mert a többinél ez veszi észre, ha közben elrontok valamit.</p>
+</main></body></html>
