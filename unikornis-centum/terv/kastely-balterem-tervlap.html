@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bálterem — tervlap (Matekász-kastély, számold ki, hányféle)</title>
+<style>
+:root{--bg:#f4f2fb;--panel:#fff;--ink:#22213a;--muted:#66637f;--violet:#6a55b8;--violet-soft:#ece8fa;--green:#3f9e6a;--green-soft:#dff3e7;--line:#e4e0f2;--warn:#b86a00;--warn-soft:#fff3dc}
+@media (prefers-color-scheme: dark){:root{--bg:#17162a;--panel:#211f38;--ink:#eeecfb;--muted:#b0acc9;--line:#34314f;--violet-soft:#2e2950;--green-soft:#1f3a2b;--warn-soft:#3d2f14}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;padding:22px 16px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header{background:linear-gradient(120deg,#7a3f5f,#b8657f 55%,#e0a35a);color:#fff;border-radius:20px;padding:20px 22px}
+header h1{margin:0 0 4px;font-size:25px}
+.chip{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;margin:8px 6px 0 0}
+h2{font-size:18px;margin:26px 0 8px;padding-left:10px;border-left:5px solid var(--violet)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.ok{background:var(--green-soft)} .warn{background:var(--warn-soft)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.n{font-weight:800;color:var(--violet);white-space:nowrap}
+.opt{margin:4px 0 10px 0;padding-left:18px} .opt li{margin:2px 0}
+.jav{font-weight:700;color:var(--green)}
+small,.muted{color:var(--muted)}
+code{background:var(--violet-soft);padding:1px 5px;border-radius:5px;font-size:13px}
+.mf{display:flex;flex-wrap:wrap;gap:10px;min-height:74px;align-items:flex-start;margin:8px 0}
+.zl{width:58px;height:54px;border-radius:4px 4px 12px 12px;overflow:hidden;border:2px solid #8a6a4a;display:flex;flex-direction:column;background:#fff8ee}
+.zl i{flex:1;display:block}.zl.lyuk{border-style:dashed;animation:lk 1s infinite alternate}.zl.van{animation:vi .35s 4 alternate}
+@keyframes lk{to{box-shadow:0 0 0 6px #f2c14e88}}@keyframes vi{to{transform:scale(1.18)}}
+.sor{display:flex;gap:10px;width:100%}
+.mb{font:inherit;font-weight:700;min-height:44px;min-width:58px;border-radius:12px;border:2px solid #8a6a4a;padding:6px 14px;cursor:pointer;margin:3px;color:#33261c;background:#fff3dc}
+.mb:disabled{opacity:.35}.tw{overflow-x:auto}
+p.n{white-space:normal}#kep{display:block;width:100%;max-width:460px;margin:0 auto;background:#fffaf0;border-radius:14px}#ur{display:flex;justify-content:center;gap:8px;margin-top:8px}#be{font:inherit;font-size:20px;font-weight:700;width:96px;min-height:44px;text-align:center;border:2px solid #8a6a4a;border-radius:12px}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>💃 Bálterem — „Számold ki, hányféle!”</h1>
+  <div>A Matekász-kastély új terme. A gyerek csak <b>egy részt</b> rak ki, a többi ködben marad, és ebből <b>kiszámolja</b>, hány lenne összesen. A Zászlóterem folytatása: ott mindent kirakott.</div>
+  <span class="chip">tervlap · 2026-12-19 · ✅ jóváhagyva (D1–D4 mind A)</span><span class="chip">tervlap: közepes · rajzterv: nagy · kód: nagy (3 kör)</span>
+</header>
+
+<h2>0. Szabálylista (mini világ) — indulás</h2>
+<div class="panel ok"><div class="tw"><table>
+<tr><td class="n">1–2</td><td>A pálya a terem belseje, ösvény nincs. Egy állomás = egy feladat; utána kilépünk a matekból, és a gyerek a helyére tesz egy elemet („Tedd a helyére!”).</td></tr>
+<tr><td class="n">3–4</td><td>5 elem = 1 tárgy, a tárgy megmarad. 8 tárgy után új ajtó, variált tárgyakkal.</td></tr>
+<tr><td class="n">5</td><td>A hátralévő nem látszik. Lépcsőt, szintet, visszatérést a gyerek nem lát.</td></tr>
+<tr><td class="n">6–8</td><td>Szépen rajzolt belső, nagy főtárgy, lakó nincs, a végén a varázsalak. A feladat bábjai nem lakók: egyszerű, egyforma matek-tárgyak, csak a kendőjük színe más.</td></tr>
+<tr><td class="n">9–10</td><td>Hang nélkül is érthető; jó válasznál csak „Igaz!”. A feladat közös modulban él.</td></tr>
+</table></div><p class="muted">A szabálylistától nincs eltérés. A jóváhagyott előcsarnok-tervtől viszont van: ott hat terem szerepel, ez a hetedik lenne. Ezt külön kérdezem (D1).</p></div>
+
+<h2>1. Próbáld ki: osztva kettővel, kezekkel</h2>
+<div class="panel">
+<p>Koppints egy bábra, és nézd meg, hány kezet nyújt! A többi ködben marad. Próbálj ki rossz választ is, és utána az ajándékos változatot! <span class="muted">(Csak a működést mutatja, a rajz nem ilyen lesz.)</span></p>
+<div><button class="mb" data-m="kez">🤝 Kézfogás</button><button class="mb" data-m="aj">🎁 Ajándék</button>
+<button class="mb" data-n="4">4 vendég</button><button class="mb" data-n="5">5 vendég</button><button class="mb" data-n="6">6 vendég</button></div>
+<p id="kerd" style="font-weight:700;margin:10px 0 4px"></p>
+<svg id="kep" viewBox="0 0 400 300" role="img" aria-label="Vendégbábok körben"></svg>
+<form id="ur"><input id="be" type="text" inputmode="numeric" autocomplete="off" aria-label="A válaszod"><button class="mb" id="ok">Kész</button></form>
+<p id="uz" role="status" style="font-weight:700;min-height:1.6em"></p>
+</div>
+
+<p><b>Módosítás (2026-12-19, Gergő ötlete):</b> a „kezek” kép helyett két báb gondol egymásra, és az mégis egy kézfogás. A rajza a stílusminta 5. pontjában van; az alábbi „kezek” említések is ezt jelentik.</p>
+<p><b>✅ A ④ és az ⑤ közös kérdése (jóváhagyva 2026-12-19):</b> „Hányan gondoltak ugyanarra?” Annyival osztok. Kézfogásnál, meccsnél, átlónál ketten; ajándéknál, kapitány és helyettesnél csak egy, ezért ott nincs osztás. Kivétel az egyforma csíkok: ott senki nem gondol, a két piros megcserélése marad a kép.</p>
+<h2>2. Mit tanul, és mit csinál a képen?</h2>
+<div class="panel">
+<p><b>A gondolat három kérdés.</b> Ezeket a gyerek a feladatokban éli át, nem szabályként olvassa.</p>
+<div class="tw"><table>
+<tr><th>Kérdés</th><th>Mit csinál a gyerek?</th><th>Mit mutat erre a kép?</th></tr>
+<tr><td class="n">Hányféle lehet az első?</td><td>Kirakja az első helyre, amit lehet.</td><td>Mindegyikből egy ág indul.</td></tr>
+<tr><td class="n">Utána mindig ugyanannyi jön?</td><td>Egyetlen ágat épít végig, és megmondja, hány lenne összesen.</td><td>A többi ág ködben van. Válasz után felszáll a köd. Ha nem egyformák az ágak, a rövidebb ott áll a hosszabb mellett.</td></tr>
+<tr><td class="n">Ha kettőt megcserélek, új lesz?</td><td>Megcserél kettőt.</td><td>Ha ugyanaz, a kettő egymásba csúszik, és egy marad belőlük. Ha új, mindkettő megmarad.</td></tr>
+</table></div>
+<p><b>Szám nem íródik ki helyette.</b> A képen csak az a szám jelenik meg, amit a gyerek már kimondott. Így áll össze lassan a művelet is: <code>4 · 3</code>, aztán <code>4 · 3 : 2</code>.</p>
+<p><b>A kép elhalványul:</b> először lépésenként kérdezzük · utána csak egy ágat rak ki, és a végeredményt írja be · végül csak a szöveg van ott, és a képet ő kéri elő, ha kell. A kép kérése nem hiba.</p>
+<p><b>Több út is jó.</b> A végeredmény számít, nem az út. Néha megkérjük: „Számold ki másképp is!” Például 4 · 3 : 2 és 3 + 2 + 1. Ha a kettő nem egyezik, ő veszi észre.</p>
+</div>
+
+<h2>3. Könyv-átnézés</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th>Osztály</th><th>Mit találtam</th></tr>
+<tr><td class="n">2–3.</td><td>Kézfogás eljátszva, összekötő vonalakkal: 4, majd 5 gyerek. 3.-ban pingpong, koccintás, és „Megkérdeztem minden kislányt, hányszor koccintott.” <small>(2TB 53., 2TC 186., 3TB 56–57., 3TC 117–118.)</small></td></tr>
+<tr><td class="n">4.</td><td>⭐ Pont a mi gondolatunk: 6 gyerek közül mindenkit megkérdezünk, hányszor fogott kezet. „Valóban ennyinek számoltátok?” <small>(4MC 143.)</small> Pingpong 2, 3, 4, 5, 6 játékossal, a növekedést figyelve <small>(4TC 245.)</small>; mackó színezése: kiszámolható-e művelettel <small>(4MB 30.)</small>.</td></tr>
+<tr><td class="n">5.</td><td>Ilyen feladatot a kulcsszavas keresés nem talált.</td></tr>
+<tr><td class="n">6.</td><td>„Hány eset van?”: ágrajzból szorzás <small>(6TB 5–8.)</small>; a szabályos kilencszög átlói <small>(6TB 142.)</small>.</td></tr>
+</table></div>
+<p><b>A könyvből jön:</b> a „mindenkit megkérdezek, és kétszer számoltam” gondolat és az ágrajz. <b>Saját hozzáadás:</b> a köd (Pólya: nézz meg egy részt, és következtess az egészre); ugyanaz a gondolat kézen, meccsen, kendőn, átlón (Dienes); és a feladatok, ahol <b>nem szabad</b> felezni (Varga: ellenpélda).</p>
+<p><b>Kimarad:</b> a hattal osztás (hármat választok sokból), a körbe rakás (az a próbateremé), és a képlet betűkkel.</p></div>
+
+<h2>4. A hét lépcső</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th>Lépcső</th><th>Kicsi</th><th>Rendes</th><th>Amire rájön</th></tr>
+<tr><td class="n">① Egyforma ágak</td><td>2 kalap, 3 maszk → 6</td><td>3 ruha, 4 cipő → 12 · 3 kalap, 2 maszk, 4 öv → 24</td><td>Elég egy ágat megszámolni, aztán szorzok.</td></tr>
+<tr><td class="n">② Elfogy vagy nem?</td><td>3 báb sorban → 3 · 2 · 1 = 6</td><td>4 báb sorban → 24 · 5 futóból az 1., 2., 3. hely → 5 · 4 · 3 = 60 · 3 szintes torony 3 színből, egy szín többször is → 3 · 3 · 3 = 27</td><td>Amit elhasználtam, abból a következő helyre eggyel kevesebb jut. Ha újra jöhet, nem fogy.</td></tr>
+<tr><td class="n">③ A kényes hely előre</td><td>0, 2, 5 egyszer, háromjegyű → 2 · 2 · 1 = 4</td><td>0, 1, 2, 3 közül három különböző, háromjegyű → 3 · 3 · 2 = 18 · 1–5 közül három különböző, páros szám → 2 · 4 · 3 = 24</td><td>Ott kezdem, ahová nem tehetek akármit.</td></tr>
+<tr><td class="n">④ Osztva kettővel</td><td>3 báb kezet fog → 3 · 2 : 2 = 3</td><td>4 báb → 6 · 5 csapat, mindenki mindenkivel egyszer → 10 · 6 kendőből kettő → 15 · a hatszög átlói → 6 · 3 : 2 = 9 · csíkok: 2 piros, 1 fehér, 1 kék → 4 · 3 · 2 · 1 : 2 = 12</td><td>Ugyanarra ketten gondoltak, ezért osztok kettővel.</td></tr>
+<tr><td class="n">⑤ Felezhetek?</td><td>4 báb kezet fog → 6, <b>de</b> mindenki ad mindenkinek ajándékot → 12</td><td>5 gyerekből két őr → 10, <b>de</b> kapitány és helyettes → 20 · 4 lány és 5 fiú, egy táncpár → 4 · 5 = 20 · 2 gombóc fagyi 3 ízből, lehet egyforma is, a sorrend nem számít → 3 · 2 : 2 + 3 = 6</td><td>Annyival osztok, ahányan ugyanarra gondoltak. Ha csak egy, nem osztok. A csoki–csokira csak egy gondol, azt külön adom hozzá.</td></tr>
+<tr><td class="n">⑥ Nem egyforma ágak</td><td>kétjegyű szám a 0–4 kártyákból, a tízes nagyobb → 1 + 2 + 3 + 4 = 10</td><td>ugyanez 0–9-ig → 45 · 3 szintes torony legalább 2 színből → 27 − 3 = 24, másképp 18 + 6 · kétjegyű számok, amikben van 5-ös → 90 − 72 = 18</td><td>Összeadom az eseteket, vagy az összesből elveszem, ami nem kell.</td></tr>
+<tr><td class="n">⑦ Melyik kell?</td><td>5 vendég: hány kézfogás? → 10, <b>vagy</b> hányféle lehet az első kettő a sorban? → 20</td><td>vegyesen, ugyanazokkal a számokkal · ⭐ 20 gyerek, 5 egyforma csoport, csoporton belül kézfogás → 5 · (4 · 3 : 2) = 30 · ⭐ 5 gyerekből háromfős csapat, ugyanarra hárman gondolnak → 5 · 6 : 3 = 10 · 1000-nél kisebb, 5-tel osztható, nincs benne 1-es, 2-es és 5-nél nagyobb jegy → 1 + 6 + 24 = 31</td><td>A három kérdésből ő dönti el, mit számoljon.</td></tr>
+</table></div>
+<p class="muted">Minden darabszámot géppel is ellenőriztem (az összes lehetőség felsorolásával). A ⑦ két utolsó feladata az idei 5. osztályos Matekász-lapról való. Most az 5. osztályos sor készül el, de az osztály beállítható adat lesz.</p>
+<p><b>A ④ és az ⑤ kap legtöbb helyet:</b> öt, illetve négy helyzet, mert a felezést könnyű szabályként bemagolni, és rossz helyen is használni. A feladat szövege mindig kimondja, számít-e a sorrend.</p></div>
+
+<h2>5. Haladás és visszatérés</h2>
+<div class="panel">
+<p>Ugyanaz, mint a Zászlóteremben: egy játék = 5 feladat, feljebb két egymás utáni, elsőre jó válasszal léphet. A régi lépcsők keverve visszajönnek: 5-ből 1, ingadozásnál 5-ből 2. Vissza nem esik.</p>
+<p><b>Egy dolog más:</b> a ④ és az ⑤ együtt számít stabilnak. Ha a ④ jól megy, de az ⑤-ben mindent felez, akkor a gyerek még csak a szabályt tudja. Ilyenkor a kettő <b>párban</b> tér vissza: egy feladat, ahol felezni kell, és egy, ahol nem.</p></div>
+
+<h2>6. Ha elakad</h2>
+<div class="panel"><div class="tw"><table>
+<tr><td class="n">1. tévedés</td><td>Felszáll a köd a következő ágról. „Nézd, itt is van egy ág!” Kézfogásnál a két báb gondolata látszik egymásról, és a kérdés: „Hányan gondoltak ugyanerre?”</td></tr>
+<tr><td class="n">2. tévedés</td><td>Minden ág látszik, szám nélkül. Most már meg is számolhatja.</td></tr>
+<tr><td class="n">3. tévedés</td><td>Helyben végigvezetés: „Nézzük meg együtt, lépésről lépésre!” A lépéseket akkor is ő írja be.</td></tr>
+<tr><td class="n">Utána</td><td>A <b>következő</b> feladat ugyanerről a lépcsőről jön, kicsiben. A félbehagyott helyére nem teszünk könnyebbet.</td></tr>
+</table></div>
+<p><b>Kiskapu zárva:</b> számot kell beírni, választható válasz nincs. Ha a kép kinyílása után, megszámolással jön ki, az elem jár érte, de a feljebb lépésbe és a jelvénybe nem számít bele.</p>
+<p><b>Jellemző hibák, amelyeket felismerünk:</b> elfelejti a felezést (12 a 6 helyett) · mindent felez (10 a 20 helyett) · összead szorzás helyett (7 a 12 helyett) · a 0-t elöl is megengedi (6 a 4 helyett) · csak egy csoportot számol (6 a 30 helyett). A hibához illő kép nyílik ki, nem mindig ugyanaz.</p></div>
+
+<h2>7. Jelvények</h2>
+<div class="panel">
+<p>A megszokott három, mindig arany, három méretben:</p>
+<div class="tw"><table>
+<tr><th>Méret</th><th>Név</th><th>Amit a gyerek olvas</th><th>Mögötte</th></tr>
+<tr><td class="n">kicsi</td><td>Ködoszlató</td><td>„Egy ágból kitaláltad az egészet.”</td><td>az első jó válasz segítség nélkül</td></tr>
+<tr><td class="n">közepes</td><td>Bálmester</td><td>„Mindenféle számolás sikerült.”</td><td>mind a 7 lépcsőn volt segítség nélküli jó válasz</td></tr>
+<tr><td class="n">nagy</td><td>A Bálterem őre</td><td>„Sok napon át biztosan ment.”</td><td>mind a 7 lépcső stabil (3–3 különböző napon)</td></tr>
+</table></div></div>
+
+<h2>8. A terem és a 8 tárgy (javaslat a rajztervhez)</h2>
+<div class="panel">
+<p><b>Miért bálterem?</b> Itt minden feladat a helyén van: ruhát választanak, sorba állnak, kezet fognak, párt választanak a tánchoz. A név nem mondja ki a matekot.</p>
+<div class="tw"><table>
+<tr><th>#</th><th>Tárgy</th><th>5 elem</th></tr>
+<tr><td class="n">1</td><td>Nagy csillár (középen)</td><td>lánc · arany karok · kristályok · gyertyák · felragyog</td></tr>
+<tr><td class="n">2</td><td>Tükörfal</td><td>keret · bal tükör · jobb tükör · aranyindák · csillogás</td></tr>
+<tr><td class="n">3</td><td>Zenélő hárfa</td><td>talp · oszlop · nyak · húrok · magától megszólal</td></tr>
+<tr><td class="n">4</td><td>Rózsalugas</td><td>rácsív · indák · levelek · rózsák · lepkék</td></tr>
+<tr><td class="n">5</td><td>Maszkos állvány</td><td>állvány · rókamaszk · bagolymaszk · tollak · szalagok</td></tr>
+<tr><td class="n">6</td><td>Szökőkút</td><td>medence · oszlop · tál · hattyú · megindul a víz</td></tr>
+<tr><td class="n">7</td><td>Bársonyfüggöny</td><td>rúd · bal szárny · jobb szárny · aranyzsinór · csillagos ég mögötte</td></tr>
+<tr><td class="n">8</td><td>Kertajtó</td><td>kőív · üvegszárnyak · rács · kilincs · kinyílik (új rész: kerti bál este)</td></tr>
+</table></div>
+<p class="muted">Egyik sem ismétli a Zászlóterem tárgyait. Minden tárgy új, saját rajz.</p></div>
+
+<h2>9. Műszaki rész</h2>
+<div class="panel"><div class="tw"><table>
+<tr><td class="n">Közös alap</td><td>A Zászlóterem motorja (<code>mindet.js</code>) már fel tudja sorolni az összes megoldást. Ebből ellenőrzi magát az új terem is: a jó választ a gép számolja, nem kézzel írjuk be.</td></tr>
+<tr><td class="n">Új modul</td><td>„Ágrajz ködben” kép (①②③⑥) és „kezek” kép (④⑤). A ⑦ ezeket használja.</td></tr>
+<tr><td class="n">Változatlan</td><td>Visszatérés (<code>visszater.js</code>), jelvények, pult-rovat, „Egész terem” nézet, „Koppints, és kezdjük!”.</td></tr>
+<tr><td class="n">Nagyobb számok</td><td>60 ág nem fér ki telefonra. 12 ág fölött a kép csak mintát mutat, a többi összecsukva marad.</td></tr>
+<tr><td class="n">Teleport</td><td>Aki itt nagyon elakad, annak a Zászlóterem a felkészítője: ott mindent kirakhat.</td></tr>
+<tr><td class="n">Nyitás</td><td>Gyereknek zárva, amíg élőben meg nem nézted.</td></tr>
+<tr><td class="n">Felvételi-csíra</td><td>„Hány ilyen szám van?” felsorolás nélkül, indoklással.</td></tr>
+</table></div></div>
+
+<h2>10. Döntések</h2>
+<div class="panel warn">
+<p class="n">D1 · Hol legyen a sorban? (eltérés a jóváhagyott hat teremtől)</p>
+<ul class="opt"><li><span class="jav">A ✅:</span> Ez legyen a 2. terem, a Kincstár a 3. Frissen épít a Zászlóteremre. Az előcsarnok és a Lovagterem ezzel együtt készül, és a csarnok rajzára kerül egy új ajtó. A nagy Matekász jelvényhez így hat tanító terem kell öt helyett.</li><li>B: Előbb a Kincstár, ahogy eddig terveztük, utána ez.</li><li>C: Ne legyen új ajtó: a Zászlóterem toronyajtaja mögött folytatódjon. Kevesebb munka, de ott most már a kész 2. rész van.</li></ul>
+<p class="n">D2 · A név</p>
+<ul class="opt"><li><span class="jav">A ✅:</span> Bálterem.</li><li>B: Más név (melyik?).</li></ul>
+<p class="n">D3 · A hét lépcső</p>
+<ul class="opt"><li><span class="jav">A ✅:</span> Mind a hét, ebben a sorrendben; a felezés két lépcső (④ és ⑤).</li><li>B: Rövidebben: a ③ és a ⑥ később jön, és előbb a szorzás és a felezés készül el.</li></ul>
+<p class="n">D4 · A 8 tárgy</p>
+<ul class="opt"><li><span class="jav">A ✅:</span> A fenti nyolc.</li><li>B: Cserélnél köztük (melyiket mire?).</li></ul>
+</div>
+
+<h2>11. Következő lépések</h2>
+<div class="panel"><ol>
+<li>A döntések után <b>rajzterv</b>: stílusminta (a terem fala és a csillár), a vendégbábok, az „ágrajz ködben” és a „kezek” kép, majd a 8 tárgy.</li>
+<li><b>1. kód-kör:</b> ①–② lépcső, ködös ágrajz, 1. tárgy, és D1 szerint az előcsarnok. <b>2. kör:</b> ③–⑤ és a kezek. <b>3. kör:</b> ⑥–⑦, a többi tárgy, a 2. rész.</li>
+<li>Minden kör végén gépi próba és 4 képernyőkép, utána élő megnézés. Azt nézzük: kiszámolja-e, vagy megvárja, amíg felszáll a köd; és felez-e ott is, ahol nem kell.</li>
+</ol><p class="muted">Szabálylista — zárás: mind a 10 pont tervezve van; a 6–8. pontot a rajzterv dönti el.</p></div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},mod='kez',n=4,ki=[],lep=0,hiba=0,par=0;
+var SZ=['#ec7a7a','#6fa8e0','#f2c14e','#8fce9b','#b79be0','#f0a36b'];
+function hely(i){var a=-Math.PI/2+i*2*Math.PI/n;return[200+115*Math.cos(a),150+105*Math.sin(a)]}
+function rajz(){var s='',i,j;
+ for(i=0;i<n;i++)if(ki.indexOf(i)>=0)for(j=0;j<n;j++)if(j!==i){var a=hely(i),b=hely(j),t=mod==='kez'?(par?.5:.4):.66,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
+  var fog=mod==='kez'&&(par===2||(par===1&&i+j===1));
+  s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+x+'" y2="'+y+'" stroke="'+SZ[i]+'" stroke-width="'+(fog?7:4)+'" stroke-linecap="round" opacity="'+(par===1&&!fog?.35:1)+'"/>';
+  s+=mod==='kez'?'<circle cx="'+x+'" cy="'+y+'" r="'+(fog?8:6)+'" fill="#ffe0c2" stroke="'+SZ[i]+'" stroke-width="3"/>':'<rect x="'+(x-7)+'" y="'+(y-7)+'" width="14" height="14" rx="3" fill="'+SZ[i]+'" stroke="#5a4630" stroke-width="1.5"/>'}
+ for(i=0;i<n;i++){var p=hely(i),k=ki.length&&ki.indexOf(i)<0;
+  s+='<g data-b="'+i+'" style="cursor:pointer" opacity="'+(k?.35:1)+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="26" fill="transparent"/><circle cx="'+p[0]+'" cy="'+(p[1]-9)+'" r="10" fill="#ffe9d2" stroke="#8a6a4a" stroke-width="2"/><path d="M'+(p[0]-15)+' '+(p[1]+20)+' q15 -34 30 0z" fill="'+SZ[i]+'" stroke="#8a6a4a" stroke-width="2"/></g>'}
+ $('kep').innerHTML=s;
+ var kf=lep===2?'Igaz!':!ki.length?(mod==='kez'?'Mindenki mindenkivel kezet fog, egyszer. Koppints egy vendégre!':'Mindenki ad mindenkinek egy ajándékot. Koppints egy vendégre!'):mod==='aj'?'Hány ajándék lesz ez összesen, ha mindenki így tesz?':lep===0?'Hány kezet nyújtanak összesen, ha mindenki így tesz?':'És hány kézfogás lesz ebből?';
+ $('kerd').textContent=kf;$('be').disabled=$('ok').disabled=!ki.length||lep===2;
+ document.querySelectorAll('[data-m]').forEach(function(b){b.style.outline=b.dataset.m===mod?'3px solid #6a55b8':'none'});
+ document.querySelectorAll('[data-n]').forEach(function(b){b.style.outline=+b.dataset.n===n?'3px solid #6a55b8':'none'})}
+function uj(){ki=[];lep=hiba=par=0;$('uz').textContent='';$('be').value='';rajz()}
+function mind(){ki=[];for(var i=0;i<n;i++)ki.push(i)}
+$('kep').onclick=function(e){var g=e.target.closest('[data-b]');if(g&&!ki.length){ki=[+g.dataset.b];rajz();$('be').focus({preventScroll:true})}};
+document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){mod=b.dataset.m;uj()}});
+document.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){n=+b.dataset.n;uj()}});
+$('ur').onsubmit=function(e){e.preventDefault();var t=$('be').value.trim();if(!/^\d+$/.test(t))return;var v=+t,jo=lep===0?n*(n-1):n*(n-1)/2;$('be').value='';
+ if(v===jo){hiba=0;mind();$('uz').textContent='';if(mod==='aj'||lep===1){lep=2;par=mod==='kez'?2:0}else lep=1}
+ else{hiba++;if(lep===0){if(hiba===1){for(var i=0;i<n;i++)if(ki.indexOf(i)<0){ki.push(i);break}$('uz').textContent='Nézd, ő is nyújtja! És a többiek?'}else{mind();$('uz').textContent='Most mindenki látszik. Számold meg!'}if(mod==='aj')$('uz').textContent=hiba===1?'Nézd, ő is ad! És a többiek?':'Most minden ajándék látszik. Számold meg!'}
+  else{par=hiba===1?1:2;$('uz').textContent=hiba===1?'Nézd meg ezt az egy kézfogást! Hány kéz kellett hozzá?':'Minden kéz összeért. Számold meg a kézfogásokat!'}}
+ rajz()};
+uj()})();
+</script>
+</body></html>

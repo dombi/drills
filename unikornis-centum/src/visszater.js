@@ -44,11 +44,12 @@ function vtTerv(t, db, surun) {   /* surun: a pult kérése — ennyi régi jöj
   regi.forEach(function (l, k) { terv[hely[k]] = l; });
   return terv;
 }
-/* egy kész feladat: e = { lep, elsore, vezetett, kicsi }; nap: próbához megadható. Vissza: igaz, ha új lépcső nyílt */
+/* egy kész feladat: e = { lep, elsore, vezetett, kicsi, semleges }; nap: próbához megadható. Vissza: igaz, ha új lépcső nyílt */
 function vtKonyvel(t, e, max, nap) {
   nap = nap == null ? tenyNap() : nap;
   var l = vtLep(t, e.lep), regi = e.lep < t.lep, jo = e.elsore && !e.vezetett;
   l.ut = Math.max(1, t.jatek); if (regi) t.regi = t.jatek;
+  if (e.semleges) { if (!regi) t.sor = 0; return false; }   /* segítséget kért, de nem tévedett: nem botlás, de nem is léptet */
   if (jo) {
     l.rossz = 0; l.botlas = false;
     if (!e.kicsi) {

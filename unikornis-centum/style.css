@@ -213,6 +213,14 @@ button{ font-family:inherit; cursor:pointer; border:none; color:var(--lila-sotet
 .hely-hang{ width:48px; padding:0; justify-content:center; font-size:20px; }
 .hely-hang.ki{ opacity:.7; }
 @media (max-width:600px){ .hely-gomb{ height:44px; min-width:44px; font-size:15px; } .hely-portre, .hely-vissza{ width:50px; height:50px; } .hely-nevtabla{ font-size:17px; } }
+/* 📱 oldalra nézés álló telefonon (hely-tolas.js): csak ott látszik, amerre még van mit látni */
+.hely-tol{ position:absolute; top:54%; width:50px; height:64px; margin-top:-32px; padding:0; border-radius:32px; border:3px solid #8a6a52; background:rgba(255,250,240,.92); color:#5a3a26;
+  z-index:3; cursor:pointer; box-shadow:0 3px 8px rgba(60,40,20,.25); }
+.hely-tol.bal{ left:6px; } .hely-tol.jobb{ right:6px; }
+.hely-tol svg{ width:24px; height:32px; display:block; margin:auto; pointer-events:none; }
+.hely-tol.hiv{ background:#ffe48a; animation:helyTolHiv 1.6s ease-in-out infinite; }
+@keyframes helyTolHiv{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.12); box-shadow:0 0 16px 6px rgba(255,214,90,.75); } }
+@media (prefers-reduced-motion:reduce){ .hely-tol.hiv{ animation:none; } }
 .terkep-hely{ cursor:pointer; outline:none; }
 .terkep-hely .hb{ transition:transform .2s ease, filter .2s ease; transform-box:fill-box; transform-origin:50% 100%; }
 .hely-diszlet .hd-haz{ transition:transform .2s ease, filter .2s ease; transform-box:fill-box; }   /* a forgáspont (transform-origin) a hely.js-ből: a ház talpa */
@@ -3690,13 +3698,13 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 #kepernyo-jatek.ta-mod.ta-lampashaz{ background:linear-gradient(#f6e6f0 72%, #d4a574 72%); }   /* 🏠 a babház-műhely fala és padlója (babhaz.js) */
 /* 🏠 a babház-szoba TELJES KÉPERNYŐN (babhaz.js, 12-13): a saját réteg a buborék alatt; a felirat a szoba tetején */
 .bh-vilag{ position:absolute; inset:0; width:100%; height:100%; display:none; z-index:0; }   /* 0: a válaszsáv (tovább megoldás nélkül, MRZS) fölötte maradjon */
-#kepernyo-jatek.ta-lampashaz .bh-vilag, #kepernyo-jatek.ta-egigfa .bh-vilag, #kepernyo-jatek.ta-csengokert .bh-vilag, #kepernyo-jatek.ta-zaszloterem .bh-vilag, #kepernyo-jatek.ta-ketarcu .bh-vilag{ display:block; }
-#kepernyo-jatek.ta-lampashaz .valaszter, #kepernyo-jatek.ta-egigfa .valaszter, #kepernyo-jatek.ta-csengokert .valaszter, #kepernyo-jatek.ta-zaszloterem .valaszter, #kepernyo-jatek.ta-ketarcu .valaszter{ background:transparent; border-top:none; }
-#kepernyo-jatek.ta-lampashaz .tovabb-link, #kepernyo-jatek.ta-egigfa .tovabb-link, #kepernyo-jatek.ta-csengokert .tovabb-link, #kepernyo-jatek.ta-zaszloterem .tovabb-link, #kepernyo-jatek.ta-ketarcu .tovabb-link{ background:rgba(253,244,216,.92); border-radius:999px; padding:5px 14px; color:#6a4a8a; }   /* a szoba fölött is olvasható (MRZS, 12-13) */
+#kepernyo-jatek.ta-lampashaz .bh-vilag, #kepernyo-jatek.ta-egigfa .bh-vilag, #kepernyo-jatek.ta-csengokert .bh-vilag, #kepernyo-jatek.ta-kastely .bh-vilag, #kepernyo-jatek.ta-ketarcu .bh-vilag{ display:block; }
+#kepernyo-jatek.ta-lampashaz .valaszter, #kepernyo-jatek.ta-egigfa .valaszter, #kepernyo-jatek.ta-csengokert .valaszter, #kepernyo-jatek.ta-kastely .valaszter, #kepernyo-jatek.ta-ketarcu .valaszter{ background:transparent; border-top:none; }
+#kepernyo-jatek.ta-lampashaz .tovabb-link, #kepernyo-jatek.ta-egigfa .tovabb-link, #kepernyo-jatek.ta-csengokert .tovabb-link, #kepernyo-jatek.ta-kastely .tovabb-link, #kepernyo-jatek.ta-ketarcu .tovabb-link{ background:rgba(253,244,216,.92); border-radius:999px; padding:5px 14px; color:#6a4a8a; }   /* a szoba fölött is olvasható (MRZS, 12-13) */
 .bh-felirat{ position:absolute; left:50%; top:10px; transform:translateX(-50%); z-index:6; pointer-events:none; white-space:nowrap;
   background:#fdf4d8; border:3px solid #d9b8e0; border-radius:999px; padding:6px 24px; box-shadow:0 8px 20px rgba(74,59,122,.16);
   font-family:Fredoka,sans-serif; font-weight:600; font-size:clamp(20px,3.6vw,30px); color:#6a4a8a; }
-.bh-felirat[hidden], #kepernyo-jatek:not(.ta-lampashaz):not(.ta-egigfa):not(.ta-csengokert):not(.ta-ketarcu):not(.ta-zaszloterem) .bh-felirat{ display:none; }
+.bh-felirat[hidden], #kepernyo-jatek:not(.ta-lampashaz):not(.ta-egigfa):not(.ta-csengokert):not(.ta-ketarcu):not(.ta-kastely) .bh-felirat{ display:none; }
 #kepernyo-jatek.ta-mod.ta-egigfa{ background:linear-gradient(#f0dcbc 86%, #d9b98c 86%); }   /* 🌳 a gyökérszoba fala és padlója (gyokerszoba.js, 12-13) */
 #kepernyo-jatek.ta-mod.ta-csengokert{ background:linear-gradient(#dfeafc, #fdf2e4 62%, #bfe0a8 62%); }   /* 🔔 a Csengőkert ege és pázsitja (csengokert.js, 12-13) */
 /* 💎 KÉTARCÚ KRISTÁLY (magyar-ketarcu.js, ketarcu-terem.js, 12-15): a kristálylapok keret nélkül a teremben lebegnek; a kérdés és a válasz-visszajelzés a lapon áll */
@@ -3724,12 +3732,14 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 @media (max-width:600px){ #kepernyo-jatek.ta-ketarcu .jl-kep{ width:min(100%, calc((73vh - 154px) * var(--jl-arany, .8))); } }
 /* 🏰 ZÁSZLÓTEREM (zaszloterem.js, zaszlofal.js, 12-18): a fal képe kitölti a képernyőt (a kőfal a képen túl is folytatódik); a feladat és az üzenet a falon áll */
 #kepernyo-jatek.ta-mod.ta-zaszloterem{ background:linear-gradient(#efe4d6 78%, #d9a878 78%); }
-#kepernyo-jatek.ta-zaszloterem .bagoly-buborek{ background:transparent; border:none; box-shadow:none; }
-#kepernyo-jatek.ta-zaszloterem .bk-panel svg{ background:transparent; overflow:visible; }
-#kepernyo-jatek.ta-zaszloterem .buborek-feladat, #kepernyo-jatek.ta-zaszloterem #visszajelzes{ display:none; }
-#kepernyo-jatek.ta-zaszloterem .valaszter{ z-index:6; }   /* a „hosszú út” gomb a fal képe fölött */
-#kepernyo-jatek.ta-zaszloterem #halld-ujra{ position:relative; z-index:1; }
-#kepernyo-jatek.ta-zaszloterem .jl-kep{ width:min(100%, calc((100vh - 190px) * var(--jl-arany, 1.73))); }
+#kepernyo-jatek.ta-mod.ta-balterem{ background:linear-gradient(#e2e0f4 78%, #e4d8ee 78%); }
+.ka-gomb{ cursor:pointer; } .ka-gomb:hover{ filter:brightness(1.05); }
+#kepernyo-jatek.ta-kastely .bagoly-buborek{ background:transparent; border:none; box-shadow:none; }
+#kepernyo-jatek.ta-kastely .bk-panel svg{ background:transparent; overflow:visible; }
+#kepernyo-jatek.ta-kastely .buborek-feladat, #kepernyo-jatek.ta-kastely #visszajelzes{ display:none; }
+#kepernyo-jatek.ta-kastely .valaszter{ z-index:6; }   /* a „hosszú út” gomb a fal képe fölött */
+#kepernyo-jatek.ta-kastely #halld-ujra{ position:relative; z-index:1; }
+#kepernyo-jatek.ta-kastely .jl-kep{ width:min(100%, calc((100vh - 190px) * var(--jl-arany, 1.73))); }
 .zf-vaszon, .zf-nincs, .zf-most, .zf-kesz, .zf-szam, .zt-lapoz{ cursor:pointer; } .zf-vaszon:hover, .zf-nincs:hover, .zf-kesz:hover, .zf-szam:hover, .zt-lapoz:hover{ filter:brightness(1.06); }
 #bh-vilag.bh-varkopp{ cursor:pointer; }
 .zt-terem, .zt-uni{ transition:transform .7s ease-in-out; } .zt-nagyito, .zt-masik{ cursor:pointer; } .zt-nagyito:hover, .zt-masik:hover{ filter:brightness(1.06); }   /* lapozás a kész tárgyak között */
@@ -3739,6 +3749,8 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .zt-forog{ animation:zt-forog 60s linear infinite; } @keyframes zt-forog{ to{ transform:rotate(360deg); } }
 .zt-leng{ animation:zt-leng 4s ease-in-out infinite; } @keyframes zt-leng{ 0%,100%{ transform:rotate(-1.4deg); } 50%{ transform:rotate(1.4deg); } }
 .zt-lang{ animation:zt-lang 1.3s ease-in-out infinite; } @keyframes zt-lang{ 0%,100%{ transform:scale(1,1); } 50%{ transform:scale(.92,1.1); } }
+.zt-uszik{ animation:zt-uszik 26s ease-in-out infinite; } @keyframes zt-uszik{ 0%,100%{ transform:translateX(-14px); } 50%{ transform:translateX(16px); } }
+.zt-kodu{ animation:zt-kodu 11s ease-in-out infinite; } @keyframes zt-kodu{ 0%,100%{ transform:translate(-5px,2px); } 50%{ transform:translate(6px,-4px); } }
 .zt-pihe{ animation:zt-pihe 8s ease-in-out infinite; } @keyframes zt-pihe{ 0%{ transform:translate(0,0); opacity:0; } 20%,75%{ opacity:.9; } 100%{ transform:translate(8px,-40px); opacity:0; } }
 .zt-sejt{ transform-box:fill-box; transform-origin:center; animation:zt-sejt 1.3s ease-in-out infinite; } @keyframes zt-sejt{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.07); } }
 .zt-villan, .zt-sorfeny{ transform-box:fill-box; transform-origin:50% 0; } .zt-villan{ animation:zt-villan .55s ease-in-out 3; } .zt-sorfeny{ animation:zt-villan 1s ease-in-out 1 both; }
@@ -3747,4 +3759,4 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .zt-felszall{ animation:zt-felszall .6s ease-out both; } @keyframes zt-felszall{ 0%{ transform:translateY(150px) scale(1.15); opacity:.2; } 70%{ transform:translateY(-8px); opacity:1; } 100%{ transform:none; opacity:1; } }
 .zt-atrepul{ animation:zt-atrepul 1.3s cubic-bezier(.45,0,.25,1) both; } @keyframes zt-atrepul{ 0%{ transform:translate(var(--dx),var(--dy)); } 100%{ transform:none; } }
 .zt-raz{ animation:zt-raz .45s ease-in-out 2; } @keyframes zt-raz{ 0%,100%{ transform:none; } 25%{ transform:translateX(-7px); } 75%{ transform:translateX(7px); } }
-@media (prefers-reduced-motion:reduce){ .zt-csillan, .zt-lukt, .zt-forog, .zt-leng, .zt-lang, .zt-pihe, .zt-sejt, .zt-villan, .zt-sorfeny, .zt-minta, .zt-felszall, .zt-atrepul, .zt-raz, .zt-lobog{ animation:none; } .zt-terem, .zt-uni{ transition:none; } }
+@media (prefers-reduced-motion:reduce){ .zt-uszik, .zt-kodu, .zt-csillan, .zt-lukt, .zt-forog, .zt-leng, .zt-lang, .zt-pihe, .zt-sejt, .zt-villan, .zt-sorfeny, .zt-minta, .zt-felszall, .zt-atrepul, .zt-raz, .zt-lobog{ animation:none; } .zt-terem, .zt-uni{ transition:none; } }

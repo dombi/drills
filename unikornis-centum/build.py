@@ -111,6 +111,7 @@ MODULES = [
     "piac.js",            # 6j2) 🏪 Piactér: a hely a nagy térképen + a kis falutérkép (bolt-ház állapotai, épülő utca, Dallam-tér helye)
     "hely.js",            # 6j0) 🐴 hely-keret: teljes képernyős táj, „cover” + zóna, ráközelítés, szabad séta, sarok-gombok (renderVilag)
     "barlang.js",         # 6j0b) 🔮 Visszhang-barlang: mikor nyílik (HELY_KAPU, ?barlangproba) + a lemenetel (HELY_ATMENET.lemenet)
+    "hely-tolas.js",      # 6j0b2) 📱 oldalra nézés álló telefonon: nyilak + húzás, a kép az unikornissal megy (minden táj és közelkép)
     "volgy.js",           # 6j0c) 🏔️ Fejtörő-völgy: a hasadék-átmenet (HELY_ATMENET.hasadek) + a kastély zárása (probara, ?kastelyproba)
     "palyahely.js",       # 6j3) 🛖 pálya-hely: palyaJelek (a pálya jelei EGY helyen) + a hely-készlet (cégér, bódé…) — a liget csak megnevezi (LIGET_HELY)
     "irasbeli-gen.js",    # 6j4b) ✍️ írásbeli műveletek: a mondóka-gyártó (irGyart → a füzetlap: kiosztás, célok, tankönyvi lépések + tálca-mozdulatok)
@@ -128,8 +129,13 @@ MODULES = [
     "kastely-rajz.js",    # 6j5a) 🏰 a Matekász-kastély rajzkészlete (ZT_RAJZ: terem, címerpajzs, zászlófal, hasadék-kockák)
     "kastely-targyak.js", # 6j5a2) 🏰 a Zászlóterem 2–8. tárgya (ZT_TARGYAK: üvegablak, kandalló, páncél, trónszék, asztal, falikárpit, toronyajtó)
     "mindet.js",          # 6j5b) 🚩 „mindet kirakom” motor: megoldások, csoportok, lyuk, lépcső-adatok (csak számol)
+    "kastely-terem.js",   # 6j5a3) 🏰 a kastély termeinek közös váza: kastelyTerem(C) → BH_HAZ-leíró (mozgó kép, körülnézés, egész terem)
     "zaszloterem.js",     # 6j5c) 🏰 Zászlóterem: a mini világ (BH_HAZ.zaszloterem, mozgó kép, 1. tárgy: címerpajzs)
+    "balterem-rajz.js",   # 6j5a4) 💃 Bálterem-rajzkészlet (BT_RAJZ): terem, csillár, kottaállvány, segítő képek
+    "balterem.js",        # 6j5c2) 💃 Bálterem: a mini világ (BH_HAZ.balterem, 1. tárgy: a csillár)
+    "muvelet.js",         # 3i3) ✍️ számolós feladatok: tényezők, elbírálás, elv-mondatok (csak számol)
     "zaszlofal.js",       # 6j5d) 🚩 a zászlófal képe és menete (GEN.zaszlofal, JELENETEK.zaszlofal)
+    "kottaallvany.js",    # 6j5e) 🎼 Bálterem: a számolós képernyő és menete (GEN.balterem, JELENETEK.balterem)
     "josda.js",          # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
     "josda-emelet.js", 
     "szamzar.js",         # 6m) 🔐 Számzár: a Dolgozat-gyakorló képe + feladatai (tárcsák, kar, lakatok; formák: alak talany sorba valogat szomszed kerekit muvelet)
