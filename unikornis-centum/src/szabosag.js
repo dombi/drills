@@ -207,6 +207,7 @@ function szabKoppint(id) {
   }
   if (SZAB_LEVEVO) {   /* az akasztóval a kézben: a rajtad lévőt leveszi */
     if (olt[e.hely] === id) { szabLevesz(e.hely); return; }
+    if (karUnnepi(olt[e.hely])) { szabMond("Ez az ajándékdobozból van. A fodrászatban teheted vissza!"); renderSzabosag(); return; }
     szabMond("Ez nincs rajtad. Mit vegyek le?"); renderSzabosag(); return;
   }
   if (szabVan(id)) {

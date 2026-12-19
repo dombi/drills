@@ -187,7 +187,7 @@ function ufAlso(c, ky, sz, hatso) {
     ufBoka(c, ufTincs(c - 5, 255, c - 25, 279, 14, 6, sz.lab, "#fff") +
       ufTincs(c - 6, 261, c - 19, 288, 14, 4, sz.lab, "#fff") +
       ufTincs(c - 4, 267, c - 9, 291, 11, -2, sz.lab, "#fff")) +
-    (UF_ON["ff-lab"] ? ufhSzalagOldal(c, hatso) : "");   /* a csillagszalag a lábszáron, a bokaszőr fölött */
+    (UF_ON["ff-lab"] ? ufhSzalagOldal(c, hatso) : karUfLab(UF_ON, function () { return ufhSzalagOldal(c, hatso); }));   /* a csillagszalag a lábszáron, a bokaszőr fölött */
 }
 /* 🦄 a bokaszőr festhető (a producer, 12-06): a tincsek egy uf-boka csoportban; c = a láb középvonala (a festék iránya) */
 function ufBoka(c, belso) { return '<g class="uf-boka" data-c="' + uniK(c) + '">' + belso + "</g>"; }
@@ -279,7 +279,7 @@ function ufNyakSVG(sz) {
       '<ellipse cx="252" cy="94" rx="7" ry="20" transform="rotate(32 252 94)" fill="#fff" opacity=".55"/>' +
     '</g></g>' +
     '<path d="M228 104 C236 92 240 82 246 72 C254 56 266 46 280 44 M296 76 C280 86 268 102 264 124 C262 132 262 138 262 142" fill="none" stroke="' + UF_K + '" stroke-width="3"/>' +
-    (UF_ON["ff-nyak"] ? UFH_NYAK_OLDAL : "");   /* a gyöngylánc a nyakon, a sörény ALATT */
+    (UF_ON["ff-nyak"] ? UFH_NYAK_OLDAL : karUf(UF_ON, "nyak", "OLDAL"));   /* a gyöngylánc a nyakon, a sörény ALATT */
 }
 var UF_FAROK = [[26, 206, 20, 26, 0], [20, 240, 22, 30, 1], [38, 262, 22, 26, 0], [58, 276, 20, 20, 1], [76, 262, 16, 12, 0]];
 var UF_SORENY = [[278, 46, 236, 74, 22, 14], [264, 54, 214, 92, 24, 16], [252, 68, 198, 112, 24, 16], [244, 84, 194, 136, 24, 14], [236, 100, 196, 158, 22, 12], [224, 112, 200, 172, 18, 10]];
@@ -297,7 +297,7 @@ function ufOldalArt(rajz, szor, szem) {
   o.push(UF_DEFS);
   if (UF_ON["ff-oldal"]) o.push(ufhSzarnyOldal(true));   /* a túlsó szárny mindennek a mögött */
   o.push(izForgo("uni-farok-iz uni-farok", UF_FAROK_PONT, '<g class="ucg">' + UF_FAROK.map(function (t) { return ufHaj(94, 136, t[0], t[1], t[2], t[3], s[t[4] % 2], s[2], "f"); }).join("") + "</g>" +
-    (UF_ON["ff-farok"] ? UFH_FAROK_OLDAL : "")));   /* a gyöngyfonat a farokkal leng */
+    (UF_ON["ff-farok"] ? UFH_FAROK_OLDAL : karUf(UF_ON, "farok", "OLDAL"))));   /* a gyöngyfonat a farokkal leng */
   UF_RAJZ_SOR.forEach(function (i) { o.push(ufLabSVG(i, sz)); });
   o.push(ufTestSVG(sz));
   o.push('<g transform="translate(122 150) scale(.82) translate(-120 -176)" stroke="' + UF_K + '" pointer-events="none">' + jel + "</g>");
@@ -331,9 +331,9 @@ function ufOldalArt(rajz, szor, szem) {
     '<g class="ucg">' + ufHaj(284, 42, 300, 64, 12, 6, s[0], s[2], "t") + "</g>" +
     '<path d="M' + ufPt(hl[0], hl[1]) + " L" + ufPt(hr[0], hr[1]) + " L" + ufPt(hc[0], hc[1]) + ' Z" fill="' + sz.szarv + '" stroke="' + UF_K + '" stroke-width="3" stroke-linejoin="round"/>' +
     '<path d="' + cs + '" stroke="' + sz.szarvCs + '" stroke-width="2.6" stroke-linecap="round"/>' +
-    (UF_ON["ff-fej"] ? UFH_FEJ_OLDAL : "") +
+    (UF_ON["ff-fej"] ? UFH_FEJ_OLDAL : karUf(UF_ON, "fej", "OLDAL")) +
     '<g class="uf-szikra" stroke="none">' + csillagSVG(340, 26, 6, sz.szikra[0]) + csillagSVG(306, 10, 4, sz.szikra[1]) + csillagSVG(348, 52, 3.6, sz.szikra[2]) + "</g>";
-  if (UF_ON["ff-hat"]) o.push(UFH_HAT_OLDAL);
+  if (UF_ON["ff-hat"]) o.push(UFH_HAT_OLDAL); else if (UF_ON["kar-ff-hat"]) o.push(karUf(UF_ON, "hat", "OLDAL"));   /* 🎁 karacsony.js */
   if (UF_ON["ff-oldal"]) o.push(ufhSzarnyOldal(false));
   o.push(izForgo("uni-nyak", UF_NYAK_PONT, ufNyakSVG(sz) + '<g class="ucg">' + sor + "</g>" + izForgo("uni-fej", UF_FEJ_PONT, fej)));
   return '<g stroke-linejoin="round" stroke-linecap="round">' + o.join("") + "</g>";
@@ -379,7 +379,7 @@ function ufNzLab(c, sz, felso, also, hatul, sotet) {   /* felül testszín, alat
   else r += ufBoka(c + 4, ufTincs(c - 5, 260, c - 15, 283, 9, 3, sz.lab, "#fff") + ufTincs(c + 5, 260, c + 15, 283, 9, -3, sz.lab, "#fff"));
   r += '<path d="M' + ufPt(c - 13, felso) + " C" + ufPt(c - 12, also - 18) + " " + ufPt(c - 10, also - 4) + " " + ufPt(c - 8, also + 2) + " L" + ufPt(c + 8, also + 2) +
        " C" + ufPt(c + 10, also - 4) + " " + ufPt(c + 12, also - 18) + " " + ufPt(c + 13, felso) + ' Z" fill="' + sz.test + '" stroke="' + UF_K + '" stroke-width="2.6"/>';
-  if (UF_ON["ff-lab"]) r += ufhSzalagNezet(c);
+  r += UF_ON["ff-lab"] ? ufhSzalagNezet(c) : karUfLab(UF_ON, function () { return ufhSzalagNezet(c); });
   return r + "</g>";
 }
 function ufNzSzarv(sz, x, alap, csucs, w) {

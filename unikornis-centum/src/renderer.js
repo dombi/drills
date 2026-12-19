@@ -1825,6 +1825,7 @@ function ruhaSVG(itemId) {
    ([bal-felső, jobb-felső, jobb-alsó, bal-alsó]). Oldalról a UNI_LABAK, szemből/hátulról a
    NEZET_LABAK lábaira ugyanez rajzol — egy forrás. */
 function labDiszSVG(itemId, L) {
+  if (itemId === "kar-lab") return karLabSVG(L);   /* 🎁 karacsony.js */
   var s = "", yb = L[2][1], bl = L[3][0] - 3.5, br = L[2][0] + 3.5, cx = (bl + br) / 2;
   if (itemId === "lab-a") {
     var y = yb - PATA_MAG - 10, sz = labSzel(L, y + 4);

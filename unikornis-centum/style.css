@@ -3775,3 +3775,14 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .zt-atrepul{ animation:zt-atrepul 1.3s cubic-bezier(.45,0,.25,1) both; } @keyframes zt-atrepul{ 0%{ transform:translate(var(--dx),var(--dy)); } 100%{ transform:none; } }
 .zt-raz{ animation:zt-raz .45s ease-in-out 2; } @keyframes zt-raz{ 0%,100%{ transform:none; } 25%{ transform:translateX(-7px); } 75%{ transform:translateX(7px); } }
 @media (prefers-reduced-motion:reduce){ .zt-uszik, .zt-kodu, .zt-csillan, .zt-lukt, .zt-forog, .zt-leng, .zt-lang, .zt-pihe, .zt-sejt, .zt-villan, .zt-sorfeny, .zt-minta, .zt-felszall, .zt-atrepul, .zt-raz, .zt-lobog{ animation:none; } .zt-terem, .zt-uni{ transition:none; } }
+
+/* 🎁 karácsonyi ajándékdoboz (karacsony.js): villogó égők, mocorgó doboz, csillagok fel- és levételkor */
+#kar-doboz{ cursor:pointer; }
+.odu-szoba .kbub .kbub-kep{ position:static; width:clamp(40px,6vw,58px); height:clamp(40px,6vw,58px); }   /* az odú képének „svg = teljes szoba” szabálya ne nagyítsa fel a buborék rajzát */
+.kar-feny{ animation:kar-feny 1.35s ease-in-out infinite; }
+@keyframes kar-feny{ 0%,100%{ opacity:.08; } 50%{ opacity:.6; } }
+.kar-ring{ transform-box:fill-box; transform-origin:50% 100%; animation:kar-ring 3s ease-in-out infinite; }
+@keyframes kar-ring{ 0%,80%,100%{ transform:rotate(0); } 84%,92%{ transform:rotate(-5deg); } 88%,96%{ transform:rotate(5deg); } }
+.kar-pukk{ transform-box:fill-box; transform-origin:center; animation:kar-pukk .9s ease-out forwards; }
+@keyframes kar-pukk{ from{ transform:scale(.2); opacity:1; } to{ transform:scale(1.6); opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .kar-feny, .kar-ring{ animation:none; } .kar-pukk{ animation:none; opacity:0; } }

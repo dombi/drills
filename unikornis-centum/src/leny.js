@@ -580,6 +580,7 @@ function lenyOduNyit() {
   var l = lenyTar();
   if (lenyElropVar(l)) { lnJelenetkor(1400, lenyElroppenes); return; }                       /* 🦋 a fióka elröppen (4. kör) */
   if (l.fazis === "kaland" && !kalandTar(l).bagoly) { lnJelenetkor(900, kalandBagoly); return; }   /* 🦉 a bagoly hozza a térképet */
+  if (karSarkanySzol()) return;   /* 🎁 karácsonyi ajándékdoboz: lovanként egyszer (karacsony.js) */
   if (kalandOtthon(l) && l.otthonMondva !== tenyNap()) {   /* 🏠 hazajött a kalandból: naponta egyszer szól */
     l.otthonMondva = tenyNap(); ment();
     lnIdo(900, function () { if (oduAktiv()) mondd(l.nev + " hazajött vacsorázni! Holnap újra kalandozik."); }); return;

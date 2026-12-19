@@ -172,6 +172,7 @@ MODULES = [
     "probafulke.js",      # 10e0) Próbafülke: a fodrászat és a Szabóság közös elemei (szekrény, levevő, buborék, vásárló-ablak, próba)
     "szalon.js",          # 10e) fodrászat/szépségszalon + utca-hub
     "egi-ruhak.js",       # 10e1) égi koronák + köpenyek (rajz, szemből/hátulról, polc, szett-csillogás)
+    "karacsony.js",       # 10e3) 🎁 karácsonyi ajándékdoboz: ünnepi külső fel–le a két fodrászatban + a kissárkány szól
     "szabosag.js",        # 10e2) 🧵 Szabóság: holmik próbája és vétele (Próbafülke), az utcán a fodrász mellett
     "foto.js",            # 10g) 📸 fotógép: Bolt „Fotó” fül, 📷 gomb a helyeken, kereső, pillanatkép + matrica, film, képtár (IndexedDB + felhő)
     "album.js",           # 10g2) 📸 Fotóalbum: borító + lapok, tálca 7 füllel, felvesz–letesz, gombsor, felirat, PNG-letöltés

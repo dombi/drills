@@ -337,6 +337,7 @@ function renderUtca() {
   host.innerHTML = utcaSVG(UTCA_ELR_MOST);
   var usvg = host.querySelector("svg");   /* 🚪 újonc: ami még nem nyílt ki (vagy most nyílik), zárt spalettával alszik */
   Object.keys(UTCA_ALVO).forEach(function (id) { if (nyitasHely(id)) utcaAlszik(usvg, id); });
+  karUtcaHiv();   /* 🎁 a kissárkány ide küldte */
   utcaKot("utca-fodrasz", utcaFodraszKoppint);
   utcaKot("utca-bolt", function () { hangGomb(); utcaBoltNyit(); });
   utcaKot("utca-vfodrasz", ufUtcaFodraszKoppint);
@@ -677,6 +678,7 @@ function szalonSVG() {
   var s = '<svg class="szalon-svg' + (SZALON_ECSET ? " festheto" : "") + (SZALON_LAKK || SZALON_ECSET === "szivacs" ? " lakkozhato" : "") + (SZALON_SZOR || SZALON_ECSET === "szivacs" ? " szorfesto" : "") + '" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">';
   var defs = '<radialGradient id="szalon-ecset-feny" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff6a8" stop-opacity="0.95"/><stop offset="1" stop-color="#fff6a8" stop-opacity="0"/></radialGradient>';
   FESTEKEK.concat(TOLLFESTEKEK).forEach(function (f) { defs += festekFoltDef(f, "szalon-teg-" + f.id); });
+  ["kar-piros", "kar-fenyo"].forEach(function (id) { if (SZALON_F) defs += festekFoltDef(FESTEK_BY[id], "szalon-teg-" + id); });   /* 🎁 a Sörény / Farok gomb ikonjához */
   SZORFESTEKEK.forEach(function (f) { if (f.minta) defs += szorMintaDef(f, "szalon-szm-" + f.id, "kicsi"); });
   s += '<defs>' + defs + '</defs>';
   s += '<rect x="0" y="0" width="400" height="300" fill="#c6e6f2"/><rect x="0" y="262" width="400" height="38" fill="#b9d9ec"/>';   /* fal + padló */
@@ -745,6 +747,7 @@ function szalonSVG() {
   s += '</g></g></g>';
   if ((SZALON_PROBA || SZALON_PROBA_KEFE) && SZALON_DLG === null) s += pfProbaFelirat();
 
+  s += karSzalonSVG();   /* 🎁 karácsonyi ajándékdoboz (karacsony.js) */
   s += pfBuborek(SZALON_SZOVEG);   /* beszédbuborék: jobbra, a fejjel egy magasságban, a kefék alatt (Próbafülke) */
 
   s += szalonGombsor(rajz, kin, alapSz);
@@ -787,6 +790,7 @@ function szalonNyit(varazs) {
   szalonProbaVege(); SZALON_SOPRES = null; SZALON_ZAR = false;
   SZALON_ECSET = null; SZALON_LAKK = null; SZALON_SZOR = null; SZALON_DLG = null;
   SZALON_SZOVEG = SZALON_F ? "Varázsfodrász! Mit festünk ma?" : nyitasHarmatRejtett() ? "Válassz egy kefét!" : "Válassz festéket, lakkot vagy szőrfestéket!";
+  if (karDobozVan(karAlak()) && !karRajta(karAlak())) SZALON_SZOVEG = "Nézd, egy ajándék! Koppints a dobozra!";
   renderSzalon();
   mutat("kepernyo-szalon");
 }
@@ -808,6 +812,7 @@ function renderSzalon() {
   host.innerHTML = szalonSVG() + szalonDlgHTML();
   fotoGombTesz("szalon");   /* 📷 a fodrász tükrénél (foto.js) */
   host.querySelectorAll(".szalon-alvo").forEach(function (el) { szalonKot(el, function (e) { e.stopPropagation(); hangGomb(); szalonMond(el.getAttribute("data-polc") ? NYITAS_MONDAT.szalonPolc : NYITAS_MONDAT.szalon); }); });
+  var kd = document.getElementById("kar-doboz"); if (kd) szalonKot(kd, karKoppint);
   var kg = document.getElementById("szalon-kefe-gondor"); if (kg) szalonKot(kg, function () { szalonKefe("gondor"); });
   var ke = document.getElementById("szalon-kefe-egyenes"); if (ke) szalonKot(ke, function () { szalonKefe("egyenes"); });
   var kt = document.getElementById("szalon-kefe-tarej"); if (kt) szalonKot(kt, function () { szalonKefe("tarej"); });

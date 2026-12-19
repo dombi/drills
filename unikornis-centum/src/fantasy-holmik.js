@@ -15,7 +15,7 @@ var UF_HOLMIK = [
   { id: "ff-oldal", hely: "oldal", nev: "Pegazus-szárny",    ar: 110 }
 ];
 var UF_HELYEK = ["fej", "nyak", "hat", "lab", "farok", "oldal"];
-function ufHolmi(id) { for (var i = 0; i < UF_HOLMIK.length; i++) if (UF_HOLMIK[i].id === id) return UF_HOLMIK[i]; return null; }
+function ufHolmi(id) { for (var i = 0; i < UF_HOLMIK.length; i++) if (UF_HOLMIK[i].id === id) return UF_HOLMIK[i]; return KAR_HOLMI[id] || null; }   /* 🎁 a karácsonyi doboz holmijai viselhetők, de a polcon nincsenek (karacsony.js) */
 /* a ló varázsalakjának ruhatára (hiányzó részek pótolva) */
 function ufOltNorm(p) {
   if (!p) return null;
@@ -112,17 +112,20 @@ var UFH_SZARNY_NEZET = '<g class="fh-oldal">' + ufhTukor(SZARNY_FEST_JEL("160,12
 function ufhElebe(art, jel, mit) { var i = art.indexOf(jel); return i < 0 ? art + mit : art.slice(0, i) + mit + art.slice(i); }
 function ufhElebeN(art, jel, n, mit) { var i = -1; while (n-- > 0) { i = art.indexOf(jel, i + 1); if (i < 0) return art + mit; } return art.slice(0, i) + mit + art.slice(i); }
 function ufhNezetTesz(art, nezet, ON) {
+  var kn = nezet === "hatul" ? "HATUL" : "ELOL", kar = function (h) { return karUf(ON, h, kn); };   /* 🎁 a karácsonyi doboz ugyanezekre a helyekre kerül */
   if (nezet === "hatul") {
     var far = '<path class="uni-szor" d="M134 150';
-    if (ON["ff-nyak"]) art = ufhElebe(art, '<g class="ucg">', UFH_NYAK_HATUL);
+    if (ON["kar-ff-hat"]) art = ufhElebeN(art, '<g class="ucg">', 2, kar("hat"));   /* a hosszú köpeny a faron, a farok alatt */
+    if (ON["ff-nyak"] || ON["kar-ff-nyak"]) art = ufhElebe(art, '<g class="ucg">', kar("nyak") || UFH_NYAK_HATUL);
     if (ON["ff-hat"]) art = ufhElebe(art, far, UFH_HAT_HATUL);
     if (ON["ff-oldal"]) art = ufhElebe(art, far, UFH_SZARNY_NEZET);
-    if (ON["ff-farok"] || ON["ff-fej"]) art = art.replace(/<\/g>$/, (ON["ff-farok"] ? UFH_FAROK_HATUL : "") + (ON["ff-fej"] ? UFH_FEJ_HATUL : "") + "</g>");
+    var veg = (ON["ff-farok"] ? UFH_FAROK_HATUL : kar("farok")) + (ON["ff-fej"] ? UFH_FEJ_HATUL : kar("fej"));
+    if (veg) art = art.replace(/<\/g>$/, veg + "</g>");
   } else {
     if (ON["ff-oldal"]) art = art.replace("</defs>", "</defs>" + UFH_SZARNY_NEZET);
-    if (ON["ff-hat"]) art = ufhElebe(art, '<ellipse cx="190" cy="174" rx="52" ry="30" fill="#000"', UFH_HAT_ELOL);
-    if (ON["ff-nyak"]) art = ufhElebeN(art, '<g class="ucg">', 2, UFH_NYAK_ELOL);
-    if (ON["ff-fej"]) art = art.replace(/<\/g>$/, UFH_FEJ_ELOL + "</g>");
+    if (ON["ff-hat"] || ON["kar-ff-hat"]) art = ufhElebe(art, '<ellipse cx="190" cy="174" rx="52" ry="30" fill="#000"', kar("hat") || UFH_HAT_ELOL);
+    if (ON["ff-nyak"] || ON["kar-ff-nyak"]) art = ufhElebeN(art, '<g class="ucg">', 2, kar("nyak") || UFH_NYAK_ELOL);
+    if (ON["ff-fej"] || ON["kar-ff-fej"]) art = art.replace(/<\/g>$/, (kar("fej") || UFH_FEJ_ELOL) + "</g>");
   }
   return art;
 }
