@@ -131,10 +131,11 @@ MODULES = [
     "mindet.js",          # 6j5b) 🚩 „mindet kirakom” motor: megoldások, csoportok, lyuk, lépcső-adatok (csak számol)
     "kastely-terem.js",   # 6j5a3) 🏰 a kastély termeinek közös váza: kastelyTerem(C) → BH_HAZ-leíró (mozgó kép, körülnézés, egész terem)
     "zaszloterem.js",     # 6j5c) 🏰 Zászlóterem: a mini világ (BH_HAZ.zaszloterem, mozgó kép, 1. tárgy: címerpajzs)
-    "balterem-rajz.js",   # 6j5a4) 💃 Bálterem-rajzkészlet (BT_RAJZ): terem, csillár, kottaállvány, segítő képek
+    "balterem-rajz.js",   # 6j5a4) 💃 Bálterem-rajzkészlet (BT_RAJZ): terem, csillár, kottaállvány, a feladatok tárgyai
     "balterem.js",        # 6j5c2) 💃 Bálterem: a mini világ (BH_HAZ.balterem, 1. tárgy: a csillár)
-    "muvelet.js",         # 3i3) ✍️ számolós feladatok: tényezők, elbírálás, elv-mondatok (csak számol)
+    "muvelet.js",         # 3i3) ✍️ számolós feladatok: tényezők, elbírálás, testvérfeladat (csak számol)
     "zaszlofal.js",       # 6j5d) 🚩 a zászlófal képe és menete (GEN.zaszlofal, JELENETEK.zaszlofal)
+    "vegigvezetes.js",    # 6j5d2) 🪜 végigvezetés: a „hányféle?” feladatok lépésről lépésre, oszlopos táblával (mondatok, menet, kép)
     "kottaallvany.js",    # 6j5e) 🎼 Bálterem: a számolós képernyő és menete (GEN.balterem, JELENETEK.balterem)
     "josda.js",          # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
     "josda-emelet.js", 

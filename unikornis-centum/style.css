@@ -3734,6 +3734,15 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 #kepernyo-jatek.ta-mod.ta-zaszloterem{ background:linear-gradient(#efe4d6 78%, #d9a878 78%); }
 #kepernyo-jatek.ta-mod.ta-balterem{ background:linear-gradient(#e2e0f4 78%, #e4d8ee 78%); }
 .ka-gomb{ cursor:pointer; } .ka-gomb:hover{ filter:brightness(1.05); }
+.vz-elo{ cursor:pointer; } .vz-elo:hover{ filter:brightness(1.06); } .vz-uj{ animation:vz-uj .35s ease-out; } @keyframes vz-uj{ from{ opacity:0; } }   /* 🪜 végigvezetés: a fölső sor koppintható, az új kártya beúszik */
+@media (max-width:600px){   /* 📱 a tábla a teljes szélességet kapja, inkább görgetünk; az alsó sáv ne takarja a „Kész” gombot (kis telefonon elnyelte a koppintást) */
+  #kepernyo-jatek.ta-kastely .jl-panel.ka-vez .jl-kep{ width:100%; }
+  #kepernyo-jatek.ta-kastely .bagoly-buborek:has(.jl-panel.ka-vez){ top:0; width:100%; max-width:none; height:100%; max-height:none; overflow-y:auto; overflow-x:hidden; padding:8px 12px 64px; border-radius:0; }
+  #kepernyo-jatek.ta-kastely:has(.jl-panel.ka-vez) .valaszter{ pointer-events:none; }
+  #kepernyo-jatek.ta-kastely:has(.jl-panel.ka-vez) .valaszter button{ pointer-events:auto; }
+  #kepernyo-jatek.ta-kastely:has(.jl-panel.ka-vez) .kerulo-gomb, #kepernyo-jatek.ta-kastely:has(.jl-panel.ka-vez) .haladas-pottyok{ display:none !important; }
+}
+@media (prefers-reduced-motion:reduce){ .vz-uj{ animation:none; } }
 #kepernyo-jatek.ta-kastely .bagoly-buborek{ background:transparent; border:none; box-shadow:none; }
 #kepernyo-jatek.ta-kastely .bk-panel svg{ background:transparent; overflow:visible; }
 #kepernyo-jatek.ta-kastely .buborek-feladat, #kepernyo-jatek.ta-kastely #visszajelzes{ display:none; }
