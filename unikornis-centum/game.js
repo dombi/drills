@@ -1255,7 +1255,7 @@ HELYEK["fejtoro-volgy"] = {
 function csarnokNyilik() { var pa = palyaKeres("balterem"); return !!pa && !palyaRejtve(pa); }   /* amíg csak egy terem látszik, a kapu egyenesen abba nyílik */
 HELYEK["kastely-csarnok"] = {
   nev: "Matekász-kastély", vissza: "fejtoro-volgy", sorrend: true, kodNelkul: true, csakJelzes: true,
-  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.95], hatter: "csarnok", mappa: "kepek/csarnok/", v: "20261219-1", kifestve: [-40, -20, 1680, 920] },
+  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.95], hatter: "csarnok", mappa: "kepek/csarnok/", v: "20261219-2", kifestve: [-40, -20, 1680, 920] },
   retegek: ["hatter", "elo"], eloter: "elol",
   uni: 1.1, jk: 2.2,
   pontok: { kapu: [0.46, 0.955] },
