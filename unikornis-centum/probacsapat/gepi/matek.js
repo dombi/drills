@@ -181,6 +181,14 @@
         hiba("piros", "matek:zaszlofal:" + pid, "Rossz zászlófal — " + pid, pelda + " → várt: " + zj.join(",") + " · a játéké: " + (zf.mind || []).join(","));
       return f;
     }
+    if (f.csalad === "jelenet" && f.jelenet === "balterem") {
+      /* 💃 Bálterem: az összes lehetőséget egyenként végigjárjuk (nem szorzunk), és a kért művelet a gép szerint is ennyi */
+      var bm = (f.ka || {}).m || {}, bk = bm.kep || {}, bf = bk.fajta === "futok", bs = bf ? [] : bk.sz || [], bn = bf ? bk.k : bs.length, bd = 0;
+      (function jar(i, volt) { if (i === bn) { bd++; return; } for (var q = 0; q < (bf ? bk.N : bs[i].n); q++) if (!(bf || bk.kiesik) || volt.indexOf(q) < 0) jar(i + 1, volt.concat(q)); })(0, []);
+      if (!bn || bd !== h || bm.e !== h || kiertekel((bm.t || []).join("·")) !== h || (bm.kerd || []).length !== bm.t.length || !bm.elv || /undefined|NaN/.test(fel + bm.elv + bm.kerd.join("")))
+        hiba("piros", "matek:balterem:" + pid, "Rossz báltermi feladat — " + pid, pelda + " → várt: " + bd + " · a játéké: " + h);
+      return f;
+    }
     if (h == null || typeof h !== "number" || isNaN(h)) {
       hiba("piros", "matek:helyes:" + pid, "Nincs (vagy nem szám) a helyes válasz — " + pid, pelda + " → " + JSON.stringify(h));
       return f;

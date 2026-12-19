@@ -111,6 +111,8 @@ function taMod(pa) {
   k.classList.toggle("ta-egigfa", h === "egigfa");
   k.classList.toggle("ta-csengokert", h === "csengokert");   /* 🔔 a Csengős lugas kertje (csengokert.js, 12-13) */
   k.classList.toggle("ta-ketarcu", h === "ketarcu");   /* 💎 a Kétarcú kristály terme (ketarcu-terem.js, 12-15) */
+  k.classList.toggle("ta-kastely", h === "zaszloterem" || h === "balterem");   /* 🏰 a kastély termeinek közös stílusa */
+  k.classList.toggle("ta-balterem", h === "balterem");
   k.classList.toggle("ta-zaszloterem", h === "zaszloterem");   /* 🏰 a Matekász-kastély Zászlóterme (zaszloterem.js, 12-18) */
   bhVilagTorol();   /* 🏠 a babház-szoba teljes képernyős rétege üresen indul (babhaz.js; a Lámpásházban a bhBelep rajzolja újra) */
 }

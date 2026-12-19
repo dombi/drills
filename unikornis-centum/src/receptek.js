@@ -299,3 +299,23 @@ RECEPT({
     { nev: "Odú-küszöb", darab: 1, cel: true }
   ]
 });
+
+/* ══ 💃 BÁLTEREM — a Matekász-kastély 2. terme: „Számold ki, hányféle!” (kép + menet: kottaallvany.js · számolás: muvelet.js · terem: balterem.js ·
+   terv: terv/kastely-balterem-tervlap.html, ✅) ══
+   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja. Próbára vár: probara (volgy.js); a producer élő megnézése után a sor törlendő. */
+RECEPT({
+  id: "balterem", nev: "Bálterem", ikon: "💃", regio: "matekasz",
+  palcim: "írd fel, és számold ki",
+  alap: { tipus: "balterem" },
+  probara: true,
+  darabFix: true,
+  segit: ["kep", "lepesenkent"],
+  allomasok: [
+    { nev: "Rajt" },
+    { nev: "Kottaállvány", darab: 1 },
+    { nev: "Kottaállvány", darab: 1 },
+    { nev: "Kottaállvány", darab: 1 },
+    { nev: "Kottaállvány", darab: 1 },
+    { nev: "Odú-küszöb", darab: 1, cel: true }
+  ]
+});
