@@ -17,6 +17,7 @@ Egy szabály = mit · miért · hogyan ellenőrizzük. Ha egy pálya bármelyikt
 | 8 | **Lakó bent alapból nincs; a végén a varázsalak.** Mozog a világ (lepke, fény, víz, lengés). | A lakó ritkaság; a mozdulatlanságot a gyerekek kinevetik. | Rajzterv + képernyőkép. |
 | 9 | **Hang nélkül is érthető:** a felirat kimondja a mozdulatot, a tárgy lüktet. Jó válasznál csak „Igaz!”. | A gyerek egyedül játszik, sokszor némítva. | Csendes böngészős próba. |
 | 10 | **A matek a közös modulban marad** (pl. `racs.js`), a mini világ csak horgokon át kapcsolódik. Egy feladattípus = egy sablon. | Stabil alap; ne csússzon szét. | Kódátnézés: a pálya fájlja nem írja újra a vázat. |
+| 11 | **Ami ugyanannak számít, az a képen is váljon ugyanazzá**, a gyerek döntése UTÁN, a szeme előtt (pl. az egyforma ládák csökkenő sorba csúsznak). Közben nem rendez. Ahol a sorrend számít, ott a tárgyak legyenek különbözők (színes ládák); ahol nem, ott egyformák. | Ha a felirat és a kép mást mond, a gyerek a képnek hisz (Gergő, 2026-12-19: a ládás képből felnőttként sem látszott, hogy a sorrend nem számít). Ha felnőttnek nem nyilvánvaló, az a kép hibája. | Tervlap: minden „hányféle?” vagy „ugyanaz-e?” feladatnál „mi számít ugyanannak, és ez látszik-e?”; az ábra nem sugallja-e, amit a feladat tagad. **Bálterem:** nem gépiesen, az ottani beszélgetéssel (felezés, kezek, köd) együtt értelmezendő, kimondott kérdésként a producernek. |
 
 ## B. Szépen rajzolt: a rajz ismérvei (a 6. szabályhoz)
 
