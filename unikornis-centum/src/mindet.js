@@ -23,9 +23,13 @@ var MK_LEPCSO = {
   5: { kicsi: [{ fajta: "szam", csik: 2, jegy: "0123", szab: { t: "osszeg", ert: 3 } }],
        rendes: [{ fajta: "szam", csik: 3, jegy: ["025", "037", "046", "018", "059"], szab: { t: "egyszer" } }, { fajta: "szam", csik: 3, jegy: ["124", "236", "458", "678", "289"], szab: { t: "paros" } },
                 { fajta: "szam", csik: 2, jegy: "0123", szab: { t: "tizes" } }, { fajta: "szam", csik: 3, jegy: "23456", szab: { t: "szorzat", ert: 12 } },
-                { fajta: "szam", csik: 4, jegy: "01234", szab: { t: "osszeg", ert: 4, tul: 2020 } }] }
+                { fajta: "szam", csik: 4, jegy: "01234", szab: { t: "osszeg", ert: 4, tul: 2020 } }] },
+  /* ⑥ „Sorban!” (2026-12-19, rendezési-elv tervlap D4 A): ugyanazok a falak, de mindig a névsorban következőt kell kirakni */
+  6: { kicsi: [{ csik: 3, sorban: true }],
+       rendes: [{ csik: 3, sorban: true }, { fajta: "par", mi: "kapu", db: 4, sorban: true }, { fajta: "lada", kendo: 5, lada: 4, sorban: true },
+                { fajta: "szam", csik: 3, jegy: ["025", "037", "046", "018", "059"], szab: { t: "egyszer" }, sorban: true }, { fajta: "valaszt", alak: 2, db: 3, sorban: true }] }
 };
-var MK_LEP_MAX = 5, MK_LEP_OSSZ = 5;   /* ennyi lépcső van kész · ennyi van összesen (a közepes és a nagy jelvényhez mind kell) */
+var MK_LEP_MAX = 6, MK_LEP_OSSZ = 6;   /* ennyi lépcső van kész · ennyi van összesen (a közepes és a nagy jelvényhez mind kell) */
 var MK_JEGY = ["0-s", "1-es", "2-es", "3-as", "4-es", "5-ös", "6-os", "7-es", "8-as", "9-es"];
 function mkJegy(c) { return (c === "1" || c === "5" ? "az " : "a ") + MK_JEGY[+c]; }   /* „a 2-es”, „az 5-ös” */
 function mkEgyszer(fal) { return fal.fajta === "szam" && (fal.szab.t === "egyszer" || fal.szab.t === "paros"); }   /* minden kártyából csak egy van */
@@ -133,22 +137,42 @@ function mkSegit(fal, csop, lyuk, minta) {
 /* volt-e rend a kirakásban: valamelyik helyen (felül, középen vagy alul) sorban végigvette a színeket, vagyis az egy színhez tartozó elemek
    egymás után jöttek. Bármelyik hely jó — nem csak a „felsőt megtartom”. Pároknál: egy elem összes párja, aztán a következőé (vagy épp fordítva),
    vagy mindig a kimaradó kettő. Ha nincs mit rendezni (két elem, vagy csupa egyes csoport), igaz. */
-function mkVoltRend(fal, fent, csop) {
-  if (fent.length < 3 || csop.every(function (g) { return g.mind.length === 1; })) return true;
+function mkVoltRend(fal, fent, csop) { return mkRendHely(fal, fent, csop) >= 0; }
+/* melyik hely szerint haladt rendben (ez az „eleje”, ami dönt); -1: nem volt rend. A ládáknál a csik-edik hely: „hány ládában van kendő” */
+function mkRendHely(fal, fent, csop) {
+  var alap = csop[0] ? csop[0].hely : 0;
+  if (fent.length < 3 || csop.every(function (g) { return g.mind.length === 1; })) return alap;
   if (fal.fajta === "par") {
     var kozos = function (t) { return fal.szin.some(function (c) { return t.every(function (m) { return m.indexOf(c) >= 0; }); }); };
     var kulon = function (a, b) { return !a.split("").some(function (c) { return b.indexOf(c) >= 0; }); };
     return (kozos(fent.slice(0, 3)) && kozos(fent.slice(3, 5))) || (kozos(fent.slice(3, 6)) && kozos(fent.slice(1, 3))) ||
-      (kulon(fent[0], fent[1]) && kulon(fent[2], fent[3]) && kulon(fent[4], fent[5]));
+      (kulon(fent[0], fent[1]) && kulon(fent[2], fent[3]) && kulon(fent[4], fent[5])) ? 0 : -1;
   }
   var sorok = fent;
   if (fal.fajta === "lada") sorok = fent.map(function (m) { return m + m.split("0").length; });   /* a használt ládák száma szerint is lehet rend */
   for (var h = 0; h < sorok[0].length; h++) {
     var volt = "", valt = 0;
     sorok.forEach(function (m, i) { var c = m.charAt(h); if (!i || c !== sorok[i - 1].charAt(h)) valt++; if (volt.indexOf(c) < 0) volt += c; });
-    if (volt.length > 1 && valt === volt.length && volt.length < fent.length && (fal.fajta !== "szam" || !h || volt.length <= fent.length / 2)) return true;   /* számnál: elöl álló jegy szerint, vagy máshol legalább kettesével */
+    if (volt.length > 1 && valt === volt.length && volt.length < fent.length && (fal.fajta !== "szam" || !h || volt.length <= fent.length / 2)) return h;   /* számnál: elöl álló jegy szerint, vagy máshol legalább kettesével */
   }
-  return false;
+  return -1;
+}
+/* ── A RENDEZÉSI ELV (a producer, 2026-12-19: „ezt akarom elérni ezekkel a pályákkal”; terv: kastely-zaszloterem-rendezesi-elv-tervlap, D1–D5 A) ──
+   Minden falon ugyanaz az elv: mint a névsorban, előbb az „eleje” dönt, ha az egyforma, a következő hely. Az mkMind listája eleve névsorban van
+   (a színek ábécéje az asztal sora balról jobbra, D5). h: melyik hely dönt (D3: a gyerek saját rendje is jó, a mondat azt nevezi meg). */
+function mkEleje(fal, h) {
+  if (fal.fajta === "par") return "a bal oldali " + (fal.mi === "lovag" ? "lovag" : "zászló");
+  if (fal.fajta === "lada") return h >= fal.csik ? "az, hány ládában van kendő" : !h ? "a legtelibb láda" : "a " + ["", "második", "harmadik", "negyedik"][h] + " legtelibb láda";
+  if (fal.fajta === "szam") return ["az első", "a második", "a harmadik", "a negyedik"][h] + " jegy";
+  if (fal.fajta === "valaszt") return ["a forma", "a szín", "a jel"][h];
+  var n = fal.csik; return (!h ? "a felső" : h === n - 1 ? "az alsó" : n === 3 ? "a középső" : h === 1 ? "a második" : "a harmadik") + " csík";
+}
+function mkElvMondat(fal, h) { return "Mint a névsorban: előbb " + mkEleje(fal, h) + " dönt."; }
+/* „Sorban!” (⑥): a következő elem a névsorban, és ha nem azt rakta ki, a 2. alkalommal ennyi dereng belőle (az eleje) */
+function mkSorKov(fal, mind, fent) { return mind[fent.length] || null; }
+function mkElejeMinta(fal, sor, elozo) {   /* a közös eleje az előzővel + az első hely, ahol eltér: épp az, ami most „lép” */
+  var n = 0; while (elozo && n < sor.length - 1 && sor.charAt(n) === elozo.charAt(n)) n++;
+  return fal.fajta === "valaszt" ? sor.slice(0, n + 1) + mkIsm("_", sor.length - n - 1) : sor.slice(0, n + 1);
 }
 /* a rend-mutató mondatai, csoportonként egy („Először a zöld van felül. Az alsó kettő helyet cserél.”) */
 function mkRendMondat(fal, csop, i) {
@@ -176,13 +200,13 @@ function mkFal(lep, kicsi, elozo, sorszam) {
   var S = MK_LEPCSO[lep][kicsi ? "kicsi" : "rendes"], m = S[sorszam == null ? veletlen(0, S.length - 1) : sorszam], szin, proba = 0;
   if (m.fajta === "szam") {   /* szin: itt a számkártyák, növekvő sorban */
     do { szin = Array.isArray(m.jegy) ? m.jegy[veletlen(0, m.jegy.length - 1)] : m.jegy; proba++; } while (Array.isArray(m.jegy) && szin === elozo && proba < 50);
-    return { lep: lep, kicsi: !!kicsi, fajta: "szam", csik: m.csik, szin: szin.split(""), felt: null, szab: m.szab };
+    return { lep: lep, kicsi: !!kicsi, fajta: "szam", csik: m.csik, szin: szin.split(""), felt: null, szab: m.szab, sorban: !!m.sorban };
   }
   var db = m.keszlet ? m.keszlet.length : m.fajta === "lada" ? 1 : m.db || m.csik;
   do { szin = keverTomb(Object.keys(MK_SZIN)).slice(0, db); proba++; }
   while (proba < 200 && ((szin.indexOf("p") >= 0 && szin.indexOf("z") >= 0) || szin.slice().sort().join("") === elozo ||   /* piros és zöld együtt nem (nehéz megkülönböztetni) */
     (m.jel && szin.indexOf("s") >= 0) || (m.fajta === "lada" && szin[0] === "f")));   /* sárgán nem látszik az arany jel, világos ládán a fehér kendő */
-  var fal = { lep: lep, kicsi: !!kicsi, fajta: m.fajta || "csik", csik: m.csik, szin: szin, felt: null };
+  var fal = { lep: lep, kicsi: !!kicsi, fajta: m.fajta || "csik", csik: m.csik, szin: szin, felt: null, sorban: !!m.sorban };
   if (m.felt) {
     fal.felt = m.felt === "mellett" ? { t: m.felt, a: szin[0], b: szin[1] } : { t: m.felt, a: szin[0] };
     fal.szin = keverTomb(szin);   /* a feltétel színe ne mindig az első tekercs legyen */

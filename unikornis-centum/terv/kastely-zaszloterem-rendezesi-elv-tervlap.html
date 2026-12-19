@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zászlóterem: a rendezési elv tanítása — tervlap</title>
+<style>
+:root{--bg:#f4f2fb;--panel:#fff;--ink:#22213a;--muted:#66637f;--violet:#6a55b8;--violet-soft:#ece8fa;--green:#3f9e6a;--green-soft:#dff3e7;--line:#e4e0f2;--warn-soft:#fff3dc;--gold:#e8a800}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;padding:22px 16px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header{background:linear-gradient(120deg,#7a3f5f,#b8657f 55%,#e0a35a);color:#fff;border-radius:20px;padding:20px 22px}
+header h1{margin:0 0 4px;font-size:25px}
+.chip{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;margin:8px 6px 0 0}
+h2{font-size:18px;margin:26px 0 8px;padding-left:10px;border-left:5px solid var(--violet)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.ok{background:var(--green-soft)} .warn{background:var(--warn-soft)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.n{font-weight:800;color:var(--violet);white-space:nowrap}
+.opt{margin:4px 0 10px 0;padding-left:18px} .opt li{margin:2px 0}
+.jav{font-weight:700;color:var(--green)}
+.muted{color:var(--muted)} .tw{overflow-x:auto}
+code{background:var(--violet-soft);padding:1px 5px;border-radius:5px;font-size:13px}
+/* a névsor-minta */
+.minta{display:flex;flex-wrap:wrap;gap:18px;margin:10px 0}
+.csop{display:flex;gap:6px;padding:8px;border-radius:12px;background:#fffaf0;border:2px solid #e9dcc0}
+.sz{font:600 26px/1 Fredoka,"Segoe UI",sans-serif;color:#5a3f66;background:#fff3d6;border:2px solid #8a6a4a;border-radius:8px;padding:6px 6px;letter-spacing:1px}
+.sz b{color:#5a3f66;outline:3px solid var(--gold);outline-offset:1px;border-radius:3px}
+.cimke{font:600 14px "Segoe UI",sans-serif;color:var(--muted);align-self:center}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>🚩 Zászlóterem: tanulja meg, milyen rend szerint számol le</h1>
+  <div>A cél (a producer, 12-19): <b>„ezt akarom elérni ezekkel a pályákkal”</b>. A gyerek minden leszámlálásnál tudja, milyen rendezési elv szerint halad, és ebből tudja, hogy nem maradt ki semmi.</div>
+  <span class="chip">tervlap · 2026-12-19 · jóváhagyásra vár (D1–D5)</span><span class="chip">kód: közepes (1–3. pont) + közepes (4. pont)</span>
+</header>
+
+<h2>0. Szabálylista (mini világ)</h2>
+<div class="panel ok"><div class="tw"><table>
+<tr><td class="n">1–8</td><td>Nem változik: ugyanaz a terem, ugyanazok a tárgyak, a hátralévő nem látszik.</td></tr>
+<tr><td class="n">9</td><td>Hang nélkül is érthető: az elv mondata felirat, a csoport eleje arany keretben lüktet. Jó válasznál előbb csak „Igaz!”, a rend csak utána jön, ahogy ma a rend-mutató (12-18-án jóváhagyva).</td></tr>
+<tr><td class="n">10</td><td>Az elv a közös motorban (<code>mindet.js</code>) él, nem falanként külön.</td></tr>
+<tr><td class="n">11</td><td>Ami ugyanaz, a képen is ugyanaz: a ládák már csökkenő sorba csúsznak (12-19), ez illeszkedik a névsor-rendhez.</td></tr>
+</table></div></div>
+
+<h2>1. A felismerés: minden falon ugyanaz a rend</h2>
+<div class="panel">
+<p>A falak más ruhában, de mind ugyanazt a rendet használják: <b>előbb az eleje dönt; ha az egyforma, a következő hely</b>. Ez a névsor rendje. A játék belül is így dönti el, mi számít ugyanannak és mi jön sorra (<code>mkCsoportok</code>), ezért egyetlen elvet tanítunk, egy névvel, minden falon.</p>
+<div class="tw"><table>
+<tr><th>Fal</th><th>Mi az „eleje”</th><th>Így halad a névsor</th></tr>
+<tr><td>Csíkos zászló</td><td>a felső csík</td><td>kék felül: minden folytatás · aztán piros felül · …</td></tr>
+<tr><td>Forma + szín</td><td>a forma</td><td>négyszögletes: minden szín · aztán háromszögű · …</td></tr>
+<tr><td>Kapu, kézfogás</td><td>az első zászló / lovag</td><td>a kék mindenkivel · a piros azokkal, akivel még nem · …</td></tr>
+<tr><td>Ládák</td><td>a legtelibb láda</td><td>5 · 4+1 · 3+2 · 3+1+1 · 2+2+1 · 2+1+1+1 (egyre kevesebb van együtt)</td></tr>
+<tr><td>Számkártyák</td><td>az első jegy</td><td>növekvő sor: azonos hosszú számoknál a névsor = a nagyság szerinti sor</td></tr>
+</table></div>
+<p>Példa (0, 3, 7, minden kártya egyszer): az arany keretes jegy dönt.</p>
+<div class="minta">
+  <div class="csop"><span class="sz"><b>3</b>07</span><span class="sz"><b>3</b>70</span></div>
+  <div class="csop"><span class="sz"><b>7</b>03</span><span class="sz"><b>7</b>30</span></div>
+  <span class="cimke">„Mint a névsorban: előbb az első jegy dönt.”</span>
+</div>
+<p class="muted">A telefonkönyv jó kép, de a mai 10–11 évesek ritkán láttak ilyet. Helyette ismerős: az osztálynévsor, a szótár, a névjegyek a telefonban.</p>
+</div>
+
+<h2>2. Mit változtatunk (az 1–4. pont)</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th>#</th><th>Ma</th><th>Ezután</th></tr>
+<tr><td class="n">1</td><td>Az elvet csak az látja, aki összevissza rakott.</td><td>Aki rendben haladt, az is látja: rövid rend-mutató (a csoportok elejei sorban arany keretet kapnak) és egy mondat: <b>„Rendben haladtál: mint a névsorban.”</b></td></tr>
+<tr><td class="n">2</td><td>A teljes bemutató játékonként egyszer, utána mondat nélkül.</td><td>A hosszú bemutató maradhat egyszeri, de <b>az elv mondata minden falnál elhangzik</b>.</td></tr>
+<tr><td class="n">3</td><td>A mondatok az esetet írják le: „Először a 3-as van elöl.”</td><td>Egy <b>közös elv-mondat</b> minden falon, a fal saját „elejével”: „Mint a névsorban: előbb a felső csík dönt.” / „…előbb az első jegy dönt.” Az eset-mondatok maradnak, de az elv-mondat a cím.</td></tr>
+<tr><td class="n">4</td><td>Nincs olyan feladat, ahol rendben kell haladnia.</td><td>Új <b>„Sorban!”</b> lépcső: minden új elemnek a névsorban következőnek kell lennie. Ami nem a következő, az nem kerül fel: „Ez még nem a következő.” Így a végén magától tudja, hogy kész: a névsor utolsója után nincs több.</td></tr>
+</table></div></div>
+
+<h2>3. A „Sorban!” lépcső</h2>
+<div class="panel">
+<ul class="opt">
+<li>Ugyanazok a falak (csík, forma + szín, pár, láda, szám), de a feladat így szól: „Rakd ki <b>sorban</b>, mint a névsorban!”</li>
+<li>Az első helyen álló elemet a fal mutatja meg (arany keret), hogy tudja, mi az „eleje”.</li>
+<li>Rossz sorrend: nem hiba, nem vesz el semmit, csak nem kerül fel. 2. alkalommal: a következő elem eleje dereng. 3. alkalommal végigvezetés, mint ma.</li>
+<li>A „Nincs több!” itt is a gyereké, a korai megnyomás itt is tévedés.</li>
+<li>Kiskapu: nincs, mert minden elemet ő rak ki, és a végigvezetett fal itt sem léptet.</li>
+</ul>
+</div>
+
+<h2>4. Döntések</h2>
+<div class="panel">
+<p><b>D1. Az elv neve, minden falon ugyanaz</b></p>
+<ul class="opt">
+<li><span class="jav">A (javasolt):</span> „Mint a névsorban: előbb a(z) … dönt.” Egy név, mindig ugyanaz a mondat, csak az „eleje” cserélődik.</li>
+<li>B: falanként más mondat, közös név nélkül (ez a mai állapothoz közelebb van).</li>
+</ul>
+<p><b>D2. Aki rendben haladt</b></p>
+<ul class="opt">
+<li><span class="jav">A (javasolt):</span> rövid rend-mutató (arany keretek sorban) + „Rendben haladtál: mint a névsorban.”</li>
+<li>B: csak a mondat, a zászlók nem mozdulnak.</li>
+</ul>
+<p><b>D3. Ha másik hely szerint rendezett</b> (például végig a középső csíkot tartotta meg)</p>
+<ul class="opt">
+<li><span class="jav">A (javasolt):</span> az is jó, és a mondat az ő elejét nevezi meg: „…előbb a középső csík dönt.” A névsor attól névsor, hogy van egy hely, ami dönt.</li>
+<li>B: csak a felső hely számít rendnek.</li>
+</ul>
+<p><b>D4. Hová kerül a „Sorban!”</b></p>
+<ul class="opt">
+<li><span class="jav">A (javasolt):</span> új, ⑥ lépcső, vegyes falakkal. Ekkor a közepes és a nagy jelvényhez 6 lépcső kell 5 helyett.</li>
+<li>B: minden lépcső utolsó fala „Sorban!” fal. A jelvény marad, de a lépcsők hosszabbak.</li>
+</ul>
+<p><b>D5. A színek „ábécéje” (a csíkos és a formás falnál)</b></p>
+<ul class="opt">
+<li><span class="jav">A (javasolt):</span> az asztalon a színek sora balról jobbra az ábécé: a rend-mutató és a „Sorban!” is ezt követi.</li>
+<li>B: nincs rögzített színsor, bármelyik színnel kezdhet, csak egymás után jöjjenek.</li>
+</ul>
+</div>
+
+<h2>5. Sorrend és ami kimarad</h2>
+<div class="panel">
+<p>1. kör: az 1–3. pont (elv-mondat, rendben haladónak is, mindig). 2. kör: a „Sorban!” lépcső. Utána élő megnézés laptopon és telefonon, képernyőképekkel.</p>
+<p class="muted">Kimarad: indoklás a „Nincs több!” után (a producer: nem kell). A Bálterem a saját beszélgetésében rendezi ugyanezt (ott az ágrajz az elv).</p>
+</div>
+</div></body></html>

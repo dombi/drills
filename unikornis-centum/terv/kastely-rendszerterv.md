@@ -51,3 +51,9 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **8. tárgy**: toronyajtó, az 5. darabnál kinyílik. A „Kinyílt a toronyajtó!” is koppintásra vár.
 - **2. rész**: `ztResz` (0, 1), `ZT_RAJZ.HELYE2` (tükrözött helyek), `ZT_RAJZ.szinek(1)` (színcsere a `G` és `K` színezőben; rajzolás után mindig vissza 0-ra). 16 tárgy után nem épül új.
 - **Vissza az első terembe**: a 2. részben „Az első terem” gomb (`ztMasik`, `ztAtmegy`), hogy ne tűnjön el, amit a gyerek épített.
+
+## 9. A rendezési elv (2026-12-19, tervlap: `terv/kastely-zaszloterem-rendezesi-elv-tervlap.html`, D1–D5 A)
+- **Fő cél** (a producer): a gyerek minden leszámlálásnál tanulja meg, milyen rendezési elv szerint számol le. Minden falon ugyanaz az elv: *mint a névsorban, előbb az „eleje” dönt*. A megoldások listája (`mkMind`) eleve névsorban van; a színek ábécéje az asztal sora balról jobbra.
+- **Motor** (`mindet.js`): `mkRendHely` (melyik hely szerint haladt; -1 = nem volt rend; `mkVoltRend` erre épül) · `mkEleje`, `mkElvMondat` („Mint a névsorban: előbb a felső csík dönt.”) · `mkSorKov`, `mkElejeMinta` (⑥).
+- **Minden fal után** (`zfRendMutat`, `zaszlofal.js`): rendben haladt / végigvezetés → egy lépés: „Rendben haladtál! + elv-mondat”, a csoportok eleje arany keretben (`demo.minden`, `demo.h`) · összevissza, először: repülés → elv-mondat → csoportonként mondat · máskor: repülés az elv-mondattal.
+- **⑥ „Sorban!”** (`MK_LEPCSO[6]`, `fal.sorban`): mindig a névsorban következőt kell kirakni (`zfSorHiba`): 1. „Ez még nem a következő.” 2. + a következőből a közös eleje és az első eltérő hely dereng 3. végigvezetés. A feladat utolsó sora: „Névsorban! Előbb … dönt.” `MK_LEP_MAX = MK_LEP_OSSZ = 6`: a közepes és a nagy jelvényhez a ⑥ is kell (a már megkapott jelvény megmarad). Pult: `VT_NEVEK` + „Sorban!”.
