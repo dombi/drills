@@ -892,7 +892,7 @@ function meseKonyvSVG() {
 /* a koppintható helyek: hit = [x,y,szél,mag] odú-koordinátában, fx/fy = a névfelirat helye, cx = ahova az
    unikornis odasétál. A sorrend a rétegsorrend (a későbbi van felül). */
 var ODU_CELOK = [
-  { id: "fa", felirat: "Karácsonyfa", helyben: true, hit: [-72, 232, 112, 226], fx: -14, fy: 222, cx: 60 },   /* 🎄 koppintásra felragyog (karacsony.js); a lista elején: az ágy és az ablak mezője fölötte marad */
+  { id: "fa", felirat: "Karácsonyfa", helyben: true, hit: [-72, 232, 112, 168], fx: -14, fy: 222, cx: 60 },   /* 🎄 koppintásra felragyog (karacsony.js); a lista elején: az ágy és az ablak mezője fölötte marad */
   { id: "tetoablak", felirat: "Égbolt", csakEg: true, hit: [279, 84, 132, 40], fx: 345, fy: 146, cx: 345 },   /* 🌌 a tetőablak (odu-eg.js): odasétál alá, és kinyílik az ég */
   { id: "lampa", felirat: "Villany", helyben: true, hit: [330, 150, 42, 90], fx: 345, fy: 260, cx: 345 },   /* csillaglámpa + húzózsinór: villanyoltás (odu-elet.js), nem kell odasétálni */
   { id: "agy", felirat: "Ágy", helyben: true, hit: [40, 336, 236, 116], fx: 155, fy: 332, cx: 158 },   /* befekvés / felkelés (9. lépés); a sétát az oduBefekszik intézi */
