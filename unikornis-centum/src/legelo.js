@@ -332,7 +332,7 @@ function legeloMezo() {
     if (!v) { inp.focus(); return; }
     hangGomb(); nyBubEl(host);
     be.disabled = true; be.textContent = "Egy pillanat…";
-    belepoProbal(v, function (szoveg) { legeloMezoGomb(); legeloTablaSzol(szoveg, 4); try { inp.select(); } catch (e) {} });
+    belepoProbal(v, function (szoveg) { legeloMezoGomb(); legeloTablaSzol(szoveg, 4); try { inp.select(); } catch (e) { /* csendes: csak a kurzor helye */ } });
   }
   be.addEventListener("click", kuld);
   inp.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") kuld(); });
@@ -349,9 +349,9 @@ function legeloBelepoKer() {
   legeloTablaSzol(LEGELO_MONDAT.belepo, 4);
   if (m.hidden) { legeloMezoGomb(); inp.value = ""; }
   m.hidden = false;
-  setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 50);
+  setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) { /* csendes: csak a kurzor helye */ } }, 50);
 }
-function legeloMezoRejt() { var m = $("nyito-szin").querySelector(".lg-mezo"); if (m) { m.hidden = true; try { m.querySelector("input").blur(); } catch (e) {} } }
+function legeloMezoRejt() { var m = $("nyito-szin").querySelector(".lg-mezo"); if (m) { m.hidden = true; try { m.querySelector("input").blur(); } catch (e) { /* csendes: csak a kurzor helye */ } } }
 
 /* ── ✨ csillámfelhő: belépéskor balról jobbra átszáll a réten; ahol elhalad, ott az unikornis felveszi a gyerek kinézetét,
    a táblára a neve kerül (az újonc első két hetében a többiek közben mély álomba merülnek); utána jön a választás ── */

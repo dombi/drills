@@ -1,6 +1,6 @@
 /* ============ 5) HANG ============ */
 var AC = null;
-function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return AC; }
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } } return AC; }
 function beep(freq, hossz, tipus, kesl, vol) {
   if (!mentes.hang) return;
   var c = ac(); if (!c) return;
@@ -26,7 +26,7 @@ var MIAU_VOL = 0.45, MIAU_RATE = { bogyo: 1.0, cici: 1.32 };
 function hangMiau(kicsi) {
   if (!mentes.hang) return;
   var c = ac(); if (!c) return;
-  if (c.state === "suspended") { try { c.resume(); } catch (e) {} }
+  if (c.state === "suspended") { try { c.resume(); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } }
   if (KERT_BUF.miau) {
     var src = c.createBufferSource(), g0 = c.createGain(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), m0 = c.currentTime;
     src.buffer = KERT_BUF.miau; src.playbackRate.value = kicsi ? MIAU_RATE.cici : MIAU_RATE.bogyo;
@@ -79,14 +79,14 @@ function kertHangokBetolt() {
       var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
       for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
       var pr = c.decodeAudioData(u8.buffer, function (buf) { KERT_BUF[kulcs] = buf; }, function () {});
-      if (pr && pr.catch) pr.catch(function () {});
-    } catch (e) {}
+      if (pr && pr.catch) pr.catch(function (e) { elnyelt("hang:kert", e); });
+    } catch (e) { elnyelt("hang:kert", e); }
   }
   dek("lepes", KERT_HANGOK.lepes);
   if (KERT_HANGOK.miau) dek("miau", KERT_HANGOK.miau);   /* 🐈‍⬛ Bogyó rétje */
   (KERT_HANGOK.nyih || []).forEach(function (b, i) { dek("nyih" + i, b); });
 }
-function kertAudioKesz() { var c = AC; if (!c) return null; if (c.state === "suspended") { try { c.resume(); } catch (e) {} } return c; }
+function kertAudioKesz() { var c = AC; if (!c) return null; if (c.state === "suspended") { try { c.resume(); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } } return c; }
 /* Fűropogás-loop: be=true indít (ha még nem szól), be=false leállít (fade-out). A járással (uniJar/uniAll)
    együtt kapcsolják a séta-függvények; ut = a közös út-terv (séta/ügetés + tempó). Véletlen pozícióból indul, hogy két séta ne szóljon egyformán. */
 var KERT_LEPES = null;             /* {src, g} amíg szól */
@@ -111,7 +111,7 @@ function kertLepesHang(be, ut) {
       L.g.gain.setValueAtTime(Math.max(0.0001, L.g.gain.value), t1);
       L.g.gain.exponentialRampToValueAtTime(0.0001, t1 + 0.15);
       L.src.stop(t1 + 0.18);
-    } catch (e) {}
+    } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ }
   }
 }
 /* Szuszogás alvás közben (unikornis pózok 8. lépés): egy egészen halk, puha kifújás — szűrt zaj, nem felvétel.
@@ -159,7 +159,7 @@ function kertNyihog() {
 }
 
 var huHang = null;
-function hangokBetolt() { try { var vs = speechSynthesis.getVoices(); huHang = vs.filter(function (v) { return /hu(-|_)?/i.test(v.lang); })[0] || null; } catch (e) {} }
+function hangokBetolt() { try { var vs = speechSynthesis.getVoices(); huHang = vs.filter(function (v) { return /hu(-|_)?/i.test(v.lang); })[0] || null; } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } }
 if (window.speechSynthesis) { hangokBetolt(); speechSynthesis.onvoiceschanged = hangokBetolt; }
 /* kiejtés-javítás CSAK a gépi beszédben (a képernyőn marad az eredeti szó). A Windows-hang (Szabolcs)
    a „deciliter”-t elcsúsztatja; a producer a próbalapon (Matekos\deci-kiejtes-proba.html) az „E”-t választotta. */

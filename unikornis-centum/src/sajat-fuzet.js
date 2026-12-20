@@ -161,7 +161,7 @@ function sfZar(csendben) {
 }
 /* a pálya képe a szélességéből dönti el az elrendezését (jlRajz: JL.keskeny) — nyitáskor / záráskor újra */
 function sfPalyaUjra() {
-  try { if (typeof JL !== "undefined" && JL && jlAktiv()) jlRajz(); } catch (e) {}
+  try { if (typeof JL !== "undefined" && JL && jlAktiv()) jlRajz(); } catch (e) { elnyelt("fuzet:rajz", e); }
 }
 function sfBillen(kesik) {
   var t = SF.targy; if (!t) return;
@@ -178,7 +178,7 @@ function sfGazda(g) {
     if (ae && ae !== (SF.F && SF.F.be) && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "BUTTON")) ae.blur();   /* a pálya mezője ne kapja a számjegyet */
   } else {
     if (SF.F && ae === SF.F.be) ae.blur();
-    if (SF.nyitva === false || ae === document.body) { try { if (typeof JL !== "undefined" && JL && jlAktiv()) jlFokusz(); } catch (e) {} }
+    if (SF.nyitva === false || ae === document.body) { try { if (typeof JL !== "undefined" && JL && jlAktiv()) jlFokusz(); } catch (e) { /* csendes: csak a kurzor helye */ } }
   }
 }
 /* oda megy a billentyű, ahova a gyerek utoljára koppintott: a füzetre → füzet; a feladatra (kép, tábla, négyzet, gombok) → pálya */

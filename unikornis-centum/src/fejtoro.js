@@ -52,7 +52,7 @@ function fejtoroFigyel() {
     FT.feladatok = m; FT.valt = ftValtRendez(v); fejtoroFrissul();
   }, hiba));
 }
-function fejtoroLeiratkozik() { FT.leir.forEach(function (f) { try { f(); } catch (e) {} }); FT.leir = []; }
+function fejtoroLeiratkozik() { FT.leir.forEach(function (f) { try { f(); } catch (e) { /* csendes: már leiratkozott */ } }); FT.leir = []; }
 /* teszthez / felhő nélkül: a pult JSON-fájljának tartalma közvetlenül
    (a változat-fájl { valtozatok:{alapId:[…]} } külön hívással jön, és nem törli a feladatokat) */
 function fejtoroBetoltHelyi(adat) {
@@ -280,7 +280,7 @@ function ftKerdesKartya(f, hova, tovabb) {
   ftGorget(k);
   ftMondd("Mit kérdeznek? " + (f.kerdes && f.kerdes.mondat || ""));
 }
-function ftGorget(elem) { setTimeout(function () { try { elem.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }, 60); }
+function ftGorget(elem) { setTimeout(function () { try { elem.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* csendes: csak görgetés */ } }, 60); }
 /* művelet felolvasása: 6 − 1 = ? → „6 mínusz 1 egyenlő mennyi?” */
 function ftMuveletFelolvas(m) {
   return String(m).replace(/−/g, " mínusz ").replace(/·/g, " szorozva ").replace(/ : /g, " osztva ")
@@ -355,7 +355,7 @@ function ftValasz(b) {
   var f = A.f;
   A.valaszolt = true;
   figyelStop();
-  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   /* egy félbehagyott segítség-lépés lezárul (a magyarázat onnan folytatja) */
   Array.prototype.forEach.call($("ft-segit").querySelectorAll(".ft-lepes-valasz"), function (x) { x.innerHTML = ""; });
   var jo = (b === f.helyes), c = (!jo && f.csapdak) ? f.csapdak[b] : null;
@@ -480,7 +480,7 @@ function ftVege() {
 }
 function fejtoroKilep() {
   figyelStop();
-  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   if (FTJ) esemeny("palya_kilep", { palyaId: FTJ.pa.id, fejtoro: true, allomas: FTJ.i });
   sfPalyaVege();
   FTJ = null;

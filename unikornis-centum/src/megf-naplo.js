@@ -67,7 +67,7 @@ function megfEsemeny(tipus, adat) {
       megfNo(sk, String((+adat.allomas || 0) + 1));
       _megfUtan = null;
     }
-  } catch (e) { /* a megfigyelés soha ne akassza meg a játékot */ }
+  } catch (e) { elnyelt("naplo:megfigyeles", e); /* a megfigyelés soha ne akassza meg a játékot */ }
 }
 /* 📓 a saját füzet feladatonkénti jele (sajat-fuzet.js sfNaploZar hívja) */
 function megfFuzet(pid, elovette, jegy) {
@@ -75,7 +75,7 @@ function megfFuzet(pid, elovette, jegy) {
     if (typeof P !== "function" || !P() || !pid) return;
     var fz = megfAl(megfMa(), "fz"), s = fz[pid] || (fz[pid] = {});
     megfNo(s, "k"); if (elovette) megfNo(s, "n"); if (jegy) megfNo(s, "j", jegy);
-  } catch (e) {}
+  } catch (e) { elnyelt("naplo:megfigyeles", e); }
 }
 /* volt-e már ez a pálya a naplóban (a P().palyak csak a végigvitt pályákat ismeri) */
 function megfVoltMar(pid) {
@@ -94,9 +94,9 @@ function megfKepernyo(id) {
     var cel = MEGF_KEPERNYO[id];
     if (cel) megfUtanJegyez(megfMa(), cel);
     else if (id === "kepernyo-nyito") _megfUtan = null;   /* unikornis-váltás (a legelő): ez már nem a pálya „utána” */
-  } catch (e) {}
+  } catch (e) { elnyelt("naplo:megfigyeles", e); }
 }
 /* az idomeroInd hívja másodpercenként (a jatekMp mellett) */
 function megfMasodperc() {
-  try { megfNo(megfMa(), "mp"); } catch (e) {}
+  try { megfNo(megfMa(), "mp"); } catch (e) { elnyelt("naplo:megfigyeles", e); }
 }

@@ -802,11 +802,11 @@ function fzProbaNyit() {
   d.onclick = function (e) {
     var b = e.target.closest && e.target.closest(".fzp-g"); if (!b) return;
     var cs = b.dataset.cs, v = b.dataset.e; hangGomb();
-    if (cs === "zar") { if (FZ_PR.F) FZ_PR.F.torol(); FZ_PR.F = null; d.parentNode.removeChild(d); if (typeof speechSynthesis !== "undefined") try { speechSynthesis.cancel(); } catch (x) {} return; }
+    if (cs === "zar") { if (FZ_PR.F) FZ_PR.F.torol(); FZ_PR.F = null; d.parentNode.removeChild(d); if (typeof speechSynthesis !== "undefined") try { speechSynthesis.cancel(); } catch (x) { /* csendes: nincs mit elhallgattatni */ } return; }
     if (cs === "fel") FZ_PR.i = +v; else if (cs === "mod") FZ_PR.mod = v; else if (cs === "ell") FZ_PR.ell = v;
     else if (cs === "jelol") FZ_PR.jelol = v === "1"; else if (cs === "talca") FZ_PR.talca = v === "1"; else if (cs === "mondoka") FZ_PR.mondoka = v;
     else if (cs === "hang") { mentes.hang = v === "1"; }
-    try { speechSynthesis.cancel(); } catch (x) {}
+    try { speechSynthesis.cancel(); } catch (x) { /* csendes: nincs mit elhallgattatni */ }
     fzProbaNyit();
   };
 }

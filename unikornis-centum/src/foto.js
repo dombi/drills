@@ -340,7 +340,7 @@ function fotoLefotoz(helyId, keret, kesz) {
       if (--hatra) return;
       kepek.forEach(function (R2, j) { if (R2 && alfa[j] > 0) { ctx.globalAlpha = alfa[j]; fotoRajzol(ctx, R2, k, keret.left, keret.top); } });
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
-      var kep = null; try { kep = vaszon.toDataURL("image/jpeg", .85); } catch (e) {}
+      var kep = null; try { kep = vaszon.toDataURL("image/jpeg", .85); } catch (e) { elnyelt("foto:kep", e); }
       fotoMatricak(figurak, function (m) { kesz(kep, m); });
     });
   });
@@ -362,7 +362,7 @@ function fotoMatricak(figurak, kesz) {
       if (R) {
         var c = document.createElement("canvas"); c.width = w; c.height = h;
         fotoRajzol(c.getContext("2d"), R, sk, F.r.left - pad, F.r.top - pad);
-        try { ki.push({ alak: F.alak, w: w, h: h, kep: c.toDataURL("image/png") }); } catch (e) {}
+        try { ki.push({ alak: F.alak, w: w, h: h, kep: c.toDataURL("image/png") }); } catch (e) { elnyelt("foto:kep", e); }
       }
       if (!--hatra) kesz(ki);
     });
@@ -387,9 +387,9 @@ function fotoIdb(cb) {
 function fotoKepMent(id, data) {
   var kulcs = fotoKulcs(id);
   FOTO_CACHE[kulcs] = data;
-  fotoIdb(function (db) { if (!db) return; try { db.transaction("kep", "readwrite").objectStore("kep").put(data, kulcs); } catch (e) {} });
+  fotoIdb(function (db) { if (!db) return; try { db.transaction("kep", "readwrite").objectStore("kep").put(data, kulcs); } catch (e) { elnyelt("foto:gepre", e); } });
   if (FELHO.aktiv && FELHO.db && FELHO.uid) {
-    try { felhoUserRef().collection("albumKep").doc(mentes.leny + "_" + id).set({ d: data, t: Date.now() }).catch(function () {}); } catch (e) {}
+    try { felhoUserRef().collection("albumKep").doc(mentes.leny + "_" + id).set({ d: data, t: Date.now() }).catch(function (e) { elnyeltFelho("foto:felhobe", e); }); } catch (e) { elnyelt("foto:felhobe", e); }
   }
 }
 function fotoKepKer(id, cb) {
@@ -401,7 +401,7 @@ function fotoKepKer(id, cb) {
       try {
         felhoUserRef().collection("albumKep").doc(mentes.leny + "_" + id).get().then(function (d) {
           var v = d.exists ? d.data().d : null;
-          if (v) { FOTO_CACHE[kulcs] = v; if (db) try { db.transaction("kep", "readwrite").objectStore("kep").put(v, kulcs); } catch (e) {} }
+          if (v) { FOTO_CACHE[kulcs] = v; if (db) try { db.transaction("kep", "readwrite").objectStore("kep").put(v, kulcs); } catch (e) { /* csendes: a kép megvan, csak a gépi másolata nem */ } }
           cb(v);
         }).catch(function () { cb(null); });
       } catch (e) { cb(null); }

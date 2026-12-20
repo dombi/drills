@@ -230,7 +230,7 @@ function epSajat(kesz, megse) {
   var d = $("ep-sajat"), m = $("ep-sajat-mezo");
   d.hidden = false; m.value = ""; $("ep-sajat-hiba").textContent = "";
   epSzol(400, 250, EP_MONDAT.sajat);
-  setTimeout(function () { try { m.focus(); } catch (e) {} }, 50);
+  setTimeout(function () { try { m.focus(); } catch (e) { /* csendes: csak a kurzor helye */ } }, 50);
   d._kesz = function () {
     var n = epNevTisztit(m.value);
     if (n.length < 2) { $("ep-sajat-hiba").textContent = "Írj legalább két betűt!"; return; }

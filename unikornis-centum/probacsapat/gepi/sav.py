@@ -56,12 +56,22 @@ def adagok(csak, teljes, egyedul, hol, n, kepmappa):
     return sorted(L, key=lambda a: -a.suly)
 
 
+def elnyeltek(l, a, J):
+    """🐞 Amit a játék elnyelt (src/hibajelzo.js): a mentést / belépést érintő 🔴, a többi 🟡."""
+    for h in l.elnyelt:
+        fej, _, uz = h["szoveg"].partition("] ")
+        piros = fej == "[elnyelt:piros"
+        J.hiba("elnyelt hiba", "piros" if piros else "sarga", "elnyelt:" + uz.split(" · ")[0], "Elnyelt hiba — " + uz[:160], "%s · %s" % (a.nev, h["hol"]))
+
+
 def egyszer(e, a, ismert):
     k = motor.Kiszolgalo()
     J = motor.Jelentes(ismert)
     try:
         l = e.uj_lap(); l.meret(1366, 768)
-        return J, a.fv(e, l, k.cim(), J) or []
+        sz = a.fv(e, l, k.cim(), J) or []
+        for lap in e.lapok: elnyeltek(lap, a, J)
+        return J, sz
     finally:
         e.lapok_zar(); k.leall()
 

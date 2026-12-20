@@ -663,7 +663,7 @@ function bkSzamGombok(kerd, cimke) {
   bkGombok('<span class="bk-kerd">' + kerd + '</span><input id="bk-beiras" class="bk-beiras" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="' + cimke + '" value="' + (BK.javit || "") + '"><button class="nagy-gomb bk-kesz" data-g="javok">OK</button>');
   var be = $("bk-beiras");
   be.addEventListener("input", function () { BK.javit = be.value.replace(/[^0-9]/g, "").slice(0, 3); be.value = BK.javit; bkBeirasKep(); });
-  try { if (!(window.matchMedia && matchMedia("(pointer: coarse)").matches)) be.focus(); } catch (e) {}
+  try { if (!(window.matchMedia && matchMedia("(pointer: coarse)").matches)) be.focus(); } catch (e) { /* csendes: csak a kurzor helye */ }
 }
 /* ≈ a beírt szám a képen is (a cetlin / a ≈ sorban); a mező marad, a fókusz nem vész el */
 function bkBeirasKep() { if (BK.fazis === "becs" || BK.fazis === "kerek") bkBecslesRajz(true); }

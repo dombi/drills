@@ -216,7 +216,7 @@ function kalandZar() {
   if (KT && KT.koveto) cancelAnimationFrame(KT.koveto);
   KT = null;
   ktFedoZar("kaland-lap"); ktFedoZar("kaland-fedo");
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   if (oduAktiv()) { renderOdu(); oduUniHaza(); }   /* a fészek, az album, a kölyök, a vitrin pikkelyei a mostani állapot szerint */
 }
 function ktRajzol() {
@@ -429,7 +429,7 @@ function kalandAlbum() {
   var d = ktFedo("kaland-lap", '<div class="kt-album"><div class="kt-album-fej"><b>📒 ' + htmlVed(l.nev || "A kissárkány") + " képeslapjai</b><span>" + lapok.length + "/" + osszLap + '</span><button class="kt-gomb" id="kt-album-zar">✕</button></div>' +
     pik + '<div class="kt-album-racs">' + (lapok.length ? lapok.map(function (id) { return '<button class="kt-album-lap" data-id="' + id + '">' + kalandLapSVG(id) + "</button>"; }).join("") : '<p class="kt-album-ures">Még nem jött képeslap. Kövessétek a nyomokat a kalandtérképen!</p>') + "</div></div>");
   mondd(lapok.length ? "A képeslapok. Koppints egy képeslapra, és felolvasom!" : "Még nem jött képeslap.");
-  d.querySelector("#kt-album-zar").addEventListener("click", function () { hangGomb(); ktFedoZar("kaland-lap"); try { speechSynthesis.cancel(); } catch (e) {} });
+  d.querySelector("#kt-album-zar").addEventListener("click", function () { hangGomb(); ktFedoZar("kaland-lap"); try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ } });
   Array.prototype.forEach.call(d.querySelectorAll(".kt-album-lap"), function (b) { b.addEventListener("click", function () { hangGomb(); mondd(kalandLapMondat(b.getAttribute("data-id"))); }); });
 }
 

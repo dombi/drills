@@ -248,7 +248,7 @@ function kosarRepit(b, p, kes, csendes) {
   try {
     b.animate([{ transform: "translate(" + a[0] + "px," + a[1] + "px)" }, { transform: "translate(" + mx + "px," + my + "px)", offset: .5 },
       { transform: "translate(" + p[0] + "px," + p[1] + "px)" }], { duration: 560, delay: kes || 0, easing: "ease-in-out", fill: "backwards" });
-  } catch (e) {}
+  } catch (e) { /* csendes: a repülés csak díszítés, a kosarTesz a helyére rakja */ }
   kosarTesz(b, p);
 }
 function kosarCsendesE() { return typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }

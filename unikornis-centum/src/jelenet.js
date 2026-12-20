@@ -71,7 +71,7 @@ function jelenetMutat(f) {
 }
 /* hány jegy fér a táblára (alap 3; a kép kérhet többet: 🔭 Jósda 1. emelet, 1000-ig) */
 function jlJegyek() { return (JL && JL.def.jegyek && JL.def.jegyek(JL)) || 3; }
-function jlFokusz() { try { if ((jlTablaNyitva() || jlKep().mezo) && !(window.matchMedia && matchMedia("(pointer: coarse)").matches)) $("jl-beiras").focus({ preventScroll: true }); } catch (e) {} }
+function jlFokusz() { try { if ((jlTablaNyitva() || jlKep().mezo) && !(window.matchMedia && matchMedia("(pointer: coarse)").matches)) $("jl-beiras").focus({ preventScroll: true }); } catch (e) { /* csendes: csak a kurzor helye */ } }
 
 /* ═════════════════ RAJZ ═════════════════ */
 function jlKep() { return JL.def.kep(JL); }

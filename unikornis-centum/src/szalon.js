@@ -256,7 +256,7 @@ window.addEventListener("resize", function () {
   if (utcaMod(host.clientWidth, host.clientHeight) !== UTCA_ELR_MOST) { if (_utcaTavozas) utcaTavozasVege(); else renderUtca(); }
 });
 function utcaNyit() {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   UTCA_MOD = "nez"; _utcaTavozas = null;
   $("odu-panel").hidden = true;   /* a bolt csukva (ha nyitva hagyta, amikor elment) */
@@ -783,7 +783,7 @@ function szalonDlgHTML() {
   return pfDlgHTML({ kep: kep, nev: f.em + ' ' + f.nev + (lakk ? ' lakk' : szor ? ' szőr' : f.toll ? ' szárnyfesték' : ''), ar: f.ar, penz: "tunderharmat", also: szor });
 }
 function szalonNyit(varazs) {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   SZALON_F = !!varazs;
   var cim = document.querySelector("#kepernyo-szalon .fej-cim"); if (cim) cim.textContent = SZALON_F ? "Varázsfodrász" : "Fodrászat";
@@ -803,7 +803,7 @@ function szalonCsillan(el) {
     g.setAttribute("pointer-events", "none");
     g.innerHTML = '<g class="szalon-csill">' + lkCs(0, 0, 9, "#fff") + '</g>';
     el.parentNode.appendChild(g);
-  } catch (e) {}
+  } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
 }
 function renderSzalon() {
   var cp = $("szalon-csillampor"); if (cp) cp.textContent = P().csillampor;

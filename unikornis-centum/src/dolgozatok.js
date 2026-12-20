@@ -271,7 +271,7 @@ function dzDijIkon(id) {
     if (id === "lampazsak") return '<g transform="translate(17 46) scale(.95)">' + shLampasZsak() + '</g>';
     var h = SH_HOLMI_BY[id], r = h && h.r && h.r[0];   /* a többi különdíj: az oldalnézeti rajza, kicsinyítve (2. rész: saját ikon) */
     return r ? '<g transform="scale(.5)">' + (typeof r[1] === "function" ? r[1]({ d: "#5a5470", szarv: "#fff3c4" }) : r[1]) + '</g>' : '';
-  } catch (e) { return ''; }
+  } catch (e) { elnyelt("rajz:dolgozat", e); return ''; }
 }
 /* 🔄 DÍJCSERE (12-05, kinézet-kör 2. (b); rajzterv 6.): felvesz–letesz a stégen álló tutajok kampói között. Csak a gyerek saját
    mentésében (P().dzDijCsere: dolgozat-id → díj-id); a zászlók maradnak; a megszerzett díj (arany csillag) nem mozdul, és nem is cél. */
@@ -345,7 +345,7 @@ function dzTutajos(sajat, pa) {
     var k = Object.keys(LENY_PAL), n = pa.id + (typeof tenyNap === "function" ? tenyNap() : ""), h = 0;
     for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973;
     return shKolyokRajz(LENY_PAL[k[h % k.length]], { lista: dzUjRuhak().map(function (r) { return { h: r, n: KULD_RESZ }; }) });
-  } catch (e) { return null; }
+  } catch (e) { elnyelt("rajz:dolgozat", e); return null; }
 }
 /* egy tutaj (talppont 0,0). all: nyitott | zart | kikoto; o: { dij (a kampón), csillag (a díj megvan), sk (tutajos), kor (zászlók, csak a gazdánál), faz, uj (az új-csillag pálya-id-je) } */
 function dzTutaj(szin, all, o) {

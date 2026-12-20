@@ -160,13 +160,13 @@ var MK_BAJITAL = {
         var x = mkLerp(678, x0, p), y = mkLerp(60, y0, p) - 40 * Math.sin(Math.PI * p);
         mkAttr(g, { transform: "translate(" + x + "," + y + ") rotate(" + (115 * (1 - p)) + ",0,-17)", opacity: 1 - .55 * p });
         mkAttr(halo, { opacity: .7 * (1 - p) });
-      }).catch(function () {});
+      }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
       await mkVar(ctx, 40);
     }
     await mkVar(ctx, 300);
     mkBub(svg, "10 dl = 1 l"); fel("10 deciliter = 1 liter"); mkMond(ctx, "Tíz deciliter az egy liter!", true);
     mkSzikra(ctx, svg, 690, 150, 12, ["#ffe27a", "#f6a5c0", "#c79bea", "#fff"]);
-    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () {});
+    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     var fk = mkQ(svg, ".palack-feny");
     await mkTw(ctx, 1400, function (p) { mkAttr(fk, { opacity: .32 * Math.sin(Math.PI * p) }); }, mkLin);
   }
@@ -273,7 +273,7 @@ var MK_SZABO = {
     mkAttr(tek, { r: 0 });
     mkBub(svg, "10 dm = 1 m"); fel("10 deciméter = 1 méter"); mkMond(ctx, "Tíz deciméter az egy méter!", true);
     mkSzikra(ctx, svg, 505, 243, 12, ["#ffe27a", "#f6a5c0", "#a7d99a", "#fff"]);
-    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () {});
+    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     await mkVar(ctx, 900);
   }
 };
@@ -355,7 +355,7 @@ var MK_PEKSEG = {
     await mkVar(ctx, 250);
     mkBub(svg, "100 dkg = 1 kg"); fel("100 dekagramm = 1 kilogramm"); mkMond(ctx, "Száz dekagramm az egy kilogramm!", true);
     mkSzikra(ctx, svg, MK_MX, MK_MY - 96, 12, ["#ffe27a", "#f6a5c0", "#f7c59f", "#fff"]);
-    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () {});
+    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     await mkVar(ctx, 900);
   }
 };
@@ -399,8 +399,8 @@ var MK_LEPCSO = {
       var nev = F[j];
       tt.textContent = mSzamIr(szam) + (nev ? " " + nev : "");
       let ff = mkQ(fokok[j], ".fok-feny");
-      mkTw(ctx, 420, function (p) { mkAttr(ff, { opacity: .6 * (1 - p) }); }, mkLin).catch(function () {});
-      mkTw(ctx, 260, function (p) { mkAttr(mkQ(svg, ".tabla"), { transform: "translate(0,-122) scale(" + (1 + .18 * Math.sin(Math.PI * p)) + ")" }); }, mkLin).catch(function () {});
+      mkTw(ctx, 420, function (p) { mkAttr(ff, { opacity: .6 * (1 - p) }); }, mkLin).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
+      mkTw(ctx, 260, function (p) { mkAttr(mkQ(svg, ".tabla"), { transform: "translate(0,-122) scale(" + (1 + .18 * Math.sin(Math.PI * p)) + ")" }); }, mkLin).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
       fel((le ? "× 10" : "÷ 10") + " → " + mSzamIr(szam) + (nev ? " " + nev : ""));
       mkMond(ctx, mSzamSzo(szam));
       await mkVar(ctx, 420);
@@ -452,7 +452,7 @@ var MK_CSOPORT = {
       var sz = mkQQ(uvegek[b], ".szelet");
       for (let k2 = 0; k2 < 10; k2++) { let r = sz[k2]; await mkTw(ctx, 55, function (p) { mkAttr(r, { opacity: .28 + .72 * p }); }, mkLin); }
       let fk = mkQ(uvegek[b], ".palack-feny");
-      mkTw(ctx, 500, function (p) { mkAttr(fk, { opacity: .3 * Math.sin(Math.PI * p) }); }, mkLin).catch(function () {});
+      mkTw(ctx, 500, function (p) { mkAttr(fk, { opacity: .3 * Math.sin(Math.PI * p) }); }, mkLin).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
       var n = (b + 1) * o.f;
       mkQ(uvegek[b], ".pcimke").textContent = o.f + " " + o.b;
       if (o.le) { mkBub(svg, mSzamIr(n) + " " + o.b); fel((b + 1) + ". " + o.a + ": még " + o.f + " " + o.b + " → " + mSzamIr(n) + " " + o.b); mkMond(ctx, mSzamSzo(n)); }
@@ -589,7 +589,7 @@ var MK_KIEG = {
           var x = mkLerp(678, x0, p), y = mkLerp(60, y0, p) - 40 * Math.sin(Math.PI * p);
           mkAttr(g, { transform: "translate(" + x + "," + y + ") rotate(" + (115 * (1 - p)) + ",0,-21)", opacity: 1 - .55 * p });
           mkAttr(halo, { opacity: .7 * (1 - p) });
-        }).catch(function () {});
+        }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
         await mkVar(ctx, 420);
       }
     } else if (o.liga === "szabo") {
@@ -632,7 +632,7 @@ var MK_KIEG = {
     mkBub(svg, "Hiányzott: " + mJel(o.hiany, o.B)); fel(vegs + " · Most te mondd!");
     mkMond(ctx, "Megvan " + mAz(o.k) + " " + mMondd(o.k, o.U) + "! Ennyit tettünk hozzá: " + mMondd(o.hiany, o.B) + ". Most te mondd!", true);
     mkSzikra(ctx, svg, o.liga === "szabo" ? 505 : (o.liga === "pekseg" ? MK_MX : 690), o.liga === "szabo" ? 250 : (o.liga === "pekseg" ? MK_MY - 96 : 150), 12, ["#ffe27a", "#f6a5c0", "#c79bea", "#fff"]);
-    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () {});
+    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     await mkVar(ctx, 1200);
   }
 };
@@ -726,7 +726,7 @@ var MK_KUL = {
     var atv = [o.nagy, o.kis].filter(function (k) { return k.u !== e; });
     if (atv.length) {                                                          /* előbb átváltás a kérdezett egységre */
       mkMond(ctx, "Előbb váltsuk át! " + atv.map(function (k) { return mNagy(mMondd(k.n, k.u)) + " az " + mMondd(k.n * M_SZ[k.u] / M_SZ[e], e) + "."; }).join(" "));
-      mkQQ(svg, ".atv").forEach(function (g) { mkTw(ctx, 400, function (p) { mkAttr(g, { opacity: p }); }).catch(function () {}); });
+      mkQQ(svg, ".atv").forEach(function (g) { mkTw(ctx, 400, function (p) { mkAttr(g, { opacity: p }); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ }); });
       await mkVar(ctx, 2400 * atv.length);
     }
     mkBub(svg, vege + " > " + kezd);
@@ -756,7 +756,7 @@ var MK_KUL = {
           var x = mkLerp(678, x0, p), y = mkLerp(60, y0, p) - 40 * Math.sin(Math.PI * p);
           mkAttr(g, { transform: "translate(" + x + "," + y + ") rotate(" + (115 * (1 - p)) + ",0,-21)", opacity: 1 - .55 * p });
           mkAttr(halo, { opacity: .7 * (1 - p) });
-        }).catch(function () {});
+        }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
         await mkVar(ctx, 420);
       }
     } else if (o.liga === "szabo") {
@@ -800,7 +800,7 @@ var MK_KUL = {
     mkMond(ctx, "Ugyanannyi lett! " + mNagy(mSzo(o.kul)) + " " + mVal(e) + " " + tobb + ". " + mNagy(mSzamSzo(o.nagyE)) + " mínusz " + mSzamSzo(o.kisE) +
       " az " + mSzamSzo(o.kul) + ". Most te mondd!", true);
     mkSzikra(ctx, svg, o.liga === "szabo" ? 505 : (o.liga === "pekseg" ? MK_MX : 690), o.liga === "szabo" ? 262 : (o.liga === "pekseg" ? MK_MY - 96 : 150), 12, ["#ffe27a", "#f6a5c0", "#c79bea", "#fff"]);
-    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () {});
+    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     await mkVar(ctx, 1200);
   }
 };
@@ -867,7 +867,7 @@ function mkLejatszik(valasztas, cim, kesz) {
   var ctx = { skip: false, lassu: window.__UC_GYORS ? .03 : MK_TEMPO, fut: true, el: function () { return MKJ.token === tok; } };
   MKJ.ctx = ctx;
   var fel = function (t) { if (ctx.el()) felirat.textContent = t; };
-  klip.play(ctx, svg, fel, o).catch(function (e) { if (e !== "stop") console.error(e); }).then(function () {
+  klip.play(ctx, svg, fel, o).catch(function (e) { if (e !== "stop") { console.error(e); elnyelt("rajz:mozgokep", e); } }).then(function () {
     if (!ctx.el()) return;
     ctx.fut = false; r.classList.remove("fut");
     gomb.textContent = klip.gombVege || "Értem, jöhet! ▶"; gomb.classList.add("vege");

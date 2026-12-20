@@ -179,7 +179,7 @@ function bankBelsoSVG() {
 /* ── képernyő ── */
 var BANK_DLG = null;    /* a megerősítésre váró váltás id-je */
 function bankNyit() {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   BANK_DLG = null;
   var host = $("bank-szinter");

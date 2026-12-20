@@ -36,7 +36,7 @@ function tkElokeszit() {
   TK.indul = true;
   sdkBetolt(firebase.database ? [] : ["firebase-database-compat.js"], function (ok) {
     if (!ok || !firebase.database) { console.warn("[kert] az RTDB SDK nem töltődött be"); TK.indul = false; return; }
-    try { TK.db = firebase.database(); } catch (e) { console.warn("[kert] RTDB hiba:", e); TK.indul = false; return; }
+    try { TK.db = firebase.database(); } catch (e) { elnyelt("felhokert:kapcsolat", e); TK.indul = false; return; }
     TK.kesz = true;
     TK.db.ref(".info/connected").on("value", tkKapcsolat);
     TK.db.ref("kertBeall").on("value", function (s) { TK.beall = s.val() || {}; tkValtozott(); },
@@ -72,7 +72,7 @@ function tkKapcsolat(s) {
 }
 function tkAlszik() { return navigator.onLine === false || !!TK.alszik; }
 function tkJogJegyez(uid, jog) {
-  try { if (jog && jog.szoba) localStorage.setItem(TK_JOG_EMLEK + uid, "1"); else localStorage.removeItem(TK_JOG_EMLEK + uid); } catch (e) {}
+  try { if (jog && jog.szoba) localStorage.setItem(TK_JOG_EMLEK + uid, "1"); else localStorage.removeItem(TK_JOG_EMLEK + uid); } catch (e) { /* csendes: csak emlékeztető, a felhő úgyis megmondja */ }
 }
 function tkJogEmlek(uid) { try { return !!uid && localStorage.getItem(TK_JOG_EMLEK + uid) === "1"; } catch (e) { return false; } }
 window.addEventListener("online", function () { tkValtozott(); });
@@ -183,10 +183,10 @@ function tkSajatAdat() {
   return { nev: tkNev(), leny: mentes.leny, kin: kin, olt: tkOltozet(p.oltozet),
            x: Math.round(TK.x * 10) / 10, y: Math.round(TK.y * 10) / 10, t: firebase.database.ServerValue.TIMESTAMP };
 }
-function tkHiba(e) { console.warn("[kert]", (e && e.code) || e); }
+function tkHiba(e) { if (FELHO.aktiv) elnyeltFelho("felhokert:kapcsolat", e); }   /* kilépéskor a kert kapcsolata is elutasít: az nem hiba */
 function tkBelep() {
   if (TK.bent || !TK.db) return;
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   TK.bent = true; TK.szoba = TK.jog.szoba; TK.masok = {}; TK.betoltve = false; TK.belepMp = 0;
   TK.diszek = {}; TK.dBetoltve = false; TK.dMod = null; TK.talca = false;
@@ -227,8 +227,8 @@ function tkKilep(gombbal) {
     if (TK.gSzobaRef) TK.gSzobaRef.off();
     if (TK.dRef) TK.dRef.off();
     TK.dMod = null; TK.talca = false; tkTalcaRajzol();
-    if (TK.gRef) { TK.gRef.onDisconnect().cancel().catch(function () {}); TK.gRef.remove().catch(tkHiba); }
-    if (TK.ref) { TK.ref.onDisconnect().cancel().catch(function () {}); TK.ref.remove().catch(tkHiba); }
+    if (TK.gRef) { TK.gRef.onDisconnect().cancel().catch(function () { /* csendes: kilépéskor a kapcsolat már lezárulhatott */ }); TK.gRef.remove().catch(tkHiba); }
+    if (TK.ref) { TK.ref.onDisconnect().cancel().catch(function () { /* csendes: kilépéskor a kapcsolat már lezárulhatott */ }); TK.ref.remove().catch(tkHiba); }
     esemeny("kert_kilep", { szoba: TK.szoba, mp: TK.belepMp });
     ment();
   }

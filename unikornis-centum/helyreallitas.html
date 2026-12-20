@@ -117,7 +117,8 @@ function masolatok() {
   kulcsok.forEach(function (k) {
     var m; try { m = JSON.parse(localStorage.getItem(k)); } catch (e) { m = null; }
     var ido = k.slice((KULCS + "_offline_elott_").length);   /* 2026-10-20T09-22-31-123 (UTC) */
-    var nev = k === KULCS + "_felho_elott" ? "az első felhő-belépés előtt" : "net nélküli játék után: " + ido.slice(0, 10) + " " + ido.slice(11, 19).replace(/-/g, ":") + " (UTC)";
+    var hibas = k.indexOf(KULCS + "_hibas_") === 0; if (hibas) ido = k.slice((KULCS + "_hibas_").length);
+    var nev = k === KULCS + "_felho_elott" ? "az első felhő-belépés előtt" : (hibas ? "hibás mentés, félretéve: " : "net nélküli játék után: ") + ido.slice(0, 10) + " " + ido.slice(11, 19).replace(/-/g, ":") + " (UTC)";
     var d = document.createElement("div"); d.style.margin = "10px 0";
     var b = document.createElement("button"); b.className = "mas"; b.textContent = "Betöltés a 3/A mezőbe";
     b.onclick = function () { document.getElementById("beilleszt").value = localStorage.getItem(k); statusz("Betöltve a 3/A mezőbe — nézd át, aztán „Ezt írd vissza mentésnek”.", true); };

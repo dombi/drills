@@ -315,8 +315,8 @@ function lepesInputAdvance(e) {
    belüli focus()-t figyelmen kívül hagyják, ettől „nem ugrott" a mező). */
 function mezoFokusz(el) {
   if (!el) return;
-  try { el.focus(); el.select && el.select(); } catch (e) {}
-  setTimeout(function () { try { el.focus(); el.select && el.select(); } catch (e) {} }, 0);
+  try { el.focus(); el.select && el.select(); } catch (e) { /* csendes: csak a kurzor helye */ }
+  setTimeout(function () { try { el.focus(); el.select && el.select(); } catch (e) { /* csendes: csak a kurzor helye */ } }, 0);
 }
 /* az aktív sor összes mezőjének ellenőrzése (auto az utolsó mezőnél, vagy Enter) */
 function bontasSorEllenoriz() {
@@ -410,7 +410,7 @@ function bekotUresNegyzet() {
   if (box) {
     box.addEventListener("click", function () {
       /* csak érintőn kérjük a rendszer-billentyűzetet; egéren a fizikai billentyűzet megy */
-      try { if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) $("beiro-mezo").focus(); } catch (e) {}
+      try { if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) $("beiro-mezo").focus(); } catch (e) { /* csendes: csak a kurzor helye */ }
     });
   }
 }
@@ -687,7 +687,7 @@ function felmondSiker() {
 function bontasLepesNyit() {
   J.lepesAktiv = true;                             /* AZONNAL: innentől tilos a hang-visszakapcsolás */
   bontasEloElhallgat();                            /* állítsuk le a folyamatban lévő hangfigyelést */
-  try { speechSynthesis.cancel(); } catch (e) {}   /* és a folyamatban lévő felolvasást is */
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }   /* és a folyamatban lévő felolvasást is */
   $("hallgat-f").hidden = true; $("bontas-kesz-gomb").hidden = true;
   $("mondom-bontas-gomb").style.display = "none";
   $("halld-ujra-f").style.display = beszedTamogatott ? "" : "none";

@@ -128,7 +128,7 @@ var FPM_BLN = {
     await fpmSzol(ctx, fel, zsCap(szo(o.ar)) + " tallér.", 500, o.ar + " tallér");
     fpmZs(svg, "mutat");
     for (i = 0; i < ec.length; i++) (function (g, E) {
-      mkTw(ctx, 300, function (p) { fpmT(g, mkLerp(158, E[0], p), mkLerp(104, E[1], p) - 34 * Math.sin(Math.PI * p), mkLerp(.3, 1, p)); mkAttr(g, { opacity: Math.min(1, p * 3) }); }, mkEaseOut).catch(function () {});
+      mkTw(ctx, 300, function (p) { fpmT(g, mkLerp(158, E[0], p), mkLerp(104, E[1], p) - 34 * Math.sin(Math.PI * p), mkLerp(.3, 1, p)); mkAttr(g, { opacity: Math.min(1, p * 3) }); }, mkEaseOut).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     })(ec[i], fpmErsz(i));
     await mkVar(ctx, 420);
     await fpmSzol(ctx, fel, o.bem ? "Pontosan kell fizetned. Hányféleképpen lehet?" : "Nézzük meg az összes pontos fizetést!", 600);
@@ -183,7 +183,7 @@ async function fpmAllitas(ctx, svg, fel, o, k, card) {
       mkQQ(svg, '.fpm-sc[data-r="' + r + '"]').forEach(function (g) {
         if (+g.getAttribute("data-v") !== a.c) return;
         var rg = mkQ(g, ".fpm-ragy");
-        mkTw(ctx, 520, function (p) { mkAttr(rg, { opacity: .85 * Math.sin(Math.PI * Math.min(1, p * 1.6)) + (p > .6 ? .5 : 0) }); }, mkLin).catch(function () {});
+        mkTw(ctx, 520, function (p) { mkAttr(rg, { opacity: .85 * Math.sin(Math.PI * Math.min(1, p * 1.6)) + (p > .6 ? .5 : 0) }); }, mkLin).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
       });
     }
     await mkVar(ctx, utolso ? 260 : 420);
@@ -203,7 +203,7 @@ async function fpmAllitas(ctx, svg, fel, o, k, card) {
   mkTw(ctx, nagy ? 1300 : 700, function (p) {
     var s = 1 + (nagy ? .28 : .12) * Math.sin(Math.PI * Math.min(1, p * (nagy ? 1.2 : 1)));
     mkAttr(tb, { transform: "translate(" + bx + " " + FPM_TY + ") scale(" + s.toFixed(3) + ")" }); mkAttr(tf, { opacity: p < .9 ? .95 : 0 });
-  }, mkLin).catch(function () {});
+  }, mkLin).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
   if (nagy) mkSzikra(ctx, svg, bx, FPM_TY - 20, 10, ["#f6a5c0", "#b5607e", "#fff"]);
   var mondat = o.bem ? FPM_SZABALY[a.ert] : { b: "Minden sorban igaz. Ez biztos.", l: "Van, ahol igaz, és van, ahol nem. Ez lehetséges.", n: "Egyikben sem igaz. Ez lehetetlen." }[a.ert];
   await fpmSzol(ctx, fel, mondat, nagy ? 1400 : 700, mondat);

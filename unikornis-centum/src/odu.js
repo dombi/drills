@@ -1076,7 +1076,7 @@ function oduTavozasVege() {
 
 /* --- vezérlés --- */
 function oduNyit(honnan) {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   oduPanelZar();
   clearTimeout(_oduSetaIdo); _oduSetaCel = null; _oduTavozas = null;

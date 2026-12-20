@@ -311,7 +311,7 @@ JELENETEK.zsib = {
     if (!ZS || LAKOK.indexOf(ZS.lako) < 0) { ZS = { g: document.createElementNS("http://www.w3.org/2000/svg", "g") }; h.appendChild(ZS.g); ZS.lako = new Lako(ZS.g, "juli", { poz: "koszon", elet: true }); }
     else h.appendChild(ZS.g);
     zsKolyokRak(JL);
-    [].forEach.call(JL.svg.querySelectorAll(".zs-lebeg"), function (a) { try { a.beginElement(); } catch (e) {} });   /* a visszalebegő / kiadott érmék */
+    [].forEach.call(JL.svg.querySelectorAll(".zs-lebeg"), function (a) { try { a.beginElement(); } catch (e) { /* csendes: csak díszmozgás */ } });   /* a visszalebegő / kiadott érmék */
   },
   fogRajz: function (JL, F) { return zsHe('<g transform="translate(' + pcF(F.x) + ' ' + pcF(F.y - 6) + ')">' + tallerBelso(F.n, 1) + '</g>'); },
   felvesz: function (JL, id) {

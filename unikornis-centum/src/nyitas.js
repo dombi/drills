@@ -466,7 +466,7 @@ function nyitasEsemeny(tipus, adat) {
       nyitasVersek(m.o).forEach(function (v) { if (v.id !== pid && v.hiv.indexOf(lg) >= 0) r.hiv[v.id] = nap; });   /* ma: előbb a vers */
     }
     ment();
-  } catch (e) { /* a menet soha ne akassza meg a játékot */ }
+  } catch (e) { elnyelt("palya-vege:nyitas", e); /* a menet soha ne akassza meg a játékot */ }
 }
 
 /* ── a pult nézete: mi a helyzet ennél a gyereknél (a gyerek mentéséből + a pult beállításából) ── */

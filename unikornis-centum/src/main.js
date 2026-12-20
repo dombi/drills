@@ -1,7 +1,7 @@
 /* ============ 11) INDÍTÁS ============ */
 receptBekot();   /* 🧱 a receptes pályák háza + ellenőrzés (receptek.js) */
 betolt();
-felhoIndit();   /* felhő (1. fázis): csak ?felho kapcsolóval él */
+felhoIndit(); hibaKuld();   /* 🐞 a betöltés közben jött hibák (hibajelzo.js) */   /* felhő (1. fázis): csak ?felho kapcsolóval él */
 document.querySelector(".jatekter").insertAdjacentHTML("beforeend", bagolyRajz("kabala"));
 esemenyek();
 nyitoIndul();   /* 🚪 nyitókép: az unikornis alszik, a gyerek felébreszti (az újonc az első perccel kezd) — nyitokep.js */

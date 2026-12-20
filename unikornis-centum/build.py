@@ -15,6 +15,8 @@ SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "game.js")
 
 MODULES = [
+    "hibajelzo.js",       # 0) 🐞 hibajelző: az elnyelt és el nem kapott hibák a pultra (elnyelt, elnyeltFelho) — elsőként, hogy a betöltés hibáit is lássa
+
     # ── Adatok ──
     "constants.js",       # 1) PALYAK, LENYEK, paletta, ikon SVG-k
     "receptek.js",

@@ -20,6 +20,8 @@ A siker fő mérője a gyerekek viselkedése (játékadatok + élő próba).
    „a próba nem futott végig” (kilépési kód 2), ami nem a játék hibája, de nem is tiszta. Egyszerre csak EGY próbát indíts (kettő már túlterheli a laptopot: ≈ 10 perc helyett 13–16, és álhibák).
    Nem nyit fület, nem foglal portot. A végén 1–2 sor összegzés; a részletek
    a `gepi-jelentesek/` mappába kerülnek (a méret-őr képei a `kepek/` almappába — nincs a git-ben).
+   🐞 2026-12-20: az elnyelt hibák (`src/hibajelzo.js`, `elnyelt("terület:mi", e, {piros, tar})`) minden őrben figyelve: mentés / belépés = 🔴, a többi 🟡.
+   A verzió-őr 🔴-t ad a néma `catch`-re (kell bele `elnyelt(…)` vagy `/* csendes: miért */`) és arra a területre, amelynek nincs mondata a pulton.
    Kilépési kód 1 = új 🔴. Ismert („maradjon így” és rajz-tartozás) hibák kulcsa: `gepi/ismert.txt`.
    ✅ 1. kód-kör: ① indulás (26 képernyő, `gepi/kepernyok.py` — **új helyszín = új sor**) · ③ matek (minden pálya
    300 feladat) · ④ szöveg (`gepi/tiltolista.txt`) · ⑦ verzió.

@@ -39,3 +39,15 @@ def futtat(uc, jelentes):
             jelentes.hiba(OR, "sarga", "verzio:v:" + fajl,
                           "A %s változott, de a ?v= (%s) nem lépett — a gyerekek gépén a régi maradna" % (fajl, v),
                           "alap: %s" % c[:7])
+
+    # 3) 🐞 elnyelt hibák (src/hibajelzo.js): minden terület ismert a pulton, és néma catch csak indokkal maradhat
+    pult = open(os.path.join(uc, "admin", "index.html"), encoding="utf-8").read()
+    tabla = re.search(r"var HIBA_TERULET = \{(.*?)\n\};", pult, re.S)
+    ismert = set(re.findall(r'^  "?([\w-]+)"?: \[', tabla.group(1), re.M)) if tabla else set()
+    for f in build.MODULES:
+        js = open(os.path.join(uc, "src", f), encoding="utf-8").read()
+        for ter in sorted(set(re.findall(r'elnyelt(?:Felho)?\("([\w-]+):', js)) - ismert):
+            if ter == "terület": continue                  # a hibajelzo.js leírásának mintája
+            jelentes.hiba(OR, "piros", "verzio:hibaterulet:" + ter, "A „%s” hibaterületnek nincs mondata a pulton (HIBA_TERULET)" % ter, f)
+        for m in re.finditer(r"catch \(\w+\) \{\s*\}|\.catch\(function \(\w*\) \{\s*\}\)", js):
+            jelentes.hiba(OR, "piros", "verzio:nema:" + f, "Néma catch: elnyelt(…) vagy „csendes: miért” kell bele — " + f, "%s:%d" % (f, js.count("\n", 0, m.start()) + 1))

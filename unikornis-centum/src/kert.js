@@ -5,7 +5,7 @@ var KERT_UNI_X = 50;   /* az unikornis vízszintes helye, % */
 var KERT_SUGO_SETA = "Koppints a fűre, vagy a túlparton egy virágágyásra! 🌷";   /* séta-módban ez a súgó */
 function kertSugo(t) { var s = $("kert-sugo"); if (s) s.textContent = t; }
 function kertNyit() {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   kertHangokBetolt();                    /* kerti hangklipek dekódolása (egyszer) */
   KERT_UNI_X = 50;
@@ -44,7 +44,7 @@ function kertHir(szoveg) {
   h.classList.remove("lat"); void h.offsetWidth; h.classList.add("lat");
   clearTimeout(kertHir._t); kertHir._t = setTimeout(function () { h.classList.remove("lat"); }, 6000);
   h.onclick = function () { h.classList.remove("lat"); };
-  try { if (mentes.hang) mondd(szoveg.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "")); } catch (e) {}
+  try { if (mentes.hang) mondd(szoveg.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "")); } catch (e) { elnyelt("hang:mondat", e); }
 }
 function renderKert() {
   var cel = $("kert-csillampor"); if (cel) cel.textContent = P().csillampor;
@@ -1046,7 +1046,7 @@ function boltIgazit(gyoker) {
       csor = gyoker.querySelector(".bolt-buborek-csor"), hang = gyoker.querySelector(".bolt-buborek-hang"),
       fogo = gyoker.querySelector('[data-mit="mondd"]');
   if (szo && tab) {
-    var sz = 0; try { sz = szo.getComputedTextLength(); } catch (e) {}
+    var sz = 0; try { sz = szo.getComputedTextLength(); } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
     if (sz) {
       var w = Math.max(200, Math.min(320, sz + 62)), bal = 345 - w / 2;
       tab.setAttribute("x", bal.toFixed(1)); tab.setAttribute("width", w.toFixed(1));

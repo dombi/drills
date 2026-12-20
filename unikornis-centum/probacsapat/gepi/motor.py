@@ -168,6 +168,7 @@ class Lap:
         self.n = 0
         self.esemenyek = []
         self.hibak = []          # [{"szoveg":…, "hol":…}] — konzol-hiba és el nem kapott kivétel
+        self.elnyelt = []        # 🐞 az elnyelt hibák jelzései (a futtató, sav.py teszi a jelentésbe)
         self.hol = "indulás"     # az őrök ide írják, épp mit csinálnak → a hiba mellé kerül
         self.parancs("Runtime.enable"); self.parancs("Log.enable"); self.parancs("Page.enable")
         self.parancs("Network.enable")
@@ -183,6 +184,9 @@ class Lap:
         elif m == "Runtime.consoleAPICalled" and p.get("type") == "info" and p.get("args") and \
                 p["args"][0].get("value") == "GEPI-HOL":   # a böngészőben futó őr jelzi, épp hol tart
             self.hol = str(p["args"][1].get("value")) if len(p["args"]) > 1 else self.hol
+        elif m == "Runtime.consoleAPICalled" and p.get("type") == "warning" and p.get("args") and \
+                str(p["args"][0].get("value")).startswith("[elnyelt:"):   # 🐞 src/hibajelzo.js: a játék továbbment, de valami nem sikerült
+            self.elnyelt.append({"szoveg": str(p["args"][0]["value"])[:300], "hol": self.hol})
         elif m == "Runtime.consoleAPICalled" and p.get("type") == "error":
             sz = " ".join(str(a.get("value", a.get("description", ""))) for a in p.get("args", []))
             self.hibak.append({"szoveg": sz[:300], "hol": self.hol})

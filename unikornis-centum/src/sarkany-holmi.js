@@ -471,7 +471,7 @@ function shReszKozepre(gyoker) {
       var b = g.getBBox(), fit = (g.getAttribute("data-fit") || "").split(" "), s = 1;
       if (fit.length === 2 && b.width && b.height) s = Math.min(+fit[0] / b.width, +fit[1] / b.height, 1.2);
       g.setAttribute("transform", "scale(" + s.toFixed(3) + ") translate(" + shF(-(b.x + b.width / 2)) + " " + shF(-(b.y + b.height)) + ")");
-    } catch (e) {}
+    } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
   });
 }
 
@@ -688,7 +688,7 @@ function kuldPorog() {
 function kuldKolyokHol() {
   var f = document.querySelector("#odu-szoba #ln-fioka-poz"); if (!f) return null;
   var m = /translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(f.style.transform || "");
-  try { var t = getComputedStyle(f).transform, mm = /matrix\(([^)]+)\)/.exec(t); if (mm) { var v = mm[1].split(","); return [+v[4], +v[5]]; } } catch (e) {}
+  try { var t = getComputedStyle(f).transform, mm = /matrix\(([^)]+)\)/.exec(t); if (mm) { var v = mm[1].split(","); return [+v[4], +v[5]]; } } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
   return m ? [+m[1], +m[2]] : null;
 }
 /* az oduNyit hívja (lenyOduNyit): ha ma még nem kért, most kér */
@@ -858,7 +858,7 @@ function shUjResz(gyoker, h, uj) {
     var b = g.getBBox();
     g.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.12)", opacity: 1, offset: 0.7 }, { transform: "scale(1)" }], { duration: 600, easing: "ease-out" });
     g.parentNode.insertAdjacentHTML("beforeend", shSzikra(b.x + b.width / 2, b.y + b.height / 2, 16));
-  } catch (e) {}
+  } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
 }
 function kuldTablaPecsetFeny(i, sel) {
   var g = document.querySelector((sel || "#odu-szoba #sh-tabla") + " .sh-hely[data-i='" + i + "'] g[opacity]");

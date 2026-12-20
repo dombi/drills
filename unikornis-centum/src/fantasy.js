@@ -52,7 +52,7 @@ function fantasyNyitva() {
       var mikor = fantasySzabaly();
       if (mikor != null && mikor <= Date.now()) { fantasyRek(true).nyitva = Date.now(); ment(); v = true; }
     }
-  } catch (e) { v = false; }
+  } catch (e) { v = false; elnyelt("palya-vege:nyitas", e); }
   _ufNyitvaMemo = { t: Date.now(), v: v };
   return v;
 }
@@ -706,7 +706,7 @@ function ufAtvaltozik(forma, kesz) {
   fel.setAttribute("class", "uf-atvalt-szikra"); fel.setAttribute("pointer-events", "none"); fel.innerHTML = s;
   if (szoba) szoba.appendChild(fel);
   alvo.classList.add("uf-elhalvanyul");
-  if (typeof hangSiker === "function") try { hangSiker(); } catch (e) {}
+  if (typeof hangSiker === "function") try { hangSiker(); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ }
   setTimeout(function () {
     csere();
     alvo.classList.remove("uf-elhalvanyul"); alvo.classList.add("uf-kirajzol");
@@ -735,7 +735,7 @@ function ufSarkanyJelenetVar() {
     if (typeof lenyElropVar === "function" && lenyElropVar(l)) return true;
     if (l.fazis === "kaland" && typeof kalandTar === "function" && !kalandTar(l).bagoly) return true;
     if (l.fazis === "tojas" && (!l.lelet || (typeof lenyTojasAll === "function" && lenyTojasAll(l).kesz))) return true;
-  } catch (e) {}
+  } catch (e) { elnyelt("odu:jelenet", e); }
   return false;
 }
 function ufAjandekKell() {

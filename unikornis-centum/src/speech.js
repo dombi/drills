@@ -3,12 +3,12 @@ var beszedTamogatott = !!SR;
 var felismero = null;
 function figyelj(siker, hiba) {
   if (!SR) { hiba && hiba("nincs"); return; }
-  try { if (felismero) felismero.abort(); } catch (e) {}
+  try { if (felismero) felismero.abort(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ }
   var sajat = new SR();
   felismero = sajat;
   sajat.lang = "hu-HU"; sajat.interimResults = false; sajat.maxAlternatives = 3; sajat.continuous = false;
   var kaptunk = false, lezart = false;
-  var ido = setTimeout(function () { try { sajat.stop(); } catch (e) {} }, 7000);
+  var ido = setTimeout(function () { try { sajat.stop(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ } }, 7000);
   /* védelem: ez a felismerő csak EGYSZER adhat eredményt/hibát, és a saját 7 mp-es
      időzítője csak a SAJÁT (nem egy időközben elindult újabb) felismerőt állíthatja le
      — előfordulhat, hogy a böngésző kétszer sül el egy elhangzott válaszra. */
@@ -26,7 +26,7 @@ function figyelj(siker, hiba) {
   sajat.onend = function () { clearTimeout(ido); if (!kaptunk && !lezart) { lezart = true; hiba && hiba("nincs-hang"); } };
   try { sajat.start(); } catch (e) { hiba && hiba("start"); }
 }
-function figyelStop() { FB.aktiv = false; clearTimeout(FB.timer); try { if (felismero) felismero.stop(); } catch (e) {} }
+function figyelStop() { FB.aktiv = false; clearTimeout(FB.timer); try { if (felismero) felismero.stop(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ } }
 
 /* ── ÉLŐ FELMONDÁS: folyamatos hallgatás, soronkénti pipa + csilingelés ──────
    A gyerek egyben mondja a bontást, de a gép SORONKÉNT nyugtáz: minden jól
@@ -36,7 +36,7 @@ var FB = { aktiv: false, sor: 0, puffer: [], N: 0, sorHibak: 0, timer: null };
 
 function figyeljElo(onChunk, onHiba) {
   if (!SR) { onHiba && onHiba("nincs"); return; }
-  try { if (felismero) felismero.abort(); } catch (e) {}
+  try { if (felismero) felismero.abort(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ }
   felismero = new SR();
   felismero.lang = "hu-HU"; felismero.interimResults = false;
   felismero.maxAlternatives = 3; felismero.continuous = true;
@@ -53,7 +53,7 @@ function figyeljElo(onChunk, onHiba) {
   };
   /* a böngésző csendnél magától leáll — amíg a felmondás él, újraindítjuk */
   felismero.onend = function () {
-    if (FB.aktiv) setTimeout(function () { if (FB.aktiv) { try { felismero.start(); } catch (e) {} } }, 180);
+    if (FB.aktiv) setTimeout(function () { if (FB.aktiv) { try { felismero.start(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ } } }, 180);
   };
   try { felismero.start(); } catch (e) { onHiba && onHiba("start"); }
 }
@@ -249,7 +249,7 @@ function bontasEloStart() {
   $("felmond-megvan").hidden = true;
   $("visszajelzes-f").textContent = ""; $("visszajelzes-f").className = "visszajelzes";
   renderPipaSor();
-  try { speechSynthesis.cancel(); } catch (e) {}     /* a felolvasást ne hallja a mikrofon */
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }     /* a felolvasást ne hallja a mikrofon */
   inaktivUjra();
   figyeljElo(bontasEloChunk, bontasEloHibaAg);
 }
@@ -281,7 +281,7 @@ function bontasEloHibaAg(hiba) {
 
 function bontasEloElhallgat() {
   FB.aktiv = false; clearTimeout(FB.timer);
-  try { if (felismero) felismero.abort(); } catch (e) {}
+  try { if (felismero) felismero.abort(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ }
   var g = $("mondom-bontas-gomb");
   g.classList.remove("figyel"); g.textContent = felmondMondomSzo();
   $("hallgat-f").hidden = true;

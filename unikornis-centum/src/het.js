@@ -95,7 +95,7 @@ function hetFuzet() {
   var d = lenyFedo('<div class="leny-kartya het-fuzet"><div class="het-fuzet-fej"><b>📒 A heteim</b><button class="kt-gomb" id="het-fz-zar">✕</button></div>' +
     '<div class="het-fuzet-racs">' + (lapok || '<p class="het-ures">Hétfőn ide kerül az első heti kártyád.</p>') + "</div></div>");
   mondd(hetek.length ? "A füzetem. Itt van minden régi heti kártyám." : "Hétfőn ide kerül az első heti kártyád.");
-  d.querySelector("#het-fz-zar").addEventListener("click", function () { hangGomb(); lenyFedoZar(); try { speechSynthesis.cancel(); } catch (e) {} });
+  d.querySelector("#het-fz-zar").addEventListener("click", function () { hangGomb(); lenyFedoZar(); try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ } });
 }
 /* „szept. 29. hete” — a hétfő dátuma */
 function hetCim(k) {

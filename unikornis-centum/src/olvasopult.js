@@ -185,7 +185,7 @@ function opLepesLap(cim) {
 function opLepes(h) {
   var L = document.querySelector("#buborek-feladat .op-lepesek"); if (!L) return null;
   var p = el("p", "op-lepes"); p.innerHTML = h; L.appendChild(p);
-  try { p.scrollIntoView({ block: "nearest" }); } catch (e) {}
+  try { p.scrollIntoView({ block: "nearest" }); } catch (e) { /* csendes: csak görgetés */ }
   return p;
 }
 

@@ -4,6 +4,75 @@
 (function () {
 "use strict";
 
+/* ============ 0) 🐞 HIBAJELZŐ — az elnyelt hibák a pultra ============
+   Terv: terv/kod-rendrakas-2-elnyelt-hibak-tervlap.html (✅ 2026-12-20, mindkét döntés A). A gyerek ebből semmit nem lát.
+   Ahol a játék hiba után továbbmegy, ott a catch-ben ez áll:  elnyelt("terület:mi", e, { piros: 1, tar: 1 })
+     • terület = a pult HIBA_TERULET táblájának egy sora (admin/index.html; a verzió-őr ellenőrzi, hogy megvan-e)
+     • piros: a mentés vagy a belépés érintett · tar: a gép tárhelye nem fogadta → a gép sorába sem férne, a felhőt várja meg
+   Üres catch csak indokkal maradhat: catch (e) { /* csendes: miért *\/ }
+   Ugyanaz a hiba egy játék alatt az 1., 10., 100., 1000. előfordulásnál megy fel, a közben gyűlt darabszámmal. */
+var HIBAJEL = { max: 20, l: {}, fajta: 0, var: [], kuld: false,
+  v: (function () { var s = document.currentScript, m = s && /[?&]v=([^&]+)/.exec(s.src || ""); return m ? m[1] : ""; })() };
+
+function elnyelt(hol, e, opc) {
+  opc = opc || {};
+  hibaJel({ hol: hol, szint: opc.piros ? "piros" : "sarga", elnyelt: 1 }, e, !!opc.tar);
+}
+/* felhő-művelet hibája: ha csak a net hiányzik, az nem hiba (a Firestore később magától elküldi) */
+function elnyeltFelho(hol, e, opc) {
+  var c = String(e && e.code || ""), m = String(e && e.message || e || "");
+  if (navigator.onLine === false || /unavailable|network|offline|cancelled/i.test(c) || /client is offline|failed to fetch/i.test(m)) return;
+  elnyelt(hol, e, opc);
+}
+function hibaJel(d, e, tar) {
+  try {
+    var nev = e && e.name && e.name !== "Error" ? e.name + ": " : "", uz = String(e && (e.message || e.code) || e || "?");
+    d.msg = (uz.indexOf(nev) === 0 ? uz : nev + uz).slice(0, 300);
+    var k = d.hol + "|" + d.msg, r = HIBAJEL.l[k];
+    if (!r) {
+      if (HIBAJEL.fajta >= HIBAJEL.max) return;   /* egy játék alatt legfeljebb ennyi különböző hiba */
+      HIBAJEL.fajta++;
+      r = HIBAJEL.l[k] = { n: 0, ment: 0 };
+      if (d.elnyelt) console.warn("[elnyelt:" + d.szint + "] " + d.hol + " · " + d.msg);   /* ezt olvassa a gépi próba is */
+    }
+    r.n++;
+    if (!/^10*$/.test(String(r.n))) return;
+    d.db = r.n - r.ment; r.ment = r.n;
+    d.v = HIBAJEL.v;
+    var kep = document.querySelector(".kepernyo.aktiv"); if (kep) d.kep = kep.id.replace("kepernyo-", "");
+    if (d.kep === "jatek" && typeof J !== "undefined" && J && J.palya) d.hp = String(J.palya.id);   /* nem palyaId: a naplók a pálya-eseményeket arról ismerik fel */
+    if (e && e.stack) d.verem = String(e.stack).split("\n").slice(0, 5).join(" ⏎ ").slice(0, 500);
+    HIBAJEL.var.push({ g: hibaGazda(), t: Date.now(), tar: !!tar, d: d });
+    hibaKuld();
+  } catch (x) { /* csendes: a hibajelző hibája nem akaszthatja meg a játékot */ }
+}
+function hibaGazda() { return typeof FELHO === "undefined" ? null : FELHO.aktiv ? FELHO.uid : FELHO.offline ? FELHO.offline.uid : felhoGazda(); }
+/* ami már elküldhető, elmegy: belépve a felhőbe, net nélkül a gép sorába; a többi a memóriában vár a belépésre
+   (hívja: hibaJel, main.js induláskor, db.js az első felhő-állapot után) */
+function hibaKuld() {
+  if (HIBAJEL.kuld || typeof FELHO === "undefined" || !mentes) return;   /* betöltés közben még nincs kinek */
+  HIBAJEL.kuld = true;
+  var l = HIBAJEL.var; HIBAJEL.var = [];   /* (küldés közben is jöhet új) */
+  try {
+    l = l.filter(function (x) {
+      if (FELHO.aktiv && FELHO.db && (!x.g || x.g === FELHO.uid)) { x.d.ido = x.t; esemeny("error", x.d); return false; }
+      if (x.tar || !FELHO.be || !x.g) return true;
+      esemenySorba("error", x.d, x.g, x.t);   /* (közös gépen az előző gyerek hibája az ő sorába) */
+      return false;
+    });
+  } finally { HIBAJEL.var = l.concat(HIBAJEL.var).slice(-HIBAJEL.max); HIBAJEL.kuld = false; }
+}
+/* amit semmi nem nyelt el: a játék ott valószínűleg megakadt → piros */
+window.addEventListener("error", function (e) {
+  if (!e.message || /^Script error|ResizeObserver/.test(e.message) || /^[a-z]+-extension:/.test(e.filename || "")) return;   /* letöltés, böngésző-bővítmény: nem a játék hibája */
+  hibaJel({ hol: "program:hiba", szint: "piros", fajl: String(e.filename || "").split("/").pop().split("?")[0], sor: e.lineno || 0 }, e.error || e.message);
+});
+/* háttérben futó művelet el nem kapott hibája ("stop" = átugrott mozgókép, AbortError = félbehagyott hang) */
+window.addEventListener("unhandledrejection", function (e) {
+  var r = e.reason;
+  if (r === "stop" || (r && r.name === "AbortError")) return;
+  if (r && r.code) elnyeltFelho("program:hatter", r); else elnyelt("program:hatter", r);
+});
 /* ============ 1) ADATOK ============ */
 var LENYEK = {   /* a színek NEM itt vannak: rajz → UNI_SZIN (renderer.js), az egyetlen színforrás */
   ragyogas: { nev: "Ragyogás", rajz: "rozsa" },
@@ -1563,7 +1632,7 @@ function dzDijIkon(id) {
     if (id === "lampazsak") return '<g transform="translate(17 46) scale(.95)">' + shLampasZsak() + '</g>';
     var h = SH_HOLMI_BY[id], r = h && h.r && h.r[0];   /* a többi különdíj: az oldalnézeti rajza, kicsinyítve (2. rész: saját ikon) */
     return r ? '<g transform="scale(.5)">' + (typeof r[1] === "function" ? r[1]({ d: "#5a5470", szarv: "#fff3c4" }) : r[1]) + '</g>' : '';
-  } catch (e) { return ''; }
+  } catch (e) { elnyelt("rajz:dolgozat", e); return ''; }
 }
 /* 🔄 DÍJCSERE (12-05, kinézet-kör 2. (b); rajzterv 6.): felvesz–letesz a stégen álló tutajok kampói között. Csak a gyerek saját
    mentésében (P().dzDijCsere: dolgozat-id → díj-id); a zászlók maradnak; a megszerzett díj (arany csillag) nem mozdul, és nem is cél. */
@@ -1637,7 +1706,7 @@ function dzTutajos(sajat, pa) {
     var k = Object.keys(LENY_PAL), n = pa.id + (typeof tenyNap === "function" ? tenyNap() : ""), h = 0;
     for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973;
     return shKolyokRajz(LENY_PAL[k[h % k.length]], { lista: dzUjRuhak().map(function (r) { return { h: r, n: KULD_RESZ }; }) });
-  } catch (e) { return null; }
+  } catch (e) { elnyelt("rajz:dolgozat", e); return null; }
 }
 /* egy tutaj (talppont 0,0). all: nyitott | zart | kikoto; o: { dij (a kampón), csillag (a díj megvan), sk (tutajos), kor (zászlók, csak a gazdánál), faz, uj (az új-csillag pálya-id-je) } */
 function dzTutaj(szin, all, o) {
@@ -4407,7 +4476,7 @@ function visszaHir(opc) {
   var sor = [], holnap = null;
   VISSZA_HIR.forEach(function (f) {
     var l = [];
-    try { l = f.fn(opc) || []; } catch (e) { l = []; }   /* egy forrás hibája ne vigye el az ösvény végét */
+    try { l = f.fn(opc) || []; } catch (e) { l = []; elnyelt("palya-vege:hir-" + f.id, e); }   /* egy forrás hibája ne vigye el az ösvény végét */
     l.forEach(function (h) {
       if (typeof h === "string") h = { t: h };
       if (!h || !h.t) return;
@@ -5050,7 +5119,7 @@ function nyitasEsemeny(tipus, adat) {
       nyitasVersek(m.o).forEach(function (v) { if (v.id !== pid && v.hiv.indexOf(lg) >= 0) r.hiv[v.id] = nap; });   /* ma: előbb a vers */
     }
     ment();
-  } catch (e) { /* a menet soha ne akassza meg a játékot */ }
+  } catch (e) { elnyelt("palya-vege:nyitas", e); /* a menet soha ne akassza meg a játékot */ }
 }
 
 /* ── a pult nézete: mi a helyzet ennél a gyereknél (a gyerek mentéséből + a pult beállításából) ── */
@@ -5138,7 +5207,7 @@ function megfEsemeny(tipus, adat) {
       megfNo(sk, String((+adat.allomas || 0) + 1));
       _megfUtan = null;
     }
-  } catch (e) { /* a megfigyelés soha ne akassza meg a játékot */ }
+  } catch (e) { elnyelt("naplo:megfigyeles", e); /* a megfigyelés soha ne akassza meg a játékot */ }
 }
 /* 📓 a saját füzet feladatonkénti jele (sajat-fuzet.js sfNaploZar hívja) */
 function megfFuzet(pid, elovette, jegy) {
@@ -5146,7 +5215,7 @@ function megfFuzet(pid, elovette, jegy) {
     if (typeof P !== "function" || !P() || !pid) return;
     var fz = megfAl(megfMa(), "fz"), s = fz[pid] || (fz[pid] = {});
     megfNo(s, "k"); if (elovette) megfNo(s, "n"); if (jegy) megfNo(s, "j", jegy);
-  } catch (e) {}
+  } catch (e) { elnyelt("naplo:megfigyeles", e); }
 }
 /* volt-e már ez a pálya a naplóban (a P().palyak csak a végigvitt pályákat ismeri) */
 function megfVoltMar(pid) {
@@ -5165,11 +5234,11 @@ function megfKepernyo(id) {
     var cel = MEGF_KEPERNYO[id];
     if (cel) megfUtanJegyez(megfMa(), cel);
     else if (id === "kepernyo-nyito") _megfUtan = null;   /* unikornis-váltás (a legelő): ez már nem a pálya „utána” */
-  } catch (e) {}
+  } catch (e) { elnyelt("naplo:megfigyeles", e); }
 }
 /* az idomeroInd hívja másodpercenként (a jatekMp mellett) */
 function megfMasodperc() {
-  try { megfNo(megfMa(), "mp"); } catch (e) {}
+  try { megfNo(megfMa(), "mp"); } catch (e) { elnyelt("naplo:megfigyeles", e); }
 }
 /* ============ 3c5) 🔍 MEGFIGYELÉS — a gyerek-jellemzés mondatai (közös: játék + pult) ============
    Terv: Matekos\pult-atrendezes-terv.html 4c. pont, „B) A mondatok szabályai” + „D) A közös modul”
@@ -5877,7 +5946,7 @@ function alapJelvSzam() { return { felmondasOk: 0, beszedFeladat: 0, kuzdottGyoz
 function alapProfil(k) { return { csillampor: 0, tunderharmat: 0, becenev: "", palyak: {}, naplo: [], jatekMp: 0, odu: alapOdu(), oltozet: alapOltozet(), jelvenyek: {}, streakRekord: 0, dropUres: 0, sorozat: { hossz: 0, utolsoPalya: null }, kinezet: alapKinezet(k), kapu: alapKapu(), kert: alapKert(), szalon: alapSzalon(), bank: alapBank(), jelvSzam: alapJelvSzam(), napok: {}, meresNapok: {}, napiKiemelt: { datum: "", teljesitve: false }, utolsoLiget: "", tenyek: {}, tenyTipus: {}, tenyKert: { v: {} }, gyak: { db: 0, nap: 0 } }; }
 function alapMentes() { var pr = {}; LENY_SORREND.forEach(function (k) { pr[k] = profilNormal(alapProfil(k), k); });   /* friss mentésnél is minden ág meglegyen (bemutatva, szerszám…) — különben a térkép összeomlik */ return { verzio: 1, leny: "ragyogas", hang: true, valaszmod: "beszed", profilok: pr,
   ragyogasNulla20260906: 1 }; }   /* friss mentés: az egyszeri 2026-09-06-i Ragyogás-nullázás NEM rá vonatkozik — e nélkül az első újratöltés lenullázta Ragyogás ✨-át, ruháit, odúját (gépi próba, 2026-10-13) */
-function ment() { try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) {} felhoMentJelez(); }   /* felhő: no-op, ha nincs belépve */
+function ment() { try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) { elnyelt("mentes:gepre", e, { piros: 1, tar: 1 }); } felhoMentJelez(); }   /* felhő: no-op, ha nincs belépve */
 /* egy profil hiányzó/régi mezőinek pótlása — a localStorage-ból ÉS a felhőből betöltött adatra is fut;
    k = a lény kulcsa (a kinézet alapja a LENYEK sorából: Vihar taréjjal, Éjfény és Vihar határozott szemmel születik) */
 /* 🎨 a régi bolti sörényszín (Csillagbolt, Kinézet fül) sörényfesték lett (a producer, 12-06): ami megvolt, az
@@ -5975,28 +6044,45 @@ function profilNormal(p, k) {
   if (!p.bemutatva || typeof p.bemutatva !== "object") p.bemutatva = {};   /* egyszeri bemutató mondatok (ui.js BEMUTATAS): kulcs → 1, ha már elhangzott */
   return p;
 }
-function betolt() {
+/* 🛟 olvashatatlan vagy hibás mentés: mielőtt bármi felülírná, a nyers szöveg félre (a helyreallitas.html mutatja); legfeljebb 2 */
+function mentesFelre(nyers) {
+  var elo = KULCS + "_hibas_", regi = [], i, k;
   try {
-    var m = JSON.parse(localStorage.getItem(KULCS));
-    if (m && m.profilok) {
-      mentes = m;
-      LENY_SORREND.forEach(function (k) {
-        if (!mentes.profilok[k]) mentes.profilok[k] = alapProfil(k);
-        var p = mentes.profilok[k];
-        profilNormal(p, k);
-      });
-      if (mentes.hang == null) mentes.hang = true;
-      if (!mentes.valaszmod) mentes.valaszmod = "beszed";
-      if (!mentes.ragyogasNulla20260906) {                 /* egyszeri visszaállítás: Ragyogás pont + megvásárolt eszközök nullázása */
-        var rg = mentes.profilok.ragyogas;
-        if (rg) { rg.csillampor = 0; rg.oltozet = alapOltozet(); rg.odu = alapOdu(); }
-        mentes.ragyogasNulla20260906 = 1;
-        ment();
-      }
-      return;
+    for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf(elo) === 0) regi.push(k); }
+    regi.sort();
+    if (regi.some(function (x) { return localStorage.getItem(x) === nyers; })) return;
+    while (regi.length >= 2) localStorage.removeItem(regi.shift());
+    localStorage.setItem(elo + new Date().toISOString().slice(0, 23).replace(/[:.]/g, "-"), nyers);
+  } catch (e) { elnyelt("mentes:masolat", e, { piros: 1, tar: 1 }); }
+}
+function betolt() {
+  var nyers = null, m = null;
+  try { nyers = localStorage.getItem(KULCS); m = JSON.parse(nyers); }
+  catch (e) { elnyelt("mentes:olvashatatlan", e, { piros: 1 }); }
+  if (!m || typeof m !== "object" || !m.profilok || typeof m.profilok !== "object") {
+    if (nyers && nyers !== "null") { mentesFelre(nyers); if (m) elnyelt("mentes:olvashatatlan", "nincs benne profilok", { piros: 1 }); }
+    mentes = alapMentes();
+    return;
+  }
+  mentes = m;
+  LENY_SORREND.forEach(function (k) {
+    try {
+      if (!mentes.profilok[k]) mentes.profilok[k] = alapProfil(k);
+      profilNormal(mentes.profilok[k], k);
+    } catch (e) {                       /* egy hibás unikornis ne vigye el a többit: csak ő indul újra, a régi félretéve */
+      mentesFelre(nyers);
+      elnyelt("mentes:hibas-unikornis", e, { piros: 1 });
+      mentes.profilok[k] = profilNormal(alapProfil(k), k);
     }
-  } catch (e) {}
-  mentes = alapMentes();
+  });
+  if (mentes.hang == null) mentes.hang = true;
+  if (!mentes.valaszmod) mentes.valaszmod = "beszed";
+  if (!mentes.ragyogasNulla20260906) {                 /* egyszeri visszaállítás: Ragyogás pont + megvásárolt eszközök nullázása */
+    var rg = mentes.profilok.ragyogas;
+    if (rg) { rg.csillampor = 0; rg.oltozet = alapOltozet(); rg.odu = alapOdu(); }
+    mentes.ragyogasNulla20260906 = 1;
+    ment();
+  }
 }
 function P() { return mentes.profilok[mentes.leny]; }
 
@@ -6051,7 +6137,7 @@ function palyaBecsultErtek(palya) {
 
 /* ============ 5) HANG ============ */
 var AC = null;
-function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return AC; }
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } } return AC; }
 function beep(freq, hossz, tipus, kesl, vol) {
   if (!mentes.hang) return;
   var c = ac(); if (!c) return;
@@ -6077,7 +6163,7 @@ var MIAU_VOL = 0.45, MIAU_RATE = { bogyo: 1.0, cici: 1.32 };
 function hangMiau(kicsi) {
   if (!mentes.hang) return;
   var c = ac(); if (!c) return;
-  if (c.state === "suspended") { try { c.resume(); } catch (e) {} }
+  if (c.state === "suspended") { try { c.resume(); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } }
   if (KERT_BUF.miau) {
     var src = c.createBufferSource(), g0 = c.createGain(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), m0 = c.currentTime;
     src.buffer = KERT_BUF.miau; src.playbackRate.value = kicsi ? MIAU_RATE.cici : MIAU_RATE.bogyo;
@@ -6130,14 +6216,14 @@ function kertHangokBetolt() {
       var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
       for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
       var pr = c.decodeAudioData(u8.buffer, function (buf) { KERT_BUF[kulcs] = buf; }, function () {});
-      if (pr && pr.catch) pr.catch(function () {});
-    } catch (e) {}
+      if (pr && pr.catch) pr.catch(function (e) { elnyelt("hang:kert", e); });
+    } catch (e) { elnyelt("hang:kert", e); }
   }
   dek("lepes", KERT_HANGOK.lepes);
   if (KERT_HANGOK.miau) dek("miau", KERT_HANGOK.miau);   /* 🐈‍⬛ Bogyó rétje */
   (KERT_HANGOK.nyih || []).forEach(function (b, i) { dek("nyih" + i, b); });
 }
-function kertAudioKesz() { var c = AC; if (!c) return null; if (c.state === "suspended") { try { c.resume(); } catch (e) {} } return c; }
+function kertAudioKesz() { var c = AC; if (!c) return null; if (c.state === "suspended") { try { c.resume(); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } } return c; }
 /* Fűropogás-loop: be=true indít (ha még nem szól), be=false leállít (fade-out). A járással (uniJar/uniAll)
    együtt kapcsolják a séta-függvények; ut = a közös út-terv (séta/ügetés + tempó). Véletlen pozícióból indul, hogy két séta ne szóljon egyformán. */
 var KERT_LEPES = null;             /* {src, g} amíg szól */
@@ -6162,7 +6248,7 @@ function kertLepesHang(be, ut) {
       L.g.gain.setValueAtTime(Math.max(0.0001, L.g.gain.value), t1);
       L.g.gain.exponentialRampToValueAtTime(0.0001, t1 + 0.15);
       L.src.stop(t1 + 0.18);
-    } catch (e) {}
+    } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ }
   }
 }
 /* Szuszogás alvás közben (unikornis pózok 8. lépés): egy egészen halk, puha kifújás — szűrt zaj, nem felvétel.
@@ -6210,7 +6296,7 @@ function kertNyihog() {
 }
 
 var huHang = null;
-function hangokBetolt() { try { var vs = speechSynthesis.getVoices(); huHang = vs.filter(function (v) { return /hu(-|_)?/i.test(v.lang); })[0] || null; } catch (e) {} }
+function hangokBetolt() { try { var vs = speechSynthesis.getVoices(); huHang = vs.filter(function (v) { return /hu(-|_)?/i.test(v.lang); })[0] || null; } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } }
 if (window.speechSynthesis) { hangokBetolt(); speechSynthesis.onvoiceschanged = hangokBetolt; }
 /* kiejtés-javítás CSAK a gépi beszédben (a képernyőn marad az eredeti szó). A Windows-hang (Szabolcs)
    a „deciliter”-t elcsúsztatja; a producer a próbalapon (Matekos\deci-kiejtes-proba.html) az „E”-t választotta. */
@@ -6307,12 +6393,12 @@ var beszedTamogatott = !!SR;
 var felismero = null;
 function figyelj(siker, hiba) {
   if (!SR) { hiba && hiba("nincs"); return; }
-  try { if (felismero) felismero.abort(); } catch (e) {}
+  try { if (felismero) felismero.abort(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ }
   var sajat = new SR();
   felismero = sajat;
   sajat.lang = "hu-HU"; sajat.interimResults = false; sajat.maxAlternatives = 3; sajat.continuous = false;
   var kaptunk = false, lezart = false;
-  var ido = setTimeout(function () { try { sajat.stop(); } catch (e) {} }, 7000);
+  var ido = setTimeout(function () { try { sajat.stop(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ } }, 7000);
   /* védelem: ez a felismerő csak EGYSZER adhat eredményt/hibát, és a saját 7 mp-es
      időzítője csak a SAJÁT (nem egy időközben elindult újabb) felismerőt állíthatja le
      — előfordulhat, hogy a böngésző kétszer sül el egy elhangzott válaszra. */
@@ -6330,7 +6416,7 @@ function figyelj(siker, hiba) {
   sajat.onend = function () { clearTimeout(ido); if (!kaptunk && !lezart) { lezart = true; hiba && hiba("nincs-hang"); } };
   try { sajat.start(); } catch (e) { hiba && hiba("start"); }
 }
-function figyelStop() { FB.aktiv = false; clearTimeout(FB.timer); try { if (felismero) felismero.stop(); } catch (e) {} }
+function figyelStop() { FB.aktiv = false; clearTimeout(FB.timer); try { if (felismero) felismero.stop(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ } }
 
 /* ── ÉLŐ FELMONDÁS: folyamatos hallgatás, soronkénti pipa + csilingelés ──────
    A gyerek egyben mondja a bontást, de a gép SORONKÉNT nyugtáz: minden jól
@@ -6340,7 +6426,7 @@ var FB = { aktiv: false, sor: 0, puffer: [], N: 0, sorHibak: 0, timer: null };
 
 function figyeljElo(onChunk, onHiba) {
   if (!SR) { onHiba && onHiba("nincs"); return; }
-  try { if (felismero) felismero.abort(); } catch (e) {}
+  try { if (felismero) felismero.abort(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ }
   felismero = new SR();
   felismero.lang = "hu-HU"; felismero.interimResults = false;
   felismero.maxAlternatives = 3; felismero.continuous = true;
@@ -6357,7 +6443,7 @@ function figyeljElo(onChunk, onHiba) {
   };
   /* a böngésző csendnél magától leáll — amíg a felmondás él, újraindítjuk */
   felismero.onend = function () {
-    if (FB.aktiv) setTimeout(function () { if (FB.aktiv) { try { felismero.start(); } catch (e) {} } }, 180);
+    if (FB.aktiv) setTimeout(function () { if (FB.aktiv) { try { felismero.start(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ } } }, 180);
   };
   try { felismero.start(); } catch (e) { onHiba && onHiba("start"); }
 }
@@ -6553,7 +6639,7 @@ function bontasEloStart() {
   $("felmond-megvan").hidden = true;
   $("visszajelzes-f").textContent = ""; $("visszajelzes-f").className = "visszajelzes";
   renderPipaSor();
-  try { speechSynthesis.cancel(); } catch (e) {}     /* a felolvasást ne hallja a mikrofon */
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }     /* a felolvasást ne hallja a mikrofon */
   inaktivUjra();
   figyeljElo(bontasEloChunk, bontasEloHibaAg);
 }
@@ -6585,7 +6671,7 @@ function bontasEloHibaAg(hiba) {
 
 function bontasEloElhallgat() {
   FB.aktiv = false; clearTimeout(FB.timer);
-  try { if (felismero) felismero.abort(); } catch (e) {}
+  try { if (felismero) felismero.abort(); } catch (e) { /* csendes: a beszédfigyelő már állt vagy már futott */ }
   var g = $("mondom-bontas-gomb");
   g.classList.remove("figyel"); g.textContent = felmondMondomSzo();
   $("hallgat-f").hidden = true;
@@ -6670,7 +6756,7 @@ function buborek(host, o) {
     if (hb) { hangGomb(); var h = o.helyek[+hb.getAttribute("data-i")]; if (h && h.fn) h.fn(); return; }
     if (o.koppint) o.koppint();
   });
-  if (!o.nema) { try { if (mentes.hang) mondd(String(o.szoveg).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "")); } catch (e) {} }
+  if (!o.nema) { try { if (mentes.hang) mondd(String(o.szoveg).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "")); } catch (e) { elnyelt("hang:mondat", e); } }
   return b;
 }
 
@@ -6678,7 +6764,7 @@ function buborek(host, o) {
 var ODAVISZ_CEL = null;   /* a világkép következő rajzolásakor ide sétál az unikornis (renderVilag → odaviszFolytat) */
 function odavisz(helyId, honnan) {
   if (!helyId || !helyKeres(HELYEK.vilag, helyId)) return false;
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   ODAVISZ_CEL = helyId;
   TERKEP_HOL = null;   /* a világkép nyíljon (ne egy közelkép), az unikornis onnan indul, ahonnan jött */
   terkepNyit(honnan || null);
@@ -8197,7 +8283,7 @@ function anchorViz(on) {
     if (aktiv === "kepernyo-odu") renderOdu();
     else if (aktiv === "kepernyo-fomenu") renderFomenu();
     var op = $("odu-panel"); if (op && !op.hidden) renderOduPanel();
-  } catch (e) {}
+  } catch (e) { /* csendes: fejlesztői segédlet */ }
   return "anchor-viz: " + (window.__UC_ANCHOR ? "BE" : "KI") + " (a pálya-térképen a következő képernyőváltáskor frissül)";
 }
 if (/[?&]anchor=1\b/.test(location.search)) window.__UC_ANCHOR = true;
@@ -8997,7 +9083,7 @@ function ufRuhaKep(id) {
 }
 function ufKepIgazit(host) {
   host.querySelectorAll(".uf-kk-kep").forEach(function (s) {
-    try { var b = s.firstChild.getBBox(); if (b.width) s.setAttribute("viewBox", (b.x - 4) + " " + (b.y - 4) + " " + (b.width + 8) + " " + (b.height + 8)); } catch (e) {}
+    try { var b = s.firstChild.getBBox(); if (b.width) s.setAttribute("viewBox", (b.x - 4) + " " + (b.y - 4) + " " + (b.width + 8) + " " + (b.height + 8)); } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
   });
 }
 /* van-e mit kölcsönadni / visszakérni ennél a lónál */
@@ -9155,7 +9241,7 @@ function fantasyNyitva() {
       var mikor = fantasySzabaly();
       if (mikor != null && mikor <= Date.now()) { fantasyRek(true).nyitva = Date.now(); ment(); v = true; }
     }
-  } catch (e) { v = false; }
+  } catch (e) { v = false; elnyelt("palya-vege:nyitas", e); }
   _ufNyitvaMemo = { t: Date.now(), v: v };
   return v;
 }
@@ -9809,7 +9895,7 @@ function ufAtvaltozik(forma, kesz) {
   fel.setAttribute("class", "uf-atvalt-szikra"); fel.setAttribute("pointer-events", "none"); fel.innerHTML = s;
   if (szoba) szoba.appendChild(fel);
   alvo.classList.add("uf-elhalvanyul");
-  if (typeof hangSiker === "function") try { hangSiker(); } catch (e) {}
+  if (typeof hangSiker === "function") try { hangSiker(); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ }
   setTimeout(function () {
     csere();
     alvo.classList.remove("uf-elhalvanyul"); alvo.classList.add("uf-kirajzol");
@@ -9838,7 +9924,7 @@ function ufSarkanyJelenetVar() {
     if (typeof lenyElropVar === "function" && lenyElropVar(l)) return true;
     if (l.fazis === "kaland" && typeof kalandTar === "function" && !kalandTar(l).bagoly) return true;
     if (l.fazis === "tojas" && (!l.lelet || (typeof lenyTojasAll === "function" && lenyTojasAll(l).kesz))) return true;
-  } catch (e) {}
+  } catch (e) { elnyelt("odu:jelenet", e); }
   return false;
 }
 function ufAjandekKell() {
@@ -10739,7 +10825,7 @@ function lkInditas() {
   requestAnimationFrame(function lkKeret(now) {
     LAKOK = LAKOK.filter(function (L) { return L.root.isConnected; });
     if (!LAKOK.length) { LK_FUT = false; return; }
-    LAKOK.forEach(function (L) { try { L.keret(now); } catch (e) {} });
+    LAKOK.forEach(function (L) { try { L.keret(now); } catch (e) { elnyelt("rajz:lako", e); } });
     requestAnimationFrame(lkKeret);
   });
 }
@@ -12354,13 +12440,13 @@ var MK_BAJITAL = {
         var x = mkLerp(678, x0, p), y = mkLerp(60, y0, p) - 40 * Math.sin(Math.PI * p);
         mkAttr(g, { transform: "translate(" + x + "," + y + ") rotate(" + (115 * (1 - p)) + ",0,-17)", opacity: 1 - .55 * p });
         mkAttr(halo, { opacity: .7 * (1 - p) });
-      }).catch(function () {});
+      }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
       await mkVar(ctx, 40);
     }
     await mkVar(ctx, 300);
     mkBub(svg, "10 dl = 1 l"); fel("10 deciliter = 1 liter"); mkMond(ctx, "Tíz deciliter az egy liter!", true);
     mkSzikra(ctx, svg, 690, 150, 12, ["#ffe27a", "#f6a5c0", "#c79bea", "#fff"]);
-    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () {});
+    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     var fk = mkQ(svg, ".palack-feny");
     await mkTw(ctx, 1400, function (p) { mkAttr(fk, { opacity: .32 * Math.sin(Math.PI * p) }); }, mkLin);
   }
@@ -12467,7 +12553,7 @@ var MK_SZABO = {
     mkAttr(tek, { r: 0 });
     mkBub(svg, "10 dm = 1 m"); fel("10 deciméter = 1 méter"); mkMond(ctx, "Tíz deciméter az egy méter!", true);
     mkSzikra(ctx, svg, 505, 243, 12, ["#ffe27a", "#f6a5c0", "#a7d99a", "#fff"]);
-    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () {});
+    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     await mkVar(ctx, 900);
   }
 };
@@ -12549,7 +12635,7 @@ var MK_PEKSEG = {
     await mkVar(ctx, 250);
     mkBub(svg, "100 dkg = 1 kg"); fel("100 dekagramm = 1 kilogramm"); mkMond(ctx, "Száz dekagramm az egy kilogramm!", true);
     mkSzikra(ctx, svg, MK_MX, MK_MY - 96, 12, ["#ffe27a", "#f6a5c0", "#f7c59f", "#fff"]);
-    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () {});
+    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     await mkVar(ctx, 900);
   }
 };
@@ -12593,8 +12679,8 @@ var MK_LEPCSO = {
       var nev = F[j];
       tt.textContent = mSzamIr(szam) + (nev ? " " + nev : "");
       let ff = mkQ(fokok[j], ".fok-feny");
-      mkTw(ctx, 420, function (p) { mkAttr(ff, { opacity: .6 * (1 - p) }); }, mkLin).catch(function () {});
-      mkTw(ctx, 260, function (p) { mkAttr(mkQ(svg, ".tabla"), { transform: "translate(0,-122) scale(" + (1 + .18 * Math.sin(Math.PI * p)) + ")" }); }, mkLin).catch(function () {});
+      mkTw(ctx, 420, function (p) { mkAttr(ff, { opacity: .6 * (1 - p) }); }, mkLin).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
+      mkTw(ctx, 260, function (p) { mkAttr(mkQ(svg, ".tabla"), { transform: "translate(0,-122) scale(" + (1 + .18 * Math.sin(Math.PI * p)) + ")" }); }, mkLin).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
       fel((le ? "× 10" : "÷ 10") + " → " + mSzamIr(szam) + (nev ? " " + nev : ""));
       mkMond(ctx, mSzamSzo(szam));
       await mkVar(ctx, 420);
@@ -12646,7 +12732,7 @@ var MK_CSOPORT = {
       var sz = mkQQ(uvegek[b], ".szelet");
       for (let k2 = 0; k2 < 10; k2++) { let r = sz[k2]; await mkTw(ctx, 55, function (p) { mkAttr(r, { opacity: .28 + .72 * p }); }, mkLin); }
       let fk = mkQ(uvegek[b], ".palack-feny");
-      mkTw(ctx, 500, function (p) { mkAttr(fk, { opacity: .3 * Math.sin(Math.PI * p) }); }, mkLin).catch(function () {});
+      mkTw(ctx, 500, function (p) { mkAttr(fk, { opacity: .3 * Math.sin(Math.PI * p) }); }, mkLin).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
       var n = (b + 1) * o.f;
       mkQ(uvegek[b], ".pcimke").textContent = o.f + " " + o.b;
       if (o.le) { mkBub(svg, mSzamIr(n) + " " + o.b); fel((b + 1) + ". " + o.a + ": még " + o.f + " " + o.b + " → " + mSzamIr(n) + " " + o.b); mkMond(ctx, mSzamSzo(n)); }
@@ -12783,7 +12869,7 @@ var MK_KIEG = {
           var x = mkLerp(678, x0, p), y = mkLerp(60, y0, p) - 40 * Math.sin(Math.PI * p);
           mkAttr(g, { transform: "translate(" + x + "," + y + ") rotate(" + (115 * (1 - p)) + ",0,-21)", opacity: 1 - .55 * p });
           mkAttr(halo, { opacity: .7 * (1 - p) });
-        }).catch(function () {});
+        }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
         await mkVar(ctx, 420);
       }
     } else if (o.liga === "szabo") {
@@ -12826,7 +12912,7 @@ var MK_KIEG = {
     mkBub(svg, "Hiányzott: " + mJel(o.hiany, o.B)); fel(vegs + " · Most te mondd!");
     mkMond(ctx, "Megvan " + mAz(o.k) + " " + mMondd(o.k, o.U) + "! Ennyit tettünk hozzá: " + mMondd(o.hiany, o.B) + ". Most te mondd!", true);
     mkSzikra(ctx, svg, o.liga === "szabo" ? 505 : (o.liga === "pekseg" ? MK_MX : 690), o.liga === "szabo" ? 250 : (o.liga === "pekseg" ? MK_MY - 96 : 150), 12, ["#ffe27a", "#f6a5c0", "#c79bea", "#fff"]);
-    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () {});
+    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     await mkVar(ctx, 1200);
   }
 };
@@ -12920,7 +13006,7 @@ var MK_KUL = {
     var atv = [o.nagy, o.kis].filter(function (k) { return k.u !== e; });
     if (atv.length) {                                                          /* előbb átváltás a kérdezett egységre */
       mkMond(ctx, "Előbb váltsuk át! " + atv.map(function (k) { return mNagy(mMondd(k.n, k.u)) + " az " + mMondd(k.n * M_SZ[k.u] / M_SZ[e], e) + "."; }).join(" "));
-      mkQQ(svg, ".atv").forEach(function (g) { mkTw(ctx, 400, function (p) { mkAttr(g, { opacity: p }); }).catch(function () {}); });
+      mkQQ(svg, ".atv").forEach(function (g) { mkTw(ctx, 400, function (p) { mkAttr(g, { opacity: p }); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ }); });
       await mkVar(ctx, 2400 * atv.length);
     }
     mkBub(svg, vege + " > " + kezd);
@@ -12950,7 +13036,7 @@ var MK_KUL = {
           var x = mkLerp(678, x0, p), y = mkLerp(60, y0, p) - 40 * Math.sin(Math.PI * p);
           mkAttr(g, { transform: "translate(" + x + "," + y + ") rotate(" + (115 * (1 - p)) + ",0,-21)", opacity: 1 - .55 * p });
           mkAttr(halo, { opacity: .7 * (1 - p) });
-        }).catch(function () {});
+        }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
         await mkVar(ctx, 420);
       }
     } else if (o.liga === "szabo") {
@@ -12994,7 +13080,7 @@ var MK_KUL = {
     mkMond(ctx, "Ugyanannyi lett! " + mNagy(mSzo(o.kul)) + " " + mVal(e) + " " + tobb + ". " + mNagy(mSzamSzo(o.nagyE)) + " mínusz " + mSzamSzo(o.kisE) +
       " az " + mSzamSzo(o.kul) + ". Most te mondd!", true);
     mkSzikra(ctx, svg, o.liga === "szabo" ? 505 : (o.liga === "pekseg" ? MK_MX : 690), o.liga === "szabo" ? 262 : (o.liga === "pekseg" ? MK_MY - 96 : 150), 12, ["#ffe27a", "#f6a5c0", "#c79bea", "#fff"]);
-    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () {});
+    mkUgrik(ctx, svg, 16).then(function () { return mkUgrik(ctx, svg, 10); }).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     await mkVar(ctx, 1200);
   }
 };
@@ -13061,7 +13147,7 @@ function mkLejatszik(valasztas, cim, kesz) {
   var ctx = { skip: false, lassu: window.__UC_GYORS ? .03 : MK_TEMPO, fut: true, el: function () { return MKJ.token === tok; } };
   MKJ.ctx = ctx;
   var fel = function (t) { if (ctx.el()) felirat.textContent = t; };
-  klip.play(ctx, svg, fel, o).catch(function (e) { if (e !== "stop") console.error(e); }).then(function () {
+  klip.play(ctx, svg, fel, o).catch(function (e) { if (e !== "stop") { console.error(e); elnyelt("rajz:mozgokep", e); } }).then(function () {
     if (!ctx.el()) return;
     ctx.fut = false; r.classList.remove("fut");
     gomb.textContent = klip.gombVege || "Értem, jöhet! ▶"; gomb.classList.add("vege");
@@ -14913,7 +14999,7 @@ function opLepesLap(cim) {
 function opLepes(h) {
   var L = document.querySelector("#buborek-feladat .op-lepesek"); if (!L) return null;
   var p = el("p", "op-lepes"); p.innerHTML = h; L.appendChild(p);
-  try { p.scrollIntoView({ block: "nearest" }); } catch (e) {}
+  try { p.scrollIntoView({ block: "nearest" }); } catch (e) { /* csendes: csak görgetés */ }
   return p;
 }
 
@@ -18008,7 +18094,7 @@ function kosarRepit(b, p, kes, csendes) {
   try {
     b.animate([{ transform: "translate(" + a[0] + "px," + a[1] + "px)" }, { transform: "translate(" + mx + "px," + my + "px)", offset: .5 },
       { transform: "translate(" + p[0] + "px," + p[1] + "px)" }], { duration: 560, delay: kes || 0, easing: "ease-in-out", fill: "backwards" });
-  } catch (e) {}
+  } catch (e) { /* csendes: a repülés csak díszítés, a kosarTesz a helyére rakja */ }
   kosarTesz(b, p);
 }
 function kosarCsendesE() { return typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
@@ -19358,7 +19444,7 @@ function szpLadaPillanat(sz) {
   var tabla = sz.querySelector('.szp-polc[data-sz="' + id + '"] .szp-ikon'), lada = sz.querySelector(".szp-lada"), cel = sz.querySelector('.szp-lada-ikonok i[data-sz="' + id + '"]');
   if (!tabla || !lada) return;
   if (cel) cel.style.visibility = "hidden";
-  try { tabla.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+  try { tabla.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { /* csendes: csak görgetés */ }
   setTimeout(function () {
     var a = tabla.getBoundingClientRect(), b = (cel || lada).getBoundingClientRect();
     var r = el("span", "szp-repulo", tabla.textContent);
@@ -19641,7 +19727,7 @@ var EKF_ZAJ = null;
 function ceruzaSerceg(mp) {
   if (!mentes.hang) return;
   var c = ac(); if (!c) return;
-  if (c.state === "suspended") { try { c.resume(); } catch (e) {} }
+  if (c.state === "suspended") { try { c.resume(); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } }
   if (!EKF_ZAJ) {
     EKF_ZAJ = c.createBuffer(1, c.sampleRate, c.sampleRate);
     var a = EKF_ZAJ.getChannelData(0);
@@ -21391,7 +21477,7 @@ function bkSzamGombok(kerd, cimke) {
   bkGombok('<span class="bk-kerd">' + kerd + '</span><input id="bk-beiras" class="bk-beiras" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="' + cimke + '" value="' + (BK.javit || "") + '"><button class="nagy-gomb bk-kesz" data-g="javok">OK</button>');
   var be = $("bk-beiras");
   be.addEventListener("input", function () { BK.javit = be.value.replace(/[^0-9]/g, "").slice(0, 3); be.value = BK.javit; bkBeirasKep(); });
-  try { if (!(window.matchMedia && matchMedia("(pointer: coarse)").matches)) be.focus(); } catch (e) {}
+  try { if (!(window.matchMedia && matchMedia("(pointer: coarse)").matches)) be.focus(); } catch (e) { /* csendes: csak a kurzor helye */ }
 }
 /* ≈ a beírt szám a képen is (a cetlin / a ≈ sorban); a mező marad, a fókusz nem vész el */
 function bkBeirasKep() { if (BK.fazis === "becs" || BK.fazis === "kerek") bkBecslesRajz(true); }
@@ -21676,7 +21762,7 @@ function jelenetMutat(f) {
 }
 /* hány jegy fér a táblára (alap 3; a kép kérhet többet: 🔭 Jósda 1. emelet, 1000-ig) */
 function jlJegyek() { return (JL && JL.def.jegyek && JL.def.jegyek(JL)) || 3; }
-function jlFokusz() { try { if ((jlTablaNyitva() || jlKep().mezo) && !(window.matchMedia && matchMedia("(pointer: coarse)").matches)) $("jl-beiras").focus({ preventScroll: true }); } catch (e) {} }
+function jlFokusz() { try { if ((jlTablaNyitva() || jlKep().mezo) && !(window.matchMedia && matchMedia("(pointer: coarse)").matches)) $("jl-beiras").focus({ preventScroll: true }); } catch (e) { /* csendes: csak a kurzor helye */ } }
 
 /* ═════════════════ RAJZ ═════════════════ */
 function jlKep() { return JL.def.kep(JL); }
@@ -23958,7 +24044,7 @@ JELENETEK.zsib = {
     if (!ZS || LAKOK.indexOf(ZS.lako) < 0) { ZS = { g: document.createElementNS("http://www.w3.org/2000/svg", "g") }; h.appendChild(ZS.g); ZS.lako = new Lako(ZS.g, "juli", { poz: "koszon", elet: true }); }
     else h.appendChild(ZS.g);
     zsKolyokRak(JL);
-    [].forEach.call(JL.svg.querySelectorAll(".zs-lebeg"), function (a) { try { a.beginElement(); } catch (e) {} });   /* a visszalebegő / kiadott érmék */
+    [].forEach.call(JL.svg.querySelectorAll(".zs-lebeg"), function (a) { try { a.beginElement(); } catch (e) { /* csendes: csak díszmozgás */ } });   /* a visszalebegő / kiadott érmék */
   },
   fogRajz: function (JL, F) { return zsHe('<g transform="translate(' + pcF(F.x) + ' ' + pcF(F.y - 6) + ')">' + tallerBelso(F.n, 1) + '</g>'); },
   felvesz: function (JL, id) {
@@ -25074,7 +25160,7 @@ var FPM_BLN = {
     await fpmSzol(ctx, fel, zsCap(szo(o.ar)) + " tallér.", 500, o.ar + " tallér");
     fpmZs(svg, "mutat");
     for (i = 0; i < ec.length; i++) (function (g, E) {
-      mkTw(ctx, 300, function (p) { fpmT(g, mkLerp(158, E[0], p), mkLerp(104, E[1], p) - 34 * Math.sin(Math.PI * p), mkLerp(.3, 1, p)); mkAttr(g, { opacity: Math.min(1, p * 3) }); }, mkEaseOut).catch(function () {});
+      mkTw(ctx, 300, function (p) { fpmT(g, mkLerp(158, E[0], p), mkLerp(104, E[1], p) - 34 * Math.sin(Math.PI * p), mkLerp(.3, 1, p)); mkAttr(g, { opacity: Math.min(1, p * 3) }); }, mkEaseOut).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
     })(ec[i], fpmErsz(i));
     await mkVar(ctx, 420);
     await fpmSzol(ctx, fel, o.bem ? "Pontosan kell fizetned. Hányféleképpen lehet?" : "Nézzük meg az összes pontos fizetést!", 600);
@@ -25129,7 +25215,7 @@ async function fpmAllitas(ctx, svg, fel, o, k, card) {
       mkQQ(svg, '.fpm-sc[data-r="' + r + '"]').forEach(function (g) {
         if (+g.getAttribute("data-v") !== a.c) return;
         var rg = mkQ(g, ".fpm-ragy");
-        mkTw(ctx, 520, function (p) { mkAttr(rg, { opacity: .85 * Math.sin(Math.PI * Math.min(1, p * 1.6)) + (p > .6 ? .5 : 0) }); }, mkLin).catch(function () {});
+        mkTw(ctx, 520, function (p) { mkAttr(rg, { opacity: .85 * Math.sin(Math.PI * Math.min(1, p * 1.6)) + (p > .6 ? .5 : 0) }); }, mkLin).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
       });
     }
     await mkVar(ctx, utolso ? 260 : 420);
@@ -25149,7 +25235,7 @@ async function fpmAllitas(ctx, svg, fel, o, k, card) {
   mkTw(ctx, nagy ? 1300 : 700, function (p) {
     var s = 1 + (nagy ? .28 : .12) * Math.sin(Math.PI * Math.min(1, p * (nagy ? 1.2 : 1)));
     mkAttr(tb, { transform: "translate(" + bx + " " + FPM_TY + ") scale(" + s.toFixed(3) + ")" }); mkAttr(tf, { opacity: p < .9 ? .95 : 0 });
-  }, mkLin).catch(function () {});
+  }, mkLin).catch(function () { /* csendes: az átugrott mozgókép így áll le */ });
   if (nagy) mkSzikra(ctx, svg, bx, FPM_TY - 20, 10, ["#f6a5c0", "#b5607e", "#fff"]);
   var mondat = o.bem ? FPM_SZABALY[a.ert] : { b: "Minden sorban igaz. Ez biztos.", l: "Van, ahol igaz, és van, ahol nem. Ez lehetséges.", n: "Egyikben sem igaz. Ez lehetetlen." }[a.ert];
   await fpmSzol(ctx, fel, mondat, nagy ? 1400 : 700, mondat);
@@ -31615,7 +31701,7 @@ function shReszKozepre(gyoker) {
       var b = g.getBBox(), fit = (g.getAttribute("data-fit") || "").split(" "), s = 1;
       if (fit.length === 2 && b.width && b.height) s = Math.min(+fit[0] / b.width, +fit[1] / b.height, 1.2);
       g.setAttribute("transform", "scale(" + s.toFixed(3) + ") translate(" + shF(-(b.x + b.width / 2)) + " " + shF(-(b.y + b.height)) + ")");
-    } catch (e) {}
+    } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
   });
 }
 
@@ -31832,7 +31918,7 @@ function kuldPorog() {
 function kuldKolyokHol() {
   var f = document.querySelector("#odu-szoba #ln-fioka-poz"); if (!f) return null;
   var m = /translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(f.style.transform || "");
-  try { var t = getComputedStyle(f).transform, mm = /matrix\(([^)]+)\)/.exec(t); if (mm) { var v = mm[1].split(","); return [+v[4], +v[5]]; } } catch (e) {}
+  try { var t = getComputedStyle(f).transform, mm = /matrix\(([^)]+)\)/.exec(t); if (mm) { var v = mm[1].split(","); return [+v[4], +v[5]]; } } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
   return m ? [+m[1], +m[2]] : null;
 }
 /* az oduNyit hívja (lenyOduNyit): ha ma még nem kért, most kér */
@@ -32002,7 +32088,7 @@ function shUjResz(gyoker, h, uj) {
     var b = g.getBBox();
     g.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.12)", opacity: 1, offset: 0.7 }, { transform: "scale(1)" }], { duration: 600, easing: "ease-out" });
     g.parentNode.insertAdjacentHTML("beforeend", shSzikra(b.x + b.width / 2, b.y + b.height / 2, 16));
-  } catch (e) {}
+  } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
 }
 function kuldTablaPecsetFeny(i, sel) {
   var g = document.querySelector((sel || "#odu-szoba #sh-tabla") + " .sh-hely[data-i='" + i + "'] g[opacity]");
@@ -32402,7 +32488,7 @@ KolyokFig.prototype.lep = function (most, dt) {
     try {
       sz.forEach(function (e) { var b = e.getBBox(), cy = (b.y + b.height / 2).toFixed(1); e.setAttribute("transform", "translate(0 " + cy + ") scale(1 .12) translate(0 " + (-cy) + ")"); });
       setTimeout(function () { sz.forEach(function (e) { e.removeAttribute("transform"); }); }, 130);
-    } catch (e) {}
+    } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
     this.pislog = most + 2400 + Math.random() * 2600;
   }
   this.kirak();
@@ -33532,7 +33618,7 @@ function helyMozgoBetolt(M) {
     var doc = new DOMParser().parseFromString(s, "image/svg+xml");
     if (doc.querySelector("parsererror")) return;
     HELY_MOZGO[u] = doc; beepit(doc);
-  }).catch(function () {});   /* net nélkül, tárban sincs: a táj mozgás nélkül is teljes */
+  }).catch(function () { /* csendes: net nélkül a táj mozgás nélkül is teljes */ });   /* net nélkül, tárban sincs: a táj mozgás nélkül is teljes */
 }
 /* 🐦 a leszálló madár: a „következő” hely (az újonc-fény helye) jel-horgonya mellé száll, megpihen, szökken, továbbrepül.
    (Döntés 2026-11-23, A.) Ha nincs újonc-fény: a tér (ott fut össze minden ösvény). A rajza a mozgó réteg vm-madar / vm-ulo jele. */
@@ -33751,7 +33837,7 @@ function helySarokGombok(M, o) {
   });
   M.host.querySelector(".hely-hang").addEventListener("click", function () {
     mentes.hang = !mentes.hang; ment();
-    if (!mentes.hang) { try { speechSynthesis.cancel(); } catch (e) {} } else hangGomb();
+    if (!mentes.hang) { try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ } } else hangGomb();
     helySarokFrissit(M);
   });
   helySarokFrissit(M);
@@ -35929,11 +36015,11 @@ function fzProbaNyit() {
   d.onclick = function (e) {
     var b = e.target.closest && e.target.closest(".fzp-g"); if (!b) return;
     var cs = b.dataset.cs, v = b.dataset.e; hangGomb();
-    if (cs === "zar") { if (FZ_PR.F) FZ_PR.F.torol(); FZ_PR.F = null; d.parentNode.removeChild(d); if (typeof speechSynthesis !== "undefined") try { speechSynthesis.cancel(); } catch (x) {} return; }
+    if (cs === "zar") { if (FZ_PR.F) FZ_PR.F.torol(); FZ_PR.F = null; d.parentNode.removeChild(d); if (typeof speechSynthesis !== "undefined") try { speechSynthesis.cancel(); } catch (x) { /* csendes: nincs mit elhallgattatni */ } return; }
     if (cs === "fel") FZ_PR.i = +v; else if (cs === "mod") FZ_PR.mod = v; else if (cs === "ell") FZ_PR.ell = v;
     else if (cs === "jelol") FZ_PR.jelol = v === "1"; else if (cs === "talca") FZ_PR.talca = v === "1"; else if (cs === "mondoka") FZ_PR.mondoka = v;
     else if (cs === "hang") { mentes.hang = v === "1"; }
-    try { speechSynthesis.cancel(); } catch (x) {}
+    try { speechSynthesis.cancel(); } catch (x) { /* csendes: nincs mit elhallgattatni */ }
     fzProbaNyit();
   };
 }
@@ -36115,7 +36201,7 @@ function sfZar(csendben) {
 }
 /* a pálya képe a szélességéből dönti el az elrendezését (jlRajz: JL.keskeny) — nyitáskor / záráskor újra */
 function sfPalyaUjra() {
-  try { if (typeof JL !== "undefined" && JL && jlAktiv()) jlRajz(); } catch (e) {}
+  try { if (typeof JL !== "undefined" && JL && jlAktiv()) jlRajz(); } catch (e) { elnyelt("fuzet:rajz", e); }
 }
 function sfBillen(kesik) {
   var t = SF.targy; if (!t) return;
@@ -36132,7 +36218,7 @@ function sfGazda(g) {
     if (ae && ae !== (SF.F && SF.F.be) && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "BUTTON")) ae.blur();   /* a pálya mezője ne kapja a számjegyet */
   } else {
     if (SF.F && ae === SF.F.be) ae.blur();
-    if (SF.nyitva === false || ae === document.body) { try { if (typeof JL !== "undefined" && JL && jlAktiv()) jlFokusz(); } catch (e) {} }
+    if (SF.nyitva === false || ae === document.body) { try { if (typeof JL !== "undefined" && JL && jlAktiv()) jlFokusz(); } catch (e) { /* csendes: csak a kurzor helye */ } }
   }
 }
 /* oda megy a billentyű, ahova a gyerek utoljára koppintott: a füzetre → füzet; a feladatra (kép, tábla, négyzet, gombok) → pálya */
@@ -36742,7 +36828,7 @@ function irBemutat(JL) {
   function tovabb() {
     if (!JL || JL.f !== f) return;
     irKepVissza(); F.torol(); d.innerHTML = ""; d._F = null;
-    try { speechSynthesis.cancel(); } catch (e) {}
+    try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
     irPoz(JL, "var");
     $("buborek-feladat").innerHTML = f.kartyaHTML;
     irFuzetIndit(JL); mondd(f.felolvas);
@@ -42139,7 +42225,7 @@ function jeLakoRak(JL, kicsoda, poz) {
     JE_LAKO = { k: kicsoda, g: document.createElementNS("http://www.w3.org/2000/svg", "g") };
     h.appendChild(JE_LAKO.g); JE_LAKO.lako = new Lako(JE_LAKO.g, kicsoda, { poz: poz || "koszon", elet: true }); JE_LAKO.poz = poz;
   } else h.appendChild(JE_LAKO.g);
-  if (poz && JE_LAKO.poz !== poz) { JE_LAKO.poz = poz; try { JE_LAKO.lako.poz(poz); } catch (e) {} }
+  if (poz && JE_LAKO.poz !== poz) { JE_LAKO.poz = poz; try { JE_LAKO.lako.poz(poz); } catch (e) { elnyelt("rajz:lako", e); } }
 }
 
 /* ═════════════════ ① KEREKÍTSD TÍZESRE / SZÁZASRA! ═════════════════ */
@@ -42799,7 +42885,7 @@ JE.zsiv = {
     A[m] = function (JL) {
       var x = JL && JL.f && JL.f.js, E = x && JE[x.forma];
       if (!E) return regi ? regi.apply(null, arguments) : undefined;
-      if (m === "utan") [].forEach.call(JL.svg.querySelectorAll(".je-gurul"), function (a) { try { a.beginElement(); } catch (e) {} });   /* a guruló kövek most induljanak */
+      if (m === "utan") [].forEach.call(JL.svg.querySelectorAll(".je-gurul"), function (a) { try { a.beginElement(); } catch (e) { /* csendes: csak díszmozgás */ } });   /* a guruló kövek most induljanak */
       if (E[m]) return E[m].apply(E, arguments);
       if (m === "indit") { jsKeskenyNez(JL); JL.ux = null; return false; }
       if (m === "tablaVarMondat") return "Nézd meg a képet!";
@@ -42838,7 +42924,7 @@ VS_SZIN.szamzar7 = { teto: "#d8e8a8", csik: "#fff", sotet: "#7a9a3a", cimer: "�
 
 /* ═════════════════ HANG (kattog, zörög, cseng, klakk) — a beep (audio.js) csak bekapcsolt hangnál szól ═════════════════ */
 var SZZ_UTOLSO = 0;
-function szzRezeg(ms) { try { if (mentes.hang && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+function szzRezeg(ms) { try { if (mentes.hang && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } }
 function szzKlikk() {
   var most = Date.now(), gyors = most - SZZ_UTOLSO < 170; SZZ_UTOLSO = most;
   beep(1900 + Math.random() * 300, .025, "square", 0, .045); beep(700, .02, "square", .012, .035);
@@ -45477,7 +45563,7 @@ function hetFuzet() {
   var d = lenyFedo('<div class="leny-kartya het-fuzet"><div class="het-fuzet-fej"><b>📒 A heteim</b><button class="kt-gomb" id="het-fz-zar">✕</button></div>' +
     '<div class="het-fuzet-racs">' + (lapok || '<p class="het-ures">Hétfőn ide kerül az első heti kártyád.</p>') + "</div></div>");
   mondd(hetek.length ? "A füzetem. Itt van minden régi heti kártyám." : "Hétfőn ide kerül az első heti kártyád.");
-  d.querySelector("#het-fz-zar").addEventListener("click", function () { hangGomb(); lenyFedoZar(); try { speechSynthesis.cancel(); } catch (e) {} });
+  d.querySelector("#het-fz-zar").addEventListener("click", function () { hangGomb(); lenyFedoZar(); try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ } });
 }
 /* „szept. 29. hete” — a hétfő dátuma */
 function hetCim(k) {
@@ -45704,7 +45790,7 @@ function kalandZar() {
   if (KT && KT.koveto) cancelAnimationFrame(KT.koveto);
   KT = null;
   ktFedoZar("kaland-lap"); ktFedoZar("kaland-fedo");
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   if (oduAktiv()) { renderOdu(); oduUniHaza(); }   /* a fészek, az album, a kölyök, a vitrin pikkelyei a mostani állapot szerint */
 }
 function ktRajzol() {
@@ -45917,7 +46003,7 @@ function kalandAlbum() {
   var d = ktFedo("kaland-lap", '<div class="kt-album"><div class="kt-album-fej"><b>📒 ' + htmlVed(l.nev || "A kissárkány") + " képeslapjai</b><span>" + lapok.length + "/" + osszLap + '</span><button class="kt-gomb" id="kt-album-zar">✕</button></div>' +
     pik + '<div class="kt-album-racs">' + (lapok.length ? lapok.map(function (id) { return '<button class="kt-album-lap" data-id="' + id + '">' + kalandLapSVG(id) + "</button>"; }).join("") : '<p class="kt-album-ures">Még nem jött képeslap. Kövessétek a nyomokat a kalandtérképen!</p>') + "</div></div>");
   mondd(lapok.length ? "A képeslapok. Koppints egy képeslapra, és felolvasom!" : "Még nem jött képeslap.");
-  d.querySelector("#kt-album-zar").addEventListener("click", function () { hangGomb(); ktFedoZar("kaland-lap"); try { speechSynthesis.cancel(); } catch (e) {} });
+  d.querySelector("#kt-album-zar").addEventListener("click", function () { hangGomb(); ktFedoZar("kaland-lap"); try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ } });
   Array.prototype.forEach.call(d.querySelectorAll(".kt-album-lap"), function (b) { b.addEventListener("click", function () { hangGomb(); mondd(kalandLapMondat(b.getAttribute("data-id"))); }); });
 }
 
@@ -46427,7 +46513,7 @@ function epSajat(kesz, megse) {
   var d = $("ep-sajat"), m = $("ep-sajat-mezo");
   d.hidden = false; m.value = ""; $("ep-sajat-hiba").textContent = "";
   epSzol(400, 250, EP_MONDAT.sajat);
-  setTimeout(function () { try { m.focus(); } catch (e) {} }, 50);
+  setTimeout(function () { try { m.focus(); } catch (e) { /* csendes: csak a kurzor helye */ } }, 50);
   d._kesz = function () {
     var n = epNevTisztit(m.value);
     if (n.length < 2) { $("ep-sajat-hiba").textContent = "Írj legalább két betűt!"; return; }
@@ -46835,7 +46921,7 @@ function legeloMezo() {
     if (!v) { inp.focus(); return; }
     hangGomb(); nyBubEl(host);
     be.disabled = true; be.textContent = "Egy pillanat…";
-    belepoProbal(v, function (szoveg) { legeloMezoGomb(); legeloTablaSzol(szoveg, 4); try { inp.select(); } catch (e) {} });
+    belepoProbal(v, function (szoveg) { legeloMezoGomb(); legeloTablaSzol(szoveg, 4); try { inp.select(); } catch (e) { /* csendes: csak a kurzor helye */ } });
   }
   be.addEventListener("click", kuld);
   inp.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") kuld(); });
@@ -46852,9 +46938,9 @@ function legeloBelepoKer() {
   legeloTablaSzol(LEGELO_MONDAT.belepo, 4);
   if (m.hidden) { legeloMezoGomb(); inp.value = ""; }
   m.hidden = false;
-  setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 50);
+  setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) { /* csendes: csak a kurzor helye */ } }, 50);
 }
-function legeloMezoRejt() { var m = $("nyito-szin").querySelector(".lg-mezo"); if (m) { m.hidden = true; try { m.querySelector("input").blur(); } catch (e) {} } }
+function legeloMezoRejt() { var m = $("nyito-szin").querySelector(".lg-mezo"); if (m) { m.hidden = true; try { m.querySelector("input").blur(); } catch (e) { /* csendes: csak a kurzor helye */ } } }
 
 /* ── ✨ csillámfelhő: belépéskor balról jobbra átszáll a réten; ahol elhalad, ott az unikornis felveszi a gyerek kinézetét,
    a táblára a neve kerül (az újonc első két hetében a többiek közben mély álomba merülnek); utána jön a választás ── */
@@ -47270,8 +47356,8 @@ function lepesInputAdvance(e) {
    belüli focus()-t figyelmen kívül hagyják, ettől „nem ugrott" a mező). */
 function mezoFokusz(el) {
   if (!el) return;
-  try { el.focus(); el.select && el.select(); } catch (e) {}
-  setTimeout(function () { try { el.focus(); el.select && el.select(); } catch (e) {} }, 0);
+  try { el.focus(); el.select && el.select(); } catch (e) { /* csendes: csak a kurzor helye */ }
+  setTimeout(function () { try { el.focus(); el.select && el.select(); } catch (e) { /* csendes: csak a kurzor helye */ } }, 0);
 }
 /* az aktív sor összes mezőjének ellenőrzése (auto az utolsó mezőnél, vagy Enter) */
 function bontasSorEllenoriz() {
@@ -47365,7 +47451,7 @@ function bekotUresNegyzet() {
   if (box) {
     box.addEventListener("click", function () {
       /* csak érintőn kérjük a rendszer-billentyűzetet; egéren a fizikai billentyűzet megy */
-      try { if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) $("beiro-mezo").focus(); } catch (e) {}
+      try { if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) $("beiro-mezo").focus(); } catch (e) { /* csendes: csak a kurzor helye */ }
     });
   }
 }
@@ -47642,7 +47728,7 @@ function felmondSiker() {
 function bontasLepesNyit() {
   J.lepesAktiv = true;                             /* AZONNAL: innentől tilos a hang-visszakapcsolás */
   bontasEloElhallgat();                            /* állítsuk le a folyamatban lévő hangfigyelést */
-  try { speechSynthesis.cancel(); } catch (e) {}   /* és a folyamatban lévő felolvasást is */
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }   /* és a folyamatban lévő felolvasást is */
   $("hallgat-f").hidden = true; $("bontas-kesz-gomb").hidden = true;
   $("mondom-bontas-gomb").style.display = "none";
   $("halld-ujra-f").style.display = beszedTamogatott ? "" : "none";
@@ -48057,7 +48143,7 @@ function kezNelkulKor() {
 function kezNelkulFigyel() {
   if (!kezNelkulE()) return;
   $("hallgat-e").hidden = false;
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelj(function (alt) {
     $("hallgat-e").hidden = true;
     var n = valaszSzamKi(alt);
@@ -48111,7 +48197,7 @@ function beiroFokuszba() {
   var ae = document.activeElement;
   if (ae && ae.tagName === "BUTTON") ae.blur();
   if ($("beiro-doboz").hidden) return;
-  try { if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) mezoFokusz($("beiro-mezo")); } catch (e) {}
+  try { if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) mezoFokusz($("beiro-mezo")); } catch (e) { /* csendes: csak a kurzor helye */ }
 }
 /* ── KÉZMENTES HANG a felmondás-pályán (Erdei bontás): felolvas → pittyentés →
    magától indul az élő hallgatás (bontasEloStart, CSAK a legelső indításnál nulláz).
@@ -48142,7 +48228,7 @@ function mikrofonInd() {
   var hj = $("hallgat-e");
   g.classList.add("figyel"); g.textContent = "🎤 Hallgatlak…";
   hj.hidden = false;
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelj(function (alt) {
     g.classList.remove("figyel"); g.textContent = felm ? "🎤 Mondom a bontását" : "🎤 Mondom a megoldást";
     hj.hidden = true;
@@ -48194,7 +48280,7 @@ function esemenyek() {
     hangGomb(); sorozatMegtor(); legeloNyit(); });
   $("jatek-haza").addEventListener("click", function () { hangGomb(); figyelStop();
     if (J && J.palya) esemeny("palya_kilep", { palyaId: J.palya.id, allomas: J.allomasIdx, feladat: J.futoOssz, idoMp: Math.round((Date.now() - (J.indultMs || Date.now())) / 1000) });
-    sorozatMegtor(); try { speechSynthesis.cancel(); } catch (e) {} visszaUgrik("palya"); });
+    sorozatMegtor(); try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ } visszaUgrik("palya"); });
   $("mondom-gomb").addEventListener("click", mikrofonInd);
   $("mondom-bontas-gomb").addEventListener("click", mikrofonInd);
   $("bontas-kesz-gomb").addEventListener("click", function () {
@@ -49361,7 +49447,7 @@ function oduTavozasVege() {
 
 /* --- vezérlés --- */
 function oduNyit(honnan) {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   oduPanelZar();
   clearTimeout(_oduSetaIdo); _oduSetaCel = null; _oduTavozas = null;
@@ -52361,7 +52447,7 @@ var KERT_UNI_X = 50;   /* az unikornis vízszintes helye, % */
 var KERT_SUGO_SETA = "Koppints a fűre, vagy a túlparton egy virágágyásra! 🌷";   /* séta-módban ez a súgó */
 function kertSugo(t) { var s = $("kert-sugo"); if (s) s.textContent = t; }
 function kertNyit() {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   kertHangokBetolt();                    /* kerti hangklipek dekódolása (egyszer) */
   KERT_UNI_X = 50;
@@ -52400,7 +52486,7 @@ function kertHir(szoveg) {
   h.classList.remove("lat"); void h.offsetWidth; h.classList.add("lat");
   clearTimeout(kertHir._t); kertHir._t = setTimeout(function () { h.classList.remove("lat"); }, 6000);
   h.onclick = function () { h.classList.remove("lat"); };
-  try { if (mentes.hang) mondd(szoveg.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "")); } catch (e) {}
+  try { if (mentes.hang) mondd(szoveg.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "")); } catch (e) { elnyelt("hang:mondat", e); }
 }
 function renderKert() {
   var cel = $("kert-csillampor"); if (cel) cel.textContent = P().csillampor;
@@ -53402,7 +53488,7 @@ function boltIgazit(gyoker) {
       csor = gyoker.querySelector(".bolt-buborek-csor"), hang = gyoker.querySelector(".bolt-buborek-hang"),
       fogo = gyoker.querySelector('[data-mit="mondd"]');
   if (szo && tab) {
-    var sz = 0; try { sz = szo.getComputedTextLength(); } catch (e) {}
+    var sz = 0; try { sz = szo.getComputedTextLength(); } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
     if (sz) {
       var w = Math.max(200, Math.min(320, sz + 62)), bal = 345 - w / 2;
       tab.setAttribute("x", bal.toFixed(1)); tab.setAttribute("width", w.toFixed(1));
@@ -54186,7 +54272,7 @@ window.addEventListener("resize", function () {
   if (utcaMod(host.clientWidth, host.clientHeight) !== UTCA_ELR_MOST) { if (_utcaTavozas) utcaTavozasVege(); else renderUtca(); }
 });
 function utcaNyit() {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   UTCA_MOD = "nez"; _utcaTavozas = null;
   $("odu-panel").hidden = true;   /* a bolt csukva (ha nyitva hagyta, amikor elment) */
@@ -54713,7 +54799,7 @@ function szalonDlgHTML() {
   return pfDlgHTML({ kep: kep, nev: f.em + ' ' + f.nev + (lakk ? ' lakk' : szor ? ' szőr' : f.toll ? ' szárnyfesték' : ''), ar: f.ar, penz: "tunderharmat", also: szor });
 }
 function szalonNyit(varazs) {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   SZALON_F = !!varazs;
   var cim = document.querySelector("#kepernyo-szalon .fej-cim"); if (cim) cim.textContent = SZALON_F ? "Varázsfodrász" : "Fodrászat";
@@ -54733,7 +54819,7 @@ function szalonCsillan(el) {
     g.setAttribute("pointer-events", "none");
     g.innerHTML = '<g class="szalon-csill">' + lkCs(0, 0, 9, "#fff") + '</g>';
     el.parentNode.appendChild(g);
-  } catch (e) {}
+  } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
 }
 function renderSzalon() {
   var cp = $("szalon-csillampor"); if (cp) cp.textContent = P().csillampor;
@@ -55769,7 +55855,7 @@ function renderSzabosag() {
   host.innerHTML = szabosagSVG() + szabDlgHTML();
   szabIgazit(host);
   var dk = host.querySelector(".szab-dlg-kep");   /* a vásárló-ablak képe: a rajz köré igazított nézet */
-  if (dk) { try { var b = dk.firstChild.getBBox(); if (b.width) dk.setAttribute("viewBox", (b.x - 6) + " " + (b.y - 6) + " " + (b.width + 12) + " " + (b.height + 12)); } catch (e) {} }
+  if (dk) { try { var b = dk.firstChild.getBBox(); if (b.width) dk.setAttribute("viewBox", (b.x - 6) + " " + (b.y - 6) + " " + (b.width + 12) + " " + (b.height + 12)); } catch (e) { /* csendes: rejtett rajznak nincs mérete */ } }
   fotoGombTesz("szabosag");   /* 📷 ugyanott, mint a fodrásznál (foto.js) */
   host.querySelectorAll(".szalon-alvo").forEach(function (el) { szalonKot(el, function (e) { e.stopPropagation(); hangGomb(); szabMond(NYITAS_MONDAT.szalonPolc); renderSzabosag(); }); });
   host.querySelectorAll(".szab-tetel").forEach(function (el) { szalonKot(el, function () { szabKoppint(el.getAttribute("data-r")); }); });
@@ -55783,7 +55869,7 @@ function renderSzabosag() {
 }
 function szabMond(t) { SZAB_SZOVEG = t; mondd(t); }
 function szabosagNyit(varazs) {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   SZAB_F = !!varazs;
   var cim = document.querySelector("#kepernyo-szabosag .fej-cim"); if (cim) cim.textContent = SZAB_F ? "Varázsöltöző" : "Szabóság";
@@ -56193,7 +56279,7 @@ function fotoLefotoz(helyId, keret, kesz) {
       if (--hatra) return;
       kepek.forEach(function (R2, j) { if (R2 && alfa[j] > 0) { ctx.globalAlpha = alfa[j]; fotoRajzol(ctx, R2, k, keret.left, keret.top); } });
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
-      var kep = null; try { kep = vaszon.toDataURL("image/jpeg", .85); } catch (e) {}
+      var kep = null; try { kep = vaszon.toDataURL("image/jpeg", .85); } catch (e) { elnyelt("foto:kep", e); }
       fotoMatricak(figurak, function (m) { kesz(kep, m); });
     });
   });
@@ -56215,7 +56301,7 @@ function fotoMatricak(figurak, kesz) {
       if (R) {
         var c = document.createElement("canvas"); c.width = w; c.height = h;
         fotoRajzol(c.getContext("2d"), R, sk, F.r.left - pad, F.r.top - pad);
-        try { ki.push({ alak: F.alak, w: w, h: h, kep: c.toDataURL("image/png") }); } catch (e) {}
+        try { ki.push({ alak: F.alak, w: w, h: h, kep: c.toDataURL("image/png") }); } catch (e) { elnyelt("foto:kep", e); }
       }
       if (!--hatra) kesz(ki);
     });
@@ -56240,9 +56326,9 @@ function fotoIdb(cb) {
 function fotoKepMent(id, data) {
   var kulcs = fotoKulcs(id);
   FOTO_CACHE[kulcs] = data;
-  fotoIdb(function (db) { if (!db) return; try { db.transaction("kep", "readwrite").objectStore("kep").put(data, kulcs); } catch (e) {} });
+  fotoIdb(function (db) { if (!db) return; try { db.transaction("kep", "readwrite").objectStore("kep").put(data, kulcs); } catch (e) { elnyelt("foto:gepre", e); } });
   if (FELHO.aktiv && FELHO.db && FELHO.uid) {
-    try { felhoUserRef().collection("albumKep").doc(mentes.leny + "_" + id).set({ d: data, t: Date.now() }).catch(function () {}); } catch (e) {}
+    try { felhoUserRef().collection("albumKep").doc(mentes.leny + "_" + id).set({ d: data, t: Date.now() }).catch(function (e) { elnyeltFelho("foto:felhobe", e); }); } catch (e) { elnyelt("foto:felhobe", e); }
   }
 }
 function fotoKepKer(id, cb) {
@@ -56254,7 +56340,7 @@ function fotoKepKer(id, cb) {
       try {
         felhoUserRef().collection("albumKep").doc(mentes.leny + "_" + id).get().then(function (d) {
           var v = d.exists ? d.data().d : null;
-          if (v) { FOTO_CACHE[kulcs] = v; if (db) try { db.transaction("kep", "readwrite").objectStore("kep").put(v, kulcs); } catch (e) {} }
+          if (v) { FOTO_CACHE[kulcs] = v; if (db) try { db.transaction("kep", "readwrite").objectStore("kep").put(v, kulcs); } catch (e) { /* csendes: a kép megvan, csak a gépi másolata nem */ } }
           cb(v);
         }).catch(function () { cb(null); });
       } catch (e) { cb(null); }
@@ -56802,7 +56888,7 @@ function bankBelsoSVG() {
 /* ── képernyő ── */
 var BANK_DLG = null;    /* a megerősítésre váró váltás id-je */
 function bankNyit() {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   BANK_DLG = null;
   var host = $("bank-szinter");
@@ -57467,7 +57553,7 @@ function felhoSdkIndit() {
       FELHO.db = firebase.firestore();
       FELHO.db.enablePersistence({ synchronizeTabs: true }).catch(function (e) { FELHO.memoriaTar = true; console.warn("[felhő] offline tár nem elérhető:", e.code); });
       if (kozosGep()) belepesCsakMost();
-    } catch (e) { console.warn("[felhő] indítási hiba:", e); return; }
+    } catch (e) { elnyelt("felho:indul", e, { piros: 1 }); return; }
     FELHO_SDK_ALLAPOT = 2;
     FELHO.auth.onAuthStateChanged(function (u) {
       if (u && FELHO.offline && FELHO.offline.uid !== u.uid) { FELHO.auth.signOut(); return; }   /* 📴 egy korábbi gyerek belépése maradt meg — a net nélkül belépett gyerek játszik */
@@ -57501,7 +57587,7 @@ function kodBelep(kod) {
 }
 /* közös gépen a belépés a böngésző bezárásáig él (a már élő belépést is átteszi) */
 function belepesCsakMost() {
-  if (FELHO.auth) FELHO.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function (e) { console.warn("[felhő] session-belépés hiba:", e.code || e); });
+  if (FELHO.auth) FELHO.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function (e) { elnyeltFelho("belepes:kozos-gep", e); });
 }
 /* kilépés: a mentés a gyerek hátizsákjába kerül (📴 a még fel nem ment játékkal együtt), a helyi mentés kiürül —
    a következő gyerek ne a kilépő unikornisait lássa; a kilépő legközelebb (net nélkül is) a hátizsákjából folytatja */
@@ -57520,7 +57606,7 @@ function felhoKilep() {
     localStorage.setItem(KULCS, JSON.stringify(uresMentes()));
     localStorage.removeItem(FELHO_GAZDA);       /* az üres mentés senkié — a következő belépő nem teheti a kilépő hátizsákjába */
     localStorage.removeItem(FELHO_KULDETLEN);   /* (az eltett felhő-alap gyerekenként marad: a hátizsákkal együtt kell) */
-  } catch (e) {}
+  } catch (e) { elnyelt("mentes:kilepes", e, { piros: 1, tar: 1 }); }
   felhoOfflineVege();
   if (online && FELHO.auth) { FELHO.auth.signOut().then(function () { location.reload(); }); return; }
   betolt(); belepoMutat();   /* 📴 net nélkül újratöltés nélkül (most lehet, hogy be sem töltene): üres tábla a legelőn */
@@ -57538,7 +57624,7 @@ function gepJatekosJegyez() {
   var p = mentes.profilok[mentes.leny] || {};
   var l = gepJatekosok().filter(function (x) { return x && x.kod !== kod; });
   l.push({ kod: kod, uid: uid, leny: mentes.leny, oltozet: p.oltozet || null, kinezet: p.kinezet || null });   /* uid: 📴 a net nélküli belépéshez (hátizsák) */
-  try { localStorage.setItem(FELHO_GEP_JATEKOSOK, JSON.stringify(l)); } catch (e) {}
+  try { localStorage.setItem(FELHO_GEP_JATEKOSOK, JSON.stringify(l)); } catch (e) { elnyelt("belepes:nevkartya", e, { tar: 1 }); }
   if (l.length >= 2) belepesCsakMost();
 }
 var JATEKOS_NEV = { DAVID: "Dávid", TIPAZ: "Tipáz" };   /* a kód ékezet nélküli — a névkártyán ékezettel */
@@ -57585,13 +57671,13 @@ function felhoBelepve(u) {
   FELHO.leiratkozas = felhoUserRef().collection("unicorns").onSnapshot({ includeMetadataChanges: false }, function (snap) {
     if (!FELHO.kesz) felhoElsoAllapot(snap);
     else felhoTavoliValtozas(snap);
-  }, function (e) { console.warn("[felhő] figyelés hiba:", e.code || e); });
+  }, function (e) { elnyeltFelho("felho:figyeles", e, { piros: 1 }); });
   LAKAT.tudjuk = null;
   if (FELHO.userLeir) FELHO.userLeir();
   FELHO.userLeir = felhoUserRef().onSnapshot(function (d) {   /* 🔒 a titkos kód (lakat.js) — másik gépen beállítva is ideér */
     if (!d.exists && d.metadata.fromCache) return;   /* még nem tudjuk — várjuk a szervert */
     lakatFelhobol(u.uid, d.exists ? d.data().lakat || null : null);
-  }, function (e) { console.warn("[felhő] users-figyelés hiba:", e.code || e); LAKAT.tudjuk = u.uid; lakatValtozott(); });
+  }, function (e) { elnyeltFelho("felho:figyeles-kod", e); LAKAT.tudjuk = u.uid; lakatValtozott(); });
   felulirFigyel();   /* producer-felülírások + csoportok (4. fázis) */
   fejtoroFigyel();   /* Fejtörő-hegy: versenyfeladatok (csak belépve olvashatók) */
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") felhoKuld(); });
@@ -57623,7 +57709,7 @@ function felhoElsoAllapot(snap) {
       batch.set(felhoLenyRef(k), t);
       FELHO.alap[k] = t;
     });
-    batch.commit().catch(function (e) { console.warn("[felhő] első feltöltés hiba:", e.code || e); });
+    batch.commit().catch(function (e) { elnyeltFelho("felho:elso-feltoltes", e, { piros: 1 }); });
   } else {
     /* van felhő-adat: az az igazság (a Firestore gyorsítótára a még el nem küldött írásokat is tartalmazza) —
        📴 KIVÉVE, ha a helyi mentésben felhőbe nem jutott játék van: akkor a (helyi − eltett alap) különbség rámegy */
@@ -57650,14 +57736,15 @@ function felhoElsoAllapot(snap) {
       if (helyiElotte && helyiElotte[k]) return;   /* 📴 net nélkül játszott vele → a helyi profil megy fel */
       mentes.profilok[k] = profilNormal(alapProfil(k), k);   /* a hiányzó ágak (bemutatva, visszahívás…) is meglegyenek */
     });
-    felhoUserRef().set({ kod: FELHO.kod, lastSeen: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(function () {});
+    felhoUserRef().set({ kod: FELHO.kod, lastSeen: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(function (e) { elnyeltFelho("felho:beallitas", e); });
   }
   FELHO.alapUser = felhoUserAllapot();
-  try { localStorage.setItem(FELHO_GAZDA, FELHO.uid); } catch (e) {}
+  try { localStorage.setItem(FELHO_GAZDA, FELHO.uid); } catch (e) { elnyelt("mentes:gazda", e, { piros: 1, tar: 1 }); }
   felhoAlapRogzit(FELHO.alap, true);         /* 📴 az eltett alap = a most látott felhő-állapot (a jelzőt a felhoKuld törli, ha minden felment) */
   FELHO.kesz = true;
-  try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) {}
+  try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) { elnyelt("mentes:gepre", e, { piros: 1, tar: 1 }); }
   esemeny("login", { device: felhoEszkoz(), migrated: migralt });
+  hibaKuld();                                /* 🐞 a belépésre váró hibák */
   var sor = esemenySorKuld();                /* 📴 net nélkül gyűlt események (eredeti időponttal) */
   if (offline && (offline.mp >= 30 || sor.palya || offline.gyanus))   /* a pult jele: „📴 net nélkül játszott" */
     esemeny("offline", { mp: offline.mp, palya: sor.palya, esemeny: sor.db, profil: offline.profil, gyanus: offline.gyanus, alap: eltett ? 1 : 0 });
@@ -57678,7 +57765,7 @@ function felhoTavoliValtozas(snap) {
   });
   if (!FELHO.memoriaTar || FELHO.nyugtazott === FELHO.kuldSzam) felhoAlapRogzit(FELHO.alap, true);   /* 📴 az eltett alap kövesse a felhőt (a jelzőt csak a küldés törli) */
   if (volt) {
-    try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) {}
+    try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) { elnyelt("mentes:gepre", e, { piros: 1, tar: 1 }); }
     felhoKepernyoFrissit();
   }
 }
@@ -57688,7 +57775,7 @@ function felhoBiztonsagiMasolat() {
     if (localStorage.getItem(FELHO_MENTES_ELOTTE)) return;   /* csak az első, eredeti állapotot őrizzük */
     var r = localStorage.getItem(KULCS);
     if (r) localStorage.setItem(FELHO_MENTES_ELOTTE, r);
-  } catch (e) {}
+  } catch (e) { elnyelt("mentes:masolat", e, { tar: 1 }); }
 }
 function felhoEszkoz() {
   var ua = navigator.userAgent || "";
@@ -57743,18 +57830,18 @@ function felhoKuld() {
     var uj = felhoTiszta(mentes.profilok[k]), valtozas = {};
     if (!felhoKulonbseg(FELHO.alap[k] || {}, uj, valtozas, true)) return;
     valtozas._updatedAt = FV.serverTimestamp();
-    felhoLenyRef(k).set(valtozas, { merge: true }).catch(function (e) { console.warn("[felhő] mentés hiba:", k, e.code || e); });
+    felhoLenyRef(k).set(valtozas, { merge: true }).catch(function (e) { elnyeltFelho("felho:mentes", e, { piros: 1 }); });
     FELHO.alap[k] = uj;
     kuldott = true;
   });
   var u = felhoUserAllapot();
   if (JSON.stringify(u) !== JSON.stringify(FELHO.alapUser)) {
-    felhoUserRef().set({ settings: u.settings, activeUnicorn: u.activeUnicorn, lastSeen: FV.serverTimestamp() }, { merge: true }).catch(function () {});
+    felhoUserRef().set({ settings: u.settings, activeUnicorn: u.activeUnicorn, lastSeen: FV.serverTimestamp() }, { merge: true }).catch(function (e) { elnyeltFelho("felho:beallitas", e); });
     FELHO.alapUser = u;
   }
   if (!FELHO.memoriaTar) {   /* az írás a Firestore offline tárában van → onnan biztosan felmegy */
     if (kuldott) felhoAlapRogzit(FELHO.alap);
-    else try { localStorage.removeItem(FELHO_KULDETLEN); } catch (e) {}   /* nincs eltérés: a helyi = az eltett alap */
+    else try { localStorage.removeItem(FELHO_KULDETLEN); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }   /* nincs eltérés: a helyi = az eltett alap */
     return;
   }
   if (!kuldott) return;
@@ -57765,7 +57852,7 @@ function felhoKuld() {
     if (n <= FELHO.nyugtazott || !FELHO.kesz || FELHO.uid !== uid) return;
     FELHO.nyugtazott = n;
     felhoAlapRogzit(pillanat, n !== FELHO.kuldSzam || !!FELHO.idozito);   /* újabb küldés úton / készül → a jelző marad */
-  }).catch(function () {});
+  }).catch(function () { /* csendes: kilépéskor félbemarad, a küldetlen jelző megmarad */ });
 }
 
 /* ── 📴 Offline 1. kör: „semmi nem vész el" ──
@@ -57778,20 +57865,20 @@ function felhoKuld() {
    → egy újratöltés / net ki-be ugyanazt a különbséget nem vezeti rá kétszer. */
 function felhoKuldetlenJelol(uid) {
   if (!FELHO.be || !uid) return;
-  try { if (localStorage.getItem(FELHO_KULDETLEN) !== uid) localStorage.setItem(FELHO_KULDETLEN, uid); } catch (e) {}
+  try { if (localStorage.getItem(FELHO_KULDETLEN) !== uid) localStorage.setItem(FELHO_KULDETLEN, uid); } catch (e) { elnyelt("mentes:jelzo", e, { tar: 1 }); }
 }
 function felhoKuldetlen() { try { return localStorage.getItem(FELHO_KULDETLEN); } catch (e) { return null; } }
 function felhoAlapRogzit(alap, jelzoMarad) {
   if (!FELHO.uid) return;
   try { localStorage.setItem(FELHO_ALAP_ELOTAG + FELHO.uid, JSON.stringify(alap)); }
-  catch (e) { felhoAlapTorol(FELHO.uid); return; }   /* tele a tár: inkább semmi alap, mint egy elavult (az kétszer adna) */
-  if (!jelzoMarad) try { localStorage.removeItem(FELHO_KULDETLEN); } catch (e) {}
+  catch (e) { elnyelt("mentes:jelzo", e, { tar: 1 }); felhoAlapTorol(FELHO.uid); return; }   /* tele a tár: inkább semmi alap, mint egy elavult (az kétszer adna) */
+  if (!jelzoMarad) try { localStorage.removeItem(FELHO_KULDETLEN); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }
 }
 function felhoEltettAlap(uid) {
   try { var a = JSON.parse(localStorage.getItem(FELHO_ALAP_ELOTAG + uid) || "null"); return felhoTerkep(a) ? a : null; } catch (e) { return null; }
 }
 function felhoAlapTorol(uid) {
-  try { if (uid) localStorage.removeItem(FELHO_ALAP_ELOTAG + uid); localStorage.removeItem(FELHO_KULDETLEN); } catch (e) {}
+  try { if (uid) localStorage.removeItem(FELHO_ALAP_ELOTAG + uid); localStorage.removeItem(FELHO_KULDETLEN); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }
 }
 /* a helyi mentés másolata, ha nem lehetett összefésülni (helyreallitas.html-ből visszatölthető); egy indításkor egyszer, max. 3 */
 var FELHO_OFFLINE_MASOLVA = false;
@@ -57805,7 +57892,7 @@ function felhoOfflineMasolat() {
     regiek.sort();
     while (regiek.length >= 3) localStorage.removeItem(regiek.shift());
     localStorage.setItem(FELHO_OFFLINE_MASOLAT + new Date().toISOString().slice(0, 23).replace(/[:.]/g, "-"), r);
-  } catch (e) {}
+  } catch (e) { elnyelt("mentes:masolat", e, { tar: 1 }); }
 }
 /* a net nélküli játék rávezetése egy profilra: felho = a felhő-állapot másolata (ezt módosítja), eltett = az alap,
    helyi = a helyi profil. Visszaad: a rávezetett játékidő (mp), vagy -1, ha a helyi mentés gyanús (régebbi az alapnál). */
@@ -57903,9 +57990,9 @@ function hatizsakBe(uid) {
   if (!r) return false;
   try { var fo = JSON.parse(f || "null"); if (!fo || fo.uid !== uid) f = null; } catch (e) { f = null; }   /* csak a saját pult-gyorsítótára */
   h = '{"mentes":' + r + ',"kuldetlen":' + (felhoKuldetlen() === uid) + ',"felulir":' + (f || "null") + ',"ido":' + Date.now() + '}';
-  try { localStorage.setItem(HATIZSAK_ELOTAG + uid, h); return true; } catch (e) {}
+  try { localStorage.setItem(HATIZSAK_ELOTAG + uid, h); return true; } catch (e) { /* csendes: a következő sor kisebb csomaggal próbálja */ }
   try { localStorage.setItem(HATIZSAK_ELOTAG + uid, '{"mentes":' + r + ',"kuldetlen":' + (felhoKuldetlen() === uid) + ',"felulir":null,"ido":' + Date.now() + '}'); return true; }   /* tele a tár: a pult-gyorsítótár nélkül */
-  catch (e) { felhoOfflineMasolat(); return false; }   /* így sem fér el → legalább a gép biztonsági másolata (helyreallitas.html) */
+  catch (e) { elnyelt("mentes:hatizsak", e, { piros: 1, tar: 1 }); felhoOfflineMasolat(); return false; }   /* így sem fér el → legalább a gép biztonsági másolata (helyreallitas.html) */
 }
 function helyiVanJatek() {
   try {
@@ -57936,7 +58023,7 @@ function hatizsakCsere(uid) {
     if (h && h.kuldetlen) localStorage.setItem(FELHO_KULDETLEN, uid); else localStorage.removeItem(FELHO_KULDETLEN);
     if (h && h.felulir) localStorage.setItem(FELULIR_KULCS, JSON.stringify(h.felulir));
     localStorage.removeItem(HATIZSAK_ELOTAG + uid);   /* áthelyezés: a hátizsák most a helyi mentés */
-  } catch (e) { console.warn("[felhő] hátizsák-csere hiba:", e); }
+  } catch (e) { elnyelt("mentes:gyerekvaltas", e, { piros: 1, tar: 1 }); }
   felulirCacheBetolt();
   betolt();
   return true;
@@ -57953,7 +58040,7 @@ function felhoOfflineBelephet(j) { return !!(j && j.uid && (felhoGazda() === j.u
 function felhoOfflineBelep(j, kod) {
   hatizsakCsere(j.uid);
   FELHO.offline = { uid: j.uid, kod: j.kod, k: kod };
-  try { sessionStorage.setItem(FELHO_OFFLINE_BELEPES, JSON.stringify(FELHO.offline)); } catch (e) {}
+  try { sessionStorage.setItem(FELHO_OFFLINE_BELEPES, JSON.stringify(FELHO.offline)); } catch (e) { /* csendes: újratöltés után legfeljebb újra beírja a kódját */ }
   esemeny("login", { device: felhoEszkoz(), offline: true });   /* a gép sorába — belépéskor eredeti időponttal felmegy */
   belepoRejt();
   felhoKepernyoFrissit();
@@ -57965,12 +58052,12 @@ function felhoOfflineVissza() {
     var o = JSON.parse(sessionStorage.getItem(FELHO_OFFLINE_BELEPES) || "null");
     if (o && o.uid && o.uid === felhoGazda()) { FELHO.offline = o; return true; }
     sessionStorage.removeItem(FELHO_OFFLINE_BELEPES);
-  } catch (e) {}
+  } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }
   return false;
 }
 function felhoOfflineVege() {
   FELHO.offline = null;
-  try { sessionStorage.removeItem(FELHO_OFFLINE_BELEPES); } catch (e) {}
+  try { sessionStorage.removeItem(FELHO_OFFLINE_BELEPES); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }
 }
 
 /* ── csendes visszalépés a felhőbe ── */
@@ -58050,7 +58137,7 @@ function lakatSVG(zart) {
 /* ── adat ── */
 function lakatUid() { return FELHO.aktiv ? FELHO.uid : FELHO.offline ? FELHO.offline.uid : null; }
 function lakatOlvas(uid) { try { var r = JSON.parse(localStorage.getItem(LAKAT_ELOTAG + uid) || "null"); return r && typeof r.ido === "number" ? r : null; } catch (e) { return null; } }
-function lakatIr(uid, r) { try { if (r) localStorage.setItem(LAKAT_ELOTAG + uid, JSON.stringify(r)); else localStorage.removeItem(LAKAT_ELOTAG + uid); } catch (e) {} }
+function lakatIr(uid, r) { try { if (r) localStorage.setItem(LAKAT_ELOTAG + uid, JSON.stringify(r)); else localStorage.removeItem(LAKAT_ELOTAG + uid); } catch (e) { elnyelt("belepes:titkos-kod", e, { tar: 1 }); } }
 function lakatVan(uid) { var r = uid && lakatOlvas(uid); return !!(r && r.h); }
 /* a lenyomat: a gyerek azonosítója + a 3 kép sorrendje → rövid szám (a képek maguk sehol nincsenek eltéve) */
 function lakatLenyomat(uid, sor) {
@@ -58061,7 +58148,7 @@ function lakatLenyomat(uid, sor) {
 /* új állapot (h = lenyomat vagy null = levéve): a gépre, és ha van net, a felhőbe */
 function lakatBeallit(uid, h) {
   var r = { h: h, ido: Date.now() };
-  if (FELHO.aktiv && FELHO.uid === uid && FELHO.db) felhoUserRef().set({ lakat: r }, { merge: true }).catch(function (e) { console.warn("[lakat] mentés hiba:", e.code || e); });
+  if (FELHO.aktiv && FELHO.uid === uid && FELHO.db) felhoUserRef().set({ lakat: r }, { merge: true }).catch(function (e) { elnyeltFelho("belepes:titkos-kod", e); });
   else r.k = 1;   /* 📴 net nélkül: a következő felhő-állapotnál felmegy */
   lakatIr(uid, r);
 }
@@ -58070,7 +58157,7 @@ function lakatFelhobol(uid, c) {
   var l = lakatOlvas(uid);
   if (l && l.k && (!c || !(c.ido > l.ido))) {
     var r = { h: l.h || null, ido: l.ido };
-    felhoUserRef().set({ lakat: r }, { merge: true }).catch(function () {});
+    felhoUserRef().set({ lakat: r }, { merge: true }).catch(function (e) { elnyeltFelho("belepes:titkos-kod", e); });
     lakatIr(uid, r);
   } else if (c && typeof c.ido === "number") lakatIr(uid, { h: c.h || null, ido: c.ido });
   else if (!c) lakatIr(uid, null);
@@ -58087,9 +58174,9 @@ function lakatPultEllenoriz() {
 }
 /* belépve, de zárva */
 function lakatZarvaUid() { try { return localStorage.getItem(LAKAT_ZARVA); } catch (e) { return null; } }
-function lakatZarvaJegyez(uid) { try { if (uid) localStorage.setItem(LAKAT_ZARVA, uid); else localStorage.removeItem(LAKAT_ZARVA); } catch (e) {} }
+function lakatZarvaJegyez(uid) { try { if (uid) localStorage.setItem(LAKAT_ZARVA, uid); else localStorage.removeItem(LAKAT_ZARVA); } catch (e) { elnyelt("belepes:titkos-kod", e, { tar: 1 }); } }
 function lakatPihenIg(uid) { try { var p = JSON.parse(localStorage.getItem(LAKAT_PIHEN) || "null"); return p && p.uid === uid && p.ig > Date.now() ? p.ig : 0; } catch (e) { return 0; } }
-function lakatPihenJegyez(uid, ig) { try { if (ig) localStorage.setItem(LAKAT_PIHEN, JSON.stringify({ uid: uid, ig: ig })); else localStorage.removeItem(LAKAT_PIHEN); } catch (e) {} }
+function lakatPihenJegyez(uid, ig) { try { if (ig) localStorage.setItem(LAKAT_PIHEN, JSON.stringify({ uid: uid, ig: ig })); else localStorage.removeItem(LAKAT_PIHEN); } catch (e) { elnyelt("belepes:titkos-kod", e, { tar: 1 }); } }
 
 /* ── kapu a belépés után (nyitokep.js nyitoFrissit, legelo.js legeloNyit): true = a lakat kérdez (vagy még várjuk, van-e) ── */
 function lakatKapu() {
@@ -58254,7 +58341,6 @@ window.addEventListener("pagehide", function () {
    A producer a 3. fázis admin-felületén ebből látja a használatot. Belépés nélkül no-op.
    Offline is gyűlik: belépve a Firestore sorba állítja; 📴 ha a felhő még nem él (nincs net, nem jött le az SDK),
    a gép uc_esemeny_sor-jába kerül (max. ESEMENY_SOR_MAX), és a következő belépéskor tsKliens-szel felmegy. */
-var ESEMENY_HIBA_DB = 0;
 function esemeny(tipus, adat) {
   megfEsemeny(tipus, adat);   /* 🔍 megfigyelő napló (megf-naplo.js): felhő nélkül is gyűlik, a mentéssel megy fel */
   nyitasEsemeny(tipus, adat); /* 🚪 újonc-menet: elakadás-jel (nyitas.js) */
@@ -58266,8 +58352,8 @@ function esemeny(tipus, adat) {
       type: tipus,
       ts: firebase.firestore.FieldValue.serverTimestamp(),
       data: JSON.parse(JSON.stringify(adat || {}))
-    }).catch(function () {});
-  } catch (e) {}
+    }).catch(function () { /* csendes: a napló hibáját nem lehet a naplóba írni */ });
+  } catch (e) { /* csendes: a napló hibáját nem lehet a naplóba írni */ }
 }
 /* 📴 net nélküli esemény a gép sorába — csak felhő-módban, és csak ha tudjuk, kié a helyi mentés */
 function esemenySorOlvas() {
@@ -58275,17 +58361,17 @@ function esemenySorOlvas() {
 }
 function esemenySorIr(l) {
   try { if (l.length) localStorage.setItem(FELHO_ESEMENY_SOR, JSON.stringify(l)); else localStorage.removeItem(FELHO_ESEMENY_SOR); }
-  catch (e) { try { localStorage.setItem(FELHO_ESEMENY_SOR, JSON.stringify(l.slice(-Math.floor(l.length / 2)))); } catch (e2) {} }   /* tele a tár: a régebbi fele kiesik */
+  catch (e) { try { localStorage.setItem(FELHO_ESEMENY_SOR, JSON.stringify(l.slice(-Math.floor(l.length / 2)))); } catch (e2) { /* csendes: a napló hibáját nem lehet a naplóba írni */ } }   /* tele a tár: a régebbi fele kiesik */
 }
-function esemenySorba(tipus, adat) {
+function esemenySorba(tipus, adat, kie, mikor) {   /* kie, mikor: csak a hibajelzőtől (más gyerek hibája, eredeti idő) */
   if (!FELHO.be) return;
-  var uid = felhoGazda(); if (!uid) return;
+  var uid = kie || felhoGazda(); if (!uid) return;
   try {
     var l = esemenySorOlvas();
-    l.push({ uid: uid, u: mentes.leny, t: tipus, ts: Date.now(), d: JSON.parse(JSON.stringify(adat || {})) });
+    l.push({ uid: uid, u: mentes.leny, t: tipus, ts: mikor || Date.now(), d: JSON.parse(JSON.stringify(adat || {})) });
     if (l.length > ESEMENY_SOR_MAX) l = l.slice(l.length - ESEMENY_SOR_MAX);   /* a legrégebbi esik ki */
     esemenySorIr(l);
-  } catch (e) {}
+  } catch (e) { /* csendes: a napló hibáját nem lehet a naplóba írni */ }
 }
 /* belépés után: a saját sorát felküldi (batch-enként ≤ 400), a másik gyerekét (közös gép) meghagyja. Visszaad: { db, palya } */
 function esemenySorKuld() {
@@ -58304,16 +58390,12 @@ function esemenySorKuld() {
       });
       b.commit().catch(function (e) { console.warn("[felhő] net nélküli események feltöltése:", e.code || e); });
     }
-  } catch (e) {}
+  } catch (e) { /* csendes: a napló hibáját nem lehet a naplóba írni */ }
   ki.db = sajat.length;
   sajat.forEach(function (x) { if (x.t === "palya_end") ki.palya++; });
   return ki;
 }
 function vasarlasNaplo(targyId, ar, valuta) { esemeny("vasarlas", { targyId: String(targyId), ar: ar, valuta: valuta }); }
-window.addEventListener("error", function (e) {
-  if (++ESEMENY_HIBA_DB > 20) return;       /* egy munkamenetben legfeljebb 20 hiba-esemény */
-  esemeny("error", { msg: String(e.message || "").slice(0, 300), fajl: String(e.filename || "").split("/").pop(), sor: e.lineno || 0 });
-});
 /* ============ 12f) FELHŐ — producer-felülírások + csoportok (backend 4. fázis) ============
    A producer a pulton (admin/) állítja, a játék csak olvassa:
      producerConfig/{uid}.overrides[palyaId] = { enabled?, recommended?, extraReward?,
@@ -58371,11 +58453,11 @@ function felulirCacheBetolt() {
   try {
     var c = JSON.parse(localStorage.getItem(FELULIR_KULCS) || "null");
     if (c && c.kesz) { FELULIR.uid = c.uid || null; FELULIR.kesz = c.kesz; FELULIR.palyak = c.palyak || {}; FELULIR.kapuOrak = c.kapuOrak || null; FELULIR.ekStabil = c.ekStabil || null; FELULIR.bank = c.bank || {}; FELULIR.teny = c.teny || {}; FELULIR.szerszam = c.szerszam || {}; FELULIR.leny = c.leny || {}; FELULIR.nyitas = c.nyitas || {}; }
-  } catch (e) {}
+  } catch (e) { elnyelt("pult:gyorsitotar", e); }
 }
 function felulirCacheTorol() {
   FELULIR.kesz = {}; FELULIR.palyak = {}; FELULIR.kapuOrak = null; FELULIR.ekStabil = null; FELULIR.bank = {}; FELULIR.teny = {}; FELULIR.szerszam = {}; FELULIR.leny = {}; FELULIR.nyitas = {};
-  try { localStorage.removeItem(FELULIR_KULCS); } catch (e) {}
+  try { localStorage.removeItem(FELULIR_KULCS); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }
 }
 
 /* belépés után: élő figyelés a saját beállításra és azokra a csoportokra, amelyeknek tagja */
@@ -58419,7 +58501,7 @@ function felulirFigyel() {
   }, function (e) { console.warn("[felhő] csoport-beállítás hiba:", e.code || e); }));
 }
 function felulirLeiratkozik() {
-  FELULIR.leir.forEach(function (f) { try { f(); } catch (e) {} });
+  FELULIR.leir.forEach(function (f) { try { f(); } catch (e) { /* csendes: már leiratkozott */ } });
   FELULIR.leir = [];
 }
 
@@ -58539,7 +58621,7 @@ function felulirSzamol() {
       JSON.stringify(ujT) === JSON.stringify(FELULIR.teny) && JSON.stringify(ujSz) === JSON.stringify(FELULIR.szerszam) &&
       JSON.stringify(ujL) === JSON.stringify(FELULIR.leny)) return;
   FELULIR.kesz = uj; FELULIR.palyak = ujP; FELULIR.kapuOrak = ujO; FELULIR.ekStabil = ujS; FELULIR.bank = ujB; FELULIR.teny = ujT; FELULIR.szerszam = ujSz; FELULIR.leny = ujL; FELULIR.nyitas = ujN;
-  try { localStorage.setItem(FELULIR_KULCS, JSON.stringify({ uid: FELULIR.uid, kesz: uj, palyak: ujP, kapuOrak: ujO, ekStabil: ujS, bank: ujB, teny: ujT, szerszam: ujSz, leny: ujL, nyitas: ujN })); } catch (e) {}
+  try { localStorage.setItem(FELULIR_KULCS, JSON.stringify({ uid: FELULIR.uid, kesz: uj, palyak: ujP, kapuOrak: ujO, ekStabil: ujS, bank: ujB, teny: ujT, szerszam: ujSz, leny: ujL, nyitas: ujN })); } catch (e) { elnyelt("pult:gyorsitotar", e, { tar: 1 }); }
   var akt = document.querySelector(".kepernyo.aktiv"), id = akt ? akt.id : "";
   if (id === "kepernyo-fomenu") renderFomenu();
   else if (id === "kepernyo-utca") renderUtca();     /* 🏦 a bank zárva/nyitva címkéje */
@@ -58717,13 +58799,13 @@ function egyeniPalyak() {
     var l = [];
     Object.keys(FELULIR.palyak || {}).forEach(function (id) {
       try { var pa = egyeniPalyaEpit(id, FELULIR.palyak[id]); if (pa) l.push(pa); }
-      catch (e) { console.warn("[egyéni pálya] hibás leírás:", id, e); }
+      catch (e) { console.warn("[egyéni pálya] hibás leírás:", id, e); elnyelt("pult:egyeni-palya", e); }
     });
     l.sort(function (a, b) { return a.letrehozva - b.letrehozva || (a.id < b.id ? -1 : 1); });
     EGYENI_MEMO = { kulcs: kulcs, lista: l };
   }
   var tp = null;
-  try { tp = tenyPalya(); } catch (e) { tp = null; }   /* 🌸 a Neked szóló ösvény az egyéniek előtt (teny.js); profil nélkül nincs */
+  try { tp = tenyPalya(); } catch (e) { tp = null; if (mentes) elnyelt("palya:neked-szolo", e); }   /* 🌸 a Neked szóló ösvény az egyéniek előtt (teny.js); profil nélkül nincs */
   return tp ? [tp].concat(EGYENI_MEMO.lista) : EGYENI_MEMO.lista;
 }
 /* pálya keresése azonosító szerint: előbb a beépítettek, aztán az egyéniek */
@@ -58771,7 +58853,7 @@ function tkElokeszit() {
   TK.indul = true;
   sdkBetolt(firebase.database ? [] : ["firebase-database-compat.js"], function (ok) {
     if (!ok || !firebase.database) { console.warn("[kert] az RTDB SDK nem töltődött be"); TK.indul = false; return; }
-    try { TK.db = firebase.database(); } catch (e) { console.warn("[kert] RTDB hiba:", e); TK.indul = false; return; }
+    try { TK.db = firebase.database(); } catch (e) { elnyelt("felhokert:kapcsolat", e); TK.indul = false; return; }
     TK.kesz = true;
     TK.db.ref(".info/connected").on("value", tkKapcsolat);
     TK.db.ref("kertBeall").on("value", function (s) { TK.beall = s.val() || {}; tkValtozott(); },
@@ -58807,7 +58889,7 @@ function tkKapcsolat(s) {
 }
 function tkAlszik() { return navigator.onLine === false || !!TK.alszik; }
 function tkJogJegyez(uid, jog) {
-  try { if (jog && jog.szoba) localStorage.setItem(TK_JOG_EMLEK + uid, "1"); else localStorage.removeItem(TK_JOG_EMLEK + uid); } catch (e) {}
+  try { if (jog && jog.szoba) localStorage.setItem(TK_JOG_EMLEK + uid, "1"); else localStorage.removeItem(TK_JOG_EMLEK + uid); } catch (e) { /* csendes: csak emlékeztető, a felhő úgyis megmondja */ }
 }
 function tkJogEmlek(uid) { try { return !!uid && localStorage.getItem(TK_JOG_EMLEK + uid) === "1"; } catch (e) { return false; } }
 window.addEventListener("online", function () { tkValtozott(); });
@@ -58918,10 +59000,10 @@ function tkSajatAdat() {
   return { nev: tkNev(), leny: mentes.leny, kin: kin, olt: tkOltozet(p.oltozet),
            x: Math.round(TK.x * 10) / 10, y: Math.round(TK.y * 10) / 10, t: firebase.database.ServerValue.TIMESTAMP };
 }
-function tkHiba(e) { console.warn("[kert]", (e && e.code) || e); }
+function tkHiba(e) { if (FELHO.aktiv) elnyeltFelho("felhokert:kapcsolat", e); }   /* kilépéskor a kert kapcsolata is elutasít: az nem hiba */
 function tkBelep() {
   if (TK.bent || !TK.db) return;
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   TK.bent = true; TK.szoba = TK.jog.szoba; TK.masok = {}; TK.betoltve = false; TK.belepMp = 0;
   TK.diszek = {}; TK.dBetoltve = false; TK.dMod = null; TK.talca = false;
@@ -58962,8 +59044,8 @@ function tkKilep(gombbal) {
     if (TK.gSzobaRef) TK.gSzobaRef.off();
     if (TK.dRef) TK.dRef.off();
     TK.dMod = null; TK.talca = false; tkTalcaRajzol();
-    if (TK.gRef) { TK.gRef.onDisconnect().cancel().catch(function () {}); TK.gRef.remove().catch(tkHiba); }
-    if (TK.ref) { TK.ref.onDisconnect().cancel().catch(function () {}); TK.ref.remove().catch(tkHiba); }
+    if (TK.gRef) { TK.gRef.onDisconnect().cancel().catch(function () { /* csendes: kilépéskor a kapcsolat már lezárulhatott */ }); TK.gRef.remove().catch(tkHiba); }
+    if (TK.ref) { TK.ref.onDisconnect().cancel().catch(function () { /* csendes: kilépéskor a kapcsolat már lezárulhatott */ }); TK.ref.remove().catch(tkHiba); }
     esemeny("kert_kilep", { szoba: TK.szoba, mp: TK.belepMp });
     ment();
   }
@@ -59546,7 +59628,7 @@ function fejtoroFigyel() {
     FT.feladatok = m; FT.valt = ftValtRendez(v); fejtoroFrissul();
   }, hiba));
 }
-function fejtoroLeiratkozik() { FT.leir.forEach(function (f) { try { f(); } catch (e) {} }); FT.leir = []; }
+function fejtoroLeiratkozik() { FT.leir.forEach(function (f) { try { f(); } catch (e) { /* csendes: már leiratkozott */ } }); FT.leir = []; }
 /* teszthez / felhő nélkül: a pult JSON-fájljának tartalma közvetlenül
    (a változat-fájl { valtozatok:{alapId:[…]} } külön hívással jön, és nem törli a feladatokat) */
 function fejtoroBetoltHelyi(adat) {
@@ -59774,7 +59856,7 @@ function ftKerdesKartya(f, hova, tovabb) {
   ftGorget(k);
   ftMondd("Mit kérdeznek? " + (f.kerdes && f.kerdes.mondat || ""));
 }
-function ftGorget(elem) { setTimeout(function () { try { elem.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }, 60); }
+function ftGorget(elem) { setTimeout(function () { try { elem.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* csendes: csak görgetés */ } }, 60); }
 /* művelet felolvasása: 6 − 1 = ? → „6 mínusz 1 egyenlő mennyi?” */
 function ftMuveletFelolvas(m) {
   return String(m).replace(/−/g, " mínusz ").replace(/·/g, " szorozva ").replace(/ : /g, " osztva ")
@@ -59849,7 +59931,7 @@ function ftValasz(b) {
   var f = A.f;
   A.valaszolt = true;
   figyelStop();
-  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   /* egy félbehagyott segítség-lépés lezárul (a magyarázat onnan folytatja) */
   Array.prototype.forEach.call($("ft-segit").querySelectorAll(".ft-lepes-valasz"), function (x) { x.innerHTML = ""; });
   var jo = (b === f.helyes), c = (!jo && f.csapdak) ? f.csapdak[b] : null;
@@ -59974,7 +60056,7 @@ function ftVege() {
 }
 function fejtoroKilep() {
   figyelStop();
-  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   if (FTJ) esemeny("palya_kilep", { palyaId: FTJ.pa.id, fejtoro: true, allomas: FTJ.i });
   sfPalyaVege();
   FTJ = null;
@@ -59983,7 +60065,7 @@ function fejtoroKilep() {
 /* ============ 11) INDÍTÁS ============ */
 receptBekot();   /* 🧱 a receptes pályák háza + ellenőrzés (receptek.js) */
 betolt();
-felhoIndit();   /* felhő (1. fázis): csak ?felho kapcsolóval él */
+felhoIndit(); hibaKuld();   /* 🐞 a betöltés közben jött hibák (hibajelzo.js) */   /* felhő (1. fázis): csak ?felho kapcsolóval él */
 document.querySelector(".jatekter").insertAdjacentHTML("beforeend", bagolyRajz("kabala"));
 esemenyek();
 nyitoIndul();   /* 🚪 nyitókép: az unikornis alszik, a gyerek felébreszti (az újonc az első perccel kezd) — nyitokep.js */

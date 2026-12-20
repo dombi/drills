@@ -131,7 +131,7 @@ function jeLakoRak(JL, kicsoda, poz) {
     JE_LAKO = { k: kicsoda, g: document.createElementNS("http://www.w3.org/2000/svg", "g") };
     h.appendChild(JE_LAKO.g); JE_LAKO.lako = new Lako(JE_LAKO.g, kicsoda, { poz: poz || "koszon", elet: true }); JE_LAKO.poz = poz;
   } else h.appendChild(JE_LAKO.g);
-  if (poz && JE_LAKO.poz !== poz) { JE_LAKO.poz = poz; try { JE_LAKO.lako.poz(poz); } catch (e) {} }
+  if (poz && JE_LAKO.poz !== poz) { JE_LAKO.poz = poz; try { JE_LAKO.lako.poz(poz); } catch (e) { elnyelt("rajz:lako", e); } }
 }
 
 /* ═════════════════ ① KEREKÍTSD TÍZESRE / SZÁZASRA! ═════════════════ */
@@ -791,7 +791,7 @@ JE.zsiv = {
     A[m] = function (JL) {
       var x = JL && JL.f && JL.f.js, E = x && JE[x.forma];
       if (!E) return regi ? regi.apply(null, arguments) : undefined;
-      if (m === "utan") [].forEach.call(JL.svg.querySelectorAll(".je-gurul"), function (a) { try { a.beginElement(); } catch (e) {} });   /* a guruló kövek most induljanak */
+      if (m === "utan") [].forEach.call(JL.svg.querySelectorAll(".je-gurul"), function (a) { try { a.beginElement(); } catch (e) { /* csendes: csak díszmozgás */ } });   /* a guruló kövek most induljanak */
       if (E[m]) return E[m].apply(E, arguments);
       if (m === "indit") { jsKeskenyNez(JL); JL.ux = null; return false; }
       if (m === "tablaVarMondat") return "Nézd meg a képet!";

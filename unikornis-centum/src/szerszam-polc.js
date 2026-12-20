@@ -67,7 +67,7 @@ function szpLadaPillanat(sz) {
   var tabla = sz.querySelector('.szp-polc[data-sz="' + id + '"] .szp-ikon'), lada = sz.querySelector(".szp-lada"), cel = sz.querySelector('.szp-lada-ikonok i[data-sz="' + id + '"]');
   if (!tabla || !lada) return;
   if (cel) cel.style.visibility = "hidden";
-  try { tabla.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+  try { tabla.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { /* csendes: csak görgetés */ }
   setTimeout(function () {
     var a = tabla.getBoundingClientRect(), b = (cel || lada).getBoundingClientRect();
     var r = el("span", "szp-repulo", tabla.textContent);

@@ -14,7 +14,7 @@ function alapJelvSzam() { return { felmondasOk: 0, beszedFeladat: 0, kuzdottGyoz
 function alapProfil(k) { return { csillampor: 0, tunderharmat: 0, becenev: "", palyak: {}, naplo: [], jatekMp: 0, odu: alapOdu(), oltozet: alapOltozet(), jelvenyek: {}, streakRekord: 0, dropUres: 0, sorozat: { hossz: 0, utolsoPalya: null }, kinezet: alapKinezet(k), kapu: alapKapu(), kert: alapKert(), szalon: alapSzalon(), bank: alapBank(), jelvSzam: alapJelvSzam(), napok: {}, meresNapok: {}, napiKiemelt: { datum: "", teljesitve: false }, utolsoLiget: "", tenyek: {}, tenyTipus: {}, tenyKert: { v: {} }, gyak: { db: 0, nap: 0 } }; }
 function alapMentes() { var pr = {}; LENY_SORREND.forEach(function (k) { pr[k] = profilNormal(alapProfil(k), k); });   /* friss mentésnél is minden ág meglegyen (bemutatva, szerszám…) — különben a térkép összeomlik */ return { verzio: 1, leny: "ragyogas", hang: true, valaszmod: "beszed", profilok: pr,
   ragyogasNulla20260906: 1 }; }   /* friss mentés: az egyszeri 2026-09-06-i Ragyogás-nullázás NEM rá vonatkozik — e nélkül az első újratöltés lenullázta Ragyogás ✨-át, ruháit, odúját (gépi próba, 2026-10-13) */
-function ment() { try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) {} felhoMentJelez(); }   /* felhő: no-op, ha nincs belépve */
+function ment() { try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) { elnyelt("mentes:gepre", e, { piros: 1, tar: 1 }); } felhoMentJelez(); }   /* felhő: no-op, ha nincs belépve */
 /* egy profil hiányzó/régi mezőinek pótlása — a localStorage-ból ÉS a felhőből betöltött adatra is fut;
    k = a lény kulcsa (a kinézet alapja a LENYEK sorából: Vihar taréjjal, Éjfény és Vihar határozott szemmel születik) */
 /* 🎨 a régi bolti sörényszín (Csillagbolt, Kinézet fül) sörényfesték lett (a producer, 12-06): ami megvolt, az
@@ -112,28 +112,45 @@ function profilNormal(p, k) {
   if (!p.bemutatva || typeof p.bemutatva !== "object") p.bemutatva = {};   /* egyszeri bemutató mondatok (ui.js BEMUTATAS): kulcs → 1, ha már elhangzott */
   return p;
 }
-function betolt() {
+/* 🛟 olvashatatlan vagy hibás mentés: mielőtt bármi felülírná, a nyers szöveg félre (a helyreallitas.html mutatja); legfeljebb 2 */
+function mentesFelre(nyers) {
+  var elo = KULCS + "_hibas_", regi = [], i, k;
   try {
-    var m = JSON.parse(localStorage.getItem(KULCS));
-    if (m && m.profilok) {
-      mentes = m;
-      LENY_SORREND.forEach(function (k) {
-        if (!mentes.profilok[k]) mentes.profilok[k] = alapProfil(k);
-        var p = mentes.profilok[k];
-        profilNormal(p, k);
-      });
-      if (mentes.hang == null) mentes.hang = true;
-      if (!mentes.valaszmod) mentes.valaszmod = "beszed";
-      if (!mentes.ragyogasNulla20260906) {                 /* egyszeri visszaállítás: Ragyogás pont + megvásárolt eszközök nullázása */
-        var rg = mentes.profilok.ragyogas;
-        if (rg) { rg.csillampor = 0; rg.oltozet = alapOltozet(); rg.odu = alapOdu(); }
-        mentes.ragyogasNulla20260906 = 1;
-        ment();
-      }
-      return;
+    for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf(elo) === 0) regi.push(k); }
+    regi.sort();
+    if (regi.some(function (x) { return localStorage.getItem(x) === nyers; })) return;
+    while (regi.length >= 2) localStorage.removeItem(regi.shift());
+    localStorage.setItem(elo + new Date().toISOString().slice(0, 23).replace(/[:.]/g, "-"), nyers);
+  } catch (e) { elnyelt("mentes:masolat", e, { piros: 1, tar: 1 }); }
+}
+function betolt() {
+  var nyers = null, m = null;
+  try { nyers = localStorage.getItem(KULCS); m = JSON.parse(nyers); }
+  catch (e) { elnyelt("mentes:olvashatatlan", e, { piros: 1 }); }
+  if (!m || typeof m !== "object" || !m.profilok || typeof m.profilok !== "object") {
+    if (nyers && nyers !== "null") { mentesFelre(nyers); if (m) elnyelt("mentes:olvashatatlan", "nincs benne profilok", { piros: 1 }); }
+    mentes = alapMentes();
+    return;
+  }
+  mentes = m;
+  LENY_SORREND.forEach(function (k) {
+    try {
+      if (!mentes.profilok[k]) mentes.profilok[k] = alapProfil(k);
+      profilNormal(mentes.profilok[k], k);
+    } catch (e) {                       /* egy hibás unikornis ne vigye el a többit: csak ő indul újra, a régi félretéve */
+      mentesFelre(nyers);
+      elnyelt("mentes:hibas-unikornis", e, { piros: 1 });
+      mentes.profilok[k] = profilNormal(alapProfil(k), k);
     }
-  } catch (e) {}
-  mentes = alapMentes();
+  });
+  if (mentes.hang == null) mentes.hang = true;
+  if (!mentes.valaszmod) mentes.valaszmod = "beszed";
+  if (!mentes.ragyogasNulla20260906) {                 /* egyszeri visszaállítás: Ragyogás pont + megvásárolt eszközök nullázása */
+    var rg = mentes.profilok.ragyogas;
+    if (rg) { rg.csillampor = 0; rg.oltozet = alapOltozet(); rg.odu = alapOdu(); }
+    mentes.ragyogasNulla20260906 = 1;
+    ment();
+  }
 }
 function P() { return mentes.profilok[mentes.leny]; }
 

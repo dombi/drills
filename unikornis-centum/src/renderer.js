@@ -1491,7 +1491,7 @@ function anchorViz(on) {
     if (aktiv === "kepernyo-odu") renderOdu();
     else if (aktiv === "kepernyo-fomenu") renderFomenu();
     var op = $("odu-panel"); if (op && !op.hidden) renderOduPanel();
-  } catch (e) {}
+  } catch (e) { /* csendes: fejlesztői segédlet */ }
   return "anchor-viz: " + (window.__UC_ANCHOR ? "BE" : "KI") + " (a pálya-térképen a következő képernyőváltáskor frissül)";
 }
 if (/[?&]anchor=1\b/.test(location.search)) window.__UC_ANCHOR = true;

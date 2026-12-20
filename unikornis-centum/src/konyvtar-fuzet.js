@@ -126,7 +126,7 @@ var EKF_ZAJ = null;
 function ceruzaSerceg(mp) {
   if (!mentes.hang) return;
   var c = ac(); if (!c) return;
-  if (c.state === "suspended") { try { c.resume(); } catch (e) {} }
+  if (c.state === "suspended") { try { c.resume(); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } }
   if (!EKF_ZAJ) {
     EKF_ZAJ = c.createBuffer(1, c.sampleRate, c.sampleRate);
     var a = EKF_ZAJ.getChannelData(0);

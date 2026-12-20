@@ -37,7 +37,7 @@ function kezNelkulKor() {
 function kezNelkulFigyel() {
   if (!kezNelkulE()) return;
   $("hallgat-e").hidden = false;
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelj(function (alt) {
     $("hallgat-e").hidden = true;
     var n = valaszSzamKi(alt);
@@ -91,7 +91,7 @@ function beiroFokuszba() {
   var ae = document.activeElement;
   if (ae && ae.tagName === "BUTTON") ae.blur();
   if ($("beiro-doboz").hidden) return;
-  try { if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) mezoFokusz($("beiro-mezo")); } catch (e) {}
+  try { if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) mezoFokusz($("beiro-mezo")); } catch (e) { /* csendes: csak a kurzor helye */ }
 }
 /* ── KÉZMENTES HANG a felmondás-pályán (Erdei bontás): felolvas → pittyentés →
    magától indul az élő hallgatás (bontasEloStart, CSAK a legelső indításnál nulláz).
@@ -122,7 +122,7 @@ function mikrofonInd() {
   var hj = $("hallgat-e");
   g.classList.add("figyel"); g.textContent = "🎤 Hallgatlak…";
   hj.hidden = false;
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelj(function (alt) {
     g.classList.remove("figyel"); g.textContent = felm ? "🎤 Mondom a bontását" : "🎤 Mondom a megoldást";
     hj.hidden = true;
@@ -174,7 +174,7 @@ function esemenyek() {
     hangGomb(); sorozatMegtor(); legeloNyit(); });
   $("jatek-haza").addEventListener("click", function () { hangGomb(); figyelStop();
     if (J && J.palya) esemeny("palya_kilep", { palyaId: J.palya.id, allomas: J.allomasIdx, feladat: J.futoOssz, idoMp: Math.round((Date.now() - (J.indultMs || Date.now())) / 1000) });
-    sorozatMegtor(); try { speechSynthesis.cancel(); } catch (e) {} visszaUgrik("palya"); });
+    sorozatMegtor(); try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ } visszaUgrik("palya"); });
   $("mondom-gomb").addEventListener("click", mikrofonInd);
   $("mondom-bontas-gomb").addEventListener("click", mikrofonInd);
   $("bontas-kesz-gomb").addEventListener("click", function () {

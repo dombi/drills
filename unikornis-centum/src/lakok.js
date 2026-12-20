@@ -347,7 +347,7 @@ function lkInditas() {
   requestAnimationFrame(function lkKeret(now) {
     LAKOK = LAKOK.filter(function (L) { return L.root.isConnected; });
     if (!LAKOK.length) { LK_FUT = false; return; }
-    LAKOK.forEach(function (L) { try { L.keret(now); } catch (e) {} });
+    LAKOK.forEach(function (L) { try { L.keret(now); } catch (e) { elnyelt("rajz:lako", e); } });
     requestAnimationFrame(lkKeret);
   });
 }

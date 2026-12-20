@@ -22,18 +22,18 @@ function felhoKuld() {
     var uj = felhoTiszta(mentes.profilok[k]), valtozas = {};
     if (!felhoKulonbseg(FELHO.alap[k] || {}, uj, valtozas, true)) return;
     valtozas._updatedAt = FV.serverTimestamp();
-    felhoLenyRef(k).set(valtozas, { merge: true }).catch(function (e) { console.warn("[felhő] mentés hiba:", k, e.code || e); });
+    felhoLenyRef(k).set(valtozas, { merge: true }).catch(function (e) { elnyeltFelho("felho:mentes", e, { piros: 1 }); });
     FELHO.alap[k] = uj;
     kuldott = true;
   });
   var u = felhoUserAllapot();
   if (JSON.stringify(u) !== JSON.stringify(FELHO.alapUser)) {
-    felhoUserRef().set({ settings: u.settings, activeUnicorn: u.activeUnicorn, lastSeen: FV.serverTimestamp() }, { merge: true }).catch(function () {});
+    felhoUserRef().set({ settings: u.settings, activeUnicorn: u.activeUnicorn, lastSeen: FV.serverTimestamp() }, { merge: true }).catch(function (e) { elnyeltFelho("felho:beallitas", e); });
     FELHO.alapUser = u;
   }
   if (!FELHO.memoriaTar) {   /* az írás a Firestore offline tárában van → onnan biztosan felmegy */
     if (kuldott) felhoAlapRogzit(FELHO.alap);
-    else try { localStorage.removeItem(FELHO_KULDETLEN); } catch (e) {}   /* nincs eltérés: a helyi = az eltett alap */
+    else try { localStorage.removeItem(FELHO_KULDETLEN); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }   /* nincs eltérés: a helyi = az eltett alap */
     return;
   }
   if (!kuldott) return;
@@ -44,7 +44,7 @@ function felhoKuld() {
     if (n <= FELHO.nyugtazott || !FELHO.kesz || FELHO.uid !== uid) return;
     FELHO.nyugtazott = n;
     felhoAlapRogzit(pillanat, n !== FELHO.kuldSzam || !!FELHO.idozito);   /* újabb küldés úton / készül → a jelző marad */
-  }).catch(function () {});
+  }).catch(function () { /* csendes: kilépéskor félbemarad, a küldetlen jelző megmarad */ });
 }
 
 /* ── 📴 Offline 1. kör: „semmi nem vész el" ──
@@ -57,20 +57,20 @@ function felhoKuld() {
    → egy újratöltés / net ki-be ugyanazt a különbséget nem vezeti rá kétszer. */
 function felhoKuldetlenJelol(uid) {
   if (!FELHO.be || !uid) return;
-  try { if (localStorage.getItem(FELHO_KULDETLEN) !== uid) localStorage.setItem(FELHO_KULDETLEN, uid); } catch (e) {}
+  try { if (localStorage.getItem(FELHO_KULDETLEN) !== uid) localStorage.setItem(FELHO_KULDETLEN, uid); } catch (e) { elnyelt("mentes:jelzo", e, { tar: 1 }); }
 }
 function felhoKuldetlen() { try { return localStorage.getItem(FELHO_KULDETLEN); } catch (e) { return null; } }
 function felhoAlapRogzit(alap, jelzoMarad) {
   if (!FELHO.uid) return;
   try { localStorage.setItem(FELHO_ALAP_ELOTAG + FELHO.uid, JSON.stringify(alap)); }
-  catch (e) { felhoAlapTorol(FELHO.uid); return; }   /* tele a tár: inkább semmi alap, mint egy elavult (az kétszer adna) */
-  if (!jelzoMarad) try { localStorage.removeItem(FELHO_KULDETLEN); } catch (e) {}
+  catch (e) { elnyelt("mentes:jelzo", e, { tar: 1 }); felhoAlapTorol(FELHO.uid); return; }   /* tele a tár: inkább semmi alap, mint egy elavult (az kétszer adna) */
+  if (!jelzoMarad) try { localStorage.removeItem(FELHO_KULDETLEN); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }
 }
 function felhoEltettAlap(uid) {
   try { var a = JSON.parse(localStorage.getItem(FELHO_ALAP_ELOTAG + uid) || "null"); return felhoTerkep(a) ? a : null; } catch (e) { return null; }
 }
 function felhoAlapTorol(uid) {
-  try { if (uid) localStorage.removeItem(FELHO_ALAP_ELOTAG + uid); localStorage.removeItem(FELHO_KULDETLEN); } catch (e) {}
+  try { if (uid) localStorage.removeItem(FELHO_ALAP_ELOTAG + uid); localStorage.removeItem(FELHO_KULDETLEN); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }
 }
 /* a helyi mentés másolata, ha nem lehetett összefésülni (helyreallitas.html-ből visszatölthető); egy indításkor egyszer, max. 3 */
 var FELHO_OFFLINE_MASOLVA = false;
@@ -84,7 +84,7 @@ function felhoOfflineMasolat() {
     regiek.sort();
     while (regiek.length >= 3) localStorage.removeItem(regiek.shift());
     localStorage.setItem(FELHO_OFFLINE_MASOLAT + new Date().toISOString().slice(0, 23).replace(/[:.]/g, "-"), r);
-  } catch (e) {}
+  } catch (e) { elnyelt("mentes:masolat", e, { tar: 1 }); }
 }
 /* a net nélküli játék rávezetése egy profilra: felho = a felhő-állapot másolata (ezt módosítja), eltett = az alap,
    helyi = a helyi profil. Visszaad: a rávezetett játékidő (mp), vagy -1, ha a helyi mentés gyanús (régebbi az alapnál). */

@@ -67,6 +67,12 @@ main{ max-width:1200px; margin:0 auto; padding:14px 16px 40px; }
 .figy div.piros{ background:#fdecef; border-color:#f3bcc7; }
 .figy div.zold{ background:#eef8ec; border-color:#c6e6bf; }
 
+/* 🐞 hibák */
+.hsor{ background:#fff7e0; border:1px solid #f1dd9c; border-radius:12px; padding:10px 14px; margin:8px 0; }
+.hsor.piros{ background:#fdecef; border-color:#f3bcc7; }
+.hsor details{ margin-top:4px; font-size:14px; } .hsor summary, .hregi summary{ cursor:pointer; color:var(--lila-sotet); }
+.hsor code{ font-size:13px; overflow-wrap:anywhere; } .hregi{ margin-top:18px; }
+
 /* táblázatok */
 .tabla-keret{ overflow-x:auto; background:#fff; border:1px solid var(--keret); border-radius:14px; }
 table{ border-collapse:collapse; width:100%; font-size:14px; }
@@ -326,14 +332,15 @@ details.racs-stat{ margin-top:16px; } details.racs-stat summary{ cursor:pointer;
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="../tk-diszek.js?v=20260924-1"></script>
+<script>function elnyelt(hol, e) { console.warn("[pult] " + hol, e); }</script><!-- 🐞 a közös src-fájlok ezt hívják hibánál (a játékban: src/hibajelzo.js) -->
 <script src="../src/teny.js?v=20261007-2"></script><!-- 🌸 a tény-motor közös függvényei (tenyCsaladok, tenyLepcso, tenyOsszevon…) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/megfigyeles.js?v=20261018-4"></script><!-- 🔍 a gyerek-jellemzés mondatai (🧭 😊 🌳🌿🌱, kártyák, rács-jelek) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/szerszam.js?v=20261017-7"></script><!-- 🧰 szerszám-létrák: láda-szabály, beállítás-összevonás (szerszamOsszevon, szerszamOsszegzes) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/leny-kiser.js?v=20261020-1"></script><!-- 🐉 kölyök az ösvényen: a kapcsoló összevonása (lenyBeallOsszevon) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/tudas.js?v=20261020-1"></script><!-- 📒 tudás-napló: TUDAS (megy / visszavonás számai), tudasTisztaNapok — ugyanaz a fájl, mint a játékban -->
 <script src="../src/kuldetes.js?v=20261215-1"></script><!-- 🐉 sárkány-küldetés: KULD_LIGET (ligetnevek, lépcsős), kuldFelmondos, KULD_NEM_LIGET — ugyanaz a fájl, mint a játékban -->
-<script src="../src/gondozas.js?v=20261006-4"></script><!-- 🌱 gondozás: gyakorlós nap, igény (szomjúság) — a „gyerek kertje” nézethez, ugyanaz a fájl, mint a játékban -->
-<script src="../src/nyitas.js?v=20261206-1"></script><!-- 🚪 újonc-menet: a beállítás összevonása (nyitasBeallOsszevon) + a gyerek állapota (nyitasPultAllapot) — ugyanaz a fájl, mint a játékban -->
+<script src="../src/gondozas.js?v=20261220-1"></script><!-- 🌱 gondozás: gyakorlós nap, igény (szomjúság) — a „gyerek kertje” nézethez, ugyanaz a fájl, mint a játékban -->
+<script src="../src/nyitas.js?v=20261220-1"></script><!-- 🚪 újonc-menet: a beállítás összevonása (nyitasBeallOsszevon) + a gyerek állapota (nyitasPultAllapot) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/kert-tajkep.js?v=20261006-1"></script><!-- 🌿 a kert rajz-segédei (ktR, ktHash, ktP) a virágokhoz -->
 <script src="../src/teny-kert.js?v=20261006-3"></script><!-- 🌷 Tény-kert: a virágok kinézete és a tövek helye — a „gyerek kertje” ugyanazt rajzolja, mint a játék -->
 <script>
@@ -629,7 +636,7 @@ function osszesit(evs) {
     } else if (e.type === "palya_kilep") {
       s.kilep++; s.idoMp += d.idoMp || 0;   /* félbehagyott pálya: az elsőre-számot nem naplózza, ezért az arányba nem számít */
     } else if (e.type === "palya_start") s.indit++;
-    else if (e.type === "error") s.hibak++;
+    else if (e.type === "error") s.hibak += d.db || 1;
   });
   s.napDb = Object.keys(s.napok).length;
   return s;
@@ -1530,8 +1537,9 @@ function figyelmeztetesek() {
     var g = lakatGond(u.uid);
     if (g) l.unshift(["piros", "🔒 <b>" + esc(gyNev(u.uid)) + "</b> " + esc(lakatGondSzoveg(g)) + ". Talán elfelejtette — a gyereklapján a 🔒 Titkos kód sorban leveheted."]);
   });
-  var hiba24 = A.events.filter(function (e) { return e.type === "error" && e.ts > new Date(most - NAP); }).length;
-  if (hiba24) l.push(["piros", "🐞 Az elmúlt 24 órában <b>" + hiba24 + "</b> programhiba jött a játékból — lásd a Hibák fület."]);
+  var hiba24 = {};   /* csak a piros (mentés, belépés, megakadt játék), és csak a mostani változatból */
+  A.events.forEach(function (e) { if (e.type === "error" && hibaIdo(e) > new Date(most - NAP) && hibaPiros(e.data) && !hibaRegi(e.data)) hiba24[hibaMondat(e.data)[0] + " (" + gyNev(e.uid) + ")"] = 1; });
+  Object.keys(hiba24).forEach(function (m) { l.push(["piros", "🐞 " + esc(m) + " Részletek a Hibák fülön."]); });
   if (!l.length) l.push(["zold", "✅ Minden rendben — nincs figyelmeztetés."]);
   return l;
 }
@@ -1586,7 +1594,7 @@ function esemenyLeiras(e) {
     case "offline": return "📴 net nélkül játszott: " + percKi(d.mp) + (d.palya ? ", " + d.palya + " pálya" : "") + " — most felment a felhőbe" +
       (!d.alap ? ' · <span class="halvany">(régebbi gép: nem volt mihez hozzáadni, a helyi mentésről másolat készült)</span>' : "") +
       (d.gyanus ? ' · <span class="rossz-sz">⚠️ ' + d.gyanus + " unikornis helyi mentése nem illett a felhőhöz — másolat a gépen (helyreallitas.html)</span>" : "");
-    case "error": return '<span class="rossz-sz">🐞 hiba:</span> ' + esc(d.msg) + ' <span class="halvany">(' + esc(d.fajl) + ":" + (d.sor || 0) + ")</span>";
+    case "error": return '<span class="rossz-sz">🐞</span> ' + esc(hibaMondat(d)[0]);
     default: return esc(e.type);
   }
 }
@@ -2857,25 +2865,66 @@ function egyUrlapKezelok(t) {
   };
 }
 
-/* ── 🐞 Hibák ── */
+/* ── 🐞 Hibák ── (Kód-rendrakás 2. lépés, 2026-12-20; a játék oldala: src/hibajelzo.js)
+   d.hol = "terület:mi". A mondat: HIBA_MONDAT (pontos hely) → HIBA_TERULET (a terület) → általános.
+   Új területnél ide is kell egy sor: a gépi próba verzió-őre ellenőrzi. [mi történt, mit jelent ez a gyereknek] */
+var HIBA_TERULET = {
+  mentes: ["Hiba történt a mentés körül.", "Ha a gyerek belépve, nettel játszik, a felhőben megvan a mentése."],
+  felho: ["A játék nem tudott rendesen beszélni a felhővel.", "A gépen megvan a mentés."],
+  belepes: ["Hiba történt a belépés vagy a titkos kód körül.", "Ha a gyerek be tudott lépni, nincs teendő."],
+  program: ["Hiba történt a játékban.", "Lehet, hogy a gyerek ott megakadt, és újra kellett töltenie az oldalt."],
+  "palya-vege": ["Kimaradt valami a pálya végén: egy hír vagy egy új hely megnyílása.", "A gyerek tovább tudott játszani."],
+  palya: ["Egy pálya nem jelent meg a térképen.", "A többi pálya működött."],
+  pult: ["Egy pulton beállított dolog nem jutott el rendesen a játékhoz.", "A játék a többi beállítással ment tovább."],
+  foto: ["Egy fotó nem készült el, vagy nem mentődött el.", "A játék többi része működött."],
+  hang: ["Egy hang nem szólalt meg.", "A felirat ettől még látszott."],
+  rajz: ["Egy rajz vagy mozgás nem jelent meg rendesen.", "A gyerek tovább tudott játszani."],
+  fuzet: ["A füzet kinyitásakor a pálya képe nem rajzolódott újra.", "A gyerek tovább tudott játszani."],
+  odu: ["Az odúban kimaradt egy jelenet.", "A gyerek tovább tudott játszani."],
+  naplo: ["A napi megfigyelő napló egy része kimaradt.", "A gyerek ebből semmit nem vett észre, csak a pult adata hiányos."],
+  felhokert: ["A felhőkert kapcsolata hibázott.", "A játék többi része működött."]
+};
+var HIBA_MONDAT = {
+  "mentes:gepre": ["Nem sikerült elmenteni a játékot a gépre.", "Valószínűleg megtelt a böngésző tárhelye. Amíg a gyerek belépve, nettel játszik, a felhőbe felmegy; net nélkül elveszhet."],
+  "mentes:olvashatatlan": ["Nem lehetett beolvasni a gépen lévő mentést.", "A régit félretette a gépen (helyreállító oldal). Belépés után a felhőből visszajön a mentés."],
+  "mentes:hibas-unikornis": ["Egy unikornis adata hibás volt a gépen lévő mentésben.", "A többi unikornis megmaradt, a régi mentést félretette a gépen. Belépés után a felhőből visszajön."],
+  "mentes:masolat": ["Nem sikerült biztonsági másolatot tenni a gépre.", "Maga a mentés ettől még meglehet."],
+  "mentes:gyerekvaltas": ["Közös gépen nem sikerült átváltani a másik gyerek mentésére.", "Nézd meg, hogy a saját unikornisait látja-e."],
+  "mentes:hatizsak": ["Közös gépen nem fért el a kilépő gyerek mentése.", "A felhőben megvan, ami nettel ment fel."],
+  "mentes:kilepes": ["Kilépéskor a gépen maradt az előző gyerek mentése.", "A következő belépő előtt érdemes ránézni a gépre."],
+  "felho:mentes": ["A felhő visszautasított egy mentést.", "A gépen megvan, de másik gépen nem látszik, amit most játszott."],
+  "felho:elso-feltoltes": ["Egy új játékos első mentése nem ment fel a felhőbe.", "A gépen megvan."],
+  "felho:indul": ["A játék nem tudta elindítani a felhőt.", "A gyerek valószínűleg nem tudott belépni."],
+  "program:hatter": ["Egy háttérben futó művelet nem sikerült.", "A gyerek valószínűleg nem vett észre semmit."]
+};
+function hibaMondat(d) { var h = String(d.hol || "program:hiba"); return HIBA_MONDAT[h] || HIBA_TERULET[h.split(":")[0]] || ["Valami nem sikerült a játékban.", ""]; }
+function hibaPiros(d) { return d.szint ? d.szint === "piros" : true; }   /* a 12-20 előtti sorok mind el nem kapott programhibák */
+function hibaIdo(e) { return typeof e.data.ido === "number" ? new Date(e.data.ido) : e.ts; }
+/* a játék mostani változata (az index.html-jéből): ami csak régebbiben fordult elő, az összecsukva látszik */
+var HIBA_VERZIO = null;
+fetch("../index.html", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (s) {
+  var m = /game\.js\?v=([\w-]+)/.exec(s); if (m) { HIBA_VERZIO = m[1]; if (A.events.length) rajzol(); }
+}).catch(function () { /* csendes: változatszám nélkül minden hiba mostaninak látszik */ });
+function hibaRegi(d) { return !!HIBA_VERZIO && d.v !== HIBA_VERZIO; }
 function rajzHibak(t) {
   var csop = {};
   esemenyek({ type: "error" }).forEach(function (e) {
-    var k = (e.data.msg || "") + "|" + (e.data.fajl || "") + ":" + (e.data.sor || 0);
-    var c = csop[k] || (csop[k] = { msg: e.data.msg, hol: (e.data.fajl || "?") + ":" + (e.data.sor || 0), db: 0, utolso: e.ts, kik: {} });
-    c.db++; c.kik[jNev(e.uid)] = 1; if (e.ts > c.utolso) c.utolso = e.ts;
+    var d = e.data, k = [d.hol || d.fajl + ":" + d.sor, d.msg, e.uid, hibaRegi(d)].join("|"), ido = hibaIdo(e);
+    var c = csop[k] || (csop[k] = { d: d, db: 0, utolso: ido, uid: e.uid, regi: hibaRegi(d) });
+    c.db += d.db || 1; if (ido >= c.utolso) { c.utolso = ido; c.d = d; }
   });
-  var l = Object.keys(csop).map(function (k) { return csop[k]; }).sort(function (a, b) { return b.utolso - a.utolso; });
-  var h = "<h2>Programhibák az időszakban</h2>";
-  if (!l.length) h += '<div class="tabla-keret"><div class="ures">✅ Nem jött hiba az időszakban.</div></div>';
-  else {
-    h += '<div class="tabla-keret"><table><tr><th>Utoljára</th><th class="szam">Hányszor</th><th>Hiba</th><th>Hol</th><th>Kinél</th></tr>' +
-      l.map(function (c) {
-        return "<tr><td>" + idoKi(c.utolso) + '</td><td class="szam">' + c.db + '</td><td class="tores">' + esc(c.msg) + "</td><td>" + esc(c.hol) + "</td><td>" + esc(Object.keys(c.kik).join(", ")) + "</td></tr>";
-      }).join("") + "</table></div>" +
-      '<p class="kicsi halvany" style="margin-top:8px">Ezt a listát érdemes Claude-nak megmutatni: a „Hol” oszlop megmondja, melyik fájl melyik sorában történt.</p>';
+  var l = Object.keys(csop).map(function (k) { return csop[k]; }).sort(function (a, b) { return hibaPiros(b.d) - hibaPiros(a.d) || b.utolso - a.utolso; });
+  function sor(c) {
+    var d = c.d, m = hibaMondat(d), r = [d.hol, d.msg, d.fajl ? d.fajl + ":" + d.sor : "", d.kep, d.hp, "v" + (d.v || "?"), d.verem].filter(Boolean).join(" · ");
+    return '<div class="hsor ' + (hibaPiros(d) ? "piros" : "sarga") + '"><b>' + (hibaPiros(d) ? "🔴 " : "🟡 ") + esc(m[0]) + "</b> " + esc(m[1]) +
+      '<div class="kicsi halvany">' + esc(gyNev(c.uid)) + " · " + idoKi(c.utolso) + " · " + c.db + " alkalommal" + (d.hp ? " · " + esc(palyaNev(d.hp)) : "") + "</div>" +
+      "<details><summary>Részletek Claude-nak</summary><code>" + esc(r) + "</code></details></div>";
   }
-  t.innerHTML = h;
+  var most = l.filter(function (c) { return !c.regi; }), regi = l.filter(function (c) { return c.regi; });
+  t.innerHTML = "<h2>Hibák az időszakban</h2>" +
+    '<p class="kicsi halvany">🔴 a mentést vagy a belépést érinti, vagy megakadhatott a játék · 🟡 kimaradt valami, de a gyerek tovább tudott játszani</p>' +
+    (most.length ? most.map(sor).join("") : '<div class="tabla-keret"><div class="ures">✅ A játék mostani változatából nem jött hiba.</div></div>') +
+    (regi.length ? '<details class="hregi"><summary>A játék régebbi változataiban (' + regi.length + ")</summary>" + regi.map(sor).join("") + "</details>" : "");
 }
 
 /* ── ⬇️ Export ── */

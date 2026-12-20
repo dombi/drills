@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elnyelt hibák jelzése — tervlap</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f7f2fb;color:#3f3358;font:17px/1.55 Fredoka,"Segoe UI",sans-serif} main{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:29px;line-height:1.2;margin:0 0 4px} h2{font-size:22px;margin:36px 0 8px} p{max-width:780px;margin:6px 0 12px} .al{color:#665880}
+table{border-collapse:collapse;width:100%;background:#fffdf8;border-radius:14px;overflow:hidden} th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid #e6dbf0} th{background:#efe5f7}
+.gorg{overflow-x:auto} li{max-width:780px;margin:8px 0} .sz{white-space:nowrap;font-weight:600}
+.dont{background:#fffdf8;border:2px solid #c9a24f;border-radius:16px;padding:12px 18px;margin:12px 0} .dont p{margin:4px 0} .dont h3{margin:0 0 4px;font-size:18px}
+.pult{background:#fff;border:2px solid #c9b3de;border-radius:16px;padding:16px 18px;margin:14px 0} .pult h3{margin:0 0 10px;font-size:19px}
+.sor{border:1px solid #e6dbf0;border-radius:12px;padding:10px 14px;margin:10px 0} .sor p{margin:2px 0} .sor.piros{background:#fdeeee;border-color:#dc9a9a} .sor.sarga{background:#fff7de;border-color:#dcc27a}
+.sor small{color:#665880;font-size:15px} details{margin-top:6px} summary{cursor:pointer;color:#6a4a9c} code{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>Elnyelt hibák jelzése</h1>
+<p class="al">Kód-rendrakás, 2. lépés · tervlap, 2026-12-20 · mindkét döntés: A (a producer, 2026-12-20)</p>
+<p><b>A lényeg:</b> ha a játékban valami csendben elromlik, arról ma senki nem tud. Ezután a fontos hibák megjelennek a pulton. A gyerek ugyanúgy játszik tovább, mint eddig.</p>
+
+<h2>1. Mi az az elnyelt hiba?</h2>
+<p>A kód sok helyen ezt mondja: „próbáld meg, és ha nem megy, menj tovább”. Ez jó, mert a játék nem áll meg a gyereknél. A baj az, hogy ilyenkor sehová nem írja fel, hogy valami nem sikerült.</p>
+<p>A pulton van már 🐞 Hibák fül, de az csak azokat a hibákat kapja meg, amelyeket a kód nem nyelt el.</p>
+
+<h2>2. Mit találtam?</h2>
+<p>134 helyen tűnik el a hiba teljesen nyom nélkül. A csoportosítást géppel végeztem, a kódolásnál egyenként is átnézem őket.</p>
+<div class="gorg"><table>
+<tr><th>Csoport</th><th>Hány hely</th><th>Mi legyen vele?</th></tr>
+<tr><td>Ártalmatlan: felolvasás leállítása, kurzor a mezőbe, félbehagyott animáció, apró rajzigazítás</td><td class="sz">65</td><td>Marad csendben, de odaírom az okát, hogy később is lássuk: ez szándékos.</td></tr>
+<tr><td>Mentés, felhő, belépés, fotók, hangok, napló és a játék egyes részei</td><td class="sz">69</td><td>Egyenként eldöntöm: jelezzen, vagy maradhat csendben.</td></tr>
+</table></div>
+<p>További nagyjából tucatnyi hely leírja ugyan a hibát, de csak a gyerek gépének rejtett naplójába. Azt a pultról nem látod.</p>
+
+<h3>Amelyek a legfontosabbak</h3>
+<div class="gorg"><table>
+<tr><th>Mi történhet?</th><th>Mit látsz ma belőle?</th></tr>
+<tr><td><b>A mentés nem olvasható be.</b> Elég, ha az öt unikornis közül egynek az adata hibás: a játék ekkor üres mentéssel indul, és a következő mentés felülírja a régit. Ha van net, a felhőből visszajön; net nélkül elveszhet, amit a gyerek közben szerzett.</td><td>Semmit. Úgy tűnik, mintha a gyerek most kezdené.</td></tr>
+<tr><td><b>Megtelt a böngésző tárhelye.</b> A gép nem tudja elmenteni a játékot.</td><td>Semmit.</td></tr>
+<tr><td><b>A felhő visszautasít egy mentést.</b></td><td>Semmit, csak a gyerek gépe írja fel.</td></tr>
+<tr><td><b>Közös gépen nem sikerül a gyerekváltás.</b> Bent maradhat az előző gyerek mentése.</td><td>Semmit, csak a gyerek gépe írja fel.</td></tr>
+<tr><td><b>Kimarad valami a pálya végén</b>, például egy ajándék híre, vagy az új gyereknek nem nyílik meg a következő hely.</td><td>Semmit.</td></tr>
+</table></div>
+<p>Azt nem tudom, hogy ezek közül bármelyik megtörtént-e már. Éppen ezért kell a jelzés.</p>
+
+<h2>3. Mit csinálok meg?</h2>
+<ol>
+<li><b>Közös hibajelző.</b> Egyetlen kis rész a játékban, amelynek minden fontos hely szól, ha valami nem sikerült. Felírja, mi történt, melyik képernyőn vagy pályán, kinél, és a játék melyik változatában.</li>
+<li><b>Nem árasztja el a pultot.</b> Ugyanaz a hiba egy játék alatt egyszer jelenik meg, darabszámmal. Ma egy ismétlődő hiba gyorsan elhasználja a játékonkénti 20 jelzést, és a többi már nem fér be.</li>
+<li><b>Net nélkül is megmarad.</b> Megvárja a netet, és utána megy fel. Ha a tárhely telt meg, azt rögtön a felhőbe küldi.</li>
+<li><b>A későn érkező hibák is.</b> A háttérben futó műveletek (például a letöltések) el nem kapott hibáit ma a Hibák fül sem kapja meg.</li>
+<li><b>Védelem a mentésnek.</b> Ha nem olvasható be, a játék előbb félreteszi a régit, és csak utána indul üresen. A helyreállító oldalról vissza lehet tölteni. Ha csak egy unikornis adata hibás, a többi megmarad.</li>
+<li><b>A gépi próba is figyeli.</b> Ha élesítés előtt új elnyelt hiba jön elő a mentésnél, a kapu megáll. A többi sárga jelzés lesz.</li>
+<li><b>Kipróbálás.</b> Egy másolatban szándékosan elrontok négy dolgot: hibás mentés, tele tárhely, visszautasított felhő, hiba a pálya végén. Mind a négynek meg kell jelennie a pulton, és a játéknak mind a négyszer tovább kell mennie.</li>
+</ol>
+<p><b>Méret:</b> közepes, egy kód-kör. A pályákhoz, a rajzokhoz és a jutalmakhoz nem nyúl.</p>
+
+<h2>4. Így nézne ki a pulton</h2>
+<div class="pult"><h3>🐞 Hibák (minta, kitalált adatokkal)</h3>
+<div class="sor piros"><p><b>Nem sikerült elmenteni a játékot a gépre.</b> Megtelt a böngésző tárhelye.</p><p><small>Kitalált Kati · ma 16:20 · 3-szor</small></p><p>A felhőbe felment, nem veszett el semmi.</p><details><summary>Részletek Claude-nak</summary><code>mentes.js · ment · QuotaExceededError · 20261220-4 · kepernyo-odu</code></details></div>
+<div class="sor sarga"><p><b>Kimaradt egy hír a pálya végén.</b> A gyerek tovább tudott játszani.</p><p><small>Minta Marci · tegnap 17:05 · 1-szer</small></p><details><summary>Részletek Claude-nak</summary><code>gondozas.js · meglepetesSor · TypeError · 20261220-4 · zaszlofal</code></details></div>
+</div>
+<ul>
+<li><b>Piros:</b> a gyerek mentése vagy belépése érintett. Ez az Áttekintés lapon is figyelmeztet.</li>
+<li><b>Sárga:</b> valami kimaradt, de semmi nem veszett el. Ez csak a Hibák fülön látszik.</li>
+<li>Ami csak a játék egy régebbi változatában fordult elő, az lejjebb, összecsukva látszik.</li>
+</ul>
+
+<h2>5. Mit nem tud?</h2>
+<ul>
+<li>Nem veszi észre, ha egy feladat rosszul van megírva, vagy ha egy rajz csúnya. Ezek nem programhibák.</li>
+<li>Ha a gyerek nincs belépve, a jelzés nem jut el a pultra, mert nem tudni, kié a gép.</li>
+<li>A hibát csak jelzi, nem javítja ki. Az első hetekben előjöhetnek régi hibák is; ezeket összegyűjtve hozom eléd.</li>
+</ul>
+
+<h2>6. Eldöntendő (mindkettőnél az A-t javaslom)</h2>
+<div class="dont"><h3>1. Hogyan jelenjen meg a pulton?</h3><p><b>A)</b> Mint a fenti mintán: érthető mondat, piros vagy sárga, a műszaki rész összecsukva.</p><p><b>B)</b> Marad a mai táblázat, csak több sor kerül bele. Kevesebb munka, de a sorokat nekem kell lefordítanom neked.</p></div>
+<div class="dont"><h3>2. Lásson-e ebből valamit a gyerek?</h3><p><b>A)</b> Semmit. Egyedül játszik, és úgysem tudna mit kezdeni vele.</p><p><b>B)</b> Csak akkor, ha sem a gépre, sem a felhőbe nem sikerült menteni: „Szólj egy felnőttnek!”</p></div>
+
+<h2>7. Utána</h2>
+<p>A 3. lépés a kódellenőrző. Az már nem enged be a kódba olyan helyet, ahol a hiba nyom nélkül tűnik el, így ez a rend megmarad.</p>
+</main></body></html>

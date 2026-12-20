@@ -14,13 +14,13 @@ function felhoBelepve(u) {
   FELHO.leiratkozas = felhoUserRef().collection("unicorns").onSnapshot({ includeMetadataChanges: false }, function (snap) {
     if (!FELHO.kesz) felhoElsoAllapot(snap);
     else felhoTavoliValtozas(snap);
-  }, function (e) { console.warn("[felhő] figyelés hiba:", e.code || e); });
+  }, function (e) { elnyeltFelho("felho:figyeles", e, { piros: 1 }); });
   LAKAT.tudjuk = null;
   if (FELHO.userLeir) FELHO.userLeir();
   FELHO.userLeir = felhoUserRef().onSnapshot(function (d) {   /* 🔒 a titkos kód (lakat.js) — másik gépen beállítva is ideér */
     if (!d.exists && d.metadata.fromCache) return;   /* még nem tudjuk — várjuk a szervert */
     lakatFelhobol(u.uid, d.exists ? d.data().lakat || null : null);
-  }, function (e) { console.warn("[felhő] users-figyelés hiba:", e.code || e); LAKAT.tudjuk = u.uid; lakatValtozott(); });
+  }, function (e) { elnyeltFelho("felho:figyeles-kod", e); LAKAT.tudjuk = u.uid; lakatValtozott(); });
   felulirFigyel();   /* producer-felülírások + csoportok (4. fázis) */
   fejtoroFigyel();   /* Fejtörő-hegy: versenyfeladatok (csak belépve olvashatók) */
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") felhoKuld(); });
@@ -52,7 +52,7 @@ function felhoElsoAllapot(snap) {
       batch.set(felhoLenyRef(k), t);
       FELHO.alap[k] = t;
     });
-    batch.commit().catch(function (e) { console.warn("[felhő] első feltöltés hiba:", e.code || e); });
+    batch.commit().catch(function (e) { elnyeltFelho("felho:elso-feltoltes", e, { piros: 1 }); });
   } else {
     /* van felhő-adat: az az igazság (a Firestore gyorsítótára a még el nem küldött írásokat is tartalmazza) —
        📴 KIVÉVE, ha a helyi mentésben felhőbe nem jutott játék van: akkor a (helyi − eltett alap) különbség rámegy */
@@ -79,14 +79,15 @@ function felhoElsoAllapot(snap) {
       if (helyiElotte && helyiElotte[k]) return;   /* 📴 net nélkül játszott vele → a helyi profil megy fel */
       mentes.profilok[k] = profilNormal(alapProfil(k), k);   /* a hiányzó ágak (bemutatva, visszahívás…) is meglegyenek */
     });
-    felhoUserRef().set({ kod: FELHO.kod, lastSeen: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(function () {});
+    felhoUserRef().set({ kod: FELHO.kod, lastSeen: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(function (e) { elnyeltFelho("felho:beallitas", e); });
   }
   FELHO.alapUser = felhoUserAllapot();
-  try { localStorage.setItem(FELHO_GAZDA, FELHO.uid); } catch (e) {}
+  try { localStorage.setItem(FELHO_GAZDA, FELHO.uid); } catch (e) { elnyelt("mentes:gazda", e, { piros: 1, tar: 1 }); }
   felhoAlapRogzit(FELHO.alap, true);         /* 📴 az eltett alap = a most látott felhő-állapot (a jelzőt a felhoKuld törli, ha minden felment) */
   FELHO.kesz = true;
-  try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) {}
+  try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) { elnyelt("mentes:gepre", e, { piros: 1, tar: 1 }); }
   esemeny("login", { device: felhoEszkoz(), migrated: migralt });
+  hibaKuld();                                /* 🐞 a belépésre váró hibák */
   var sor = esemenySorKuld();                /* 📴 net nélkül gyűlt események (eredeti időponttal) */
   if (offline && (offline.mp >= 30 || sor.palya || offline.gyanus))   /* a pult jele: „📴 net nélkül játszott" */
     esemeny("offline", { mp: offline.mp, palya: sor.palya, esemeny: sor.db, profil: offline.profil, gyanus: offline.gyanus, alap: eltett ? 1 : 0 });
@@ -107,7 +108,7 @@ function felhoTavoliValtozas(snap) {
   });
   if (!FELHO.memoriaTar || FELHO.nyugtazott === FELHO.kuldSzam) felhoAlapRogzit(FELHO.alap, true);   /* 📴 az eltett alap kövesse a felhőt (a jelzőt csak a küldés törli) */
   if (volt) {
-    try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) {}
+    try { localStorage.setItem(KULCS, JSON.stringify(mentes)); } catch (e) { elnyelt("mentes:gepre", e, { piros: 1, tar: 1 }); }
     felhoKepernyoFrissit();
   }
 }
@@ -117,7 +118,7 @@ function felhoBiztonsagiMasolat() {
     if (localStorage.getItem(FELHO_MENTES_ELOTTE)) return;   /* csak az első, eredeti állapotot őrizzük */
     var r = localStorage.getItem(KULCS);
     if (r) localStorage.setItem(FELHO_MENTES_ELOTTE, r);
-  } catch (e) {}
+  } catch (e) { elnyelt("mentes:masolat", e, { tar: 1 }); }
 }
 function felhoEszkoz() {
   var ua = navigator.userAgent || "";

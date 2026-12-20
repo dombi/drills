@@ -213,7 +213,7 @@ function ufRuhaKep(id) {
 }
 function ufKepIgazit(host) {
   host.querySelectorAll(".uf-kk-kep").forEach(function (s) {
-    try { var b = s.firstChild.getBBox(); if (b.width) s.setAttribute("viewBox", (b.x - 4) + " " + (b.y - 4) + " " + (b.width + 8) + " " + (b.height + 8)); } catch (e) {}
+    try { var b = s.firstChild.getBBox(); if (b.width) s.setAttribute("viewBox", (b.x - 4) + " " + (b.y - 4) + " " + (b.width + 8) + " " + (b.height + 8)); } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
   });
 }
 /* van-e mit kölcsönadni / visszakérni ennél a lónál */

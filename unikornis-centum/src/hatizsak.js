@@ -27,9 +27,9 @@ function hatizsakBe(uid) {
   if (!r) return false;
   try { var fo = JSON.parse(f || "null"); if (!fo || fo.uid !== uid) f = null; } catch (e) { f = null; }   /* csak a saját pult-gyorsítótára */
   h = '{"mentes":' + r + ',"kuldetlen":' + (felhoKuldetlen() === uid) + ',"felulir":' + (f || "null") + ',"ido":' + Date.now() + '}';
-  try { localStorage.setItem(HATIZSAK_ELOTAG + uid, h); return true; } catch (e) {}
+  try { localStorage.setItem(HATIZSAK_ELOTAG + uid, h); return true; } catch (e) { /* csendes: a következő sor kisebb csomaggal próbálja */ }
   try { localStorage.setItem(HATIZSAK_ELOTAG + uid, '{"mentes":' + r + ',"kuldetlen":' + (felhoKuldetlen() === uid) + ',"felulir":null,"ido":' + Date.now() + '}'); return true; }   /* tele a tár: a pult-gyorsítótár nélkül */
-  catch (e) { felhoOfflineMasolat(); return false; }   /* így sem fér el → legalább a gép biztonsági másolata (helyreallitas.html) */
+  catch (e) { elnyelt("mentes:hatizsak", e, { piros: 1, tar: 1 }); felhoOfflineMasolat(); return false; }   /* így sem fér el → legalább a gép biztonsági másolata (helyreallitas.html) */
 }
 function helyiVanJatek() {
   try {
@@ -60,7 +60,7 @@ function hatizsakCsere(uid) {
     if (h && h.kuldetlen) localStorage.setItem(FELHO_KULDETLEN, uid); else localStorage.removeItem(FELHO_KULDETLEN);
     if (h && h.felulir) localStorage.setItem(FELULIR_KULCS, JSON.stringify(h.felulir));
     localStorage.removeItem(HATIZSAK_ELOTAG + uid);   /* áthelyezés: a hátizsák most a helyi mentés */
-  } catch (e) { console.warn("[felhő] hátizsák-csere hiba:", e); }
+  } catch (e) { elnyelt("mentes:gyerekvaltas", e, { piros: 1, tar: 1 }); }
   felulirCacheBetolt();
   betolt();
   return true;
@@ -77,7 +77,7 @@ function felhoOfflineBelephet(j) { return !!(j && j.uid && (felhoGazda() === j.u
 function felhoOfflineBelep(j, kod) {
   hatizsakCsere(j.uid);
   FELHO.offline = { uid: j.uid, kod: j.kod, k: kod };
-  try { sessionStorage.setItem(FELHO_OFFLINE_BELEPES, JSON.stringify(FELHO.offline)); } catch (e) {}
+  try { sessionStorage.setItem(FELHO_OFFLINE_BELEPES, JSON.stringify(FELHO.offline)); } catch (e) { /* csendes: újratöltés után legfeljebb újra beírja a kódját */ }
   esemeny("login", { device: felhoEszkoz(), offline: true });   /* a gép sorába — belépéskor eredeti időponttal felmegy */
   belepoRejt();
   felhoKepernyoFrissit();
@@ -89,12 +89,12 @@ function felhoOfflineVissza() {
     var o = JSON.parse(sessionStorage.getItem(FELHO_OFFLINE_BELEPES) || "null");
     if (o && o.uid && o.uid === felhoGazda()) { FELHO.offline = o; return true; }
     sessionStorage.removeItem(FELHO_OFFLINE_BELEPES);
-  } catch (e) {}
+  } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }
   return false;
 }
 function felhoOfflineVege() {
   FELHO.offline = null;
-  try { sessionStorage.removeItem(FELHO_OFFLINE_BELEPES); } catch (e) {}
+  try { sessionStorage.removeItem(FELHO_OFFLINE_BELEPES); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }
 }
 
 /* ── csendes visszalépés a felhőbe ── */

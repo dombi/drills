@@ -182,7 +182,7 @@ function irBemutat(JL) {
   function tovabb() {
     if (!JL || JL.f !== f) return;
     irKepVissza(); F.torol(); d.innerHTML = ""; d._F = null;
-    try { speechSynthesis.cancel(); } catch (e) {}
+    try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
     irPoz(JL, "var");
     $("buborek-feladat").innerHTML = f.kartyaHTML;
     irFuzetIndit(JL); mondd(f.felolvas);

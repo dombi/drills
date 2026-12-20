@@ -36,7 +36,7 @@ function felhoSdkIndit() {
       FELHO.db = firebase.firestore();
       FELHO.db.enablePersistence({ synchronizeTabs: true }).catch(function (e) { FELHO.memoriaTar = true; console.warn("[felhő] offline tár nem elérhető:", e.code); });
       if (kozosGep()) belepesCsakMost();
-    } catch (e) { console.warn("[felhő] indítási hiba:", e); return; }
+    } catch (e) { elnyelt("felho:indul", e, { piros: 1 }); return; }
     FELHO_SDK_ALLAPOT = 2;
     FELHO.auth.onAuthStateChanged(function (u) {
       if (u && FELHO.offline && FELHO.offline.uid !== u.uid) { FELHO.auth.signOut(); return; }   /* 📴 egy korábbi gyerek belépése maradt meg — a net nélkül belépett gyerek játszik */
@@ -70,7 +70,7 @@ function kodBelep(kod) {
 }
 /* közös gépen a belépés a böngésző bezárásáig él (a már élő belépést is átteszi) */
 function belepesCsakMost() {
-  if (FELHO.auth) FELHO.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function (e) { console.warn("[felhő] session-belépés hiba:", e.code || e); });
+  if (FELHO.auth) FELHO.auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function (e) { elnyeltFelho("belepes:kozos-gep", e); });
 }
 /* kilépés: a mentés a gyerek hátizsákjába kerül (📴 a még fel nem ment játékkal együtt), a helyi mentés kiürül —
    a következő gyerek ne a kilépő unikornisait lássa; a kilépő legközelebb (net nélkül is) a hátizsákjából folytatja */
@@ -89,7 +89,7 @@ function felhoKilep() {
     localStorage.setItem(KULCS, JSON.stringify(uresMentes()));
     localStorage.removeItem(FELHO_GAZDA);       /* az üres mentés senkié — a következő belépő nem teheti a kilépő hátizsákjába */
     localStorage.removeItem(FELHO_KULDETLEN);   /* (az eltett felhő-alap gyerekenként marad: a hátizsákkal együtt kell) */
-  } catch (e) {}
+  } catch (e) { elnyelt("mentes:kilepes", e, { piros: 1, tar: 1 }); }
   felhoOfflineVege();
   if (online && FELHO.auth) { FELHO.auth.signOut().then(function () { location.reload(); }); return; }
   betolt(); belepoMutat();   /* 📴 net nélkül újratöltés nélkül (most lehet, hogy be sem töltene): üres tábla a legelőn */
@@ -107,7 +107,7 @@ function gepJatekosJegyez() {
   var p = mentes.profilok[mentes.leny] || {};
   var l = gepJatekosok().filter(function (x) { return x && x.kod !== kod; });
   l.push({ kod: kod, uid: uid, leny: mentes.leny, oltozet: p.oltozet || null, kinezet: p.kinezet || null });   /* uid: 📴 a net nélküli belépéshez (hátizsák) */
-  try { localStorage.setItem(FELHO_GEP_JATEKOSOK, JSON.stringify(l)); } catch (e) {}
+  try { localStorage.setItem(FELHO_GEP_JATEKOSOK, JSON.stringify(l)); } catch (e) { elnyelt("belepes:nevkartya", e, { tar: 1 }); }
   if (l.length >= 2) belepesCsakMost();
 }
 var JATEKOS_NEV = { DAVID: "Dávid", TIPAZ: "Tipáz" };   /* a kód ékezet nélküli — a névkártyán ékezettel */

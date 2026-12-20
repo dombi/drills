@@ -171,7 +171,7 @@ function renderSzabosag() {
   host.innerHTML = szabosagSVG() + szabDlgHTML();
   szabIgazit(host);
   var dk = host.querySelector(".szab-dlg-kep");   /* a vásárló-ablak képe: a rajz köré igazított nézet */
-  if (dk) { try { var b = dk.firstChild.getBBox(); if (b.width) dk.setAttribute("viewBox", (b.x - 6) + " " + (b.y - 6) + " " + (b.width + 12) + " " + (b.height + 12)); } catch (e) {} }
+  if (dk) { try { var b = dk.firstChild.getBBox(); if (b.width) dk.setAttribute("viewBox", (b.x - 6) + " " + (b.y - 6) + " " + (b.width + 12) + " " + (b.height + 12)); } catch (e) { /* csendes: rejtett rajznak nincs mérete */ } }
   fotoGombTesz("szabosag");   /* 📷 ugyanott, mint a fodrásznál (foto.js) */
   host.querySelectorAll(".szalon-alvo").forEach(function (el) { szalonKot(el, function (e) { e.stopPropagation(); hangGomb(); szabMond(NYITAS_MONDAT.szalonPolc); renderSzabosag(); }); });
   host.querySelectorAll(".szab-tetel").forEach(function (el) { szalonKot(el, function () { szabKoppint(el.getAttribute("data-r")); }); });
@@ -185,7 +185,7 @@ function renderSzabosag() {
 }
 function szabMond(t) { SZAB_SZOVEG = t; mondd(t); }
 function szabosagNyit(varazs) {
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   figyelStop();
   SZAB_F = !!varazs;
   var cim = document.querySelector("#kepernyo-szabosag .fej-cim"); if (cim) cim.textContent = SZAB_F ? "Varázsöltöző" : "Szabóság";

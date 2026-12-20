@@ -53,7 +53,7 @@ function lakatSVG(zart) {
 /* ── adat ── */
 function lakatUid() { return FELHO.aktiv ? FELHO.uid : FELHO.offline ? FELHO.offline.uid : null; }
 function lakatOlvas(uid) { try { var r = JSON.parse(localStorage.getItem(LAKAT_ELOTAG + uid) || "null"); return r && typeof r.ido === "number" ? r : null; } catch (e) { return null; } }
-function lakatIr(uid, r) { try { if (r) localStorage.setItem(LAKAT_ELOTAG + uid, JSON.stringify(r)); else localStorage.removeItem(LAKAT_ELOTAG + uid); } catch (e) {} }
+function lakatIr(uid, r) { try { if (r) localStorage.setItem(LAKAT_ELOTAG + uid, JSON.stringify(r)); else localStorage.removeItem(LAKAT_ELOTAG + uid); } catch (e) { elnyelt("belepes:titkos-kod", e, { tar: 1 }); } }
 function lakatVan(uid) { var r = uid && lakatOlvas(uid); return !!(r && r.h); }
 /* a lenyomat: a gyerek azonosítója + a 3 kép sorrendje → rövid szám (a képek maguk sehol nincsenek eltéve) */
 function lakatLenyomat(uid, sor) {
@@ -64,7 +64,7 @@ function lakatLenyomat(uid, sor) {
 /* új állapot (h = lenyomat vagy null = levéve): a gépre, és ha van net, a felhőbe */
 function lakatBeallit(uid, h) {
   var r = { h: h, ido: Date.now() };
-  if (FELHO.aktiv && FELHO.uid === uid && FELHO.db) felhoUserRef().set({ lakat: r }, { merge: true }).catch(function (e) { console.warn("[lakat] mentés hiba:", e.code || e); });
+  if (FELHO.aktiv && FELHO.uid === uid && FELHO.db) felhoUserRef().set({ lakat: r }, { merge: true }).catch(function (e) { elnyeltFelho("belepes:titkos-kod", e); });
   else r.k = 1;   /* 📴 net nélkül: a következő felhő-állapotnál felmegy */
   lakatIr(uid, r);
 }
@@ -73,7 +73,7 @@ function lakatFelhobol(uid, c) {
   var l = lakatOlvas(uid);
   if (l && l.k && (!c || !(c.ido > l.ido))) {
     var r = { h: l.h || null, ido: l.ido };
-    felhoUserRef().set({ lakat: r }, { merge: true }).catch(function () {});
+    felhoUserRef().set({ lakat: r }, { merge: true }).catch(function (e) { elnyeltFelho("belepes:titkos-kod", e); });
     lakatIr(uid, r);
   } else if (c && typeof c.ido === "number") lakatIr(uid, { h: c.h || null, ido: c.ido });
   else if (!c) lakatIr(uid, null);
@@ -90,9 +90,9 @@ function lakatPultEllenoriz() {
 }
 /* belépve, de zárva */
 function lakatZarvaUid() { try { return localStorage.getItem(LAKAT_ZARVA); } catch (e) { return null; } }
-function lakatZarvaJegyez(uid) { try { if (uid) localStorage.setItem(LAKAT_ZARVA, uid); else localStorage.removeItem(LAKAT_ZARVA); } catch (e) {} }
+function lakatZarvaJegyez(uid) { try { if (uid) localStorage.setItem(LAKAT_ZARVA, uid); else localStorage.removeItem(LAKAT_ZARVA); } catch (e) { elnyelt("belepes:titkos-kod", e, { tar: 1 }); } }
 function lakatPihenIg(uid) { try { var p = JSON.parse(localStorage.getItem(LAKAT_PIHEN) || "null"); return p && p.uid === uid && p.ig > Date.now() ? p.ig : 0; } catch (e) { return 0; } }
-function lakatPihenJegyez(uid, ig) { try { if (ig) localStorage.setItem(LAKAT_PIHEN, JSON.stringify({ uid: uid, ig: ig })); else localStorage.removeItem(LAKAT_PIHEN); } catch (e) {} }
+function lakatPihenJegyez(uid, ig) { try { if (ig) localStorage.setItem(LAKAT_PIHEN, JSON.stringify({ uid: uid, ig: ig })); else localStorage.removeItem(LAKAT_PIHEN); } catch (e) { elnyelt("belepes:titkos-kod", e, { tar: 1 }); } }
 
 /* ── kapu a belépés után (nyitokep.js nyitoFrissit, legelo.js legeloNyit): true = a lakat kérdez (vagy még várjuk, van-e) ── */
 function lakatKapu() {

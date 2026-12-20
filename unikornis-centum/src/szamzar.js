@@ -21,7 +21,7 @@ VS_SZIN.szamzar7 = { teto: "#d8e8a8", csik: "#fff", sotet: "#7a9a3a", cimer: "�
 
 /* ═════════════════ HANG (kattog, zörög, cseng, klakk) — a beep (audio.js) csak bekapcsolt hangnál szól ═════════════════ */
 var SZZ_UTOLSO = 0;
-function szzRezeg(ms) { try { if (mentes.hang && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+function szzRezeg(ms) { try { if (mentes.hang && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* csendes: hang vagy rezgés nélkül is játszható */ } }
 function szzKlikk() {
   var most = Date.now(), gyors = most - SZZ_UTOLSO < 170; SZZ_UTOLSO = most;
   beep(1900 + Math.random() * 300, .025, "square", 0, .045); beep(700, .02, "square", .012, .035);

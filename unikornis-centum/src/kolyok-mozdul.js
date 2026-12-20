@@ -91,7 +91,7 @@ KolyokFig.prototype.lep = function (most, dt) {
     try {
       sz.forEach(function (e) { var b = e.getBBox(), cy = (b.y + b.height / 2).toFixed(1); e.setAttribute("transform", "translate(0 " + cy + ") scale(1 .12) translate(0 " + (-cy) + ")"); });
       setTimeout(function () { sz.forEach(function (e) { e.removeAttribute("transform"); }); }, 130);
-    } catch (e) {}
+    } catch (e) { /* csendes: rejtett rajznak nincs mérete */ }
     this.pislog = most + 2400 + Math.random() * 2600;
   }
   this.kirak();

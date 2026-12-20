@@ -55,11 +55,11 @@ function felulirCacheBetolt() {
   try {
     var c = JSON.parse(localStorage.getItem(FELULIR_KULCS) || "null");
     if (c && c.kesz) { FELULIR.uid = c.uid || null; FELULIR.kesz = c.kesz; FELULIR.palyak = c.palyak || {}; FELULIR.kapuOrak = c.kapuOrak || null; FELULIR.ekStabil = c.ekStabil || null; FELULIR.bank = c.bank || {}; FELULIR.teny = c.teny || {}; FELULIR.szerszam = c.szerszam || {}; FELULIR.leny = c.leny || {}; FELULIR.nyitas = c.nyitas || {}; }
-  } catch (e) {}
+  } catch (e) { elnyelt("pult:gyorsitotar", e); }
 }
 function felulirCacheTorol() {
   FELULIR.kesz = {}; FELULIR.palyak = {}; FELULIR.kapuOrak = null; FELULIR.ekStabil = null; FELULIR.bank = {}; FELULIR.teny = {}; FELULIR.szerszam = {}; FELULIR.leny = {}; FELULIR.nyitas = {};
-  try { localStorage.removeItem(FELULIR_KULCS); } catch (e) {}
+  try { localStorage.removeItem(FELULIR_KULCS); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }
 }
 
 /* belépés után: élő figyelés a saját beállításra és azokra a csoportokra, amelyeknek tagja */
@@ -103,7 +103,7 @@ function felulirFigyel() {
   }, function (e) { console.warn("[felhő] csoport-beállítás hiba:", e.code || e); }));
 }
 function felulirLeiratkozik() {
-  FELULIR.leir.forEach(function (f) { try { f(); } catch (e) {} });
+  FELULIR.leir.forEach(function (f) { try { f(); } catch (e) { /* csendes: már leiratkozott */ } });
   FELULIR.leir = [];
 }
 
@@ -223,7 +223,7 @@ function felulirSzamol() {
       JSON.stringify(ujT) === JSON.stringify(FELULIR.teny) && JSON.stringify(ujSz) === JSON.stringify(FELULIR.szerszam) &&
       JSON.stringify(ujL) === JSON.stringify(FELULIR.leny)) return;
   FELULIR.kesz = uj; FELULIR.palyak = ujP; FELULIR.kapuOrak = ujO; FELULIR.ekStabil = ujS; FELULIR.bank = ujB; FELULIR.teny = ujT; FELULIR.szerszam = ujSz; FELULIR.leny = ujL; FELULIR.nyitas = ujN;
-  try { localStorage.setItem(FELULIR_KULCS, JSON.stringify({ uid: FELULIR.uid, kesz: uj, palyak: ujP, kapuOrak: ujO, ekStabil: ujS, bank: ujB, teny: ujT, szerszam: ujSz, leny: ujL, nyitas: ujN })); } catch (e) {}
+  try { localStorage.setItem(FELULIR_KULCS, JSON.stringify({ uid: FELULIR.uid, kesz: uj, palyak: ujP, kapuOrak: ujO, ekStabil: ujS, bank: ujB, teny: ujT, szerszam: ujSz, leny: ujL, nyitas: ujN })); } catch (e) { elnyelt("pult:gyorsitotar", e, { tar: 1 }); }
   var akt = document.querySelector(".kepernyo.aktiv"), id = akt ? akt.id : "";
   if (id === "kepernyo-fomenu") renderFomenu();
   else if (id === "kepernyo-utca") renderUtca();     /* 🏦 a bank zárva/nyitva címkéje */
@@ -401,13 +401,13 @@ function egyeniPalyak() {
     var l = [];
     Object.keys(FELULIR.palyak || {}).forEach(function (id) {
       try { var pa = egyeniPalyaEpit(id, FELULIR.palyak[id]); if (pa) l.push(pa); }
-      catch (e) { console.warn("[egyéni pálya] hibás leírás:", id, e); }
+      catch (e) { console.warn("[egyéni pálya] hibás leírás:", id, e); elnyelt("pult:egyeni-palya", e); }
     });
     l.sort(function (a, b) { return a.letrehozva - b.letrehozva || (a.id < b.id ? -1 : 1); });
     EGYENI_MEMO = { kulcs: kulcs, lista: l };
   }
   var tp = null;
-  try { tp = tenyPalya(); } catch (e) { tp = null; }   /* 🌸 a Neked szóló ösvény az egyéniek előtt (teny.js); profil nélkül nincs */
+  try { tp = tenyPalya(); } catch (e) { tp = null; if (mentes) elnyelt("palya:neked-szolo", e); }   /* 🌸 a Neked szóló ösvény az egyéniek előtt (teny.js); profil nélkül nincs */
   return tp ? [tp].concat(EGYENI_MEMO.lista) : EGYENI_MEMO.lista;
 }
 /* pálya keresése azonosító szerint: előbb a beépítettek, aztán az egyéniek */

@@ -206,7 +206,7 @@ function visszaHir(opc) {
   var sor = [], holnap = null;
   VISSZA_HIR.forEach(function (f) {
     var l = [];
-    try { l = f.fn(opc) || []; } catch (e) { l = []; }   /* egy forrás hibája ne vigye el az ösvény végét */
+    try { l = f.fn(opc) || []; } catch (e) { l = []; elnyelt("palya-vege:hir-" + f.id, e); }   /* egy forrás hibája ne vigye el az ösvény végét */
     l.forEach(function (h) {
       if (typeof h === "string") h = { t: h };
       if (!h || !h.t) return;

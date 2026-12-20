@@ -478,7 +478,7 @@ function helyMozgoBetolt(M) {
     var doc = new DOMParser().parseFromString(s, "image/svg+xml");
     if (doc.querySelector("parsererror")) return;
     HELY_MOZGO[u] = doc; beepit(doc);
-  }).catch(function () {});   /* net nélkül, tárban sincs: a táj mozgás nélkül is teljes */
+  }).catch(function () { /* csendes: net nélkül a táj mozgás nélkül is teljes */ });   /* net nélkül, tárban sincs: a táj mozgás nélkül is teljes */
 }
 /* 🐦 a leszálló madár: a „következő” hely (az újonc-fény helye) jel-horgonya mellé száll, megpihen, szökken, továbbrepül.
    (Döntés 2026-11-23, A.) Ha nincs újonc-fény: a tér (ott fut össze minden ösvény). A rajza a mozgó réteg vm-madar / vm-ulo jele. */
@@ -697,7 +697,7 @@ function helySarokGombok(M, o) {
   });
   M.host.querySelector(".hely-hang").addEventListener("click", function () {
     mentes.hang = !mentes.hang; ment();
-    if (!mentes.hang) { try { speechSynthesis.cancel(); } catch (e) {} } else hangGomb();
+    if (!mentes.hang) { try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ } } else hangGomb();
     helySarokFrissit(M);
   });
   helySarokFrissit(M);

@@ -58,7 +58,7 @@ function buborek(host, o) {
     if (hb) { hangGomb(); var h = o.helyek[+hb.getAttribute("data-i")]; if (h && h.fn) h.fn(); return; }
     if (o.koppint) o.koppint();
   });
-  if (!o.nema) { try { if (mentes.hang) mondd(String(o.szoveg).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "")); } catch (e) {} }
+  if (!o.nema) { try { if (mentes.hang) mondd(String(o.szoveg).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "")); } catch (e) { elnyelt("hang:mondat", e); } }
   return b;
 }
 
@@ -66,7 +66,7 @@ function buborek(host, o) {
 var ODAVISZ_CEL = null;   /* a világkép következő rajzolásakor ide sétál az unikornis (renderVilag → odaviszFolytat) */
 function odavisz(helyId, honnan) {
   if (!helyId || !helyKeres(HELYEK.vilag, helyId)) return false;
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ }
   ODAVISZ_CEL = helyId;
   TERKEP_HOL = null;   /* a világkép nyíljon (ne egy közelkép), az unikornis onnan indul, ahonnan jött */
   terkepNyit(honnan || null);
