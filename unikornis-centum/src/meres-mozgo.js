@@ -29,7 +29,7 @@ function mkTw(ctx, ms, fn, ease) {
     (function f(now) {
       if (!ctx.el()) return rej("stop");
       if (ctx.skip) { fn(1); return res(); }
-      var p = Math.min(1, (now - t0) / d); fn(ease(p));
+      var p = Math.max(0, Math.min(1, (now - t0) / d)); fn(ease(p));   /* a képkocka ideje megelőzheti t0-t */
       if (p < 1) requestAnimationFrame(f); else res();
     })(t0);
   });

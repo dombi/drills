@@ -63,12 +63,29 @@ def bevisz(l, h, dupla=False):
     elif h["mod"] == "katt":
         for s in h["sel"]:
             (l.duplakatt if dupla and len(h["sel"]) == 1 else l.katt)(s); l.pihen(0.25)
+    elif h["mod"] == "fuzet": fuzet_tolt(l, dupla)
     elif h["mod"] == "dobogo":
         dobogo_rak(l, h, h["lep"])
         (l.duplakatt if dupla else l.katt)(h["kesz"])
         l.pihen(0.3)
         if l.js("!!document.querySelector('#buborek-feladat .oe-keret')"):   # A5 (2026-10-18): a 🔎 „Mire felelsz?” a Kész gombnál kér
             akadaly(l); l.pihen(0.3); l.katt(h["kesz"])
+
+
+def fuzet_jegy(l, k, jegy):
+    """✍️ Egy kocka: valódi koppintás, (hibakeresőnél radír: Backspace,) aztán a számjegy."""
+    l.katt_pont(k["x"], k["y"])
+    l.gombok(("Backspace " if k["radir"] else "") + jegy)
+
+
+def fuzet_tolt(l, dupla=False):
+    """Kitölti az írásbeli lapot; ahol „Kész” kell, ott Enter (egyszer a számolás, egyszer az ellenőrzés után)."""
+    for _ in range(120):
+        k = l.js("__KK.fuzetKov()")
+        if not k: break
+        fuzet_jegy(l, k, k["jegy"])
+    for _ in range(3 if dupla else 2):
+        if dupla or not l.js("__KK.fuzetKesz()"): l.gombok("Enter")
 
 
 def dobogo_rak(l, h, lepesek):
@@ -95,6 +112,7 @@ def rossz_bevitelek(h):
         return [("üres Enter", ("mar", ("", "Enter"))), ("rossz hányados", ("mar", ("9 9", "9 9 Enter")))]
     if h["mod"] == "katt" and h.get("rossz"):
         return [("rossz kártya", ("katt", h["rossz"])), ("rossz kártya duplán", ("dupla", h["rossz"]))]
+    if h["mod"] == "fuzet": return [("üres lap + Enter", ("enter", "Enter Enter Enter")), ("rossz jegy + Enter", ("fuzet", None))]
     if h["mod"] == "dobogo":
         ki = [("üres tábla + Kész", ("dobogo", (h, []))), ("félig rakott tábla + Kész", ("dobogo", (h, h["lep"][:1])))]
         if h.get("rossz"): ki.append(("két szereplő felcserélve + dupla Kész", ("dobogo2", (h, h["rossz"]))))
@@ -106,6 +124,10 @@ def rossz_egy(l, mit):
     fajta, arg = mit
     if fajta == "gepel": fokusz_le(l); l.gombok(arg)
     elif fajta == "felmond": l.katt("#felmond-lista .felmond-sor.most .dob-be"); l.gombok(arg, 0.06)
+    elif fajta == "enter": l.gombok(arg)
+    elif fajta == "fuzet":
+        k = l.js("__KK.fuzetKov()")
+        if k: fuzet_jegy(l, k, str((int(k["jegy"]) + 1) % 10)); l.gombok("Enter Enter")
     elif fajta == "mar":
         l.katt("#mar-h"); arg[0] and l.gombok(arg[0]); l.katt("#mar-m"); l.gombok(arg[1])
     elif fajta == "katt": l.katt(arg)
@@ -165,6 +187,7 @@ def egy_palya(l, pid, tipus, J, naplo):
             if h["mod"] == "gepel": rossz = ("gepel", " ".join(str(h["szam"] + 1)) + " Enter")
             elif h["mod"] == "katt" and h.get("rossz"): rossz = ("katt", h["rossz"])
             elif h["mod"] == "felmond": rossz = ("felmond", "9 9 9 9 9 9 9 9 9")
+            elif h["mod"] == "fuzet": rossz = ("fuzet", None)
             elif h["mod"] == "dobogo" and h.get("rossz"): rossz = ("dobogo", (h, h["rossz"]))
             if rossz:
                 a0 = allapot(l)

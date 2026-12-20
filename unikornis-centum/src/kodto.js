@@ -96,7 +96,7 @@ var KT_HOLMI = [
 ];
 
 /* ── a futó szivárvány állapota ── */
-var KT = null;   /* { n: hány sáv kész, vege } */
+var KDT = null;   /* { n: hány sáv kész, vege } */
 /* az n sáv (n = 0: halvány pára-ív); a legújabb a #kt-sav-uj csoportban */
 function ktSavSVG(H, n) {
   var o = '', i, c = H.ej ? KT_EZUST : KT_SZIV;
@@ -110,7 +110,7 @@ function ktSavSVG(H, n) {
 var KT_CS_T = [.18, .3, .45, .6, .75, .88];   /* a végi szikrák helye az íven */
 function ktCsPoz(ej) { return KT_CS_T.map(function (t) { return ktPt(0, t, ej, -18); }); }
 function ktCelSVG(H) {
-  KT = { n: -1, vege: false };
+  KDT = { n: -1, vege: false };
   var o = '<g id="kt-cel" pointer-events="none">' +
     /* a pálya végén felragyog: meleg fényudvar a sávok MÖGÖTT (elöl kifakította a színeket) */
     '<g id="kt-ragyog" style="display:none"><path class="kt-puls" d="' + ktUt(2, H.ej) + '" stroke="#fff4d0" stroke-width="140" fill="none" opacity=".35" filter="url(#zg-elmos)"/></g>' +
@@ -136,14 +136,14 @@ function ktKirajzol(p) {
 }
 /* 0 … 1: a letett darabokkal épül az ív (állomásonként egy sáv) */
 function ktCelAllit(H, f) {
-  var g = blEl("kt-szivar"); if (!g || !KT) return;
+  var g = blEl("kt-szivar"); if (!g || !KDT) return;
   var n = Math.round(Math.max(0, Math.min(1, f)) * 5);
-  if (n === KT.n && g.firstChild) return;
-  var elso = KT.n < 0, uj = !elso && n > KT.n;
-  KT.n = n; g.innerHTML = ktSavSVG(H, n);
+  if (n === KDT.n && g.firstChild) return;
+  var elso = KDT.n < 0, uj = !elso && n > KDT.n;
+  KDT.n = n; g.innerHTML = ktSavSVG(H, n);
   if (uj) ktKirajzol(blEl("kt-sp-" + (n - 1)));
 }
-function ktRossz() { zgRezzen(KT && KT.n > 0 ? "kt-sav-uj" : "kt-forras-b"); }
+function ktRossz() { zgRezzen(KDT && KDT.n > 0 ? "kt-sav-uj" : "kt-forras-b"); }
 /* a felső réteg: nincs lakó, csak a lüktető karika (hová koppints) */
 function ktFelsoSVG(H) {
   return zgFelsoSVG('<g id="kt-lukt" style="display:none"><circle class="zg-lukt" cx="0" cy="0" r="58" fill="none" stroke="#fff" stroke-width="6"/><circle class="zg-lukt" cx="0" cy="0" r="58" fill="none" stroke="#b890e0" stroke-width="2"/></g>');
@@ -156,9 +156,9 @@ function ktBevezet(H, k) {
 }
 /* PÁLYA VÉGE (a lefekvés elején): mind az 5 sáv kész, a szivárvány felragyog */
 function ktVege(H) {
-  var volt = KT && KT.n === 5;
-  if (!KT) KT = { n: 5, vege: true };
-  KT.vege = true; KT.n = 5;
+  var volt = KDT && KDT.n === 5;
+  if (!KDT) KDT = { n: 5, vege: true };
+  KDT.vege = true; KDT.n = 5;
   var g = blEl("kt-szivar"); if (g && (!volt || !g.firstChild)) g.innerHTML = ktSavSVG(H, 5);
   var r = blEl("kt-ragyog"); if (r) { r.style.display = ""; r.classList.add("bl-be"); }
   hangCsilla();
@@ -207,7 +207,7 @@ function ktSzoba(o) {
 }
 
 /* ═════ a hátterek ═════ */
-var KT_DEFS = '<defs>' + zgEg("kt-eg-nap", "#d8c8f0", "#f8d4e0", "#ffe6cc") + zgEg("kt-eg-este", "#4a3c8c", "#a878b8", "#e8a0b8") +
+var KDT_DEFS = '<defs>' + zgEg("kt-eg-nap", "#d8c8f0", "#f8d4e0", "#ffe6cc") + zgEg("kt-eg-este", "#4a3c8c", "#a878b8", "#e8a0b8") +
   zgEg("kt-eg-ej", "#0c1838", "#243a78") + zgEg("kt-viz", "#d6e8f6", "#a8c8e8") + zgEg("kt-viz-este", "#9a8ccc", "#6a7cb4") + zgEg("kt-viz-ej", "#1a2a5a", "#0c1636") + '</defs>';
 var KT_CSS = '<style>.kt-drift{animation:ktDrift 14s ease-in-out infinite}@keyframes ktDrift{0%,100%{transform:translateX(-24px)}50%{transform:translateX(24px)}}' +
   '.kt-puls{animation:ktPuls 2.8s ease-in-out infinite}@keyframes ktPuls{0%,100%{opacity:.2}50%{opacity:.5}}' +
@@ -252,7 +252,7 @@ function ktPadlo(mod, T) {
   return s;
 }
 function ktBg(mod) {
-  var ej = mod === 2, s = ZG_CSS + ZG_DEFS + KT_DEFS + KT_CSS, j, T = ej ? KT_EJ_T : KT_NAP_T;
+  var ej = mod === 2, s = ZG_CSS + ZG_DEFS + KDT_DEFS + KT_CSS, j, T = ej ? KT_EJ_T : KT_NAP_T;
   s += '<rect width="1200" height="560" fill="url(#' + ['kt-eg-nap', 'kt-eg-este', 'kt-eg-ej'][mod] + ')"/>';
   if (ej) s += zgCsillagok(80, 0, 1200, 0, 260, 4) + ktFolt(560, 86, 90, '#e8f0ff', .45) + '<circle cx="560" cy="86" r="36" fill="#f4f6ff"/><circle cx="548" cy="78" r="6" fill="#dfe4f8" opacity=".6"/>';
   else s += (mod === 1 ? zgCsillagok(24, 0, 1200, 0, 170, 7) : '') + ktFolt(580, 296, 210, mod ? '#ffc8d8' : '#fff0d0', mod ? .55 : .9);   /* a nap fénye a látóhatár fölött, sugaras folt */

@@ -250,6 +250,12 @@ class Lap:
         if mp: self.pihen(mp)
         return True
 
+    def katt_pont(self, x, y):
+        """Valódi egérkattintás a képernyő egy pontjára."""
+        for tipus in ("mouseMoved", "mousePressed", "mouseReleased"):
+            self.parancs("Input.dispatchMouseEvent", {"type": tipus, "x": x, "y": y, "button": "left",
+                                                      "buttons": 1 if tipus == "mousePressed" else 0, "clickCount": 1})
+
     def legelo_valaszt(self, mp=0.3):
         """🦄 A Belépő legelőn a gyerek a saját (aktív) unikornisát koppintja meg, ahogy eddig is azzal folytatta;
         ha az nem választható, az első választhatót."""

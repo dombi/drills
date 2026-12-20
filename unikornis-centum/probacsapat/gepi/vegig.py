@@ -58,7 +58,8 @@ def jatszik_tovabb(l, mp=240):
         if not h: return False, lepes, "a gép nem tudja megválaszolni ezt a feladatot (%s)" % kiskapu.allapot(l).get("csalad")
         elotte = kiskapu.allapot(l)["ossz"]
         kiskapu.bevisz(l, h); lepes += 1
-        l.varj("window.__KK && __KK.allapot().ossz > %d || %s" % (elotte, VEGE), 3)
+        # a több lépéses feladatnál (írásbeli: számjegyenként) az ossz nem nő: ott a következő várt válasz jelzi, hogy mehet tovább
+        l.varj("window.__KK && (__KK.allapot().ossz > %d || (__KK.valaszKesz() && JSON.stringify(__KK.helyes()) !== %s)) || %s" % (elotte, json.dumps(json.dumps(h, ensure_ascii=False, separators=(",", ":"))), VEGE), 3)
     return False, lepes, "nem ért véget %d mp alatt" % mp
 
 

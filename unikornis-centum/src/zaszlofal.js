@@ -17,7 +17,7 @@
 /* a játék következő fala: a terv (vtTerv) a pálya elején készül, a J-n él; a mentésbe csak a kész fal kerül (vtKonyvel) */
 /* ⑤: egy játékban előbb mindegyik fajta számfal sorra kerül; a négyjegyű csak akkor, ha a lépcső egyszer már segítség nélkül ment */
 function zfSzamFajta(t) {
-  var n = MK_LEPCSO[5].rendes.length - (vtLep(t, 5).napok.length ? 0 : 1), v = J.zfSzamVolt || (J.zfSzamVolt = []), jo = [], i;
+  var n = MINDET_LEPCSO[5].rendes.length - (vtLep(t, 5).napok.length ? 0 : 1), v = J.zfSzamVolt || (J.zfSzamVolt = []), jo = [], i;
   for (i = 0; i < n; i++) if (v.indexOf(i) < 0) jo.push(i);
   if (!jo.length) { var u = v[v.length - 1]; v.length = 0; for (i = 0; i < n; i++) if (i !== u) jo.push(i); }
   i = jo[veletlen(0, jo.length - 1)]; v.push(i); return i;

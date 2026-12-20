@@ -14,7 +14,7 @@
 var MK_SZIN = { k: "kék", p: "piros", f: "fehér", s: "sárga", z: "zöld", l: "lila" };
 var MK_ALAK = { N: ["négyszögletes", "négyszögletesek", "négyszögletest"], H: ["háromszögű", "háromszögűek", "háromszögűt"], F: ["fecskefarkú", "fecskefarkúak", "fecskefarkút"] };
 var MK_JEL = { 1: "csillag", 2: "hold" };
-var MK_LEPCSO = {
+var MINDET_LEPCSO = {
   1: { kicsi: [{ csik: 2 }], rendes: [{ csik: 3 }] },
   2: { kicsi: [{ csik: 3, felt: "felul" }], rendes: [{ csik: 3, felt: "nemalul" }, { csik: 3, felt: "mellett" }, { csik: 4, felt: "felul" }] },
   3: { kicsi: [{ fajta: "valaszt", alak: 2, db: 2 }], rendes: [{ fajta: "valaszt", alak: 2, db: 3 }, { fajta: "valaszt", alak: 2, db: 2, jel: 2 }, { fajta: "valaszt", alak: 3, db: 4, sor: true }] },
@@ -197,7 +197,7 @@ function mkRendMondat(fal, csop, i) {
 }
 /* új fal a lépcsőről; elozo: az előző fal színei betűrendben (a régi gondolat más színekkel tér vissza). sorszam: próbához, melyik fajta */
 function mkFal(lep, kicsi, elozo, sorszam) {
-  var S = MK_LEPCSO[lep][kicsi ? "kicsi" : "rendes"], m = S[sorszam == null ? veletlen(0, S.length - 1) : sorszam], szin, proba = 0;
+  var S = MINDET_LEPCSO[lep][kicsi ? "kicsi" : "rendes"], m = S[sorszam == null ? veletlen(0, S.length - 1) : sorszam], szin, proba = 0;
   if (m.fajta === "szam") {   /* szin: itt a számkártyák, növekvő sorban */
     do { szin = Array.isArray(m.jegy) ? m.jegy[veletlen(0, m.jegy.length - 1)] : m.jegy; proba++; } while (Array.isArray(m.jegy) && szin === elozo && proba < 50);
     return { lep: lep, kicsi: !!kicsi, fajta: "szam", csik: m.csik, szin: szin.split(""), felt: null, szab: m.szab, sorban: !!m.sorban };

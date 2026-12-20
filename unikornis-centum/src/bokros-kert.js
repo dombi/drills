@@ -178,7 +178,7 @@ var BK_HOLMI=[
 function bkFR(d, anim) { return { d: d, anim: anim }; }
 
 /* ═════ A KERT A KÖZÖS BELSŐ-MOTORBAN ═════ */
-var BK_DEFS = '<defs><filter id="bk-elmos" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>' +
+var BOK_DEFS = '<defs><filter id="bk-elmos" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>' +
   '<radialGradient id="bk-halo" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#fff4c8" stop-opacity=".7"/><stop offset="1" stop-color="#fff4c8" stop-opacity="0"/></radialGradient>' +
   '<linearGradient id="bk-feny" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a2140" stop-opacity=".18"/></linearGradient>' +
   '<radialGradient id="bk-pofa" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
@@ -225,7 +225,7 @@ function bkFaj() {
 function bkHolmiTargy(i, x, y, all, peld, szuro) { return zgHolmiTargy(BK_HOLMI, i, x, y, all, peld, szuro); }   /* a közös zug-motorból (zug.js) */
 
 /* ── a futó kert állapota ── */
-var BK = null;   /* { vilagit, var: {…} (a vége-jelenet várakozása) } */
+var BOK = null;   /* { vilagit, var: {…} (a vége-jelenet várakozása) } */
 /* Cincin rejtekhelye (2A): az első játékban a varázsbokor alja, utána a legutóbb épült holmi (ha mind kész: a legutóbb újraépült) */
 function bkRejtek(H) {
   var L = blLakas("bokroskert"), n = blAproSzam(H, L), N = H.darabTargyak.length;
@@ -238,7 +238,7 @@ var BK_CR = 1.5;   /* a bújó részletek (farok, fül, kukucs) mérete: ezt kel
 /* a cél-réteg: a varázsbokor + a kis fajta-tábla + Cincin bújó részletei (a holmik MÖGÖTT: így bújik) */
 function bkCelSVG(H) {
   var f = bkFaj(), b = H.bokor, elo = J && J.blAt === "var", r = bkRejtek(H), sx = r.tuk ? -1 : 1;
-  BK = { vilagit: false, megvan: false };   /* minden rajzolásnál tiszta lap (a cél-állapot a rajz után jön) */
+  BOK = { vilagit: false, megvan: false };   /* minden rajzolásnál tiszta lap (a cél-állapot a rajz után jön) */
   var tabla = '<g transform="translate(' + (b[0] + 128 * b[2]) + ',' + (b[1] + 2) + ')"><path d="M-2 0 V-34" stroke="#6e4a2e" stroke-width="4"/><rect x="-20" y="-58" width="40" height="28" rx="5" fill="#c99a6a" stroke="#6e4a2e" stroke-width="2.5"/>' + bkBogyo(0, -44, f, 1, 8) + '</g>';
   return '<g id="bk-cel" pointer-events="none"><g id="bk-bokor">' + bkBokor(b[0], b[1], b[2], 0, f) + '</g>' + tabla + '</g>' +
     (elo ? '' : '<g id="bk-cin" transform="translate(' + r.x.toFixed(0) + ',' + r.y.toFixed(0) + ')"><g id="bk-cin-b">' +
@@ -251,7 +251,7 @@ function bkCelSVG(H) {
 /* mennyi látszik Cincinből: 1–2 kész darab = farok · 3–4 = + fülek · 5 (Odú-küszöb után) = kukucskál */
 function bkCinMutat(d) {
   var fa = blEl("bk-cin-farok"), fu = blEl("bk-cin-ful"), ku = blEl("bk-cin-kuk"); if (!fa) return;
-  var v = BK && BK.megvan;
+  var v = BOK && BOK.megvan;
   fa.style.display = d >= 1 && !v ? "" : "none";
   fu.style.display = d >= 3 && d < 5 && !v ? "" : "none";
   ku.style.display = d >= 5 && !v ? "" : "none";
@@ -259,11 +259,11 @@ function bkCinMutat(d) {
 /* 0 … 1: a bokor bogyói érnek (az aznapi fajta színére), Cincin egyre jobban kilátszik — folyamatos, a letett darabokkal */
 function bkCelAllit(H, f) {
   var b = blEl("bk-bokor"), n = BL && BL.n ? BL.n : 5;
-  if (b) b.innerHTML = bkBokor(H.bokor[0], H.bokor[1], H.bokor[2], BK && BK.vilagit ? 2 : 1, bkFaj(), Math.round(16 * f));
+  if (b) b.innerHTML = bkBokor(H.bokor[0], H.bokor[1], H.bokor[2], BOK && BOK.vilagit ? 2 : 1, bkFaj(), Math.round(16 * f));
   bkCinMutat(Math.round(f * n));
 }
 /* rossz válasznál Cincin nem mozdul, csak a fülhegye / a farka rezzen (nincs csúfolás) */
-function bkRossz() {
+function bokRossz() {
   var c = blEl("bk-cin-b"); if (!c) return;   /* a belső rétegen rezzen: a bk-cin transform-attribútumát a CSS-animáció felülírná (Cincin elugrana) */
   c.classList.remove("bk-rezzen"); void c.getBBox(); c.classList.add("bk-rezzen");
   setTimeout(function () { c.classList.remove("bk-rezzen"); }, 600);
@@ -284,7 +284,7 @@ var bkSzalad = zgSzalad, bkVarKopp = zgVarKopp, bkKozel = zgKozel;   /* a közö
 /* 1A. A PÁLYA ELEJÉN (H.bevezet, az „Induljunk!” előtt): Cincin integet, beszalad a mai rejtekhelyére; „Cincin elbújt. Számolj százig!”
    (olvasható ideig, vagy koppintásig). A kártya ezután nem mondja még egyszer, hogy elbújt (J.cincinVolt). */
 function bkBevezet(H, k) {
-  if (!BK) BK = {};
+  if (!BOK) BOK = {};
   if (J) J.cincinVolt = true;
   var r = bkRejtek(H), gy = window.__UC_GYORS, start = [H.fekhely.x - 70, 420];
   var szoveg = function () {
@@ -303,22 +303,22 @@ function bkBevezet(H, k) {
 }
 /* PÁLYA VÉGE (H.vege, a lefekvés elején): „…száz!” — a bokor minden bogyója világít, körülötte derengés */
 function bkVege(H) {
-  if (!BK) BK = {};
-  BK.vilagit = true;
+  if (!BOK) BOK = {};
+  BOK.vilagit = true;
   var b = blEl("bk-bokor"); if (b) { b.innerHTML = bkBokor(H.bokor[0], H.bokor[1], H.bokor[2], 2, bkFaj()); b.classList.add("bl-be"); }
   bkFelirat("…száz!"); hangCsilla();
 }
 /* a lefekvés után, az új holmi megmaradása ELŐTT (H.vegeVar): „Megvan! Koppints rá!” → „Megvagy, Cincin!” → a bokorhoz szalad →
    „Cincin bogyót lakmároz.” (koppintásig) → k */
 function bkVegeVar(H, k) {
-  if (!BK) BK = {};
+  if (!BOK) BOK = {};
   var r = bkRejtek(H), lu = blEl("bk-cin-lukt");
   if (!blEl("bk-cin")) { k(); return; }
   bkCinMutat(5);
   if (lu) lu.style.display = "";
   bkFelirat("Megvan! Koppints rá!"); mondd("Megvan! Koppints rá!");
   bkVarKopp(function (e) { return bkKozel(e, [r.x, r.y - 30], 80); }, function () {
-    BK.megvan = true; bkCinMutat(5); hangCsilla();
+    BOK.megvan = true; bkCinMutat(5); hangCsilla();
     var e = bkCinEgesz("integet", [r.x - 6, r.y + 2], -1);
     bkFelirat("Megvagy, Cincin!"); mondd("Megvagy, Cincin!");
     setTimeout(function () {
@@ -332,17 +332,17 @@ function bkVegeVar(H, k) {
         bkVarKopp(null, function () { bkFelirat(null); k(); });
       });
     }, blGyors() ? 0 : 1700);
-  }, function () { bkRossz(); });   /* máshová koppintott: Cincin fülhegye rezzen („itt vagyok”) */
+  }, function () { bokRossz(); });   /* máshová koppintott: Cincin fülhegye rezzen („itt vagyok”) */
 }
 
 /* egy kert-szoba összerakása: a közös zug-váz (zug.js) a kert saját horgaival */
 function bkSzoba(o) {
-  return zgSzoba(o, { cel: bkCelSVG, celAllit: bkCelAllit, vege: bkVege, vegeVar: bkVegeVar, rossz: function () { bkRossz(); }, felso: function () { return bkFelsoSVG(); }, bevezet: bkBevezet });
+  return zgSzoba(o, { cel: bkCelSVG, celAllit: bkCelAllit, vege: bkVege, vegeVar: bkVegeVar, rossz: function () { bokRossz(); }, felso: function () { return bkFelsoSVG(); }, bevezet: bkBevezet });
 }
 
 /* ═════ 1. A KERT (alkonyi, sövénnyel zárt varázskert; balra a kapu az utcára) ═════ */
 function bkHatter(v) {
-  var este = v && v.ns === "este", s = BK_CSS + BK_DEFS + ZG_DEFS;
+  var este = v && v.ns === "este", s = BK_CSS + BOK_DEFS + ZG_DEFS;
   s += '<rect width="1200" height="560" fill="url(#' + (este ? "bk-eg-este" : "bk-eg") + ')"/>' + bkCsillagok(este ? 70 : 40, 0, 1200, 0, 230);
   s += '<path d="M1030,52 a38,38 0 1 0 32,60 a30,30 0 1 1 -32,-60 z" fill="#fff6d8"/>';
   /* öreg fa jobbra, a sövény mögött magasodik */
@@ -383,7 +383,7 @@ var BK_KERT_T = [
    Éjszakai, kékes-ezüst; ugyanaz a 8 holmi más színben, méretben, tükörben, más helyen, másképp rendezve (nem új rajz).
    Jobbra a visszakapu: onnan jön be az unikornis (kint), és arra megy a hosszú úton. */
 function bkHoldHatter(v) {
-  var s = BK_CSS + BK_DEFS + ZG_DEFS;
+  var s = BK_CSS + BOK_DEFS + ZG_DEFS;
   s += '<rect width="1200" height="560" fill="url(#bk-holdeg)"/>' + bkCsillagok(90, 0, 1200, 0, 240);
   s += '<circle class="bk-ragyog" cx="170" cy="96" r="70" fill="#cfdcff" opacity=".35" filter="url(#bk-elmos)"/><circle cx="170" cy="96" r="46" fill="#eef3ff"/><circle cx="156" cy="86" r="8" fill="#dfe6fa"/><circle cx="184" cy="110" r="6" fill="#dfe6fa"/>';
   s += '<path d="M0,252 H1200 V340 H0 Z" fill="#1f3a40"/>' + bkPupok(0, 1200, 250, 30, "#1f3a40") + bkPupok(10, 1200, 264, 19, "#2c4c52");

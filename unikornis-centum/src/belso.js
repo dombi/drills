@@ -1037,7 +1037,7 @@ function blAjto2SVG(H, luktet) {
   return '<g data-bl="ajto2"><g id="bl-ajto2-k"' + (luktet ? ' class="bl-lukt"' : '') + '>' + D.rajz() + '</g>' +
     '<rect x="' + (D.x - 80) + '" y="' + (D.y - 100) + '" width="160" height="190" fill="transparent"/></g>';
 }
-function blGyors() { return nyugiMod() || window.__UC_GYORS; }
+/* blGyors(): barlang.js (a csökkentett mozgást is nézi) */
 /* 1A: a szoba 8. apróságával a kis ajtó kinyílik: fény szűrődik ki, egyet csendül; utána a jutalomkép (kesz) */
 function blAjtoNyilik(kesz) {
   var g = blEl("bl-ajto2"), D = BL && BL.haz.ajto2;

@@ -51,3 +51,19 @@ def futtat(uc, jelentes):
             jelentes.hiba(OR, "piros", "verzio:hibaterulet:" + ter, "A „%s” hibaterületnek nincs mondata a pulton (HIBA_TERULET)" % ter, f)
         for m in re.finditer(r"catch \(\w+\) \{\s*\}|\.catch\(function \(\w*\) \{\s*\}\)", js):
             jelentes.hiba(OR, "piros", "verzio:nema:" + f, "Néma catch: elnyelt(…) vagy „csendes: miért” kell bele — " + f, "%s:%d" % (f, js.count("\n", 0, m.start()) + 1))
+
+    # 4) névütközés: a src/ fájlok egy közös térbe kerülnek, ezért két azonos külső név közül a későbbi csendben felülírja a korábbit
+    #    (2026-12-18: két MK_LEPCSO → elakadt a mérés-pályák mozgóképe; 12-12: két bkRossz → a boltban nem jött visszajelzés)
+    hol = {}
+    for f in build.MODULES:
+        burok = False                                     # a „var X = (function … })(…)” burok belseje saját tér
+        for i, s in enumerate(open(os.path.join(uc, "src", f), encoding="utf-8").read().splitlines(), 1):
+            if burok:
+                if s.startswith("})("): burok = False
+                continue
+            nevek = re.findall(r"^(?:async )?(?:function|var|let|const) +([\w$]+)", s)
+            if s.startswith("var "): nevek += re.findall(r", ([A-Z][A-Z0-9_]+) = ", s)
+            if re.match(r"(?:var [\w$]+ = )?\(function\b", s) and "})(" not in s: burok = True
+            for n in set(nevek): hol.setdefault(n, []).append("%s:%d" % (f, i))
+    for n, L in sorted(hol.items()):
+        if len(L) > 1: jelentes.hiba(OR, "piros", "verzio:nev:" + n, "Két helyen van ugyanaz a külső név, az egyik felülírja a másikat — " + n, " · ".join(L))

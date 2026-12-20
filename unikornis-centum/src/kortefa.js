@@ -244,7 +244,7 @@ function kfSzoba(o) {
 }
 
 /* ═════ a hátterek ═════ */
-var KF_DEFS = '<defs>' + zgEg("kf-eg-nap", "#e8f4b0", "#a4cc72") + zgEg("kf-eg-este", "#4a4a8c", "#b88aa8", "#f0b890") +
+var KORTE_DEFS = '<defs>' + zgEg("kf-eg-nap", "#e8f4b0", "#a4cc72") + zgEg("kf-eg-este", "#4a4a8c", "#b88aa8", "#f0b890") +
   zgEg("kf-eg-ej", "#0c1838", "#1c4650") + zgEg("kf-padlo", "#c8a86c", "#9a7a48") + zgEg("kf-padlo-ej", "#4a5a5c", "#2c3c44") +
   '<radialGradient id="kf-pofa" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
   '<radialGradient id="kf-mokfeny" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd870" stop-opacity="0"/></radialGradient></defs>';
@@ -284,7 +284,7 @@ function kfSzerk(ej) {
   return s;
 }
 function kfHatter(v) {
-  var este = v && v.ns === "este", s = ZG_CSS + ZG_DEFS + KF_DEFS;
+  var este = v && v.ns === "este", s = ZG_CSS + ZG_DEFS + KORTE_DEFS;
   s += '<rect width="1200" height="560" fill="url(#' + (este ? "kf-eg-este" : "kf-eg-nap") + ')"/>';
   s += este ? zgCsillagok(40, 0, 1200, 0, 200, 11) : kfFolt(600, 20, 130, '#fff8c8', .8);
   s += kfLomb(este ? 1 : 0);
@@ -296,7 +296,7 @@ function kfHatter(v) {
 }
 /* a Holdkorona (éjjel): mélykék-zöld lomb, holdfény, csillagok; a kapu jobbra (tükrözve) */
 function kfEjHatter(v) {
-  var s = ZG_CSS + ZG_DEFS + KF_DEFS;
+  var s = ZG_CSS + ZG_DEFS + KORTE_DEFS;
   s += '<rect width="1200" height="560" fill="url(#kf-eg-ej)"/>' + zgCsillagok(70, 0, 1200, 0, 260, 3);
   s += kfFolt(240, 90, 90, '#e8f0ff', .45) + '<circle cx="240" cy="90" r="38" fill="#f4f6ff"/>';
   s += kfLomb(2);

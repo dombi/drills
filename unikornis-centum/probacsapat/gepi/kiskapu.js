@@ -22,6 +22,7 @@ window.__KK = (function () {
       return B.forma === "blokk" ? (B.fazis === "javit" || B.fazis === "becs" || B.fazis === "kerek" ? lat('#bk-gombok [data-g="javok"]') : lat("#bk-svg .bk-pecset")) : lat('#bk-gombok [data-g="kesz"]');
     }
     if (f.csalad === "jelenet") {   /* 🎬 receptes pálya képe (jelenet.js): amíg a kép lezár (ünnepel, kigurul), nem vár */
+      if (f.ir) { var Fx = irLap(); return !!(Fx && Fx.o.mod === "gyerek" && !Fx.kesz); }   /* ✍️ írásbeli: a füzetlap vár */
       var JLx = UC.jl && UC.jl(); return !!(JLx && JLx.f === f && !JLx.lezart) && lat("#jl-svg");
     }
     if (f.kartyak) return lat("#valasz-kartyak .ek-tk");   /* 📚 olvasó-polc: „Kiről kérdeznek?” kártyák */
@@ -44,6 +45,18 @@ window.__KK = (function () {
      {mod:"katt", sel:[…], rossz:"…"}          — koppintós kártya(k), sorrendben; rossz: egy nem-jó kártya
      {mod:"dobogo", lep:[[szereplő, hely]…], kesz:"…", rossz:[…]} — 🏆 dobogó: két koppintás szereplőnként, aztán „Kész”
      null                                      — ezt a gép nem tudja megválaszolni */
+  /* ✍️ írásbeli lap (fuzet.js): a következő kitöltendő kocka a képernyőn {x, y, jegy, radir}; null: nincs több */
+  function irLap() { var d = document.getElementById("ir-fuzet-doboz"); return d && d._F && d._F.svg && d._F.svg.getClientRects().length ? d._F : null; }
+  function fuzetKov() {
+    var F = irLap(); if (!F || F.kesz) return null;
+    var hk = F.o.hibakeres && !F.hkMegvan ? F.o.hibakeres : "";
+    var c = F.T.celok.filter(function (c) { return c.tip === "szam" && !c.opc && (hk ? c.r + "," + c.c === hk : !G("fzCelJo")(F, c)); })[0];
+    if (!c) return null;
+    var p = F.svg.createSVGPoint(), r; p.x = G("fzX")(c.c) + 20; p.y = G("fzY")(c.r) + 20;
+    r = p.matrixTransform(F.svg.getScreenCTM());
+    if (r.y < 70 || r.y > innerHeight - 20) { F.svg.scrollIntoView({ block: r.y < 70 ? "start" : "end" }); r = p.matrixTransform(F.svg.getScreenCTM()); }
+    return { x: r.x, y: r.y, jegy: String(c.v), radir: !!hk };
+  }
   function jegyek(n) { return String(n).split("").join(" "); }
   function helyes() {
     var J = UC.J, f = J && J.feladat; if (!f) return null;
@@ -105,6 +118,7 @@ window.__KK = (function () {
       if (B.fazis === "becs") { var bs = UC.becslesOsszeg(x.b.tetelek); return { mod: "gepel", sor: jegyek(bs), szam: bs, max: 3 }; }   /* ≈ a kerekítettek összege */
       return { mod: "katt", sel: [ps(x.b.pontos ? "ok" : "x")], rossz: ps(x.b.pontos ? "x" : "ok") };
     }
+    if (f.ir) return { mod: "fuzet", lap: f.naplo.kerdes };   /* ✍️ írásbeli szorzás / osztás: kockánként tölti ki a kiskapu.py (fuzetKov) */
     if (f.csalad === "jelenet") {   /* 🎬 a kép mondja meg (JELENETEK[…].gepi): koppintások sorban (+ egy rossz koppintás, ha van), vagy a szám a táblára — 🏡 🪜 */
       var JLg = UC.jl(), g = JLg.def.gepi(JLg);
       return g.katt ? { mod: "katt", sel: g.katt, rossz: g.rossz || null } : { mod: "gepel", sor: g.sor || jegyek(g.gepel), szam: g.gepel, max: JLg.def.jegyek ? JLg.def.jegyek(JLg) || 3 : 3 };
@@ -126,10 +140,10 @@ window.__KK = (function () {
   /* ami a válasz előtt koppintást kér: a 🔎 kérdés-keret (olvasó-polc), a vásár „Tovább ▶” gombja,
      a mozgókép (mérés / könyvtár bemutató, hiba utáni magyarázat) „Tovább” gombja, a kész felmondás gombja */
   function akadaly() {
-    var l = ["#mk-reteg .mk-tovabb", "#buborek-feladat .oe-keret", "#vs-tovabb", "#bontas-kesz-gomb", '#bk-gombok [data-g="vissza"]',   /* 🏪 hibás ✓ után: „Vissza a blokkhoz” */
+    var l = ["#mk-reteg .mk-tovabb", "#buborek-feladat .oe-keret", "#vs-tovabb", "#bontas-kesz-gomb", "#ir-fuzet-doboz .ir-at", '#bk-gombok [data-g="vissza"]',   /* 🏪 hibás ✓ után: „Vissza a blokkhoz” */
              '[data-bl="targy"]', "#bh-vilag .bh-lebego-in", "#bh-vilag.bh-varkopp"];   /* ⏸️ a koppintásra váró terem (12-19) */   /* 🍄 a ház-belső „Tedd a helyére!” tárgya · 🏠 a mini világok lebegő darabja (12-13) */
     for (var i = 0; i < l.length; i++) { var e = document.querySelector(l[i]); if (e && !e.hidden && e.getClientRects().length) return l[i]; }
     return null;
   }
-  return { allapot: allapot, helyes: helyes, valaszKesz: valaszKesz, akadaly: akadaly };
+  return { allapot: allapot, helyes: helyes, valaszKesz: valaszKesz, akadaly: akadaly, fuzetKov: fuzetKov, fuzetKesz: function () { var F = irLap(); return !F || !!F.kesz; } };
 })();
