@@ -339,7 +339,7 @@ function kuldFelrak() {
   a.felrakva++;
   if (a.felrakva < KULD_RESZ) { ment(); return "resz"; }
   if (k.holmi[a.tip].indexOf(a.id) < 0) k.holmi[a.tip].push(a.id);
-  if (a.tip === "ruha") k.rajta[SH_HOLMI_BY[a.id].hely] = a.id;   /* a kész ruhát rögtön felveszi */
+  if (a.tip === "ruha") { k.rajta[SH_HOLMI_BY[a.id].hely] = a.id; ksLeHely(SH_HOLMI_BY[a.id].hely); }   /* a kész ruhát rögtön felveszi */
   else k.kint[a.tip] = a.id;   /* az új kerül ki, a régi megmarad (9. döntés) */
   k.kesz.push({ id: a.id, nap: tenyNap() });
   k.akt = null;
@@ -363,21 +363,21 @@ function kuldKintValt(id) {
 function kuldRuhaValt(id) {
   var k = kuldTar(), h = SH_HOLMI_BY[id];
   if (!h || h.tip !== "ruha" || k.holmi.ruha.indexOf(id) < 0) return null;
-  if (k.rajta[h.hely] === id) delete k.rajta[h.hely]; else k.rajta[h.hely] = id;
+  if (k.rajta[h.hely] === id && !ksTakar(h.hely)) delete k.rajta[h.hely]; else { k.rajta[h.hely] = id; ksLeHely(h.hely); }   /* 🎁 a karácsonyi alatt nem látszik: koppintásra előkerül (karacsony-sarkany.js) */
   ment();
   return k.rajta[h.hely] === id;
 }
 /* ami most a kölyökön van: [{ h, n }] — a készülő ruha (epul: csak az odúban) a saját helyén a régit eltakarja */
 var SH_RUHA_REND = ["hat", "lab", "nyak", "fej"];   /* rajzolási sorrend: a köpeny legalul, a sál a gallér fölött */
 function kuldRajta(epul) {
-  if (!kuldVan()) return [];
+  if (!kuldVan()) return ksRatet([]);
   var k = kuldTar(), a = k.akt, l = [], fog = {};
   if (epul && a && a.tip === "ruha" && SH_HOLMI_BY[a.id]) { l.push({ h: SH_HOLMI_BY[a.id], n: a.felrakva }); fog[SH_HOLMI_BY[a.id].hely] = 1; }
   Object.keys(k.rajta).forEach(function (hely) {
     var h = SH_HOLMI_BY[k.rajta[hely]];
     if (h && !fog[hely] && k.holmi.ruha.indexOf(h.id) >= 0) l.push({ h: h, n: KULD_RESZ });
   });
-  return l.sort(function (x, y) { return SH_RUHA_REND.indexOf(x.h.hely) - SH_RUHA_REND.indexOf(y.h.hely); });
+  return ksRatet(l.sort(function (x, y) { return SH_RUHA_REND.indexOf(x.h.hely) - SH_RUHA_REND.indexOf(y.h.hely); }), fog);   /* 🎁 karácsonyi rátét (karacsony-sarkany.js) */
 }
 
 /* ── a közös hír-sor forrása (gondozas.js VISSZA_HIR „kuld”): a ma hozott darab egyszer szól ── */

@@ -635,7 +635,7 @@ function dzUjraRajz(M) {   /* a közelkép újra (a tutaj a stégről a kikötő
 function dzDijAtad(M, pa, kesz) {
   var r = dzLakatAdat(pa.dolgozat.id), k = kuldTar(), hid = dzDijMost(pa.dolgozat), h = SH_HOLMI_BY[hid];
   if (k.holmi.ruha.indexOf(hid) < 0) k.holmi.ruha.push(hid);
-  k.rajta[h.hely] = hid; r.dij = "kesz"; ment();
+  k.rajta[h.hely] = hid; ksLeHely(h.hely); r.dij = "kesz"; ment();
   esemeny("dz_dij", { dolgozat: pa.id, holmi: hid });
   var x = dzHelyEl(M, pa.id);
   helyNevTabla(M, "9!"); mondd("Kilenc!");

@@ -628,7 +628,7 @@ function kuldOltozo() {
   function jelol() {
     Array.prototype.forEach.call(d.querySelectorAll(".kuld-ruha"), function (b) {
       var h = SH_HOLMI_BY[b.getAttribute("data-id")];
-      b.classList.toggle("rajta", h.tip === "ruha" ? k.rajta[h.hely] === h.id : k.kint[h.tip] === h.id);
+      b.classList.toggle("rajta", h.tip === "ruha" ? k.rajta[h.hely] === h.id && !ksTakar(h.hely) : k.kint[h.tip] === h.id);
     });
   }
   /* mit: null = a kölyök a ruháiban; egy ágy / ház = az, a kölyökkel benne */
@@ -802,7 +802,7 @@ function kuldFelrakJelenet() {
   function tovabb() {
     var H0 = lenyHelyek()[0];
     if (ruha) {   /* 👕 a kölyök a helyére totyog (ott marad az újrarajzolás után is), hogy a darab rá repülhessen */
-      lnIdoTorol();
+      lnIdoTorol(); ksEpul(true);   /* 🎁 karacsony-sarkany.js */
       var f = document.querySelector("#odu-szoba #ln-fioka-poz"), hol = kuldKolyokHol(), flip = document.querySelector("#odu-szoba #ln-fioka-flip"), hop = document.querySelector("#odu-szoba #ln-fioka-hop");
       if (f) {
         if (flip && hol) lenyFordul(flip, H0[0] < hol[0] ? -1 : 1);
@@ -824,6 +824,7 @@ function kuldFelrakJelenet() {
     });
   }
   function rak() {
+    if (ruha) ksEpul(false);
     var a = kuldAkt(); if (!a) { _shFut = false; return; }
     var uj = a.felrakva, h = SH_HOLMI_BY[a.id], elso = a.tip === "ruha" && !kuldTar().holmi.ruha.length, ki = kuldFelrak();
     if (!oduAktiv()) { _shFut = false; return; }

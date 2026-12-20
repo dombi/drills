@@ -895,7 +895,7 @@ var ODU_CELOK = [
   { id: "fa", felirat: "Karácsonyfa", helyben: true, hit: [-72, 232, 112, 168], fx: -14, fy: 222, cx: 60 },   /* 🎄 koppintásra felragyog (karacsony.js); a lista elején: az ágy és az ablak mezője fölötte marad */
   { id: "tetoablak", felirat: "Égbolt", csakEg: true, hit: [279, 84, 132, 40], fx: 345, fy: 146, cx: 345 },   /* 🌌 a tetőablak (odu-eg.js): odasétál alá, és kinyílik az ég */
   { id: "lampa", felirat: "Villany", helyben: true, hit: [330, 150, 42, 90], fx: 345, fy: 260, cx: 345 },   /* csillaglámpa + húzózsinór: villanyoltás (odu-elet.js), nem kell odasétálni */
-  { id: "agy", felirat: "Ágy", helyben: true, hit: [40, 336, 236, 116], fx: 155, fy: 332, cx: 158 },   /* befekvés / felkelés (9. lépés); a sétát az oduBefekszik intézi */
+  { id: "agy", felirat: "Ágy", helyben: true, hit: [88, 336, 188, 116], fx: 155, fy: 332, cx: 158 },   /* befekvés / felkelés (9. lépés); a sétát az oduBefekszik intézi */
   { id: "osveny", felirat: VILAG_NEV, hit: [126, 116, 128, 128], fx: 190, fy: 268, cx: 60 },   /* az ablak: szivárványhíd (6. lépés) */
   { id: "jelveny", felirat: "Jelvények", hit: [256, 140, 72, 62], fx: 292, fy: 136, cx: 300 },
   { id: "gyujt", felirat: "Gyűjtemény", csakTag: true, hit: [406, 238, 40, 62], fx: 428, fy: 232, cx: 420 },

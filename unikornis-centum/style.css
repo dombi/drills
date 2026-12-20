@@ -3777,7 +3777,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 @media (prefers-reduced-motion:reduce){ .zt-uszik, .zt-kodu, .zt-csillan, .zt-lukt, .zt-forog, .zt-leng, .zt-lang, .zt-pihe, .zt-sejt, .zt-villan, .zt-sorfeny, .zt-minta, .zt-felszall, .zt-atrepul, .zt-raz, .zt-lobog{ animation:none; } .zt-terem, .zt-uni{ transition:none; } }
 
 /* 🎁 karácsonyi ajándékdoboz (karacsony.js): villogó égők, mocorgó doboz, csillagok fel- és levételkor */
-#kar-doboz{ cursor:pointer; }
+#kar-doboz, #ks-doboz{ cursor:pointer; }
 .odu-szoba .kbub .kbub-kep{ position:static; width:clamp(40px,6vw,58px); height:clamp(40px,6vw,58px); }   /* az odú képének „svg = teljes szoba” szabálya ne nagyítsa fel a buborék rajzát */
 .kar-feny{ animation:kar-feny 1.35s ease-in-out infinite; }
 @keyframes kar-feny{ 0%,100%{ opacity:.08; } 50%{ opacity:.6; } }
