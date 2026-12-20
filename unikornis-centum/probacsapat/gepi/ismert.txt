@@ -14,3 +14,4 @@ szabaly:lapos:csengokert   # Claude, 2026-12-19: ugyanaz
 szabaly:lapos:lampashaz   # Claude, 2026-12-19: régi, lapos tárgyrajzok
 szabaly:lapos:egigfa   # Claude, 2026-12-19: régi, lapos tárgyrajzok
 ujonc:dom:domboldal   # Claude, 2026-12-19: valódi, apró hiba, javításra vár — a Piactér nyílása napján a Domboldal ködben marad a térkép újrarajzolásáig (hely.js, ebred[0])
+ujonc:nincsfeny   # Claude, 2026-12-20: valódi, régi hiba, javításra vár — az aznap felébredt hely nem gyullad ki a térképen, a következő újrarajzolásig (hely.js, ebred); a Domboldal fenti hibájával azonos ok
