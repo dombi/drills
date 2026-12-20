@@ -738,6 +738,7 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
 
   /* ── ÁGY (bal) — a választott ágy (bolti szint), közös rajz: agyRajz ── */
   var agySz = (o.szint && o.szint.agy) || 1;
+  if (!elonezet) s += karFaOduSVG();   /* 🎄 karacsony.js */
   s += '<g id="odu-t-agy" class="odu-targy"><g class="odu-agy-matrac">' + AGY_KERET + '<g class="odu-agy-hatso">' + agyRajz(agySz, "hatso") + '</g>' + agyRajz(agySz, "elol") + '</g></g>';   /* 9. lépés: koppintható, fekve besüpped */
 
   /* ── GYÖKÉRPOLC (jobb-közép) ── */
@@ -828,6 +829,7 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
       if (t.csakTag && !tag) return;
       if (t.csakEg && !(tag && egAktiv())) return;
       if (t.csakFantasy && !ufTukorLatszik()) return;
+      if (t.id === "fa" && !KARACSONY_KINT) return;
       var h = t.hit, fw = t.felirat.length * 10 + 26, fx = t.fx - fw / 2;
       s += '<g class="odu-cel" data-cel="' + t.id + '" role="button" aria-label="' + t.felirat + '">';
       s += '<rect x="' + h[0] + '" y="' + h[1] + '" width="' + h[2] + '" height="' + h[3] + '" rx="10" fill="transparent"/>';
@@ -890,6 +892,7 @@ function meseKonyvSVG() {
 /* a koppintható helyek: hit = [x,y,szél,mag] odú-koordinátában, fx/fy = a névfelirat helye, cx = ahova az
    unikornis odasétál. A sorrend a rétegsorrend (a későbbi van felül). */
 var ODU_CELOK = [
+  { id: "fa", felirat: "Karácsonyfa", helyben: true, hit: [-72, 232, 112, 226], fx: -14, fy: 222, cx: 60 },   /* 🎄 koppintásra felragyog (karacsony.js); a lista elején: az ágy és az ablak mezője fölötte marad */
   { id: "tetoablak", felirat: "Égbolt", csakEg: true, hit: [279, 84, 132, 40], fx: 345, fy: 146, cx: 345 },   /* 🌌 a tetőablak (odu-eg.js): odasétál alá, és kinyílik az ég */
   { id: "lampa", felirat: "Villany", helyben: true, hit: [330, 150, 42, 90], fx: 345, fy: 260, cx: 345 },   /* csillaglámpa + húzózsinór: villanyoltás (odu-elet.js), nem kell odasétálni */
   { id: "agy", felirat: "Ágy", helyben: true, hit: [40, 336, 236, 116], fx: 155, fy: 332, cx: 158 },   /* befekvés / felkelés (9. lépés); a sétát az oduBefekszik intézi */
@@ -899,7 +902,7 @@ var ODU_CELOK = [
   { id: "szekreny", felirat: "Szekrény", hit: [SZEKRENY_X - 48, 424, 96, 106], fx: SZEKRENY_X, fy: 426, cx: SZEKRENY_X - 84 },
   UF_TUKOR_CEL   /* 🦄 varázstükör (fantasy.js) */
 ];
-var ODU_CEL_RAJZ = { tetoablak: "odu-t-teto", agy: "odu-t-agy", lampa: "", osveny: "odu-t-ablak", jelveny: "odu-t-jelveny", gyujt: "odu-t-gyujt", szekreny: "odu-szekreny", tukor: "odu-t-tukor" };
+var ODU_CEL_RAJZ = { tetoablak: "odu-t-teto", agy: "odu-t-agy", fa: "odu-t-fa", lampa: "", osveny: "odu-t-ablak", jelveny: "odu-t-jelveny", gyujt: "odu-t-gyujt", szekreny: "odu-szekreny", tukor: "odu-t-tukor" };
 /* mit mond és mit nyit a koppintás (a régi gombsor gombjainak viselkedése) */
 var ODU_CEL_TETT = {
   tetoablak: { szo: function () { return "Égbolt"; }, nyit: function () { egFelnez(); } },   /* lefekszik, felnéz, a kölyök rálehel az üvegre, aztán nyílik az ég (odu-eg.js) */
@@ -912,6 +915,7 @@ var ODU_CEL_TETT = {
     oduVillanyKapcsol();
     if (!ODU_SOTET && ODU_FEKSZIK) _oduAgyIdo.push(setTimeout(function () { oduFelkel(true); }, 450));   /* villanygyújtás: reggel van — felkel és nyújtózik */
   } },
+  fa: { nyit: function () { karFaRagyog(); } },
   agy: { nyit: function () { if (ODU_FEKSZIK) oduFelkel(true); else oduBefekszik(); } }
 };
 

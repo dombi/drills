@@ -193,3 +193,47 @@ function karUtcaHiv() {   /* a renderUtca hívja */
   if (!KAR_HIV) return; KAR_HIV = false;
   var h = $(ufAlak(P()) === "fantasy" ? "utca-vfodrasz" : "utca-fodrasz"); if (h) h.classList.add("bemutat-ragyog");
 }
+
+/* ── 🎄 KARÁCSONYFA AZ ODÚBAN (képterv jóváhagyva 2026-12-20) ── az ágy bal oldalán, minden lónál, magától; a dobozzal együtt tűnik el.
+   Talppont (0,0), kb. 118 széles, 225 magas. Koppintásra felragyog (a cél-réteg: odu.js ODU_CELOK „fa”). */
+var KAR_FA_HELY = [-14, 456];
+function karFa() {
+  var s='<ellipse cx="0" cy="0" rx="50" ry="8" fill="#3b2f66" opacity=".18"/>';
+  /* fa vödör piros masnival */
+  s+='<rect x="-7" y="-44" width="14" height="20" fill="#8a5a3a" stroke="#222" stroke-width="2"/>'+
+     '<path d="M-24 -28 H24 L19 0 H-19 Z" fill="#c98a55" stroke="#222" stroke-width="2.2" stroke-linejoin="round"/><path d="M-12 -27 L-10 -1 M0 -27 V-1 M12 -27 L10 -1" stroke="#9c6238" stroke-width="1.4"/><path d="M-23 -20 H23 L22 -13 H-22 Z" fill="#e5304a" stroke="#222" stroke-width="1.2"/>'+
+     '<path d="M0 -16 C-5 -25 -16 -23 -14 -16 C-13 -11 -5 -12 0 -16 C5 -25 16 -23 14 -16 C13 -11 5 -12 0 -16 Z" fill="#ffd24d" stroke="#222" stroke-width="1.4"/>';
+  /* négy ágszint, alulról felfelé */
+  var SZ=[[-34,58,62,"#12804a"],[-76,49,58,"#178f53"],[-116,39,54,"#1c9d5c"],[-152,28,48,"#23ab66"]];
+  SZ.forEach(function(q){ var y=q[0],w=q[1],h=q[2],n=5,d="M0 "+(y-h),i,x0=w,x1;
+    d+=" Q"+w*.28+" "+(y-h*.42)+" "+w+" "+(y-4);
+    for(i=1;i<=n;i++){ x1=w-2*w*i/n; d+=" Q"+((x0+x1)/2)+" "+(y+13)+" "+x1+" "+(y+(i===n?-4:1)); x0=x1; }
+    d+=" Q"+(-w*.28)+" "+(y-h*.42)+" 0 "+(y-h)+" Z";
+    s+='<path d="'+d+'" fill="'+q[3]+'" stroke="#222" stroke-width="2.4" stroke-linejoin="round"/>'+
+       '<path d="M'+(-w*.5)+' '+(y-9)+' q7 5 13 -1 M'+(-w*.1)+' '+(y-14)+' q7 5 13 -1 M'+(w*.34)+' '+(y-9)+' q6 5 12 -1" fill="none" stroke="#5fd495" stroke-width="2" stroke-linecap="round"/>'+
+       '<g fill="#fff" stroke="#cfe6f5" stroke-width=".8"><path d="M'+(-w)+' '+(y-4)+' q6 -8 15 -11 q2 7 -3 12 q-6 5 -12 -1 Z"/><path d="M'+w+' '+(y-4)+' q-6 -8 -15 -11 q-2 7 3 12 q6 5 12 -1 Z"/></g>'; });
+  /* égősorok */
+  s+=karEgok([[-45,-46],[-20,-28],[22,-28],[46,-52]],7,3)+karEgok([[-38,-88],[-16,-70],[18,-70],[40,-94]],6,3)+karEgok([[-29,-128],[-12,-113],[14,-113],[30,-132]],5,2.8);
+  /* gömbök, hókristályok, mézeskalács, csengő, pálcika */
+  s+=karGomb(-30,-62,7,"#e5304a")+karGomb(31,-70,7,"#3fb6ff")+karGomb(2,-52,7,"#ff6fb5")+karGomb(-18,-102,6.2,"#ffd24d")+karGomb(20,-108,6.2,"#b07bff")+karGomb(-9,-146,5.6,"#3fb6ff")+karGomb(11,-158,5.4,"#e5304a")+
+     karKristaly(3,-90,9)+karCsengo(0,-124,.95)+
+     '<g transform="translate(-13 -38) scale(.8)"><path d="M0 -13 a5.5 5.5 0 1 1 .1 0 M-3 -3 L-11 -6 M3 -3 L11 -6 M-2 6 L-6 14 M2 6 L6 14 M0 -4 V7" stroke="#222" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M-3 -3 L-11 -6 M3 -3 L11 -6 M-2 6 L-6 14 M2 6 L6 14 M0 -4 V7" stroke="#c9803f" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="-14" r="7.5" fill="#c9803f" stroke="#222" stroke-width="1.6"/><circle cx="-2.6" cy="-15" r="1" fill="#fff"/><circle cx="2.6" cy="-15" r="1" fill="#fff"/><path d="M-3 -11.5 q3 2.6 6 0" stroke="#fff" stroke-width="1.3" fill="none"/><circle cx="0" cy="-2" r="1.2" fill="#fff"/><circle cx="0" cy="3" r="1.2" fill="#fff"/></g>'+
+     '<g transform="translate(24 -38)" fill="none" stroke-linecap="round"><path d="M0 10 V-6 C0 -14 -10 -14 -10 -6" stroke="#222" stroke-width="7"/><path d="M0 10 V-6 C0 -14 -10 -14 -10 -6" stroke="#fff" stroke-width="4.4"/><path d="M0 10 V-6 C0 -14 -10 -14 -10 -6" stroke="#e5304a" stroke-width="4.4" stroke-dasharray="4 5" stroke-linecap="butt"/></g>';
+  /* csúcs: ragyogó csillag */
+  s+='<circle class="kar-feny" cx="0" cy="-206" r="26" fill="#ffe98a" opacity=".4"/>'+csillagSVG(0,-206,19,"#222")+csillagSVG(0,-206,16,"#ffd24d")+'<circle cx="-4" cy="-210" r="2.4" fill="#fffbe0"/>';
+  return s;
+}
+function karFaOduSVG() { return KARACSONY_KINT ? '<g id="odu-t-fa" class="odu-targy"><g transform="translate(' + KAR_FA_HELY[0] + ',' + KAR_FA_HELY[1] + ')"><g id="kar-fa">' + karFa() + '</g></g></g>' : ""; }
+var _karFaIdo = 0;
+function karFaRagyog() {
+  var g = $("kar-fa"); if (!g) return;
+  var regi = g.querySelector(".kar-fa-cs"); if (regi) regi.parentNode.removeChild(regi);
+  g.classList.remove("ragyog"); void g.getBoundingClientRect(); g.classList.add("ragyog");
+  var cs = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  cs.setAttribute("class", "kar-fa-cs"); cs.setAttribute("pointer-events", "none");
+  cs.innerHTML = [[-46, -60], [44, -78], [-34, -112], [36, -130], [-22, -164], [24, -176], [-52, -24], [54, -30]].map(function (q, i) {
+    return '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><g class="kar-fa-szikra" style="animation-delay:' + i * .09 + 's">' + csillagSVG(0, 0, 8, KAR_EGO[i % 6]) + '</g></g>'; }).join("");
+  g.appendChild(cs);
+  hangCsillaNagy();
+  clearTimeout(_karFaIdo); _karFaIdo = setTimeout(function () { g.classList.remove("ragyog"); if (cs.parentNode) cs.parentNode.removeChild(cs); }, 2600);
+}
