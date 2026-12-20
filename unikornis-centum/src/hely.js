@@ -897,9 +897,9 @@ function renderVilag(racs, L) {
   }
   var kozelH = kozel && helyKeres(HELYEK.vilag, kozel);
   if (kozelH && kozelH.cel.kozelkep && (VILAG_KIZOOM || palyaKeres(hol0.id))) { var lb = helyLegbelso(hol0.id, kozelH.cel.kozelkep); renderKozelkep(host, L, lb, helyRegiobol(hol0.id, lb), true); return; }
-  var A = helyAllapot(HELYEK.vilag, L), jel = A.jel, lathato = A.lathato;
   /* 🚪 ma felébredt liget (nyitas.js): előbb ködben, aztán felébred */
   var ebredR = nyitasFrissit(L.regiok).filter(function (r) { return L.regiok[r] && helyRegiobol(r); });
+  var A = helyAllapot(HELYEK.vilag, L), jel = A.jel, lathato = A.lathato;   /* a mai nyílás UTÁN: különben a most felébredt hely alvónak számít (nem világít, nem lehet bemenni) */
   var ebred = ebredR.map(function (r) { return helyRegiobol(r); }).filter(function (g, i, a) { return a.indexOf(g) === i; });
   ebred.forEach(function (g) { if (jel[g]) jel[g] = { ny: "alszik", _j: jel[g] }; });
   jel.kert = { jelzes: (tenyKertVar() ? ["🦋"] : []).concat(lenyKertJel()).concat(kuldKertJel()).slice(0, 2) };
