@@ -56,6 +56,22 @@ def teljes_kora():
 
 
 # ── git pre-push horog ──
+NOREPLY = "@users.noreply.github.com"
+
+
+def valodi_cim(helyi):
+    """🔒 A még ki nem tolt commitok (és az annotált tag), ahol a szerző / commitoló / címkéző valódi e-mail címmel szerepel.
+    A producer címe soha nem látszhat (2026-12-20); magát a címet itt se írd le."""
+    ki = []
+    for s in git("log", "--format=%h|%ae|%ce", helyi, "--not", "--remotes=origin").splitlines():
+        h, a, c = s.split("|")
+        if not (a.endswith(NOREPLY) and c.endswith(NOREPLY)): ki.append(h)
+    if git("cat-file", "-t", helyi) == "tag":
+        m = re.search(r"^tagger .*<([^>]*)>", git("cat-file", "-p", helyi), re.M)
+        if m and not m.group(1).endswith(NOREPLY): ki.append("tag " + helyi[:7])
+    return ki
+
+
 def horog(sorok):
     """A git által adott sorok: <helyi ref> <helyi sha> <távoli ref> <távoli sha>. Vissza: miért nem mehet ki (üres: mehet)."""
     miert = []
@@ -63,12 +79,14 @@ def horog(sorok):
         if len(s.split()) != 4: continue
         _, helyi, tavoli_ref, tavoli = s.split()
         if not helyi.strip("0"): continue                       # törlés: nem visz ki új változatot
+        cimes = valodi_cim(helyi)
+        if cimes: miert.append("%s: valódi e-mail cím van a szerzőnél (%s) — csak …%s cím mehet ki" % (tavoli_ref, ", ".join(cimes[:5]), NOREPLY))
         stabil = tavoli_ref.startswith("refs/tags/") and tavoli_ref.endswith("-stabil")
         if tavoli_ref != "refs/heads/main" and not stabil: continue
         lny = lenyomat(helyi + "^{commit}")
-        if not stabil and tavoli.strip("0"):
+        if tavoli.strip("0"):
             try:
-                if lenyomat(tavoli) == lny: continue             # a játék nem változott (tervlap, jelentés)
+                if lenyomat(tavoli + "^{commit}") == lny: continue   # a kint lévő játék nem változik (tervlap, jelentés, áthelyezett tag)
             except RuntimeError: pass                            # a távoli commit itt nincs meg: a git úgyis elutasítja
         p = pecset(lny)
         if not p: miert.append("%s: ezt a játék-változatot a gépi próba még nem nézte át" % tavoli_ref)
