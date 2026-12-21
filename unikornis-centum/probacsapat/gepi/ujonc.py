@@ -233,11 +233,13 @@ def regi_jatekos(e, J):
     try:
         l = e.uj_lap(); l.meret(1366, 768); l.hol = "újonc-menet · régi játékos"
         cim = k.cim()
-        m = json.load(open(L[-1], encoding="utf-8"))
+        m = json.load(open(L[-1], encoding="utf-8"))["mentes"]   # a fájl borítékjában: { datum, …, mentes }
         mentes.betolt_mentessel(l, cim, m)
         if l.aktiv() == "kepernyo-nyito": l.legelo_valaszt()
         l.varj("document.querySelector('#kepernyo-fomenu.aktiv')", 12); l.pihen(1.5)
-        r = l.belul("[!!nyitasMenet(), document.body.classList.contains('harmat-rejtett'), document.querySelectorAll('#kepernyo-fomenu .terkep-hely.ny-kod').length,"
+        # a mindenkinek ködös hely (cel.kod: Doromboló-hegy) nem az újoncé
+        r = l.belul("[!!nyitasMenet(), document.body.classList.contains('harmat-rejtett'), [].filter.call(document.querySelectorAll('#kepernyo-fomenu .terkep-hely.ny-kod'), function (e) {"
+                    " var h = HELYEK.vilag.helyek.filter(function (x) { return x.id === e.getAttribute('data-id'); })[0]; return !(h && h.cel.kod); }).length,"
                     " nyitasRekordKeres(mentes.profilok) ? 1 : 0]")
         if any(r):
             J.hiba(OR, "piros", "ujonc:regi", "ÚJONC: egy régi játékosnál (teli mentés) elindult a menet / köd / rejtett harmat",
