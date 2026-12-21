@@ -1,7 +1,7 @@
 /* ============ 6j5a5) 💃 A BÁLTEREM 2–7. TÁRGYA — a jóváhagyott rajzterv tárgyai (2. kód-kör, 2026-12-19) ============
    Forrás: terv/utca-rajzok/kastely-bal-targyak.js (terv/kastely-balterem-rajzterv.html ✅), VÁLTOZATLAN formákkal, zárt névtérben; az eszközöket
-   a ZT_RAJZ.eszkoz és a BT_RAJZ.eszkoz adja. Egy tárgy: { d: [5 darab], sor: [rajzolási sorrend] }. BT_TARGYAK(k): k = 2–7.
-   Eltérés: a tükörben a gyerek SAJÁT unikornisa látszik. A 8. tárgy (a kertajtó) a 2. résszel, a kerti bállal együtt jön (3. kör). */
+   a ZT_RAJZ.eszkoz és a BT_RAJZ.eszkoz adja. Egy tárgy: { d: [5 darab], sor: [rajzolási sorrend] }. BT_TARGYAK(k, n, r): k = 2–7, r: 1 = a kertben.
+   Eltérés: a tükörben a gyerek SAJÁT unikornisa látszik. A 8. tárgy (a kertajtó) és a 2. rész: balterem-kert.js. */
 var BT_TARGYAK = (function (E, B) {
 var K = E.K, P = E.P, L = E.L, F = E.F, T = E.T, El = E.El, Sz = E.Sz, Fo = E.Fo, R = E.R, vel = E.vel, mix = E.mix, ARANY = E.ARANY, BOR = E.BOR;
 var BAL = B.BAL, tuk = B.tuk, szalag = B.szalag, iv = B.iv, rozsa = B.rozsa, toll = B.toll, rokaMaszk = B.rokaMaszk, bagolyMaszk = B.bagolyMaszk;
@@ -104,7 +104,7 @@ function bKut() {
 }
 
 /* 7. bársonyfüggöny — (0,0) a közepe, 420 × 400; a 4. elem összeköti a szárnyakat, az 5. mögött kigyúl az ég */
-function bFuggony(n) {
+function bFuggony(n, r) {
   var D = ['', '', '', '', ''], c = BOR, i, ab = 'M-104 176 V-70 C-104 -136 -54 -160 0 -160 C54 -160 104 -136 104 -70 V176Z';
   D[0] = P('M-122 190 V-70 C-122 -150 -62 -178 0 -178 C62 -178 122 -150 122 -70 V190Z' + ab, BAL.krem, 2.3) + '<path d="' + ab + '" fill="#dcd8ee" stroke="' + K(ARANY) + '" stroke-width="1.8"/>' + P('M-204 -182 H204 C210 -178 210 -170 204 -166 H-204 C-210 -170 -210 -178 -204 -182Z', ARANY, 2.2) + tuk(P('M208 -192 C224 -190 232 -174 222 -162 C216 -154 204 -158 204 -166 V-182 C204 -188 204 -192 208 -192Z', ARANY, 2) + P(El(216, -174, 4.6, 5), '#e87f93', 1.3)) + F('M-196 -178 H196 M-114 182 V-70 C-112 -140 -64 -168 -12 -172', 2.4);
   function allo() {   /* leengedve */
@@ -117,9 +117,13 @@ function bFuggony(n) {
   D[1] = '<g transform="scale(-1,1)">' + b + '</g>'; D[2] = b;
   D[3] = tuk(P(szalag([144, 30, 160, 60, 190, 62, 212, 34], 6, 6), ARANY, 1.9) + L('M152 42 l6 8 M166 50 l5 8 M182 51 l3 8 M196 46 l1 8', K(ARANY), 1.4, .5) + P(szalag([160, 54, 150, 74, 158, 84, 152, 98], 3, 2.4), ARANY, 1.3) + '<g transform="translate(152,96)"><g class="zt-leng">' + P(El(0, 4, 8, 8), ARANY, 1.7) + P('M-8 11 C-11 26 -12 38 -13 48 C-5 53 5 53 13 48 C12 38 11 26 8 11Z', '#f6cf6a', 1.7) + L('M-4 16 L-6 47 M0 16 V49 M4 16 L6 47', K(ARANY), 1.1, .5) + '</g></g>');
   /* fodros drapéria felül */
-  D[3] += [-140, 0, 140].map(function (x) { return P('M' + (x - 72) + ' -174 H' + (x + 72) + ' C' + (x + 56) + ' -126 ' + (x + 26) + ' -112 ' + x + ' -112 C' + (x - 26) + ' -112 ' + (x - 56) + ' -126 ' + (x - 72) + ' -174Z', mix(c, '#ffffff', .1), 2.2) + L('M' + (x - 60) + ' -148 C' + (x - 46) + ' -122 ' + (x - 24) + ' -113 ' + x + ' -113 C' + (x + 24) + ' -113 ' + (x + 46) + ' -122 ' + (x + 60) + ' -148', ARANY, 4, 1) + L('M' + (x - 44) + ' -170 C' + (x - 34) + ' -144 ' + (x - 16) + ' -134 ' + x + ' -134 C' + (x + 16) + ' -134 ' + (x + 34) + ' -144 ' + (x + 44) + ' -170', K(c), 1.6, .35); }).join('');
-  D[4] = '<path d="' + ab + '" fill="url(#ta-bt-ej)"/><g clip-path="url(#ta-bt-abl)"><circle class="zt-lukt" cx="34" cy="-30" r="74" fill="url(#ta-zt-feny)" opacity=".8"/>' + Fo(-8, 54, 0, 1, P('M38 -112 C14 -104 10 -70 34 -58 C50 -50 68 -58 74 -70 C50 -66 34 -86 38 -112Z', '#fbe3a0', 1.6)) + T('M-110 176 V96 C-70 70 -40 92 -8 104 C30 84 70 66 110 92 V176Z', '#6f6bb4', .8) + T('M-110 176 V128 C-50 106 30 130 110 116 V176Z', '#57559c', .9);
-  for (i = 0; i < 26; i++) D[4] += Sz(R(-98 + vel(i + 7) * 196), R(-146 + vel(i + 51) * 216), R(3 + vel(i + 2) * 5), R(vel(i) * 3));
+  D[3] += [-140, 0, 140].map(function (x) { return P('M' + (x - 72) + ' -174 H' + (x + 72) + ' C' + (x + 56) + ' -126 ' + (x + 26) + ' -112 ' + x + ' -112 C' + (x - 26) + ' -112 ' + (x - 56) + ' -126 ' + (x - 72) + ' -174Z', mix(E.csere(c), '#ffffff', .1), 2.2) + L('M' + (x - 60) + ' -148 C' + (x - 46) + ' -122 ' + (x - 24) + ' -113 ' + x + ' -113 C' + (x + 24) + ' -113 ' + (x + 46) + ' -122 ' + (x + 60) + ' -148', ARANY, 4, 1) + L('M' + (x - 44) + ' -170 C' + (x - 34) + ' -144 ' + (x - 16) + ' -134 ' + x + ' -134 C' + (x + 16) + ' -134 ' + (x + 34) + ' -144 ' + (x + 44) + ' -170', K(c), 1.6, .35); }).join('');
+  if (r) {   /* a kertben az ablak a reggelt mutatja (kint már van hold) */
+    D[4] = '<path d="' + ab + '" fill="url(#ta-bt-eg)"/><g clip-path="url(#ta-bt-abl)"><circle class="zt-lukt" cx="0" cy="40" r="120" fill="url(#ta-zt-feny)"/>' + P(El(0, 46, 34, 34), '#fbd77a', 2) + '<g class="zt-uszik">' + B.felho(-34, -26, .62, .95) + B.felho(46, -62, .5, .9) + '</g>' + T('M-110 176 V84 C-70 56 -40 78 -8 92 C30 72 70 54 110 80 V176Z', '#a9d795') + T('M-110 176 V122 C-50 98 30 124 110 108 V176Z', '#8cc97c') + [[-70, 150], [-38, 138], [-8, 158], [28, 142], [62, 160], [84, 140]].map(function (q, i) { return rozsa(q[0], q[1], .5, i % 2 ? '#f6a5c0' : '#fce49a'); }).join('');
+  } else {
+    D[4] = '<path d="' + ab + '" fill="url(#ta-bt-ej)"/><g clip-path="url(#ta-bt-abl)"><circle class="zt-lukt" cx="34" cy="-30" r="74" fill="url(#ta-zt-feny)" opacity=".8"/>' + Fo(-8, 54, 0, 1, P('M38 -112 C14 -104 10 -70 34 -58 C50 -50 68 -58 74 -70 C50 -66 34 -86 38 -112Z', '#fbe3a0', 1.6)) + T('M-110 176 V96 C-70 70 -40 92 -8 104 C30 84 70 66 110 92 V176Z', '#6f6bb4', .8) + T('M-110 176 V128 C-50 106 30 130 110 116 V176Z', '#57559c', .9);
+    for (i = 0; i < 26; i++) D[4] += Sz(R(-98 + vel(i + 7) * 196), R(-146 + vel(i + 51) * 216), R(3 + vel(i + 2) * 5), R(vel(i) * 3));
+  }
   D[4] += '</g>' + L('M0 -160 V176 M-104 8 H104', K(BAL.krem), 5.6, .8) + L('M0 -160 V176 M-104 8 H104', BAL.krem, 3.4, 1);
   return { d: D, sor: [0, 4, 1, 2, 3] };
 }
@@ -127,7 +131,7 @@ function bFuggony(n) {
 /* a két rajz-átmenet és a kivágások (a BT_RAJZ.defs mellé) */
 var DEFS = '<defs><linearGradient id="ta-bt-tukor" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#f4faff"/><stop offset=".5" stop-color="#cfe3f6"/><stop offset="1" stop-color="#c9c2ea"/></linearGradient><linearGradient id="ta-bt-ej" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d4f9e"/><stop offset=".6" stop-color="#7f78c4"/><stop offset="1" stop-color="#c79ccc"/></linearGradient><clipPath id="ta-bt-tukB"><path d="M-172 146 V-62 C-172 -118 -134 -142 -95 -142 C-52 -142 -16 -118 -16 -62 V146Z"/></clipPath><clipPath id="ta-bt-tukJ"><path d="M172 146 V-62 C172 -118 134 -142 95 -142 C52 -142 16 -118 16 -62 V146Z"/></clipPath><clipPath id="ta-bt-abl"><path d="M-104 176 V-70 C-104 -136 -54 -160 0 -160 C54 -160 104 -136 104 -70 V176Z"/></clipPath></defs>', RAJZ = [bTukor, bHarfa, bLugas, bMaszk, bKut, bFuggony];
 /* a függöny szárnyai 3 darabig leengedve, a zsinórtól megkötve; a kész tárgy: n = 5 */
-function targy(k, n) { return RAJZ[k - 2](n || 5); }
+function targy(k, n, r) { return RAJZ[k - 2](n || 5, r); }
 targy.defs = DEFS;
 return targy;
 })(ZT_RAJZ.eszkoz, BT_RAJZ.eszkoz);

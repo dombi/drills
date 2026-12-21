@@ -135,11 +135,14 @@ MODULES = [
     "zaszloterem.js",     # 6j5c) 🏰 Zászlóterem: a mini világ (BH_HAZ.zaszloterem, mozgó kép, 1. tárgy: címerpajzs)
     "balterem-rajz.js",   # 6j5a4) 💃 Bálterem-rajzkészlet (BT_RAJZ): terem, csillár, kottaállvány, a feladatok tárgyai
     "balterem-targyak.js", # 6j5a5) 💃 a Bálterem 2–7. tárgya (BT_TARGYAK: tükörfal, hárfa, rózsalugas, maszkos állvány, szökőkút, bársonyfüggöny)
-    "balterem.js",        # 6j5c2) 💃 Bálterem: a mini világ (BH_HAZ.balterem, 1. tárgy: a csillár)
+    "balterem-kert.js",   # 6j5a6) 💃 a Bálterem 8. tárgya (kertajtó) és a 2. rész: kerti bál este (BT_KERT)
+    "balterem.js",        # 6j5c2) 💃 Bálterem: a mini világ (BH_HAZ.balterem, két rész × 8 tárgy)
     "muvelet.js",         # 3i3) ✍️ számolós feladatok: tényezők, elbírálás, testvérfeladat (csak számol)
+    "muvelet-eset.js",    # 3i4) ✍️ a ⑥–⑦ lépcső feladatai: nem egyforma ágak, kivonás, csoportok, hármas csapat (csak számol)
     "zaszlofal.js",       # 6j5d) 🚩 a zászlófal képe és menete (GEN.zaszlofal, JELENETEK.zaszlofal)
     "vegigvezetes-szov.js", # 6j5d1) 🪜 végigvezetés: a ③–⑤ lépcső mondatai (számkártyák, párok, csíkok)
     "vegigvezetes.js",    # 6j5d2) 🪜 végigvezetés: a „hányféle?” feladatok lépésről lépésre, oszlopos táblával (mondatok, menet, kép)
+    "vegigvezetes-eset.js", # 6j5d3) 🪜 végigvezetés: a ⑥–⑦ lépcső esetei (lépésenkénti kérdések és képek)
     "kottaallvany.js",    # 6j5e) 🎼 Bálterem: a számolós képernyő és menete (GEN.balterem, JELENETEK.balterem)
     "josda.js",          # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
     "josda-emelet.js", 

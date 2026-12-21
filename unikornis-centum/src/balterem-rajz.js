@@ -280,5 +280,5 @@ function elem(m, i) {
 }
 var DAM = '<pattern id="ta-bt-dam" width="74" height="124" patternUnits="userSpaceOnUse"><g fill="#ffffff">' + damaszt(37, 30, .78, '#ffffff', .34) + damaszt(0, 92, .78, '#ffffff', .34) + damaszt(74, 92, .78, '#ffffff', .34) + '</g></pattern>';
 return { BHELY: BHELY, csillar: csillar, terem: terem, feny: feny, hatter: hatter, lap: lap, elem: elem, jel: jel, csik: csikKep, bab: bab, suruKod: suruKod,
-  eszkoz: { BAL: BAL, tuk: tuk, szalag: szalag, iv: iv, rozsa: rozsa, toll: toll, rokaMaszk: rokaMaszk, bagolyMaszk: bagolyMaszk }, defs: '<defs>' + DEFS + DAM + '</defs>' };
+  eszkoz: { BAL: BAL, tuk: tuk, szalag: szalag, iv: iv, rozsa: rozsa, toll: toll, rokaMaszk: rokaMaszk, bagolyMaszk: bagolyMaszk, felho: felho, marvany: marvany, pilaszter: pilaszter, fuzer: fuzer }, defs: '<defs>' + DEFS + DAM + '</defs>' };
 })(ZT_RAJZ.eszkoz);

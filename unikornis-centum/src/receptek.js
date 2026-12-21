@@ -302,7 +302,7 @@ RECEPT({
 
 /* ══ 💃 BÁLTEREM — a Matekász-kastély 2. terme: „Számold ki, hányféle!” (kép + menet: kottaallvany.js · számolás: muvelet.js · terem: balterem.js ·
    terv: terv/kastely-balterem-tervlap.html, ✅) ══
-   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja. Nyitva a gyerekeknek (2026-12-19); a ③–⑤ lépcső a producer
+   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja. Nyitva a gyerekeknek (2026-12-19); a ③–⑤ lépcső 2026-12-21 óta nyitva; a ⑥–⑦ a producer
    élő megnézésére vár (muvelet.js: MV_LEP_NYITVA). */
 RECEPT({
   id: "balterem", nev: "Bálterem", ikon: "💃", regio: "matekasz",

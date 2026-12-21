@@ -12,6 +12,7 @@
      ugyan — csak a ④–⑤ lépcsőn: „Hányan gondoltak ugyanarra?” Ha ketten: a tábláról elhalványul, ami kétszer volt, és felírja az egész műveletet
              (V.vegso = 1); két gombócnál jön még a kulon: hány olyan van, ahol a kettő egyforma (utána V.vegso = 2)
      vege  — elv-mondat, „Tovább”
+   A ⑥–⑦ lépcső új feladatai (m.eset) más úton mennek: vegigvezetes-eset.js; az itteni függvények adják tovább nekik.
    ÁLLAPOT (x.vez): { fazis, szint: hányadik helyről van szó, all: kik állnak a helyeken, o: [oszlopok], osz, kod, most, kopp, kiem, fuz: [füzetlap], be, ker } */
 var VZ_NEV = { bab: ["piros", "kék", "sárga", "zöld", "lila", "fehér"], ruha: ["rózsaszín", "kék", "lila", "zöld"], kalap: ["lila", "rózsaszín", "zöld"], maszk: ["róka", "bagoly", "kék róka"], gomboc: ["csoki", "eper", "vanília", "pisztácia", "áfonya"] };
 function vzNev(m, i) { var q = m.sz[0]; return (q.nev || VZ_NEV[q.m] || VZ_NEV.bab)[i]; }
@@ -104,13 +105,13 @@ function vzOka(m, a) {
 
 /* ═════════════════ A MENET ═════════════════ a vz… függvények a feladat x állapotát (kottaallvany.js) léptetik, és a kimondandó mondatot adják vissza */
 function vzIndul(x) {
-  x.a = []; x.e = null;
+  x.a = []; x.e = null; if (x.m.eset) return esIndul(x);
   x.vez = { fazis: "rak", szint: 0, all: [], o: [], fuz: [], kopp: true, be: "", latott: {}, uj: {} };
   return "Nézzük meg együtt! " + vzSzov(x.m).rak[0];
 }
 function vzMuv(x) { return !!x.vez && x.vez.fazis === "muv"; }
-function vzSzam(x) { return !!x.vez && /^(elso|mind|jos|tobb|ugyan|kulon)$/.test(x.vez.fazis); }   /* egyetlen számot vár */
-function vzVart(x) { var f = x.vez.fazis; return f === "ugyan" ? x.m.oszt : f === "kulon" ? x.m.plusz : x.m.t[{ elso: 0, mind: 1, jos: 1, tobb: x.vez.szint }[f]]; }
+function vzSzam(x) { return !!x.vez && /^(elso|mind|jos|tobb|ugyan|kulon|szam)$/.test(x.vez.fazis); }   /* egyetlen számot vár */
+function vzVart(x) { var f = x.vez.fazis; return x.m.eset ? esMost(x).v : f === "ugyan" ? x.m.oszt : f === "kulon" ? x.m.plusz : x.m.t[{ elso: 0, mind: 1, jos: 1, tobb: x.vez.szint }[f]]; }
 function vzMasodik(m, o) { var r = []; for (var i = 0; i < m.sz[1].n; i++) if ((!m.kies || i !== o) && !(m.nem && m.nem(o, i))) r.push(i); return r; }   /* o: az első, i: ami mellé jöhet */
 /* egy kirakott példa a gondolat sorrendjében; a ③ lépcsőn a kényes hely az első */
 function vzPeld(m) { var r = [m.elsok[0], vzMasodik(m, m.elsok[0])[m.kies ? 0 : 1]], i; while (r.length < m.t.length) { for (i = 0; m.kies && r.indexOf(i) >= 0;) i++; r.push(i); } return r; }
@@ -119,6 +120,7 @@ function vzFeltar(x) { for (var i = 0; i < x.m.t[0]; i++) x.vez.o[i] = vzMasodik
 function vzResz(x) { for (var e = 1, i = 0; i <= x.vez.szint; i++) e *= x.m.t[i]; return e; }   /* ennyi van a mostani helyig */
 /* amit most fel kell írnia: a mostani helyig, vagy az egész (V.vegso) */
 function vzCel(x) {
+  if (x.m.eset) return x.m;
   var V = x.vez, m = x.m, t = m.t.slice(0, V.szint + 1), e = vzResz(x);
   if (!V.vegso) return { t: t, e: e, jelek: t.join(" · ").split(" ") };
   return V.vegso > 1 || !m.plusz ? m : { t: m.t, e: m.e - m.plusz, jok: [[{ s: 1, t: m.t, d: 2 }], m.jok[2].slice(1)], jelek: m.jelek.slice(0, -2) };
@@ -126,6 +128,7 @@ function vzCel(x) {
 function vzKerd(x, t) { x.vez.ker = t; x.vez.be = ""; x.a = []; x.e = null; return t; }
 /* egy koppintás a fölső soron; "" = nincs mit mondani (a kérdés marad) */
 function vzKoppint(x, i) {
+  if (x.m.eset) return esKoppint(x, i);
   var V = x.vez, S = vzSzov(x.m), l = V.szint, L;
   if (!V.kopp) return null;
   if (V.fazis === "kenyes") {   /* i = 100 + a hely */
@@ -147,6 +150,7 @@ function vzKoppint(x, i) {
 }
 /* „Kész” / „Tovább”: { t: mondat } · { nem: igaz } = rossz volt (megrázza) · { vege: igaz } = a gyerek a végére ért, és továbbment */
 function vzKesz(x) {
+  if (x.m.eset) return esKesz(x);
   var V = x.vez, m = x.m, S = vzSzov(m), jo, nev = function (i) { return vzNev(m, m.elsok[i]); };
   if (V.fazis === "rak") return { t: S.rak[V.szint] };
   if (V.fazis === "egy" && m.rend) { V.fazis = "kenyes"; V.kopp = true; return { t: vzKerd(x, S.kenyes) }; }
@@ -283,6 +287,7 @@ function vzElem(m, l, i, x, y, s) { return '<g transform="translate(' + pcF(x) +
 function vzSzoveg(x, y, t, fs) { return '<text x="' + pcF(x) + '" y="' + pcF(y) + '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="' + fs + '" fill="#4a3a6e">' + t + '</text>'; }
 function vzLukt(x, y, rx, ry) { return '<ellipse class="zt-lukt" cx="' + pcF(x) + '" cy="' + pcF(y) + '" rx="' + pcF(rx) + '" ry="' + ry + '" fill="#ffd95e"/>'; }
 function vzTabla(x, keskeny) {
+  if (x.m.eset) return esTabla(x, keskeny);
   var G = VZ_ELR[keskeny ? "keskeny" : "teljes"], V = x.vez, m = x.m, N = m.t[0], k = m.t.length, i, uj = {};
   var cl = function (q) { uj[q] = 1; return V.latott[q] ? "" : ' class="vz-uj"'; };   /* csak az úszik be, ami most került a képre */
   var s = '<rect x="2" y="2" width="' + (G.w - 4) + '" height="' + (G.h - 4) + '" rx="' + G.r + '" fill="#fdf8ff" stroke="#c9a24f" stroke-width="' + (keskeny ? 2 : 3) + '"/>';
@@ -370,8 +375,8 @@ function vzRajz(x, keskeny, Q) {   /* Q = vzHely(…) */
     s += '</g>';
   }
   if (be) {   /* a sárga mező: egy szám vagy az egész művelet */
-    var t = vzMuv(x) ? x.a.join(" ") + (x.e === null ? "" : " = " + x.e) : x.vez.be, fs = Math.min(28, (be[2] - 14) / Math.max(1, t.length * .56));
-    s += '<g pointer-events="none"><g' + (x.raz ? ' class="zt-raz"' : "") + '><rect' + (t ? "" : ' class="zt-lukt"') + ' x="' + (be[0] - be[2] / 2) + '" y="' + pcF(be[1] - be[3] / 2) + '" width="' + be[2] + '" height="' + be[3] + '" rx="11" fill="#fff1b8" stroke="#e0a92e" stroke-width="3"/>' + vzSzoveg(be[0], be[1] + fs * .35, t, pcF(fs)) + '</g></g>';
+    var t = vzMuv(x) ? x.a.join(" ") + (x.e === null ? "" : " = " + x.e) : x.vez.be, ket = t.length > 26 ? zfKetSor(t.split(" ")) : null, hossz = ket ? Math.max(ket[0].length, ket[1].length) : t.length, fs = Math.min(ket ? 17 : 28, (be[2] - 14) / Math.max(1, hossz * (ket ? .5 : .56)));   /* a hosszú összeadás két sorban */
+    s += '<g pointer-events="none"><g' + (x.raz ? ' class="zt-raz"' : "") + '><rect' + (t ? "" : ' class="zt-lukt"') + ' x="' + (be[0] - be[2] / 2) + '" y="' + pcF(be[1] - be[3] / 2) + '" width="' + be[2] + '" height="' + be[3] + '" rx="11" fill="#fff1b8" stroke="#e0a92e" stroke-width="3"/>' + (ket ? vzSzoveg(be[0], be[1] - 3, ket[0], pcF(fs)) + vzSzoveg(be[0], be[1] + 15, ket[1], pcF(fs)) : vzSzoveg(be[0], be[1] + fs * .35, t, pcF(fs))) + '</g></g>';
   }
   return s;
 }

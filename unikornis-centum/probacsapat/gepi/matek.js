@@ -186,6 +186,18 @@
       var bm = (f.ka || {}).m || {}, bs = bm.sz || [], bn = bs.length, bd = 0, bf = bm.fajta, bv = {};
       var ertek = function (j) { var q = bs[j]; return function (i) { return q.v ? q.v[i] : i; }; };
       var egyforma = /^(kez|foci|sakk|kendo|atlo|orseg|gomboc)$/.test(bf);   /* a két hely felcserélhető */
+      if (bm.eset) {   /* ⑥–⑦: minden számot, tornyot, kézfogást egyenként megnézünk */
+        var bp = bm.m, bi, bj, bk, bt;
+        if (bf === "lepcso") { for (bi = 10; bi < 100; bi++) { bt = String(bi); if (+bt[0] > +bt[1] && +bt[0] <= bp[1]) bd++; } }
+        else if (bf === "otos") { for (bi = 10; bi < 100; bi++) { bt = String(bi); if (bt.indexOf("5") >= 0 && (bp[1] > 9 || bt.split("").every(function (c) { return +c >= 1 && +c <= bp[1]; }))) bd++; } }
+        else if (bf === "otoszt") { for (bi = 1; bi < 1000; bi++) if (bi % 5 === 0 && String(bi).split("").every(function (c) { return bp[1].indexOf(c) >= 0; })) bd++; }
+        else if (bf === "legalabb") { for (bi = 0; bi < bp[1]; bi++) for (bj = 0; bj < bp[1]; bj++) for (bk = 0; bk < bp[1]; bk++) if (bi !== bj || bj !== bk) bd++; }
+        else if (bf === "csoport") { for (bi = 0; bi < bp[1] * bp[2]; bi++) for (bj = bi + 1; bj < bp[1] * bp[2]; bj++) if (Math.floor(bi / bp[2]) === Math.floor(bj / bp[2])) bd++; }
+        else if (bf === "csapat") { for (bi = 0; bi < bp[1]; bi++) for (bj = bi + 1; bj < bp[1]; bj++) for (bk = bj + 1; bk < bp[1]; bk++) bd++; }
+        if (bd !== h || bm.e !== h || UC.mvErtek(bm.jelek) !== h || !UC.mvJoMuvelet(bm, bm.jelek) || /undefined|NaN/.test(fel))
+          hiba("piros", "matek:balterem:" + pid, "Rossz báltermi feladat — " + pid, pelda + " → várt: " + bd + " · a játéké: " + h + " · a művelete: " + bm.jelek.join(" "));
+        return f;
+      }
       (function jar(i, volt) { if (i === bn) {
         var ki = volt.map(function (q, j) { return ertek(j)(q); }), szam = ki.join("");
         if (bf === "nullas" && ki[0] === "0" || bf === "paros" && +szam % 2 || bf === "paratlan" && !(+szam % 2)) return;

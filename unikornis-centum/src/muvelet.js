@@ -1,14 +1,15 @@
-/* ============ 3i3) ✍️ MŰVELET — „Milyen művelettel számolod ki?” (a Bálterem számolós feladatai; 1–2. kód-kör, 2026-12-19) ============
+/* ============ 3i3) ✍️ MŰVELET — „Milyen művelettel számolod ki?” (a Bálterem számolós feladatai; 1–3. kód-kör, 2026-12-21) ============
    Tervlap: terv/kastely-balterem-tervlap.html, képernyő: terv/kastely-balterem-szamolos-kepernyo.html (✅ mind A). Csak számol, képet nem rajzol
    (a kép és a menet: kottaallvany.js). A gyerek az egész műveletet maga írja fel: jelek tömbje, pl. ["5", "·", "4", "·", "3"], és az eredmény.
    EGY FELADAT: { lep, kicsi, fajta, m: a minta, sorok: [mondatok], t: [tényezők a gondolat sorrendjében], e: eredmény, jelek: a várt művelet jelei,
      sz: helyenként { m: mi, n: hányféle, v: [mit rajzoljon], nev: [nevek] }, kies: aki már áll, nem jöhet újra,
      elsok: [kik lehetnek az első helyen], rend: ③ hányadik hely az 1., 2., 3. gondolat, nem(o, i): o mellé i nem jöhet (átló: a szomszéd),
      oszt: ④–⑤ hányan gondoltak ugyanarra (1 vagy 2), plusz: amit külön adunk hozzá (két egyforma gombóc), jok: [elfogadott műveletek] }.
-   Lépcsők: ① egyforma ágak · ② elfogy vagy nem · ③ a kényes hely előre · ④ osztva kettővel · ⑤ felezhetek?
+   Lépcsők: ① egyforma ágak · ② elfogy vagy nem · ③ a kényes hely előre · ④ osztva kettővel · ⑤ felezhetek? · ⑥ nem egyforma ágak · ⑦ melyik kell (vegyesen, sok
+   ugyanazzal az 5-össel). A ⑥–⑦ új feladatfajtái: muvelet-eset.js.
    Elfogadott művelet = tagok listája: { s: 1 vagy −1, t: [szorzók], d: osztó }. A számok sorrendje mindegy, az ·1 elhagyható, a részeredmény is jó
    (3 · 2 · 4 helyett 6 · 4), és az ismételt összeadás is (4 + 4 + 4). A magyarázat a vegigvezetes.js-é. */
-var MV_LEP_KESZ = 5, MV_LEP_NYITVA = 5, MV_LEP_OSSZ = 7;   /* kész lépcsők · ennyi nyílik a gyerekeknek (a többi a producer élő megnézésére vár) · ennyi lesz (a közepes és a nagy jelvényhez mind kell) */
+var MV_LEP_KESZ = 7, MV_LEP_NYITVA = 5, MV_LEP_OSSZ = 7;   /* kész lépcsők · ennyi nyílik a gyerekeknek (a többi a producer élő megnézésére vár) · ennyi lesz (a közepes és a nagy jelvényhez mind kell) */
 function mvLepMax() { return kastelyProba() ? MV_LEP_KESZ : MV_LEP_NYITVA; }
 /* 🔍 megnézéshez: ?kastelyproba=4 → a feladatok a 4. lépcsőről jönnek (a gyerek saját lépcsője nem változik) */
 function mvProbaLep() { var r = /[?&]kastelyproba=([1-9])/.exec(location.search); return r ? Math.min(+r[1], MV_LEP_KESZ) : 0; }
@@ -17,11 +18,13 @@ var MV_LEPCSO = {
   2: { kicsi: [["sor", 3]], rendes: [["futok", 5, 3], ["torony", 3, 3], ["sor", 4], ["futok", 4, 2], ["torony", 2, 3], ["futok", 6, 2], ["torony", 4, 2]] },
   3: { kicsi: [["nullas", "025", 3]], rendes: [["nullas", "0123", 3], ["paros", "12345", 3], ["nullas", "01234", 2], ["paratlan", "12345", 3], ["nullas", "01234", 3], ["paros", "12345", 2], ["paros", "1234", 3]] },
   4: { kicsi: [["kez", 3]], rendes: [["kez", 4], ["foci", 5], ["kendo", 6], ["atlo", 6], ["csik", 4, "a"], ["sakk", 4]] },
-  5: { kicsi: [["ajandek", 3]], rendes: [["ajandek", 4], ["orseg", 5], ["kapitany", 5], ["gomboc", 4], ["tanc", 4, 5], ["kez", 4], ["tanc", 3, 4], ["orseg", 4]] }
+  5: { kicsi: [["ajandek", 3]], rendes: [["ajandek", 4], ["orseg", 5], ["kapitany", 5], ["gomboc", 4], ["tanc", 4, 5], ["kez", 4], ["tanc", 3, 4], ["orseg", 4]] },
+  6: { kicsi: [["lepcso", 4]], rendes: [["legalabb", 3], ["otos", 10], ["lepcso", 9], ["otos", 5], ["lepcso", 6], ["legalabb", 4]] },
+  7: { kicsi: [["kez", 5], ["futok", 5, 2]], rendes: [["futok", 5, 2], ["csoport", 5, 4], ["kez", 5], ["csapat", 6], ["torony", 5, 2], ["otoszt", "0345"], ["kapitany", 5], ["otos", 5]] }
 };
 /* végigvezetés után: ugyanilyen feladat más számokkal (m: minta) — a lépcső listáiból, és ahol ott nincs másik, innen */
 var MV_TESTVER = [["futok", 4, 3], ["torony", 3, 2], ["torony", 5, 2], ["nullas", "0123", 2], ["paratlan", "12345", 2], ["kez", 5], ["foci", 4], ["kendo", 5], ["atlo", 5], ["csik", 4, "b"], ["sakk", 5],
-  ["kapitany", 4], ["gomboc", 5]];   /* 3 ízzel a rossz 3 · 2 is kiadná a 6-ot */
+  ["kapitany", 4], ["gomboc", 5], ["futok", 4, 2], ["kez", 4], ["legalabb", 2], ["otos", 6], ["csoport", 3, 4], ["csoport", 4, 5], ["csapat", 4], ["otoszt", "035"], ["otoszt", "01345"]];   /* 3 ízzel a rossz 3 · 2 is kiadná a 6-ot */
 function mvTestver(lep, m) {
   var hely = function (q) { return q[0] === "sor" ? "sor" : /paros|paratlan/.test(q[0]) ? "vege" + q[2] : q[0] + (/futok|torony|nullas/.test(q[0]) ? q[2] : ""); }, L = MV_LEPCSO[lep];   /* ugyanannyi hely */
   var jo = L.rendes.concat(L.kicsi, MV_TESTVER).filter(function (q) { return hely(q) === hely(m) && q.join() !== m.join(); });
@@ -34,7 +37,7 @@ function mvMind() {   /* minden feladatminta egyszer, a még zárt lépcsőké i
 }
 function mvHelyek(mi, n, k) { var r = []; while (k-- > 0) r.push({ m: mi, n: n }); return r; }   /* k hely, mindegyikre n közül */
 function mvSor(n) { var r = []; for (var i = 0; i < n; i++) r.push(i); return r; }
-function mvFelez(m) { return /kez|foci|sakk|kendo|atlo|csik|orseg|gomboc/.test(m[0]); }   /* kell-e kettővel osztani */
+function mvFelez(m) { return /^(kez|foci|sakk|kendo|atlo|csik|orseg|gomboc)$/.test(m[0]); }   /* kell-e kettővel osztani */
 var MV_PAR = {   /* két helyre választunk; b: a báb helyett mi */
   kez: { b: "bab", s: function (n) { return [n + " vendég érkezik a bálra.", "Mindenki mindenkivel kezet fog, egyszer.", "Hány kézfogás lesz?"]; } },
   foci: { b: "mez", s: function (n) { return [n + " csapat játszik a bajnokságon.", "Mindenki mindenkivel egyszer játszik.", "Hány meccs lesz?"]; } },
@@ -50,6 +53,7 @@ var MV_CSIK = { a: { v: ["01", "02", "5", "1"], nev: ["egyik piros", "másik pir
                 b: { v: ["11", "12", "2", "0"], nev: ["egyik kék", "másik kék", "sárga", "piros"], sz: "2 kék, 1 sárga és 1 piros", ket: "kék" } };
 function mvFeladat(lep, kicsi, m) {
   var f = { lep: lep, kicsi: !!kicsi, fajta: m[0], minta: m.join("-"), m: m, kies: false }, n = m[1], k = m[2], par = MV_PAR[m[0]], i;
+  if (ES_FAJTA[m[0]]) return esFeladat(f, m);
   if (m[0] === "kalapmaszk") {
     f.sorok = [n + " kalap és " + k + " maszk van.", "Egy báb egy kalapot és egy maszkot kap.", "Hányféleképpen lehet?"];
     f.sz = [{ m: "kalap", n: n }, { m: "maszk", n: k }];

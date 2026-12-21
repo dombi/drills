@@ -6,9 +6,10 @@ var ZT_RAJZ = (function () {
 function hx(c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); }
 function mix(a, b, t) { a = hx(a); b = hx(b); return '#' + a.map(function (v, i) { return ('0' + Math.round(v + (b[i] - v) * t).toString(16)).slice(-2); }).join(''); }
 var GR = {};
-/* a 2. rész: ugyanezek a formák más színnel (rajzterv: masodik()); szinek(1) bekapcsolja, szinek(0) vissza */
+/* a 2. rész: ugyanezek a formák más színnel (rajzterv: masodik()); szinek(1) bekapcsolja, szinek(0) vissza; egy terem saját színtáblát is adhat (Bálterem: kerti bál) */
 var CSERE = {}, CSERE2 = { '#c9657f': '#5fa39a', '#7f9be0': '#e39ab0', '#b79ae0': '#f0b48c', '#d98aa8': '#86b8dc', '#f2d9d6': '#dcebe2', '#e98aa4': '#86b8dc', '#b9794a': '#a67a8c', '#c98a58': '#b98a9c', '#d9a878': '#cfa9a0', '#b9855c': '#a67a8c' };
-function szinek(r) { CSERE = r ? CSERE2 : {}; }
+function szinek(r) { CSERE = r ? r === 1 ? CSERE2 : r : {}; }
+function csere(c) { return CSERE[c] || c; }
 function G(c) { c = CSERE[c] || c; var id = 'ta-zt-' + c.slice(1); GR[id] = '<linearGradient id="' + id + '" x1="0.2" y1="0" x2="0.45" y2="1"><stop offset="0" stop-color="' + mix(c, '#ffffff', .5) + '"/><stop offset=".45" stop-color="' + c + '"/><stop offset="1" stop-color="' + mix(c, '#5a3a78', .36) + '"/></linearGradient>'; return 'url(#' + id + ')'; }
 function K(c) { return mix(CSERE[c] || c, '#2a1f3c', .74); }
 function P(d, c, w, r) { return '<path d="' + d + '" fill="' + G(c) + '" stroke="' + (r || K(c)) + '" stroke-width="' + (w || 2.3) + '" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"/>'; }
@@ -178,6 +179,6 @@ function defs() {
   for (var k in GR) s += GR[k];
   return s + '</defs>';
 }
-return { eszkoz: { G: G, K: K, P: P, L: L, F: F, T: T, El: El, Sz: Sz, Fo: Fo, R: R, vel: vel, mix: mix, tincs: tincs, cimerKep: cimerKep, ARANY: ARANY, KO: KO, FA: FA, BOR: BOR, KEK: KEK, LILA: LILA, SZIN: SZIN },
+return { eszkoz: { G: G, K: K, P: P, L: L, F: F, T: T, El: El, Sz: Sz, Fo: Fo, R: R, vel: vel, mix: mix, tincs: tincs, cimerKep: cimerKep, ARANY: ARANY, KO: KO, FA: FA, BOR: BOR, KEK: KEK, LILA: LILA, SZIN: SZIN, csere: csere },
   HELYE: HELYE, HELYE2: HELYE2, szinek: szinek, cimer: cimer, terem: terem, fal: fal, rud: rud, zaszlo: zaszlo, vaszon: vaszon, atmenet: atmenet, pihek: pihek, szinfolt: szinfolt, csillan: Sz, defs: defs };
 })();

@@ -1,8 +1,8 @@
 /* ============ 6j5a3) 🏰 KASTÉLYTEREM — a Matekász-kastély termeinek KÖZÖS váza (2026-12-19, a zaszloterem.js-ből kiemelve) ============
    Egy terem = kastelyTerem(C), a visszakapott leíró a BH_HAZ[C.haz] (babhaz.js). A terem 2400 × 720-as, a kép egy ablakot mutat belőle, és az
    épülő tárgyhoz megy (ztCam). Körülnézés (ztLapoz): nyilak a kész tárgyak között, „Egész terem” ⇄ „Közelebb”, „Az első terem” ⇄ „Az új terem”.
-   C: { haz, palya, max: hány tárgy épül (16 = két rész), nevek, nyit, elr / uni / lebeg: elrendezések, egeszTol: hány kész tárgytól mutatja az egész termet, helye(resz): { 1..8: [x, y, méret] },
-     terem(resz): { hatul, elol }, targy(i, db: ennyi darabja van meg): { d: [5 darab], z: rajzolási sorrend, elol }, rak(targy, TR, { lak, d, hely, H }): a tárgyak hátulról
+   C: { haz, palya, max: hány tárgy épül (16 = két rész), nevek, nyit, elr / uni / lebeg: elrendezések (a 2. rész a tükörképük; ahol az nem jó: lebeg2), szinek: a 2. rész saját színtáblája (ha nincs: a Zászlóteremé), masik: [„Az első terem”, „Az új terem”] felirat, egeszTol: hány kész tárgytól mutatja az egész termet, helye(resz): { 1..8: [x, y, méret] },
+     terem(resz): { hatul, elol }, targy(i, db: ennyi darabja van meg, resz, lent: az 5. darab is a helyén van-e): { d: [5 darab], z: rajzolási sorrend, elol }, rak(targy, TR, { lak, d, hely, H, resz }): a tárgyak hátulról
      előre, szel(resz): 📱 fent és lent a folytatás, defs: saját színátmenetek } */
 function kastelyTerem(C) {
 var ZT_DB = 8, ZT_MAX = C.max;   /* tárgy egy részben · a két részben együtt */
@@ -18,20 +18,21 @@ function ztElr(L) {
   return ztResz(L) ? { w: E.w, h: E.h, dy: E.dy, uni: [E.w - U[0][0], U[0][1], E.uni[2]], fekszik: [E.w - U[1][0], U[1][1]] } :   /* a 2. rész tükrözött */
     { w: E.w, h: E.h, dy: E.dy, uni: [U[0][0], U[0][1], E.uni[2]], fekszik: U[1] };
 }
-function ztLebeg(m) { var p = C.lebeg[m][ztTargy() + 1] || C.lebeg[m][0]; return m === "teljes" && ztResz() ? [1200 - p[0], p[1], p[2]] : p; }
+function ztLebeg(m) { var q = C.lebeg2 && ztResz() && C.lebeg2[m][ztTargy() + 1]; if (q) return q;   /* a 2. rész saját helye */
+  var p = C.lebeg[m][ztTargy() + 1] || C.lebeg[m][0]; return m === "teljes" && ztResz() ? [1200 - p[0], p[1], p[2]] : p; }
 function ztKam(i, w, L) { return Math.max(0, Math.min(2400 - w, ztHelye(L)[i + 1][0] - w / 2)); }   /* hol a kép bal széle, ha az i. tárgyat nézzük */
 function ztCam(L) { return ztKam(ztTargy(), ztElr(L).w, L); }
 function ztHova(L) { var E = ztElr(L), R = ztHelye(L)[ztTargy() + 1]; return [R[0] - ztCam(L), R[1] + E.dy, R[2]]; }
 /* egy tárgy: d = az 5 elem rajza · z = hátulról előre milyen sorrendben · elol = ami a kész tárgyon még csillan */
-function ztDarabok(i, db) { return C.targy(i, db); }
+function ztDarabok(i, db, resz, lent) { return C.targy(i, db, resz, lent); }
 function ztDarabSzam(L) { return Math.min(5, Math.max(0, J.allomasIdx - 1) + ((L.zfAll || L.allKesz) && L.bhUj ? 1 : 0)); }   /* az új elem csak az állomás végén jelenik meg */
 function ztSzoba(L) {
   var resz = ztResz(L), E = ztElr(L), lak = ztKesz(L), tele = lak >= ZT_DB || ztLakott() >= ZT_MAX, cam = ztCam(L), H = ztHelye(L);
-  ZT_RAJZ.szinek(resz); var TR = C.terem(resz);
+  ZT_RAJZ.szinek(resz && C.szinek || resz); var TR = C.terem(resz);
   var d = tele ? 0 : (L.bhVege ? 5 : ztDarabSzam(L)), hely = !!L.bhHelyre && !tele && d > 0, uj = !!L.bhUj && !tele;
   var targy = function (i) {
     var db = i < lak ? 5 : i === lak ? d : 0; if (!db) return "";
-    var D = ztDarabok(i, db), R = H[i + 1], b = "";
+    var D = ztDarabok(i, db, resz, db === 5 && !(i === lak && hely)), R = H[i + 1], b = "";
     D.z.forEach(function (j) {
       if (j >= db) return;
       var friss = i === lak && j === db - 1;
@@ -42,10 +43,10 @@ function ztSzoba(L) {
   };
   L.ztKam = cam;
   var T = ztTranszf(L), s = '<g class="zt-terem" style="transform:' + T[0] + '">' + TR.hatul + (L.bhKesk ? C.szel(resz) : "");
-  s += C.rak(targy, TR, { lak: lak, d: d, hely: hely, H: H });
+  s += C.rak(targy, TR, { lak: lak, d: d, hely: hely, H: H, resz: resz });
   s += ZT_RAJZ.pihek(16, cam + 40, E.w - 80, 160, 400) + '</g>';
   s += '<g class="zt-uni" style="transform:' + T[1] + '"><g class="bh-uni" transform="translate(' + E.uni[0] + ' ' + E.uni[1] + ')" pointer-events="none"><g class="bh-uni-irany">' + unikornisSVG("bh-uni", LENYEK[mentes.leny], E.uni[2], P().oltozet) + '</g></g></g>';
-  if (hely) s += '<g class="bh-lebego"' + (L.ztEgesz ? ' visibility="hidden"' : '') + '><circle r="' + (L.bhKesk ? 105 : 135) + '" fill="url(#bh-feny)" class="ta-ragyog"/><g class="bh-lebeg"><g class="bh-lebego-in">' + ztDarabok(lak, d).d[d - 1] + '</g></g></g>';
+  if (hely) s += '<g class="bh-lebego"' + (L.ztEgesz ? ' visibility="hidden"' : '') + '><circle r="' + (L.bhKesk ? 105 : 135) + '" fill="url(#bh-feny)" class="ta-ragyog"/><g class="bh-lebeg"><g class="bh-lebego-in">' + ztDarabok(lak, d, resz, false).d[d - 1] + '</g></g></g>';
   s += '<g class="zt-nyilak">' + (L.bhHelyre || L.ztNezelod ? ztNyilak(L) : "") + '</g>';
   ZT_RAJZ.szinek(0);
   return TA_DEFS + TA_CSS + BH_CSS + ZT_RAJZ.defs() + (C.defs || "") + s;   /* a színátmenetek a rajzolás közben gyűlnek: a defs a végén készül */
@@ -75,7 +76,7 @@ function ztNagyito(L, E) {   /* nagyító jellel és szóval: „Egész terem”
   return '<g class="zt-nagyito" transform="translate(' + (E.w - w / 2 - 14) + ' ' + (L.bhKesk ? 100 : 44) + ')"><rect x="' + -w / 2 + '" y="-25" width="' + w + '" height="50" rx="25" fill="#fffaf0" stroke="#c9a24f" stroke-width="4"/><g transform="translate(' + (-w / 2 + 29) + ' -2)" fill="none" stroke="#5a3f66" stroke-width="4" stroke-linecap="round"><circle r="10"/><path d="M7.5 7.5 L14 14 M-4.5 0 H4.5' + (L.ztEgesz ? ' M0 -4.5 V4.5' : '') + '"/></g><text x="20" y="7.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="21" fill="#5a3f66">' + (L.ztEgesz ? "Közelebb" : "Egész terem") + '</text></g>';
 }
 function ztMasikGomb(L, E) {   /* kis kapu és szó: „Az első terem” ⇄ „Az új terem” */
-  return '<g class="zt-masik" transform="translate(' + (E.w - 118) + ' ' + (L.bhKesk ? 160 : 104) + ')"><rect x="-104" y="-25" width="208" height="50" rx="25" fill="#fffaf0" stroke="#c9a24f" stroke-width="4"/><path d="M-86 14 V-2 C-86 -11 -79 -15 -74 -17 C-69 -15 -62 -11 -62 -2 V14Z M-74 -16 V14" fill="none" stroke="#5a3f66" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><text x="20" y="7.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="21" fill="#5a3f66">' + (L.ztMasik ? "Az új terem" : "Az első terem") + '</text></g>';
+  return '<g class="zt-masik" transform="translate(' + (E.w - 118) + ' ' + (L.bhKesk ? 160 : 104) + ')"><rect x="-104" y="-25" width="208" height="50" rx="25" fill="#fffaf0" stroke="#c9a24f" stroke-width="4"/><path d="M-86 14 V-2 C-86 -11 -79 -15 -74 -17 C-69 -15 -62 -11 -62 -2 V14Z M-74 -16 V14" fill="none" stroke="#5a3f66" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><text x="20" y="7.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="21" fill="#5a3f66">' + (C.masik || ["Az első terem", "Az új terem"])[L.ztMasik ? 1 : 0] + '</text></g>';
 }
 function ztAtmegy(L, masik) {   /* a másik rész képe: újra kell rajzolni; a lebegő darab elemeit a váz újra megkeresi (bhUjra) */
   L.ztMasik = masik; L.ztEgesz = masik; L.bhReteg._kulcs = ""; bhVilagRajz(L);

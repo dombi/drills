@@ -17,10 +17,16 @@ function kaMinta(lep, kicsi, t) {   /* egy játékon belül előbb minden fajta 
   if (!jo.length) { v[k] = v[k].slice(-1); for (i = 0; i < L.length; i++) if ((L.length < 2 || v[k].indexOf(i) < 0) && mas(i)) jo.push(i); }
   i = jo[veletlen(0, jo.length - 1)]; v[k].push(i); if (lep === 5) t.felez = mvFelez(L[i]); return L[i];
 }
+/* a ④ és az ⑤ együtt számít biztosnak: ha bármelyik visszajön, a párja is jön vele, egy feladat, ahol felezni kell, és egy, ahol nem (tervlap 5. pont) */
+function kaParban(t, terv) {
+  if (t.lep < 6 || !terv.some(function (l) { return (l === 4 || l === 5) && vtAllapot(t, l) !== "stabil"; })) return terv;
+  var h = [[1, 3], [2, 4], [1, 4]][veletlen(0, 2)], p = veletlen(0, 1) ? [4, 5] : [5, 4]; t.felez = true;   /* true: az ⑤ most olyat ad, ahol nem kell felezni */
+  return terv.map(function (_, i) { var k = h.indexOf(i); return k < 0 ? 0 : p[k]; });
+}
 function kaErint() { return !!(window.matchMedia && matchMedia("(pointer: coarse)").matches); }
 function kaKer() { return kaErint() ? "Koppints a lapra, és írd fel, milyen művelettel számolod ki!" : "Írd fel, milyen művelettel számolod ki!"; }
 GEN.balterem = function () {
-  var t = vtTar("balterem"), terv = J.kaTerv || (J.kaTerv = vtTerv(t, 5, +palyaFelulir("balterem").regi || 0)), regi = terv[Math.max(0, (J.allomasIdx || 1) - 1)] || 0;
+  var t = vtTar("balterem"), terv = J.kaTerv || (J.kaTerv = kaParban(t, vtTerv(t, 5, +palyaFelulir("balterem").regi || 0))), regi = terv[Math.max(0, (J.allomasIdx || 1) - 1)] || 0;
   var T = t.testver && t.testver.m && MV_LEPCSO[t.testver.lep] ? t.testver : null;
   var lep = T ? T.lep : regi && regi < t.lep ? regi : Math.min(t.lep, mvLepMax()), pr = T ? 0 : mvProbaLep(); if (pr) { lep = pr; regi = 0; }
   var kicsi = T ? MV_LEPCSO[lep].kicsi.some(function (q) { return q.join() === T.m.join(); }) : (pr || lep === t.lep) && !vtLep(t, lep).ut;   /* új gondolat első feladata: kicsi */
@@ -47,7 +53,7 @@ function kaHely(L) { return vzHely(L.f.ka, L.keskeny, kaSzalag(L).al); }   /* cs
 /* a gombok: [jel, x, y, szélesség, magasság, felirat] */
 function kaGombok(L) {
   var x = L.f.ka, V = x.vez;
-  if (V) { if (V.fazis === "rak" || V.fazis === "kenyes") return []; return [["kesz"].concat(kaHely(L).gomb, /^(egy|vege)$/.test(V.fazis) ? "Tovább ▶" : "Kész ✓")]; }
+  if (V) { if (/^(rak|kenyes|kopp)$/.test(V.fazis)) return []; return [["kesz"].concat(kaHely(L).gomb, /^(egy|vege)$/.test(V.fazis) ? "Tovább ▶" : "Kész ✓")]; }
   return L.keskeny ? [["seg", 106, 504, 130, 42, "Segíts!"], ["kesz", 254, 504, 140, 42, "Kész ✓"]] : [["seg", 450, 466, 152, 50, "Segíts!"], ["kesz", 636, 466, 152, 50, "Kész ✓"]];
 }
 function kaGomb(g, x, L) {
@@ -87,11 +93,11 @@ function kaJel(x, t) {
   } else if (/^\d$/.test(t)) {
     if (x.e !== null) { if (x.e.length > 3) return "nem"; x.e = x.e === "0" ? t : x.e + t; }
     else if (sz) { if (v.length > 2) return "nem"; x.a[x.a.length - 1] = v === "0" ? t : v + t; }
-    else { if (x.a.length > 14) return "nem"; x.a.push(t); }
+    else { if (x.a.length > 16) return "nem"; x.a.push(t); }
   } else if (t === "=") { if (x.e !== null) return "nem"; if (!sz || x.a.length < 3) return "kell"; x.e = ""; }
   else if (t === "torol") { if (x.e) x.e = x.e.slice(0, -1); else if (x.e === "") x.e = null; else if (sz && v.length > 1) x.a[x.a.length - 1] = v.slice(0, -1); else x.a.pop(); }
   else if (x.e !== null) return "nem";
-  else if (sz) { if (x.a.length > 13) return "nem"; x.a.push(t); }
+  else if (sz) { if (x.a.length > 16) return "nem"; x.a.push(t); }
   else if (x.a.length) x.a[x.a.length - 1] = t;   /* két jel egymás után: a második érvényes */
   else return "nem";
   return "";
@@ -121,7 +127,7 @@ function kaKesz(L) {
   jlRossz(mit, f.naplo);
   if (b === "szamol") { x.szam++; x.e = ""; kaSzol(x, "A művelet jó. Számold ki újra!"); return; }   /* a gondolat jó: ebből nem lesz végigvezetés */
   if (++x.tev > 1) { kaVezet(L); return; }
-  var S = vzSzov(m).sug, t = S[vzOka(m, x.a)] || S.mas; x.a = []; x.e = null; kaSzol(x, t);
+  var S = m.eset ? null : vzSzov(m).sug, t = S ? S[vzOka(m, x.a)] || S.mas : esSug(m, x.a); x.a = []; x.e = null; kaSzol(x, t);
 }
 /* ── végigvezetés: a lépések a vegigvezetes.js-ben ── */
 function kaVezet(L) { var x = L.f.ka; x.raz = false; kaSzol(x, vzIndul(x)); }
@@ -172,10 +178,11 @@ JELENETEK.balterem = {
   },
   billJel: function (L, j) { if (L.f.ka.kesz) return false; kaNyom(L, j); return true; },
   gepi: function (L) {   /* Enter a művelet után kiteszi az egyenlőségjelet */
-    var x = L.f.ka, jegy = function (n) { return String(n).split("").join(" "); }, t = new Array(21).join("Backspace "), jelsor = function (J) { return J.map(function (c) { return c === "·" ? "x" : jegy(c); }).join(" "); };
+    var x = L.f.ka, jegy = function (n) { return String(n).split("").join(" "); }, t = new Array(21).join("Backspace "), jelsor = function (J) { return J.map(function (c) { return c === "·" ? "x" : c === "−" ? "-" : jegy(c); }).join(" "); };
     if (x.kesz) return { katt: [] };
     if (x.vez) {   /* végigvezetés: koppint · egy szám · a művelet eddig a helyig */
       var V = x.vez, r;
+      if (V.fazis === "kopp") return { katt: esKellKopp(x).map(function (i) { return '#jl-svg .vz-v[data-i="' + i + '"]'; }) };
       if (V.fazis === "rak") { for (r = []; V.all.length + r.length < x.m.t.length;) r.push('#jl-svg .vz-v[data-i="' + vzPeld(x.m)[vzHova(x.m, V.all.length + r.length)] + '"]'); return { katt: r }; }
       if (V.fazis === "kenyes") return { katt: ['#jl-svg .vz-v[data-i="' + (100 + x.m.rend[0]) + '"]'] };
       if (vzSzam(x)) return { gepel: vzVart(x), sor: t + jegy(vzVart(x)) };
