@@ -70,7 +70,7 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 ## 10. Bálterem és előcsarnok (1–3. kód-kör, 2026-12-19 … 12-21; tervlap, stílusminta, rajzterv, számolós képernyő: `terv/kastely-balterem-*.html`, ✅)
 - **A termek közös váza**: `src/kastely-terem.js`, `kastelyTerem(C)`. A 2., 6. és 7. pontban leírt kamera, lapozás, „Egész terem” és a két rész innen jön; a `zaszloterem.js` és a `balterem.js` csak adat és rajz. Stílus: közös `.ta-kastely` osztály.
   - `egeszTol`: hány kész tárgytól mutatja magától az egész termet (Bálterem: 2, mert egyetlen tárgynál csak üres termet mutatna).
-- **Bálterem**: `BT_RAJZ` (`balterem-rajz.js`, zárt névtér, saját `ta-bt-` azonosítók). 2–7. tárgy: `BT_TARGYAK` (`balterem-targyak.js`); a 8. (kertajtó) és a 2. rész: `BT_KERT` (`balterem-kert.js`); `max: 16`. **A gyerekeknek NYITVA** (a producer), a ⑥–⑦ lépcső még nem (lásd: 3. kód-kör).
+- **Bálterem**: `BT_RAJZ` (`balterem-rajz.js`, zárt névtér, saját `ta-bt-` azonosítók). 2–7. tárgy: `BT_TARGYAK` (`balterem-targyak.js`); a 8. (kertajtó) és a 2. rész: `BT_KERT` (`balterem-kert.js`); `max: 16`. **A gyerekeknek NYITVA** (a producer), mind a 7 lépcsővel (2026-12-21).
 - **Motor** (`muvelet.js`, csak számol): `mvFeladat(lep, kicsi, minta)`; ① egyforma ágak, ② elfogy vagy nem. `mvBiral` → `jo` · `szamol` (a művelet jó, az eredmény nem) · `hogyan` (csak az eredmény van, vagy „24”) · `kep` (a művelet nem illik). A számok sorrendje mindegy; az összevont (6 · 4) és az ismételt összeadás (4 + 4 + 4) is jó.
 - **Kottaállvány** (`kottaallvany.js`): a gyerek maga írja fel az egész műveletet. Képet magától semmi nem nyit; a „Segíts!” a végigvezetést indítja (lásd lent). **Nincs képernyős számgomb** (a producer, 12-19): mint minden pályán, billentyűzetről írnak. Laptopon `bill`, `billJel`; telefonon a lapra koppintva a közös láthatatlan mező (`#jl-beiras`, a kép `mezo` adata) hozza fel a telefon billentyűzetét, a szövegét a `beir` horog teszi a lapra. Az Enter a művelet után kiteszi az egyenlőségjelet.
 - **Végigvezetés** (`vegigvezetes.js`, 2026-12-19; tervlap: `terv/kastely-balterem-vegigvezetes-tervlap.html`, ✅ mind A). A játék nem tanítással kezd.
@@ -85,10 +85,10 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
   - **Csak akkor nyílik, ha a Bálterem látszik** (`csarnokNyilik`): amíg egy terem van, a kapu egyenesen a Zászlóterembe visz.
   - **ELTÉRÉS a tervtől**: a Lovagterem nincs benne. A belsejéről még nem készült terv és rajz; a lépcső tetején addig a rózsaablak áll.
 - **Oldalra nézés álló telefonon** (`hely-tolas.js`): minden tájon és közelképen. Nyíl vagy húzás; a kép az unikornissal megy; a nyíl világít, ha arra van a következő hely. Ahol a zóna kifér (laptop, fekvő telefon), nem csinál semmit.
-- **Jelvények**: „Ködoszlató” (kicsi), „Bálmester”, „A Bálterem őre”. Az utóbbi kettőhöz mind a 7 lépcső kell (`MV_LEP_OSSZ`), ezért a ⑥–⑦ nyitásáig nem szerezhető meg.
+- **Jelvények**: „Ködoszlató” (kicsi), „Bálmester”, „A Bálterem őre”. Az utóbbi kettőhöz mind a 7 lépcső kell (`MV_LEP_OSSZ`), 2026-12-21 óta megszerezhető.
 
 ### 2. kód-kör: ③–⑤ lépcső, 2–7. tárgy (2026-12-19)
-- **Mi látszik a gyereknek**: `MV_LEP_NYITVA = 5` (a producer élőben megnézte, 12-20). A még zárt lépcső csak a producernek jön (MRZS-kód vagy `?kastelyproba`, közös függvény: `kastelyProba()` a `volgy.js`-ben). `?kastelyproba=3` (4, 5): a feladatok rögtön arról a lépcsőről jönnek, a mentett lépcső nem változik.
+- **Mi látszik a gyereknek**: a ③–⑤ nyitva (a producer élőben megnézte, 12-20). A még zárt lépcső csak a producernek jön (MRZS-kód vagy `?kastelyproba`, közös függvény: `kastelyProba()` a `volgy.js`-ben). `?kastelyproba=3` (4, 5): a feladatok rögtön arról a lépcsőről jönnek, a mentett lépcső nem változik.
 - **③ A kényes hely előre** (számkártyák: `nullas`, `paros`, `paratlan`). Új fázis, `kenyes`: a gyerek koppint arra a helyre, ahová nem kerülhet akármi, és onnan kezd. `rend`: hányadik hely az 1., 2., 3. gondolat; `elsok`: kik állhatnak ott.
 - **④ Osztva kettővel** (`kez`, `foci`, `kendo`, `atlo`, `sakk`, `csik`). Új fázis, `ugyan`: „Hányan gondoltak ugyanarra?” Ha ketten, a tábláról elhalványul, ami kétszer volt (`vzHalv`), és a gyerek felírja az egész műveletet (`V.vegso = 1`). A csíknál a két egyforma szám nélkül ugyanaz a zászló.
 - **⑤ Felezhetek?** (`ajandek`, `kapitany`, `tanc`: nem · `orseg`, `kez`: igen · `gomboc`: igen, és külön hozzá a két egyforma, `kulon` fázis, `V.vegso = 2`). Felváltva jön felezős és nem felezős (`t.felez` a mentésben).
@@ -98,7 +98,7 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **Matek-őr**: a Bálterem minden mintáját (`mvMind`, a zártakat is) egyenként végigszámolja, szorzás nélkül.
 
 ### 3. kód-kör: ⑥–⑦ lépcső, kertajtó, kerti bál (2026-12-21)
-- **Mi látszik a gyereknek**: a ⑥–⑦ ZÁRVA, a producer élő megnézéséig (`?kastelyproba=6`, `=7`, vagy MRZS-kód). Utána `MV_LEP_NYITVA = 7`. A kertajtó és a kert mindenkinek épül.
+- **Mi látszik a gyereknek**: minden, `MV_LEP_NYITVA = 7` (a producer, 12-21, élő megnézés nélkül). Megnézéshez: `?kastelyproba=6`, `=7`.
 - **Új feladatfajták** (`muvelet-eset.js`, `ES_FAJTA`; a feladaton `f.eset`): ⑥ `lepcso` (a tízes nagyobb az egyesnél) · `legalabb` (legalább két szín) · `otos` (van benne 5-ös); ⑦ `csoport` (kézfogás csoportonként) · `csapat` (háromfős csapat, osztás 3-mal) · `otoszt` (5-tel osztható, 1–2–3 jegyű), és a korábbi fajták keverve. Az 1. tévedés kérdése: `esSug`.
   - ELTÉRÉS a tervlaptól: a csapatnál 5 helyett 6 gyerek (testvér: 4), mert 5-nél a rossz 5 · 4 : 2 is 10-et adna.
 - **Végigvezetésük** (`vegigvezetes-eset.js`): fajtánként egy lépéslista (`esLepesek`) és egy kép (`ES_KEP`). Fázisok: `kopp` (koppintás a képre) · `szam` · `muv` · `vege`. Új fajta = egy sor az `ES_FAJTA`-ban, egy lépéslista, egy kép.

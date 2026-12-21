@@ -109,7 +109,7 @@ var JELVENYEK = [
     teljesul: function (p) { return mkLepcsok(p, function (l) { return l.napok.length >= 1; }); } },
   { id: "mk-zaszlo-nagy", csalad: "E", palya: "zaszlofal", ikon: "zaszlo", nev: "A Zászlóterem őre", felt: "Sok napon át biztosan ment.", szin: "#f3bf45", meret: 1.08, arany: true,
     teljesul: function (p) { return mkLepcsok(p, function (l, t, i) { return vtAllapot(t, i) === "stabil"; }); } },
-  /* 💃 Bálterem: a közepeshez és a nagyhoz mind a 7 lépcső kell (MV_LEP_OSSZ), ezért csak az utolsó lépcső kódjával szerezhető meg */
+  /* 💃 Bálterem: a közepeshez és a nagyhoz mind a 7 lépcső kell (MV_LEP_OSSZ); 2026-12-21 óta mind nyitva */
   { id: "mk-bal-kicsi", csalad: "E", palya: "balterem", ikon: "legyezo", nev: "Ködoszlató", felt: "Egy ágból kitaláltad az egészet.", szin: "#f3bf45", meret: 0.72,
     teljesul: function (p) { return !!((p.visszater || {}).balterem || {}).elso; } },
   { id: "mk-bal-kozepes", csalad: "E", palya: "balterem", ikon: "legyezo", nev: "Bálmester", felt: "Mindenféle számolást kipróbáltál.", szin: "#f3bf45", meret: 0.88,

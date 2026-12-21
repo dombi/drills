@@ -9,7 +9,7 @@
    ugyanazzal az 5-össel). A ⑥–⑦ új feladatfajtái: muvelet-eset.js.
    Elfogadott művelet = tagok listája: { s: 1 vagy −1, t: [szorzók], d: osztó }. A számok sorrendje mindegy, az ·1 elhagyható, a részeredmény is jó
    (3 · 2 · 4 helyett 6 · 4), és az ismételt összeadás is (4 + 4 + 4). A magyarázat a vegigvezetes.js-é. */
-var MV_LEP_KESZ = 7, MV_LEP_NYITVA = 5, MV_LEP_OSSZ = 7;   /* kész lépcsők · ennyi nyílik a gyerekeknek (a többi a producer élő megnézésére vár) · ennyi lesz (a közepes és a nagy jelvényhez mind kell) */
+var MV_LEP_KESZ = 7, MV_LEP_NYITVA = 7, MV_LEP_OSSZ = 7;   /* kész lépcsők · ennyi nyílik a gyerekeknek (a többi a producer élő megnézésére vár) · ennyi lesz (a közepes és a nagy jelvényhez mind kell) */
 function mvLepMax() { return kastelyProba() ? MV_LEP_KESZ : MV_LEP_NYITVA; }
 /* 🔍 megnézéshez: ?kastelyproba=4 → a feladatok a 4. lépcsőről jönnek (a gyerek saját lépcsője nem változik) */
 function mvProbaLep() { var r = /[?&]kastelyproba=([1-9])/.exec(location.search); return r ? Math.min(+r[1], MV_LEP_KESZ) : 0; }

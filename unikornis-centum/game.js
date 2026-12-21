@@ -908,8 +908,8 @@ RECEPT({
 
 /* ══ 💃 BÁLTEREM — a Matekász-kastély 2. terme: „Számold ki, hányféle!” (kép + menet: kottaallvany.js · számolás: muvelet.js · terem: balterem.js ·
    terv: terv/kastely-balterem-tervlap.html, ✅) ══
-   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja. Nyitva a gyerekeknek (2026-12-19); a ③–⑤ lépcső 2026-12-21 óta nyitva; a ⑥–⑦ a producer
-   élő megnézésére vár (muvelet.js: MV_LEP_NYITVA). */
+   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja. Nyitva a gyerekeknek (2026-12-19); mind a 7 lépcső nyitva 2026-12-21 óta
+   (muvelet.js: MV_LEP_NYITVA). */
 RECEPT({
   id: "balterem", nev: "Bálterem", ikon: "💃", regio: "matekasz",
   palcim: "írd fel, és számold ki",
@@ -40308,7 +40308,7 @@ function terem() {   /* a hívó előtte: ZT_RAJZ.szinek(BT_KERT.szinek) */
   s += gombfa(1080, 606, .62) + gombfa(1320, 606, .62);
   return (TEREM = { hatul: h, elol: s });
 }
-var SZEL = '<path d="M-500 -3000H2900V-418H-500Z" fill="#7f83cc"/><path d="M-500 1148H2900V4000H-500Z" fill="#c0b1db"/>';
+var SZEL = '<path d="M-500 -3000H2900V-400H-500Z" fill="#7f83cc"/><path d="M-500 1148H2900V4000H-500Z" fill="#c0b1db"/>';
 var DEFS = '<defs><linearGradient id="ta-bt-este" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f83cc"/><stop offset=".4" stop-color="#b79ada"/><stop offset=".72" stop-color="#f0b3c0"/><stop offset="1" stop-color="#fcd9b4"/></linearGradient><clipPath id="ta-bt-kert"><path d="' + KERTB + '"/></clipPath></defs>';
 return { ajto: ajto, terem: terem, HELYE: HELYE, szinek: SZIN2, SZEL: SZEL, defs: DEFS };
 })(ZT_RAJZ.eszkoz, BT_RAJZ.eszkoz);
@@ -40348,7 +40348,7 @@ BH_HAZ.balterem = kastelyTerem({
    ugyanazzal az 5-össel). A ⑥–⑦ új feladatfajtái: muvelet-eset.js.
    Elfogadott művelet = tagok listája: { s: 1 vagy −1, t: [szorzók], d: osztó }. A számok sorrendje mindegy, az ·1 elhagyható, a részeredmény is jó
    (3 · 2 · 4 helyett 6 · 4), és az ismételt összeadás is (4 + 4 + 4). A magyarázat a vegigvezetes.js-é. */
-var MV_LEP_KESZ = 7, MV_LEP_NYITVA = 5, MV_LEP_OSSZ = 7;   /* kész lépcsők · ennyi nyílik a gyerekeknek (a többi a producer élő megnézésére vár) · ennyi lesz (a közepes és a nagy jelvényhez mind kell) */
+var MV_LEP_KESZ = 7, MV_LEP_NYITVA = 7, MV_LEP_OSSZ = 7;   /* kész lépcsők · ennyi nyílik a gyerekeknek (a többi a producer élő megnézésére vár) · ennyi lesz (a közepes és a nagy jelvényhez mind kell) */
 function mvLepMax() { return kastelyProba() ? MV_LEP_KESZ : MV_LEP_NYITVA; }
 /* 🔍 megnézéshez: ?kastelyproba=4 → a feladatok a 4. lépcsőről jönnek (a gyerek saját lépcsője nem változik) */
 function mvProbaLep() { var r = /[?&]kastelyproba=([1-9])/.exec(location.search); return r ? Math.min(+r[1], MV_LEP_KESZ) : 0; }
@@ -57495,7 +57495,7 @@ var JELVENYEK = [
     teljesul: function (p) { return mkLepcsok(p, function (l) { return l.napok.length >= 1; }); } },
   { id: "mk-zaszlo-nagy", csalad: "E", palya: "zaszlofal", ikon: "zaszlo", nev: "A Zászlóterem őre", felt: "Sok napon át biztosan ment.", szin: "#f3bf45", meret: 1.08, arany: true,
     teljesul: function (p) { return mkLepcsok(p, function (l, t, i) { return vtAllapot(t, i) === "stabil"; }); } },
-  /* 💃 Bálterem: a közepeshez és a nagyhoz mind a 7 lépcső kell (MV_LEP_OSSZ), ezért csak az utolsó lépcső kódjával szerezhető meg */
+  /* 💃 Bálterem: a közepeshez és a nagyhoz mind a 7 lépcső kell (MV_LEP_OSSZ); 2026-12-21 óta mind nyitva */
   { id: "mk-bal-kicsi", csalad: "E", palya: "balterem", ikon: "legyezo", nev: "Ködoszlató", felt: "Egy ágból kitaláltad az egészet.", szin: "#f3bf45", meret: 0.72,
     teljesul: function (p) { return !!((p.visszater || {}).balterem || {}).elso; } },
   { id: "mk-bal-kozepes", csalad: "E", palya: "balterem", ikon: "legyezo", nev: "Bálmester", felt: "Mindenféle számolást kipróbáltál.", szin: "#f3bf45", meret: 0.88,

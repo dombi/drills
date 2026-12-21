@@ -57,7 +57,7 @@ function terem() {   /* a hívó előtte: ZT_RAJZ.szinek(BT_KERT.szinek) */
   s += gombfa(1080, 606, .62) + gombfa(1320, 606, .62);
   return (TEREM = { hatul: h, elol: s });
 }
-var SZEL = '<path d="M-500 -3000H2900V-418H-500Z" fill="#7f83cc"/><path d="M-500 1148H2900V4000H-500Z" fill="#c0b1db"/>';
+var SZEL = '<path d="M-500 -3000H2900V-400H-500Z" fill="#7f83cc"/><path d="M-500 1148H2900V4000H-500Z" fill="#c0b1db"/>';
 var DEFS = '<defs><linearGradient id="ta-bt-este" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f83cc"/><stop offset=".4" stop-color="#b79ada"/><stop offset=".72" stop-color="#f0b3c0"/><stop offset="1" stop-color="#fcd9b4"/></linearGradient><clipPath id="ta-bt-kert"><path d="' + KERTB + '"/></clipPath></defs>';
 return { ajto: ajto, terem: terem, HELYE: HELYE, szinek: SZIN2, SZEL: SZEL, defs: DEFS };
 })(ZT_RAJZ.eszkoz, BT_RAJZ.eszkoz);
