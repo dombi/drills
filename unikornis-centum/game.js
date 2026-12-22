@@ -39275,7 +39275,7 @@ var SZIN = { k: '#6fa8e0', p: '#ec7a7a', f: '#fffaf0', s: '#f7d154', z: '#7cc48a
 function zaszlo(sor, csik, cl, k, lyuk) {
   var w = 92, h = 102, m = h / csik, i, s = '<g class="' + (cl || 'zt-leng') + '" style="animation-delay:-' + (k || 0) + 's">';
   if (!lyuk) s += L('M-34 -14 V2 M0 -14 V2 M34 -14 V2', '#8a5a3a', 6, 1) + L('M-34 -14 V2 M0 -14 V2 M34 -14 V2', ARANY, 3.4, 1);
-  for (i = 0; i < csik; i++) s += '<rect x="-46" y="' + R(i * m) + '" width="' + w + '" height="' + R(m) + '" fill="' + (sor[i] ? SZIN[sor[i]] : '#fff') + '" fill-opacity="' + (lyuk ? (sor[i] ? .55 : .3) : sor[i] ? 1 : .35) + '"/>';
+  for (i = 0; i < csik; i++) s += '<rect x="-46" y="' + R(i * m) + '" width="' + w + '" height="' + R(m) + '" fill="' + (SZIN[sor[i]] || '#fff') + '" fill-opacity="' + (lyuk ? (SZIN[sor[i]] ? .55 : .3) : SZIN[sor[i]] ? 1 : .35) + '"/>';
   if (!lyuk) s += T('M-46 0 H-26 C-30 34 -22 68 -28 102 H-46Z M14 0 H26 C20 34 30 68 24 102 H10 C16 68 8 34 14 0Z', '#4a2f5a', .07) + T('M-18 0 H2 C-4 34 4 68 -2 102 H-20 C-14 68 -22 34 -18 0Z', '#ffffff', .26);
   s += '<rect x="-46" y="0" width="92" height="102" rx="4" fill="none" stroke="' + (lyuk ? '#c8871f' : '#5a3f66') + '" stroke-width="' + (lyuk ? 4 : 2.6) + '"' + (lyuk ? ' stroke-dasharray="11 8"' : '') + '/>';
   for (i = 1; i < csik; i++) s += L('M-46 ' + R(i * m) + ' H46', '#5a3f66', 1.3, .4);
@@ -39428,7 +39428,7 @@ return function (k) { return T_[k](); };
      lada    „3110” — melyik ládában hány kendő; a ládák egyformák, ezért csökkenő sorrendben; fal.kendo: hány kendő
      szam    „205” — számjegyek balról jobbra, elöl nem állhat 0; fal.szab: { t: "egyszer" (minden kártya egyszer) | "paros" (egyszer, és páros) |
              "osszeg" | "szorzat" | "tizes" (a tízes nagyobb az egyesnél), ert, tul: ennél nagyobb kell }
-   Épülő elem: ugyanilyen betűsor, az üres: mkUres. Lépcsők: ① sorrend · ② feltétel · ③ választás · ④ új vagy ugyanaz? · ⑤ számkártyák.
+   Épülő elem: ugyanilyen betűsor, az üres: mkUres. Lépcsők: ① sorrend · ② feltétel · ③ választás · ④ új vagy ugyanaz? · ⑤ számkártyák · ⑥ sorban! · ⑦ egyforma csíkok, a magányos választ helyet.
    Az ⑤ „tizes” fala (10 | 20, 21 | 30, 31, 32) szándékosan ellenpélda a ③-hoz: a sorok nem egyforma hosszúak, itt nem lehet szorozni. */
 var MK_SZIN = { k: "kék", p: "piros", f: "fehér", s: "sárga", z: "zöld", l: "lila" };
 var MK_ALAK = { N: ["négyszögletes", "négyszögletesek", "négyszögletest"], H: ["háromszögű", "háromszögűek", "háromszögűt"], F: ["fecskefarkú", "fecskefarkúak", "fecskefarkút"] };
@@ -39446,9 +39446,12 @@ var MINDET_LEPCSO = {
   /* ⑥ „Sorban!” (2026-12-19, rendezési-elv tervlap D4 A): ugyanazok a falak, de mindig a névsorban következőt kell kirakni */
   6: { kicsi: [{ csik: 3, sorban: true }],
        rendes: [{ csik: 3, sorban: true }, { fajta: "par", mi: "kapu", db: 4, sorban: true }, { fajta: "lada", kendo: 5, lada: 4, sorban: true },
-                { fajta: "szam", csik: 3, jegy: ["025", "037", "046", "018", "059"], szab: { t: "egyszer" }, sorban: true }, { fajta: "valaszt", alak: 2, db: 3, sorban: true }] }
+                { fajta: "szam", csik: 3, jegy: ["025", "037", "046", "018", "059"], szab: { t: "egyszer" }, sorban: true }, { fajta: "valaszt", alak: 2, db: 3, sorban: true }] },
+  /* ⑦ „Akiből csak egy van, az választ helyet” (a producer, 2026-12-22): két egyforma + egy-egy másik csík. A két rendes fal felváltva jön (zaszlofal.js),
+     mert a 12 zászlós 48 koppintás. Ugyanezt a 2 + 1 + 1-et a Bálterem kiszámoltatja (④ csik) */
+  7: { kicsi: [{ keszlet: [2, 1] }], rendes: [{ keszlet: [3, 1] }, { keszlet: [2, 1, 1] }] }
 };
-var MK_LEP_MAX = 6, MK_LEP_OSSZ = 6;   /* ennyi lépcső van kész · ennyi van összesen (a közepes és a nagy jelvényhez mind kell) */
+var MK_LEP_MAX = 7, MK_LEP_OSSZ = 7;   /* ennyi lépcső van kész · ennyi van összesen (a közepes és a nagy jelvényhez mind kell) */
 var MK_JEGY = ["0-s", "1-es", "2-es", "3-as", "4-es", "5-ös", "6-os", "7-es", "8-as", "9-es"];
 function mkJegy(c) { return (c === "1" || c === "5" ? "az " : "a ") + MK_JEGY[+c]; }   /* „a 2-es”, „az 5-ös” */
 function mkEgyszer(fal) { return fal.fajta === "szam" && (fal.szab.t === "egyszer" || fal.szab.t === "paros"); }   /* minden kártyából csak egy van */
@@ -39518,8 +39521,13 @@ function mkMind(fal) {
 /* „Hány zászló lesz összesen?” (csak ha egy formát rakott ki) */
 function mkOsszes(fal, mind) { return fal.sor ? fal.alak.length * mind.length : 0; }
 /* a rend: az első hely, ahol a megoldások eltérnek, adja a csoportot („a felsőt megtartom, a többit cserélem”) */
-function mkCsoportok(mind) {
+function mkCsoportok(mind, fal) {
   var h = 0, sor = [], T = {};
+  if (fal && fal.egy) {   /* egyforma csíkok közt egy magányos: az ő helye adja a csoportot, fölülről lefelé */
+    var masik = fal.szin.filter(function (c) { return c !== fal.szin[0] && c !== fal.egy; })[0];
+    for (h = 0; h < fal.csik; h++) sor.push({ szin: fal.egy, hely: h, mind: mind.filter(function (m) { return m.indexOf(fal.egy) === h; }).sort(function (a, b) { return a.indexOf(masik) - b.indexOf(masik); }) });
+    return sor;
+  }
   while (h < mind[0].length - 1 && mind.every(function (m) { return m.charAt(h) === mind[0].charAt(h); })) h++;
   mind.forEach(function (m) { var c = m.charAt(h); if (!T[c]) { T[c] = { szin: c, hely: h, mind: [] }; sor.push(T[c]); } T[c].mind.push(m); });
   return sor;
@@ -39550,6 +39558,7 @@ function mkMinta(fal, csop, fent, lyuk) {
 function mkSegit(fal, csop, lyuk, minta) {
   if (minta >= 0) return [fal.fajta === "valaszt" ? "Itt is ugyanazok a színek kellenek!" : fal.fajta === "szam" ? "Itt is cseréld meg az utolsó kettőt!" : "Itt is cseréld meg az alsó kettőt!", null];
   if (fal.sor) return ["Melyik szín hiányzik még?", fal.alak[0]];
+  if (fal.egy) return ["Itt a " + MK_SZIN[fal.egy] + " ide kerül. Folytasd!", mkIsm("_", csop[lyuk.cs].hely) + fal.egy];
   if (fal.fajta === "lada") return ["Itt ennyi van együtt. Folytasd!", lyuk.sor.charAt(0)];
   return ["Így kezdődik. Folytasd!", lyuk.sor.slice(0, csop[lyuk.cs].hely + 1)];
 }
@@ -39557,6 +39566,16 @@ function mkSegit(fal, csop, lyuk, minta) {
    egymás után jöttek. Bármelyik hely jó — nem csak a „felsőt megtartom”. Pároknál: egy elem összes párja, aztán a következőé (vagy épp fordítva),
    vagy mindig a kimaradó kettő. Ha nincs mit rendezni (két elem, vagy csupa egyes csoport), igaz. */
 function mkVoltRend(fal, fent, csop) { return mkRendHely(fal, fent, csop) >= 0; }
+/* egyforma csíkok közt: melyik magányos szín helye szerint haladt rendben (egy helyhez minden zászló egymás után; ha helyenként csak egy van,
+   akkor sorban lefelé vagy fölfelé); null: egyik szerint sem */
+function mkEgyRend(fal, fent) {
+  return [fal.egy].concat(fal.szin.slice(1)).filter(function (c) {
+    var hol = fent.map(function (m) { return m.indexOf(c); }), valt = hol.filter(function (h, i) { return i && h !== hol[i - 1]; }).length;
+    if (fent.length === fal.csik) return hol.every(function (h, i) { return h === i; }) || hol.every(function (h, i) { return h === fal.csik - 1 - i; });
+    return valt === fal.csik - 1;
+  })[0] || null;
+}
+function mkEgyMondat(fal) { return fal.szin.length === 2 ? "A " + MK_SZIN[fal.egy] + " mindig eggyel lejjebb kerül." : "Egy oszlopban a " + MK_SZIN[fal.egy] + " mindig ugyanott van."; }
 /* melyik hely szerint haladt rendben (ez az „eleje”, ami dönt); -1: nem volt rend. A ládáknál a csik-edik hely: „hány ládában van kendő” */
 function mkRendHely(fal, fent, csop) {
   var alap = csop[0] ? csop[0].hely : 0;
@@ -39630,7 +39649,7 @@ function mkFal(lep, kicsi, elozo, sorszam) {
     fal.felt = m.felt === "mellett" ? { t: m.felt, a: szin[0], b: szin[1] } : { t: m.felt, a: szin[0] };
     fal.szin = keverTomb(szin);   /* a feltétel színe ne mindig az első tekercs legyen */
   }
-  if (m.keszlet) { fal.tekercs = []; szin.forEach(function (c, i) { for (var k = 0; k < m.keszlet[i]; k++) fal.tekercs.push(c); }); fal.csik = fal.tekercs.length; }
+  if (m.keszlet) { fal.tekercs = []; szin.forEach(function (c, i) { for (var k = 0; k < m.keszlet[i]; k++) fal.tekercs.push(c); }); fal.csik = fal.tekercs.length; if (m.keszlet[db - 1] === 1) fal.egy = szin[db - 1]; }   /* egy: a magányos csík, az ő helye szerint áll rendbe a fal */
   if (fal.fajta === "valaszt") { fal.alak = keverTomb(Object.keys(MK_ALAK)).slice(0, m.alak); if (m.jel) fal.jel = ["1", "2"]; fal.sor = !!m.sor; fal.csik = m.jel ? 3 : 2; }
   if (fal.fajta === "par") { fal.mi = m.mi; fal.csik = 2; }
   if (fal.fajta === "lada") { fal.kendo = m.kendo; fal.csik = m.lada; }
@@ -39653,7 +39672,10 @@ function mkFeladat(fal) {
   if (fal.fajta === "lada") return ["Rakd szét a" + (fal.kendo === 5 ? "z 5" : " " + fal.kendo) + " kendőt minden módon!", "A ládák sorrendje nem számít.", "Üres is lehet."];
   if (fal.mi === "kapu") return ["Rakj ki minden párt!", "A sorrend nem számít."];
   if (fal.mi === "lovag") return ["Mindenki mindenkivel kezet fog.", "Rakj ki minden kézfogást!"];
-  if (fal.tekercs) return [mind, ("Két " + MK_SZIN[fal.szin[0]] + " és " + (fal.csik === 4 ? "két " : "egy ") + MK_SZIN[fal.szin[1]] + " csík kell.")];
+  if (fal.tekercs) {
+    var K = fal.szin.map(function (c) { return ["", "egy ", "két ", "három "][fal.tekercs.filter(function (q) { return q === c; }).length] + MK_SZIN[c]; }), veg = K.pop();
+    K = K.join(", ") + " és " + veg + " csík kell."; return [mind, K.charAt(0).toUpperCase() + K.slice(1)];
+  }
   return [mind, !F ? "Mindegyik szín egyszer kell." : F.t === "felul" ? "Mindig a " + a + " legyen felül." : F.t === "nemalul" ? "A " + a + " ne legyen alul." : "A " + a + " és a " + b + " érjen össze."];
 }
 function mkFeltHiba(fal, m) {
@@ -40559,10 +40581,10 @@ function zfSzamFajta(t) {
 }
 GEN.zaszlofal = function () {
   var t = vtTar("zaszlofal"), terv = J.zfTerv || (J.zfTerv = vtTerv(t, 5, +palyaFelulir("zaszlofal").regi || 0)), regi = terv[Math.max(0, (J.allomasIdx || 1) - 1)] || 0;
-  var lep = J.zfKicsi || (regi && regi < t.lep ? regi : Math.min(t.lep, MK_LEP_MAX));
-  var kicsi = !!J.zfKicsi || (lep === t.lep && !vtLep(t, lep).ut);   /* új lépcső első fala: kicsi */
-  var fal = mkFal(lep, kicsi, J.zfSzin, lep === 5 && !kicsi ? zfSzamFajta(t) : null); J.zfSzin = fal.szin.slice().sort().join("");
-  var mind = mkMind(fal), sorok = mkFeladat(fal), csop = mkCsoportok(mind);
+  var lep = J.zfKicsi || Math.min(mvProbaLep(), MK_LEP_MAX) || (regi && regi < t.lep ? regi : Math.min(t.lep, MK_LEP_MAX));
+  var kicsi = !!J.zfKicsi || (lep >= t.lep && !vtLep(t, lep).ut);   /* új lépcső első fala: kicsi */
+  var fal = mkFal(lep, kicsi, J.zfSzin, kicsi ? null : lep === 5 ? zfSzamFajta(t) : lep === 7 ? (J.zfEgySor = (J.zfEgySor || 0) + 1) % 2 ^ 1 : null); J.zfSzin = fal.szin.slice().sort().join("");
+  var mind = mkMind(fal), sorok = mkFeladat(fal), csop = mkCsoportok(mind, fal);
   if (fal.sorban) sorok = sorok.filter(function (t) { return t !== "Üres is lehet."; }).concat("Névsorban! Előbb " + mkEleje(fal, csop[0].hely) + " dönt.");   /* ⑥: a feladat megmondja, mi az „eleje” (telefonon max. 3 sor) */
   var sz = sorok.join(" ");
   return { csalad: "jelenet", jelenet: "zaszlofal", zf: { fal: fal, mind: mind, csop: csop, sorok: sorok, fent: [], most: mkUres(fal), tort: [], rend: false, lyuk: null, tev: 0 },
@@ -40575,9 +40597,9 @@ GEN.zaszlofal = function () {
 /* pult: az asztal éle · szov / uzen: [x, y, szélesség, (magasság, betű)] · rud: a felső rúd y-ja · sor: a fal bal és jobb széle, zászló-nagyság ·
    egy: a csoportok egymás mellett (laptop) vagy egymás alatt (📱) · most: az épülő zászló · gomb · vaszon: [közép x, y, nagyság, köz] */
 var ZF_ELR = {
-  teljes:  { w: 900, h: 520, pult: 396, uni: [96, 408, .8], szov: [450, 30, 640, 46, 23], rud: 92, sor: [80, 820, 1], egy: 1, most: [450, 238, 1.3], gomb: [762, 318, 200, 64], vaszon: [450, 444, 1, 148], sok: [196, 872], uzen: [196, 262, 270],
+  teljes:  { w: 900, h: 520, pult: 396, uni: [96, 408, .8], szov: [450, 30, 640, 46, 23], rud: 92, sor: [80, 820, 1], egy: 1, most: [450, 238, 1.3], gomb: [762, 318, 200, 64], vaszon: [450, 444, 1, 148], sok: [196, 872], uzen: [196, 262, 270], oszl: [190, 830, 100, 97, .76],
              kerd: { sor: [176, 560, .72], rud: 92, koz: 96, jel: [126, .4], ir: [700, 200, 130, 78], gomb: [762, 318, 200, 64], szam: [534, 446, 11, 61, 54, 0], uzen: [734, 106, 292] } },
-  keskeny: { w: 360, h: 590, pult: 506, uni: [0, 0, .1], szov: [180, 32, 344, 56, 18], rud: 78, sor: [22, 338, .76], egy: 0, most: [86, 382, 1], gomb: [254, 452, 176, 62], vaszon: [180, 546, .66, 86], sok: [6, 354], uzen: [254, 374, 190],
+  keskeny: { w: 360, h: 590, pult: 506, uni: [0, 0, .1], szov: [180, 32, 344, 56, 18], rud: 78, sor: [22, 338, .76], egy: 0, most: [86, 382, 1], gomb: [254, 452, 176, 62], vaszon: [180, 546, .66, 86], sok: [6, 354], uzen: [254, 374, 190], oszl: [22, 338, 78, 104, .72],
              kerd: { sor: [72, 342, .6], rud: 78, koz: 80, jel: [34, .34], ir: [92, 408, 100, 62], gomb: [252, 408, 176, 58], szam: [180, 480, 6, 57, 50, 56], uzen: [180, 340, 340] } } };
 function zfElr(JL) { return ZF_ELR[JL.keskeny ? "keskeny" : "teljes"]; }
 function zfTabla(x, y, w, h, sorok, fs, szin, cl) {   /* szöveg egy krém szalagon (a hosszú mondat kisebb betűvel fér el) */
@@ -40689,9 +40711,20 @@ function zfRend(JL) {
     return { h: h, rudak: rudak };
   }
   if (!x.rend) {
-    var N = x.mind.length, n = E.egy ? Math.max(6, N) : N > 6 ? 4 : 3, r, db = Math.max(1, Math.ceil(x.fent.length / n)); m = Math.min(m, (b - a) / n / 104);
+    var N = x.mind.length, n = E.egy ? Math.max(6, N) : N > 8 ? 6 : N > 6 ? 4 : 3, r, db = Math.max(1, Math.ceil(x.fent.length / n)); m = Math.min(m, (b - a) / n / 104);
     for (r = 0; r < db; r++) rudak.push([a, b, E.rud + r * 124]);
     x.fent.forEach(function (s, i) { h[s] = [a + (b - a) * (i % n + .5) / n, E.rud + Math.floor(i / n) * 124 + 13 * m, m]; });
+    return { h: h, rudak: rudak };
+  }
+  if (x.oszl) {   /* egyforma csíkok, kész fal: a magányos csík helye = egy oszlop */
+    var O = E.oszl, ow = (O[1] - O[0]) / x.csop.length;
+    x.csop[0].mind.forEach(function (s, j) { rudak.push([O[0], O[1], O[2] + j * O[3]]); });
+    x.csop.forEach(function (g, i) { g.mind.forEach(function (s, j) { h[s] = [O[0] + ow * (i + .5), O[2] + j * O[3] + 13 * O[4], O[4]]; }); });
+    return { h: h, rudak: rudak };
+  }
+  if (x.fal.egy && x.fal.szin.length === 2) {   /* helyenként egy zászló: egy sorban, balról jobbra lejjebb */
+    rudak.push([a, b, E.rud]); var ek = Math.min(160, (b - a) / x.csop.length), em = Math.min(m, ek / 104);
+    x.csop.forEach(function (g, j) { h[g.mind[0]] = [(a + b) / 2 + (j - (x.csop.length - 1) / 2) * ek, E.rud + 13 * em, em]; });
     return { h: h, rudak: rudak };
   }
   if (x.fal.sor) {   /* egy forma, csupa egyes csoport: egy sorban, a helyükön */
@@ -40755,6 +40788,7 @@ function zfRajz(JL) {
   /* a feladat (lüktet, ha épp a feltételt sértette meg) és az üzenet */
   var T = E.szov, egy = x.sorok.join(" "), ket = E.egy && egy.length > 92, SOR = !E.egy ? x.sorok : ket ? zfKetSor(x.sorok) : [egy];   /* laptopon a hosszú feladat két sor, hogy a betű nagy maradjon */
   var TW = E.egy ? Math.max(T[2], Math.min(860, Math.max.apply(null, SOR.map(function (t) { return t.length; })) * T[4] * .5 + 40)) : T[2];
+  if (x.oszl && E.egy) return s + '<g pointer-events="none">' + (x.uzen ? zfTabla(T[0], T[1] + 4, Math.max(200, x.uzen.length * 12 + 60), T[3], [x.uzen], T[4], "#fff3c8") : "") + '</g>' + Z.defs();   /* a kész fal kitölti a helyet: a mondat a feladat helyén */
   s += '<g pointer-events="none">' + zfTabla(T[0], T[1] + (ket ? 6 : 0), TW, T[3] + (ket ? 16 : 0), SOR, ket ? 21 : T[4], "#fffaf0", x.feltHiba ? "zt-sejt" : "");
   if (x.uzen && D) { var dw = JL.keskeny ? 336 : 520, df = JL.keskeny ? 18 : 23, ds = []; x.uzen.replace(/\. /g, ".|").split("|").forEach(function (t) { ds = ds.concat(zfTor(t, dw - 30, df)); }); s += zfTabla(E.w / 2, JL.keskeny ? 440 : 290, dw, ds.length * df * 1.18 + 24, ds, df, "#fff3c8"); }
   else if (x.uzen) { var U = Q ? Q.uzen : E.uzen, uf = JL.keskeny ? 18 : 22, us = zfTor(x.uzen, U[2] - 30, uf); s += zfTabla(JL.keskeny && x.kesz ? 180 : U[0], JL.keskeny && x.kesz ? 440 : U[1], U[2], us.length * uf * 1.18 + 20, us, uf, "#fff3c8"); }
@@ -40884,20 +40918,39 @@ function zfRendMutat(L, regi, kesz, h) {
     kcVar(f, x.demo.cs < 0 ? 3600 : x.uzen.length > 30 ? 4600 : 2800, function () { lepes(i + 1); });
   })(0);
 }
+/* ugyanez, ha egyforma csíkok közt van egy magányos: a zászlók az ő helye szerint állnak rendbe. A játékban először azt is megmutatja, mi történik egy oszlopban */
+function zfEgyMutat(L, rendben, kesz) {
+  var f = L.f, x = f.zf, F = x.fal, regi = zfRend(L).h, el = function () { return JL === L && J && J.feladat === f; };
+  if (rendben) { F.egy = rendben; x.csop = mkCsoportok(x.mind, F); }   /* a gyerek saját rendje: az ő magányos csíkja szerint */
+  x.rend = true; x.oszl = F.szin.length > 2;
+  var lep = [{ d: { cs: -1, regi: regi }, t: rendben ? "Rendben haladtál!" : "Nézd, rendben kirakva nem marad ki egy sem!" }, { d: { cs: 1e3, minden: true }, t: mkEgyMondat(F) }];
+  if (x.oszl && !J.zfEgyVolt) {
+    var masik = F.szin.filter(function (c) { return c !== F.szin[0] && c !== F.egy; })[0];
+    lep.push({ d: { cs: 0 }, t: "Itt a " + MK_SZIN[F.egy] + " marad, a " + MK_SZIN[masik] + " lép egyre lejjebb." }, { d: { cs: 1e3, minden: true }, t: "A két " + MK_SZIN[F.szin[0]] + " kitölti a többi helyet." });
+    J.zfEgyVolt = true;
+  }
+  (function lepes(i) {
+    if (!el()) return;
+    if (i >= lep.length) { x.demo = null; x.uzen = "Igaz!"; kesz(); return; }
+    x.demo = lep[i].d; x.uzen = lep[i].t; jlRajz(); mondd(x.uzen);
+    kcVar(f, x.demo.cs < 0 ? 3600 : 4600, function () { lepes(i + 1); });
+  })(0);
+}
 function zfIgaz(L) {
   var f = L.f, x = f.zf, t = vtTar("zaszlofal");
   if (!J.zfVolt) { J.zfVolt = true; t.jatek++; }
   vtKonyvel(t, { lep: x.fal.lep, kicsi: x.fal.kicsi, elsore: !x.tev, vezetett: !!x.vez }, MK_LEP_MAX);
   J.zfKicsi = x.vez ? x.fal.lep : 0;   /* végigvezetés után a következő fal ugyanerről a lépcsőről, kicsiben */
   ment();
+  var egy = x.fal.egy ? { rend: x.vez ? null : mkEgyRend(x.fal, x.fent) } : null;
   var h = mkRendHely(x.fal, x.fent, x.csop), mutat = !x.vez && h < 0, regi = mutat ? zfRend(L).h : null;   /* a végigvezetés már megmutatta a rendet */
   if (h < 0 || x.vez) h = x.csop[0] ? x.csop[0].hely : 0;
-  x.kesz = true; if (!mutat) x.rend = true; x.lyuk = null; x.minta = null; x.uzen = "Igaz!";
+  x.kesz = true; if (!mutat && !egy) x.rend = true; x.lyuk = null; x.minta = null; x.uzen = "Igaz!";
   hangCsilla(); mondd("Igaz!");
   var allVege = taModE() && taAllomasVege();   /* a jó válasz pillanatában kell eldönteni (az értékelés lépteti a számlálót) */
   jlJo("Igaz!", null, function (tovabb) {
     var veg = allVege ? function () { L.zfAll = true; if (taUtolso()) bhVege(L, tovabb); else bhAllomas(L, tovabb); } : tovabb;
-    kcVar(f, mutat ? 1400 : 1800, function () { zfRendMutat(L, regi, veg, h); });
+    kcVar(f, mutat || egy ? 1400 : 1800, function () { if (egy) zfEgyMutat(L, egy.rend, veg); else zfRendMutat(L, regi, veg, h); });
   });
 }
 JELENETEK.zaszlofal = {
@@ -57488,7 +57541,7 @@ var JELVENYEK = [
   { id: "otthonteremto", csalad: "D", nev: "Otthonteremtő", felt: "10 dísz az odúban", szin: "#f6a5c0",
     teljesul: function (p) { var d = p.odu.disz || {}, n = 0, k; for (k in d) if (d[k]) n++; n += Object.keys(p.odu.vitrin || {}).length; return n >= 10; } },
   /* E · Matekász-kastély — teremenként három jelvény, MINDIG arany, három méretben: kicsi · közepes · nagy (a producer, 2026-12-18; a „-fa” azonosító
-     a régi névből maradt, a mentésekben ez van). A közepeshez és a nagyhoz mind az 5 lépcső kell: */
+     a régi névből maradt, a mentésekben ez van). A közepeshez és a nagyhoz minden lépcső kell (MK_LEP_OSSZ): */
   { id: "mk-zaszlo-fa", csalad: "E", palya: "zaszlofal", ikon: "zaszlo", nev: "Zászlóbontó", felt: "Elsőre igaz volt: Nincs több!", szin: "#f3bf45", meret: 0.72,
     teljesul: function (p) { return !!((p.visszater || {}).zaszlofal || {}).elso; } },
   { id: "mk-zaszlo-kozepes", csalad: "E", palya: "zaszlofal", ikon: "zaszlo", nev: "Zászlómester", felt: "Mindenféle zászlófalat kiraktál.", szin: "#f3bf45", meret: 0.88,

@@ -169,7 +169,7 @@
       if (zw.fajta === "valaszt") (zw.sor ? zw.alak.slice(0, 1) : zw.alak).forEach(function (a) { zs.forEach(function (c) { (zw.jel || [""]).forEach(function (j) { zj.push(a + c + j); }); }); });
       else if (zw.fajta === "par") { for (zk = 0; zk < zs.length; zk++) for (zi = zk + 1; zi < zs.length; zi++) zj.push(zs[zk] + zs[zi]); }
       else if (zw.fajta === "lada") { for (zk = 0; zk < Math.pow(10, zn); zk++) { zo = ("0000" + zk).slice(-zn); if (zo.split("").every(function (c, i) { return !i || c <= zo.charAt(i - 1); }) && zo.split("").reduce(function (a, c) { return a + +c; }, 0) === zw.kendo) zj.push(zo); } }
-      else if (zw.tekercs) { for (zk = 0; zk < Math.pow(2, zn); zk++) { for (zo = "", zi = 0; zi < zn; zi++) zo += zs[(zk >> zi) & 1]; if (zo.split("").sort().join("") === zw.tekercs.slice().sort().join("")) zj.push(zo); } }
+      else if (zw.tekercs) { for (zk = 0; zk < Math.pow(zs.length, zn); zk++) { for (zo = "", zi = 0, za = zk; zi < zn; zi++) { zo += zs[za % zs.length]; za = Math.floor(za / zs.length); } if (zo.split("").sort().join("") === zw.tekercs.slice().sort().join("")) zj.push(zo); } }
       else for (zk = 0; zk < Math.pow(zs.length, zn); zk++) {
         for (zo = "", zi = 0, za = zk; zi < zn; zi++) { zo += zs[za % zs.length]; za = Math.floor(za / zs.length); }
         if (zo.split("").some(function (c, i) { return zo.indexOf(c) !== i; })) continue;
@@ -177,7 +177,7 @@
         if (zF && (zF.t === "felul" ? za !== 0 : zF.t === "nemalul" ? za === zn - 1 : Math.abs(za - zb) !== 1)) continue;
         zj.push(zo);
       }
-      if (!zj.length || zj.length > 8 || (zw.sor && zw.alak.length * zj.length !== 12) || zj.slice().sort().join() !== (zf.mind || []).slice().sort().join() || (zs.indexOf("p") >= 0 && zs.indexOf("z") >= 0) || /undefined|NaN/.test(fel))
+      if (!zj.length || zj.length > (zw.tekercs && zs.length > 2 ? 12 : 8) || (zw.sor && zw.alak.length * zj.length !== 12) || zj.slice().sort().join() !== (zf.mind || []).slice().sort().join() || (zs.indexOf("p") >= 0 && zs.indexOf("z") >= 0) || /undefined|NaN/.test(fel))
         hiba("piros", "matek:zaszlofal:" + pid, "Rossz zászlófal — " + pid, pelda + " → várt: " + zj.join(",") + " · a játéké: " + (zf.mind || []).join(","));
       return f;
     }

@@ -67,6 +67,13 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **Minden fal után** (`zfRendMutat`, `zaszlofal.js`): rendben haladt / végigvezetés → egy lépés: „Rendben haladtál! + elv-mondat”, a csoportok eleje arany keretben (`demo.minden`, `demo.h`) · összevissza, először: repülés → elv-mondat → csoportonként mondat · máskor: repülés az elv-mondattal.
 - **⑥ „Sorban!”** (`MK_LEPCSO[6]`, `fal.sorban`): mindig a névsorban következőt kell kirakni (`zfSorHiba`): 1. „Ez még nem a következő.” 2. + a következőből a közös eleje és az első eltérő hely dereng 3. végigvezetés. A feladat utolsó sora: „Névsorban! Előbb … dönt.” `MK_LEP_MAX = MK_LEP_OSSZ = 6`: a közepes és a nagy jelvényhez a ⑥ is kell (a már megkapott jelvény megmarad). Pult: `VT_NEVEK` + „Sorban!”.
 
+### ⑦ lépcső: „akiből csak egy van, az választ helyet” (2026-12-22)
+- **Miért** (a producer, 12-22): a Bálterem 2 piros + 1 fehér + 1 kék zászlóját (④ `csik`) a gyerek előbb itt rakja ki, és csak ott számolja ki.
+- **Falak**: kicsi 2 + 1 (3 zászló); rendes felváltva 3 + 1 (4) és 2 + 1 + 1 (12). A felváltás oka: a 12 zászlós fal 48 koppintás.
+- **`fal.egy`**: a magányos csík színe; a csoport nem a felső csík, hanem az ő helye (`mkCsoportok(mind, fal)`). A ④ lépcső 2 + 1-es fala is így áll rendbe.
+- **Kész fal** (`zfEgyMutat`): egy magányosnál egy sor („A fehér mindig eggyel lejjebb kerül.”), kettőnél 4 oszlop × 3 (`x.oszl`; laptopon a mondat a feladat helyén). Ha a gyerek a másik magányos szerint haladt rendben, az oszlopok aszerint állnak.
+- **Próba**: `?kastelyproba=7` a Zászlóteremben is arról a lépcsőről ad falat. A közepes és a nagy jelvényhez innentől 7 lépcső kell; a már megszerzett marad.
+
 ## 10. Bálterem és előcsarnok (1–3. kód-kör, 2026-12-19 … 12-21; tervlap, stílusminta, rajzterv, számolós képernyő: `terv/kastely-balterem-*.html`, ✅)
 - **A termek közös váza**: `src/kastely-terem.js`, `kastelyTerem(C)`. A 2., 6. és 7. pontban leírt kamera, lapozás, „Egész terem” és a két rész innen jön; a `zaszloterem.js` és a `balterem.js` csak adat és rajz. Stílus: közös `.ta-kastely` osztály.
   - `egeszTol`: hány kész tárgytól mutatja magától az egész termet (Bálterem: 2, mert egyetlen tárgynál csak üres termet mutatna).

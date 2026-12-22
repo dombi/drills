@@ -156,7 +156,7 @@ var SZIN = { k: '#6fa8e0', p: '#ec7a7a', f: '#fffaf0', s: '#f7d154', z: '#7cc48a
 function zaszlo(sor, csik, cl, k, lyuk) {
   var w = 92, h = 102, m = h / csik, i, s = '<g class="' + (cl || 'zt-leng') + '" style="animation-delay:-' + (k || 0) + 's">';
   if (!lyuk) s += L('M-34 -14 V2 M0 -14 V2 M34 -14 V2', '#8a5a3a', 6, 1) + L('M-34 -14 V2 M0 -14 V2 M34 -14 V2', ARANY, 3.4, 1);
-  for (i = 0; i < csik; i++) s += '<rect x="-46" y="' + R(i * m) + '" width="' + w + '" height="' + R(m) + '" fill="' + (sor[i] ? SZIN[sor[i]] : '#fff') + '" fill-opacity="' + (lyuk ? (sor[i] ? .55 : .3) : sor[i] ? 1 : .35) + '"/>';
+  for (i = 0; i < csik; i++) s += '<rect x="-46" y="' + R(i * m) + '" width="' + w + '" height="' + R(m) + '" fill="' + (SZIN[sor[i]] || '#fff') + '" fill-opacity="' + (lyuk ? (SZIN[sor[i]] ? .55 : .3) : SZIN[sor[i]] ? 1 : .35) + '"/>';
   if (!lyuk) s += T('M-46 0 H-26 C-30 34 -22 68 -28 102 H-46Z M14 0 H26 C20 34 30 68 24 102 H10 C16 68 8 34 14 0Z', '#4a2f5a', .07) + T('M-18 0 H2 C-4 34 4 68 -2 102 H-20 C-14 68 -22 34 -18 0Z', '#ffffff', .26);
   s += '<rect x="-46" y="0" width="92" height="102" rx="4" fill="none" stroke="' + (lyuk ? '#c8871f' : '#5a3f66') + '" stroke-width="' + (lyuk ? 4 : 2.6) + '"' + (lyuk ? ' stroke-dasharray="11 8"' : '') + '/>';
   for (i = 1; i < csik; i++) s += L('M-46 ' + R(i * m) + ' H46', '#5a3f66', 1.3, .4);
