@@ -22,8 +22,10 @@ var MINDET_LEPCSO = {
   /* ⑤ jegy: a kártyák; tömbnél minden falnál másik. Az utolsó a legnehezebb: csak akkor jön, ha a lépcső egyszer már ment (zaszlofal.js) */
   5: { kicsi: [{ fajta: "szam", csik: 2, jegy: "0123", szab: { t: "osszeg", ert: 3 } }],
        rendes: [{ fajta: "szam", csik: 3, jegy: ["025", "037", "046", "018", "059"], szab: { t: "egyszer" } }, { fajta: "szam", csik: 3, jegy: ["124", "236", "458", "678", "289"], szab: { t: "paros" } },
-                { fajta: "szam", csik: 2, jegy: "0123", szab: { t: "tizes" } }, { fajta: "szam", csik: 3, jegy: "23456", szab: { t: "szorzat", ert: 12 } },
+                { fajta: "szam", csik: 2, jegy: "0123", szab: { t: "tizes" } }, { fajta: "szam", csik: 3, jegy: "23456", szab: { t: "szorzat", ert: [12, 16, 18, 20, 30, 40, 45] } },
                 { fajta: "szam", csik: 4, jegy: "01234", szab: { t: "osszeg", ert: 4, tul: 2020 } }] },
+  /* szorzat, ert: minden falnál másik (a producer, 2026-12-22). Csak olyan szám lehet itt, amihez a 2–6-os kártyák elegendők, és 3–6 megoldás van
+     (nem jó pl. a 24: 9 megoldás és 8-as kártya; a 60: 12 megoldás) */
   /* ⑥ „Sorban!” (2026-12-19, rendezési-elv tervlap D4 A): ugyanazok a falak, de mindig a névsorban következőt kell kirakni */
   6: { kicsi: [{ csik: 3, sorban: true }],
        rendes: [{ csik: 3, sorban: true }, { fajta: "par", mi: "kapu", db: 4, sorban: true }, { fajta: "lada", kendo: 5, lada: 4, sorban: true },
@@ -215,11 +217,14 @@ function mkRendMondat(fal, csop, i) {
   return s + (mkParos(fal, g) ? " Az alsó kettő helyet cserél." : " A másik " + MK_SZIN[g.szin] + " egyre lejjebb kerül.");
 }
 /* új fal a lépcsőről; elozo: az előző fal színei betűrendben (a régi gondolat más színekkel tér vissza). sorszam: próbához, melyik fajta */
+var mkSzorzatVolt = 0;   /* a legutóbbi szorzat: ugyanaz ne jöjjön kétszer egymás után */
 function mkFal(lep, kicsi, elozo, sorszam) {
   var S = MINDET_LEPCSO[lep][kicsi ? "kicsi" : "rendes"], m = S[sorszam == null ? veletlen(0, S.length - 1) : sorszam], szin, proba = 0;
   if (m.fajta === "szam") {   /* szin: itt a számkártyák, növekvő sorban */
     do { szin = Array.isArray(m.jegy) ? m.jegy[veletlen(0, m.jegy.length - 1)] : m.jegy; proba++; } while (Array.isArray(m.jegy) && szin === elozo && proba < 50);
-    return { lep: lep, kicsi: !!kicsi, fajta: "szam", csik: m.csik, szin: szin.split(""), felt: null, szab: m.szab, sorban: !!m.sorban };
+    var szab = m.szab;
+    if (Array.isArray(szab.ert)) { mkSzorzatVolt = veletlenElem(szab.ert.filter(function (n) { return n !== mkSzorzatVolt; })); szab = { t: szab.t, ert: mkSzorzatVolt }; }
+    return { lep: lep, kicsi: !!kicsi, fajta: "szam", csik: m.csik, szin: szin.split(""), felt: null, szab: szab, sorban: !!m.sorban };
   }
   var db = m.keszlet ? m.keszlet.length : m.fajta === "lada" ? 1 : m.db || m.csik;
   do { szin = keverTomb(Object.keys(MK_SZIN)).slice(0, db); proba++; }
