@@ -106,7 +106,11 @@ function ztLapoz(e) {
 }
 return {
   lakott: ztLakott, elr: ztElr, max: ZT_MAX,
-  szoba: function (L) { if (L.bhReteg && !L.bhReteg._zt) { L.bhReteg._zt = true; L.bhReteg.addEventListener("click", ztLapoz, true); } return ztSzoba(L); },
+  szoba: function (L) {   /* a réteg minden háznál ugyanaz, ezért a figyelőt teremenként kell rátenni (egy közös jelzővel csak az elsőnek megnyitott terem gombjai éltek) */
+    var r = L.bhReteg, F = r && (r._zt || (r._zt = {}));
+    if (F && !F[C.haz]) { F[C.haz] = true; r.addEventListener("click", ztLapoz, true); }
+    return ztSzoba(L);
+  },
   keret: function (L) {   /* ráközelítés: az épülő tárgy fölötti fal */
     var h = ztHova(L), E = ztElr(L), w = L.bhKesk ? 300 : 660;
     return [Math.max(0, Math.min(E.w - w, h[0] - w / 2)), (L.bhKesk ? 66 : 76) + E.dy, w, L.bhKesk ? 480 : 390];
