@@ -37,7 +37,7 @@ function mvMind() {   /* minden feladatminta egyszer, a még zárt lépcsőké i
 }
 function mvHelyek(mi, n, k) { var r = []; while (k-- > 0) r.push({ m: mi, n: n }); return r; }   /* k hely, mindegyikre n közül */
 function mvSor(n) { var r = []; for (var i = 0; i < n; i++) r.push(i); return r; }
-function mvFelez(m) { return /^(kez|foci|sakk|kendo|atlo|csik|orseg|gomboc)$/.test(m[0]); }   /* kell-e kettővel osztani */
+function mvFelez(m) { return /^(kez|foci|sakk|kendo|atlo|orseg|gomboc)$/.test(m[0]); }   /* kell-e kettővel osztani (a csíkos zászlónál nem: ott a két egyforma csak kitölti a maradék helyet) */
 var MV_PAR = {   /* két helyre választunk; b: a báb helyett mi */
   kez: { b: "bab", s: function (n) { return [n + " vendég érkezik a bálra.", "Mindenki mindenkivel kezet fog, egyszer.", "Hány kézfogás lesz?"]; } },
   foci: { b: "mez", s: function (n) { return [n + " csapat játszik a bajnokságon.", "Mindenki mindenkivel egyszer játszik.", "Hány meccs lesz?"]; } },
@@ -49,8 +49,6 @@ var MV_PAR = {   /* két helyre választunk; b: a báb helyett mi */
   kapitany: { b: "bab", s: function (n) { return [n + " gyerek közül választunk egy kapitányt és egy helyettest.", "Hányféleképpen lehet?"]; } },
   gomboc: { b: "gomboc", s: function (n) { return [n + " ízből kérünk két gombóc fagyit.", "Lehet két egyforma gombóc is, és a sorrend nem számít.", "Hányféle fagyit kérhetünk?"]; } }
 };
-var MV_CSIK = { a: { v: ["01", "02", "5", "1"], nev: ["egyik piros", "másik piros", "fehér", "kék"], sz: "2 piros, 1 fehér és 1 kék", ket: "piros" },
-                b: { v: ["11", "12", "2", "0"], nev: ["egyik kék", "másik kék", "sárga", "piros"], sz: "2 kék, 1 sárga és 1 piros", ket: "kék" } };
 function mvFeladat(lep, kicsi, m) {
   var f = { lep: lep, kicsi: !!kicsi, fajta: m[0], minta: m.join("-"), m: m, kies: false }, n = m[1], k = m[2], par = MV_PAR[m[0]], i;
   if (ES_FAJTA[m[0]]) return esFeladat(f, m);
@@ -80,11 +78,6 @@ function mvFeladat(lep, kicsi, m) {
     f.sz = mvSor(k).map(function () { return { m: "szk", n: N, v: D, nev: D }; });
     f.t = [f.elsok.length]; for (i = 1; i < k; i++) f.t.push(N - i);
     if (m[0] === "nullas") { var T = []; for (i = 0; i < k; i++) T.push(N - i); f.jok = [[{ s: 1, t: f.t, d: 1 }], [{ s: 1, t: T, d: 1 }, { s: -1, t: T.slice(1), d: 1 }]]; }   /* az összesből elvesszük a 0-val kezdődőket */
-  } else if (m[0] === "csik") {
-    var C = MV_CSIK[k];
-    f.sorok = ["Négy csíkot teszünk egymás alá: " + C.sz + ".", "A két " + C.ket + " egyforma.", "Hányféle csíkos zászló lehet?"];
-    f.kies = true; f.ket = C.ket; f.sz = mvSor(n).map(function () { return { m: "csik", n: n, v: C.v, nev: C.nev }; });
-    f.oszt = 2; f.jok = [[{ s: 1, t: [4, 3, 2], d: 2 }], [{ s: 1, t: [4, 3], d: 1 }]];
   } else if (m[0] === "tanc") {
     f.sorok = [n + " lány és " + k + " fiú van a bálon.", "Egy lány és egy fiú együtt táncol.", "Hányféle pár lehet?"];
     f.sz = [{ m: "lany", n: n }, { m: "fiu", n: k }]; f.oszt = 1;

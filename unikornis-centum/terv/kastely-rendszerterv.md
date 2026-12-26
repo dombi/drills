@@ -112,3 +112,10 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **④ + ⑤ együtt**: ha a ⑥-tól bármelyik nem stabil, párban jönnek vissza, egy felezős és egy nem felezős (`kaParban`).
 - **A lap** 16 jelig enged (1 + 2 + … + 9 kifér); a végigvezetés mezőjében a hosszú összeadás két sorban áll.
 - **Kerti bál** (`balterem-kert.js`): a forma a rajztervé, változatlanul. A színcsere saját táblával megy (`ZT_RAJZ.szinek(tábla)`, `C.szinek`); a közös váz új kapcsolói: `masik` (a két rész gombfelirata), `lebeg2` (a 2. rész saját lebegő helye), a `targy()` `resz` és `lent` bemenete (a nyitott ajtónál a csukott szárnyak eltűnnek).
+
+### A ④ csíkos zászlója újra (2026-12-26; a producer: „túl bonyolult, én is elveszek benne”, a képek: ✅)
+- **A gondolat**: a magányos kék választ helyet (4), a fehér választ helyet (3), a két piros kitölti a többit → 4 · 3. Nincs számozott csík, félkész zászló, 24 : 2. Aki 4 · 3 · 2 : 2-t ír, annak is jó.
+- **Út**: a `csik` a `muvelet-eset.js` feladatfajtája lett (`ES_FAJTA`, `f.eset`), lépései és képe a `vegigvezetes-eset.js`-ben. A lépcsője maradt a ④. A régi ág (`vzCsikSzov`, `MV_CSIK`, `BT_RAJZ.csik`) megszűnt.
+- **A kép**: `f.fal` = nincs tábla és füzetlap, a zászlók a bálterem falán lógnak (`ZT_RAJZ.zaszlo`, `rud`, `vaszon`, ugyanaz, mint a Zászlóteremben). A gyerek a sávokra koppintva próbálgat; a kék ott marad, ahová tette; a kész zászló átrepül a kis rúdra. A művelethez 4 oszlop × 3 zászló, a kék helye bekeretezve.
+- A `b` változat: 2 kék, 1 fehér, 1 piros. Sárga ne legyen: telefonon a „sárga mezőre” kell koppintani.
+- Telefonon a bálteremi végigvezetés doboza 6vw-vel jobbra csúszott, és levágta a kép szélét (`left:0` hiányzott, `style.css`).

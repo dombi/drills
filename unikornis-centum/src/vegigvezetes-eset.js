@@ -5,8 +5,17 @@
      jo(i, volt): koppintható-e jól, nem(i, volt): miért nem, kell: hány koppintás visz tovább, kov: [a következő koppintás kérdése] }
    ÁLLAPOT (x.vez): fazis: kopp · szam · muv · vege; lepes: hányadik lépés, jel: [amire most koppintott], volt: { id: [koppintások] }, hiba: tévedések ebben
    a lépésben (ettől száll föl a köd, és meg lehet számolni). */
-function esLepesek(m) {
+function esLepesek(m, V) {
   var n = m.m[1], s = m.m[2], B = {
+    csik: function () {   /* egyszerre egy kérdés, egy nagy zászló; a sávokra koppintva ki is próbálhatja */
+      var k = MK_SZIN[m.cs.egy], f = MK_SZIN[m.cs.masik], p = MK_SZIN[m.cs.ket];
+      return { l: [
+        { id: "egy", ker: "Hány helyre kerülhet a " + k + "? Próbáld ki: koppints a sávokra!", v: n, h: "Számold meg a sávokat a zászlón!", f: "A " + k + " helyei: ", ism: true, jo: function (i) { return i < n; } },
+        { id: "masik", ker: "A " + k + " itt marad. Hány helyre kerülhet a " + f + "? Próbáld ki: koppints a többi sávra!", v: n - 1, h: "Számold meg a kész zászlókat!", f: "Mellé a " + f + " helyei: ", kell: 99,
+          jo: function (i) { return i !== esCsikHely(V); }, nem: function () { return "Itt már a " + k + " van. Koppints egy másik sávra!"; } }
+      ], muv: "Egy oszlopban a " + k + " mindig ugyanott van. Hányféle zászló van összesen? Írd fel a műveletet is!", muvH: "Hány oszlop van, és egy oszlopban hány zászló? Írd fel újra!",
+        elv: "A " + k + " " + n + " helyre kerülhet, mellé a " + f + " mindig " + (n - 1) + " helyre. A két " + p + " kitölti a többit. Ezért szorzunk." };
+    },
     lepcso: function () {
       var oszl = function (t, kerd) { return { id: "t" + t, ker: kerd, v: t, f: "Ha a tízes " + t + ": ", h: "Az egyes kisebb, mint " + t + ". Számold meg a képen!" }; };
       var L = [{ id: "rak", ker: "Rakj ki egy ilyen számot! Koppints arra, ami a tízesek helyére kerül!", kov: ["", "Mi kerüljön az egyesek helyére? Koppints rá!"], kell: 2, ism: true,
@@ -64,10 +73,11 @@ function esLepesek(m) {
   };
   return B[m.fajta]();
 }
+function esCsikHely(V) { var v = V && V.volt.egy; return v && v.length ? v[v.length - 1] : 0; }   /* hová tette a gyerek a magányos csíkot (amíg nem tette sehova: legfölül) */
 /* ── a menet ── */
-function esMost(x) { return esLepesek(x.m).l[x.vez.lepes]; }
+function esMost(x) { return esLepesek(x.m, x.vez).l[x.vez.lepes]; }
 function esLep(x, i, elol) {   /* az i. lépés, vagy a végén a művelet */
-  var V = x.vez, E = esLepesek(x.m), q = E.l[i]; V.lepes = i; V.jel = []; V.hiba = 0; V.kopp = !!(q && q.jo); V.fazis = !q ? "muv" : q.v == null ? "kopp" : "szam";
+  var V = x.vez, E = esLepesek(x.m, x.vez), q = E.l[i]; V.lepes = i; V.jel = []; V.hiba = 0; V.kopp = !!(q && q.jo); V.fazis = !q ? "muv" : q.v == null ? "kopp" : "szam";
   return vzKerd(x, (elol || "") + (q ? q.ker + (q.v == null || /írd be/i.test(q.ker) ? "" : vzIrd()) : E.muv));
 }
 function esIndul(x) { x.vez = { eset: true, fuz: [], volt: {}, latott: {}, uj: {} }; return esLep(x, 0, "Nézzük meg együtt! "); }
@@ -89,7 +99,7 @@ function esKesz(x) {
   }
   if (V.fazis !== "muv") return { t: V.ker };
   if (!x.e || x.a.length < 3) return { t: "Írd fel a műveletet is, és az eredményt is!" };
-  E = esLepesek(x.m); b = mvBiral(x.m, x.a, x.e);
+  E = esLepesek(x.m, x.vez); b = mvBiral(x.m, x.a, x.e);
   if (b === "jo") { V.fuz.push(x.a.join(" ") + " = " + x.e); V.fazis = "vege"; V.kopp = false; return { t: "Igaz! " + E.elv }; }
   if (b === "szamol") return { nem: true, t: vzKerd(x, "A művelet jó. Számold ki újra!") };
   V.hiba++; return { nem: true, t: vzKerd(x, b === "hogyan" ? "Ennyi! Milyen művelettel jött ki?" : V.hiba > 1 ? "Így írd fel: " + x.m.jelek.join(" ") + " = ?" : E.muvH) };
@@ -111,9 +121,37 @@ function esKopp(i, elo, x, y, w, h, b) { return '<g class="vz-v' + (elo ? " vz-e
 function esTorony(a, x, y, h) { var z = h / 176, s = ""; a.forEach(function (c, i) { s += esEl("kocka", c, x, y + (54 - i * 50) * z, z); }); return s; }   /* a[0]: az alsó */
 function esGyerek(i, x, y, h) { return esEl("bab", i, x, y, h / 92); }
 /* egy lépés képe: 0 = még ködben · 1 = most erről van szó · 2 = kész */
-function esHol(x, id) { var L = esLepesek(x.m).l, i; for (i = 0; i < L.length; i++) if (L[i].id === id) return i < x.vez.lepes ? 2 : i === x.vez.lepes ? 1 : 0; return 2; }
+function esHol(x, id) { var L = esLepesek(x.m, x.vez).l, i; for (i = 0; i < L.length; i++) if (L[i].id === id) return i < x.vez.lepes ? 2 : i === x.vez.lepes ? 1 : 0; return 2; }
 function esVegen(x) { return x.vez.fazis === "muv" || x.vez.fazis === "vege"; }
 var ES_KEP = {
+  /* egy nagy zászló rúdon; a kész példányok átrepülnek mellé (📱 alá). A művelethez minden zászló: egy oszlopban a magányos csík ugyanott van */
+  csik: function (x, N) {
+    var V = x.vez, C = x.m.cs, n = x.m.m[1], Z = ZT_RAJZ, W = N ? 348 : 1275, hely = esCsikHely(V), s = "", i, k;
+    var uj = function (q) { V.uj[q] = 1; return !V.latott[q]; };
+    var sor = function (a, b) { return mvSor(n).map(function (i) { return i === a ? C.egy : i === b ? C.masik : b == null ? "" : C.ket; }); };   /* b nélkül a többi sáv még üres */
+    var el = function (X, Y, m, b, st) { return '<g transform="translate(' + pcF(X) + ' ' + pcF(Y) + ')"><g' + (st || "") + '><g transform="scale(' + m + ')">' + b + '</g></g></g>'; };
+    var tobbi = function (a) { return mvSor(n).filter(function (i) { return i !== a; }); };
+    if (esVegen(x)) {
+      var dx = N ? 86 : 230, dy = N ? 116 : 152, m = N ? .82 : 1.3, x0 = W / 2 - dx * (n - 1) / 2, y0 = N ? 18 : 24;
+      for (i = 0; i < n - 1; i++) s += el(W / 2, y0 + dy * i, m, Z.rud(-(dx * (n - 1) / 2) / m - 62, dx * (n - 1) / 2 / m + 62, -12));
+      for (k = 0; k < n; k++) {
+        var o = tobbi(k).map(function (b, r) { return el(x0 + dx * k, y0 + dy * r, m, Z.zaszlo(sor(k, b), n, "x", 0) + '<rect x="-49" y="' + pcF(102 / n * k - 1) + '" width="98" height="' + pcF(102 / n + 2) + '" rx="5" fill="none" stroke="#e8a800" stroke-width="5"/>'); }).join("");
+        s += '<g' + (uj("o" + k) ? ' class="vz-uj" style="animation-delay:' + k * .35 + 's;animation-fill-mode:backwards"' : "") + '>' + o + '</g>';
+      }
+      return s;
+    }
+    var ket = V.lepes > 0, M = N ? 1.9 : 3.5, mr = N ? 1.2 : 1.9, X = N ? 190 : ket ? 400 : W / 2, Y = N ? 38 : 76, h = 102 * M / n, L = ket ? V.hiba ? tobbi(hely) : V.jel : [];
+    var B = ket && V.jel.length ? V.jel[V.jel.length - 1] : null, ms = N ? .84 : 1.6, sx = N ? 174 : 960, sk = N ? 112 : 190, sy = N ? 256 : 150;
+    s += '<rect class="zt-lukt" x="' + pcF(X - 46 * M - 9) + '" y="' + (Y - 9) + '" width="' + pcF(92 * M + 18) + '" height="' + pcF(102 * M + 18) + '" rx="12" fill="#ffd95e"/>';
+    s += el(X, Y - 10 * M, mr, Z.rud(-62 * M / mr, 62 * M / mr, 0)) + el(X, Y, M, '<rect x="-46" width="92" height="102" fill="#f4f0fa"/>' + Z.zaszlo(sor(hely, B), n, "x", 0));
+    s += el(N ? 48 : X - 46 * M - 110, N ? 196 : 385, N ? .62 : 1.3, Z.vaszon(ket ? C.masik : C.egy));
+    for (i = 0; i < n; i++) s += esKopp(i, 1, X, Y + h * (i + .5), 92 * M, h, "");
+    if (L.length) {
+      s += el(sx, sy, ms, Z.rud(-sk / ms - 56, sk / ms + 56, -12));
+      L.forEach(function (b, j) { var cx = sx + sk * (j - 1); s += '<g pointer-events="none">' + el(cx, sy, ms, Z.zaszlo(sor(hely, b), n, "x", 0), uj("z" + b) ? ' class="zt-atrepul" style="--dx:' + pcF(X - cx) + 'px;--dy:' + pcF(Y - sy) + 'px"' : "") + '</g>'; });
+    }
+    return s;
+  },
   /* oszloponként egy tízes, bennük a számok; minden oszlop eggyel hosszabb */
   lepcso: function (x, N) {
     var V = x.vez, n = x.m.m[1], s = "", i, j, rak = esHol(x, "rak") === 1, W = N ? 348 : 900, kw = N ? 340 / (n + 1) : Math.min(62, 600 / (n + 1)), kh = N ? 36 : 62, ky = N ? 24 : 46, kx = N ? 4 : 24;
@@ -225,5 +263,6 @@ var ES_KEP = {
 };
 function esTabla(x, keskeny) {
   var G = VZ_ELR[keskeny ? "keskeny" : "teljes"]; x.vez.uj = {};
+  if (x.m.fal) return ES_KEP[x.m.fajta](x, keskeny);   /* a zászlók a bálterem falán lógnak: nincs tábla és füzetlap */
   return '<rect x="2" y="2" width="' + (G.w - 4) + '" height="' + (G.h - 4) + '" rx="' + G.r + '" fill="#fdf8ff" stroke="#c9a24f" stroke-width="' + (keskeny ? 2 : 3) + '"/>' + ES_KEP[x.m.fajta](x, keskeny);
 }

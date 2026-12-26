@@ -6,13 +6,22 @@
      otos n      — kétjegyű szám, amiben van 5-ös (n = 10: mind a 90; n < 10: csak az 1–n számjegyekből, n legalább 5): összes − amiben nincs
      csoport k s — k csoport, csoportonként s gyerek fog kezet: k · s · (s − 1) : 2
      csapat n    — n gyerekből háromfős csapat: n · (hány kettes jöhet mellé) : 3
+     csik 4 a|b  — (④ lépcső) négy csík, kettő egyforma: a két magányos választ helyet, 4 · 3; a 4 · 3 · 2 : 2 is jó
      otoszt D    — 1000-nél kisebb, 5-tel osztható, csak a D számjegyeivel: egyjegyű + kétjegyű + háromjegyű
    ELTÉRÉS a tervlaptól: a csapatnál 5 gyerek helyett 6, mert 5-nél a rossz gondolat (kettőt választok, 5 · 4 : 2) is 10-et adna. */
 function esE(l) { var r = l.map(function (t) { return { s: 1, t: t, d: 1 }; }); return r; }   /* összeadandó tagok */
 function esMinusz(a, b) { return [{ s: 1, t: a, d: 1 }, { s: -1, t: b, d: 1 }]; }
 function esPerc(t, d) { return [{ s: 1, t: t, d: d }]; }
 function esKettes(n) { return n * (n - 1) / 2; }   /* n-ből kettő, sorrend nélkül */
+/* a csíkos zászló: ket = a két egyforma, egy és masik = a két magányos csík betűje (mint a Zászlóteremben: ZT_RAJZ.zaszlo, MK_SZIN) */
+var ES_CSIK = { a: { ket: "p", masik: "f", egy: "k" }, b: { ket: "k", masik: "f", egy: "p" } };   /* sárga ne legyen: telefonon a „sárga mezőre” kell koppintani */
 var ES_FAJTA = {
+  csik: function (f, n, k) {   /* a producer, 2026-12-26: a kék választ, a fehér választ, a piros kitölti (a számozott csíkok és a 24 : 2 túl bonyolult volt) */
+    var C = ES_CSIK[k]; f.cs = C; f.fal = true;
+    f.sorok = ["Négy csíkot teszünk egymás alá: 2 " + MK_SZIN[C.ket] + ", 1 " + MK_SZIN[C.masik] + " és 1 " + MK_SZIN[C.egy] + ".", "A két " + MK_SZIN[C.ket] + " egyforma.", "Hányféle csíkos zászló lehet?"];
+    f.e = n * (n - 1); f.t = [n, n - 1]; f.jelek = [String(n), "·", String(n - 1)];
+    f.jok = [esPerc([n, n - 1], 1), esPerc([n, n - 1, n - 2], 2)];
+  },
   lepcso: function (f, n) {
     f.sorok = ["Kétjegyű számot rakunk ki a 0, " + (n > 4 ? "1, 2, … " + n : mvSor(n).map(function (i) { return i + 1; }).join(", ")) + " számjegyekből.", "A tízes mindig nagyobb, mint az egyes.", "Hány ilyen szám van?"];
     var L = mvSor(n).map(function (i) { return [i + 1]; });
@@ -52,6 +61,8 @@ function esFeladat(f, m) { ES_FAJTA[m[0]](f, m[1], m[2]); f.eset = true; f.sz = 
 /* 1. tévedés: egy kérdés a saját hibájához; a = a beírt művelet jelei */
 function esSug(f, a) {
   var e = mvErtek(a), n = f.m[1], s = f.m[2], C = {
+    csik: function () { var k = MK_SZIN[f.cs.egy], m = MK_SZIN[f.cs.masik]; return e === n * (n - 1) * (n - 2) ? "Ha a két " + MK_SZIN[f.cs.ket] + " helyet cserél, más lesz a zászló?" : e === n * n ? "Ahol a " + k + " van, oda a " + m + " is kerülhet?" :
+      "Hány helyre kerülhet a " + k + "? És ha ő már a helyén van, hány helyre kerülhet a " + m + "?"; },
     lepcso: function () { return e === (n + 1) * n || e === n * n ? "Minden tízes mellé ugyanannyi egyes jöhet?" : "Ha a tízes 1, hány egyes jöhet mellé? És ha a tízes 2?"; },
     legalabb: function () { return e === n * n * n ? "Ebben az egyszínű tornyok is benne vannak. Hány ilyen van?" : e === n * (n - 1) * (n - 2) ? "Egy toronyban két egyforma szint is lehet, ha a harmadik más. Így hány torony van?" : "Hány torony lenne, ha mindegyik jó volna? És hány nem kell közülük?"; },
     otos: function () { return e === f.a + f.b ? "Az 55-öt hányszor számoltad meg?" : e === f.a * f.b ? "Ebben azok is benne vannak, amikben nincs 5-ös." : e === f.a || e === f.b ? "Az 5-ös melyik helyen állhat a számban?" : "Hány szám van összesen? És hányban nincs 5-ös?"; },

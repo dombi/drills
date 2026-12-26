@@ -12,7 +12,7 @@
      ugyan — csak a ④–⑤ lépcsőn: „Hányan gondoltak ugyanarra?” Ha ketten: a tábláról elhalványul, ami kétszer volt, és felírja az egész műveletet
              (V.vegso = 1); két gombócnál jön még a kulon: hány olyan van, ahol a kettő egyforma (utána V.vegso = 2)
      vege  — elv-mondat, „Tovább”
-   A ⑥–⑦ lépcső új feladatai (m.eset) más úton mennek: vegigvezetes-eset.js; az itteni függvények adják tovább nekik.
+   A ⑥–⑦ lépcső új feladatai és a ④ csíkos zászlója (m.eset) más úton mennek: vegigvezetes-eset.js; az itteni függvények adják tovább nekik.
    ÁLLAPOT (x.vez): { fazis, szint: hányadik helyről van szó, all: kik állnak a helyeken, o: [oszlopok], osz, kod, most, kopp, kiem, fuz: [füzetlap], be, ker } */
 var VZ_NEV = { bab: ["piros", "kék", "sárga", "zöld", "lila", "fehér"], ruha: ["rózsaszín", "kék", "lila", "zöld"], kalap: ["lila", "rózsaszín", "zöld"], maszk: ["róka", "bagoly", "kék róka"], gomboc: ["csoki", "eper", "vanília", "pisztácia", "áfonya"] };
 function vzNev(m, i) { var q = m.sz[0]; return (q.nev || VZ_NEV[q.m] || VZ_NEV.bab)[i]; }
@@ -22,7 +22,7 @@ function vzAz(s) { return (/^([aáeéiíoóöőuúüű]|[15](\D|$)|5)/i.test(Str
 /* ═════════════════ A MONDATOK ═════════════════ m: a feladat (mvFeladat); h: hány helyre kell valaki vagy valami */
 function vzSzov(m) {   /* a ③–⑤ lépcsőé: vegigvezetes-szov.js */
   var h = m.t.length, fajta = m.fajta, S;
-  if (m.rend) S = vzSzamSzov(m); else if (fajta === "csik") S = vzCsikSzov(m); else if (m.oszt) S = vzParSzov(m);
+  if (m.rend) S = vzSzamSzov(m); else if (m.oszt) S = vzParSzov(m);
   else if (fajta === "futok") S = {
     hely: ["1.", "2.", "3."],
     rak: ["Rakj ki egy lehetséges eredményt! Koppints arra, aki első lett!", "Ki lett a második? Koppints rá!", "Ki lett a harmadik? Koppints rá!"],
@@ -239,7 +239,7 @@ var VZ_FOK = ["#f6d98a", "#fbf2e8"], VZ_SZIN = ["#2f74c4", "#c8631a", "#7a3fa8",
 function vzFok(i, x, y, w, h, dob, fs) {
   return '<rect x="' + pcF(x - w / 2) + '" y="' + pcF(y) + '" width="' + pcF(w) + '" height="' + pcF(h) + '" rx="2.5" fill="' + VZ_FOK[i || !dob ? 1 : 0] + '" stroke="#8a5f3a" stroke-width="1.3"/>' + vzSzoveg(x, y + h / 2 + fs * .36, dob === "kap" ? i ? "" : "★" : (i + 1) + ".", pcF(fs));   /* „kap”: kapitány és helyettes */
 }
-/* egy pár kártyája (közép: cx, cy; belül w × h): számkártyánál a szám a még üres hellyel, csíknál a két fölső csík, különben a pár rajza */
+/* egy pár kártyája (közép: cx, cy; belül w × h): számkártyánál a szám a még üres hellyel, különben a pár rajza */
 function vzKartya(m, a, b, cx, cy, w, h) {
   if (m.rend) {
     var k = m.t.length, c = Math.min(w / k, h * .8), s = "";
@@ -249,18 +249,16 @@ function vzKartya(m, a, b, cx, cy, w, h) {
     }
     return s;
   }
-  if (m.fajta === "csik") { var ch = h * .4; return [a, b].map(function (q, i) { return '<g transform="translate(' + pcF(cx) + ' ' + pcF(cy + (i - .5) * ch * 1.08) + ')">' + BT_RAJZ.csik(m.sz[0].v[q], w * .8, ch, true) + '</g>'; }).join(""); }
   return '<g transform="translate(' + pcF(cx) + ' ' + pcF(cy) + ') scale(' + pcF(Math.min(w / 132, h / 86) * 100) / 100 + ')">' + BT_RAJZ.jel(m.fajta, a, b) + '</g>';
 }
 /* a pár másik kártyája, amit már egyszer számoltunk: elhalványul, miután kiderült, hogy ketten gondoltak rá */
-function vzHalv(x, a, b) { var V = x.vez; return x.m.oszt === 2 && x.m.fajta !== "csik" && (!!V.vegso || V.fazis === "vege") && b < a; }
+function vzHalv(x, a, b) { var V = x.vez; return x.m.oszt === 2 && (!!V.vegso || V.fazis === "vege") && b < a; }
 /* „Hányan gondoltak ugyanarra?”: a két kártya nagyban, a fölső sor mellett (bal: laptopon eddig ér a sor) */
 function vzIker(x, keskeny, bal) {
   var V = x.vez, m = x.m, kul = V.fazis === "kulon" || V.vegso > 1, p = vzPeld(m), lap = kul ? [[0, 0]] : m.fajta === "tanc" ? [[p[0], p[1]]] : [[p[0], p[1]], [p[1], p[0]]];
   var x0 = keskeny ? 4 : bal, x1 = keskeny ? 344 : 888, w = Math.min(keskeny ? 108 : 150, (x1 - x0) / 2 - 12), h = keskeny ? 58 : 122, cy = keskeny ? 103 : 76;
   return '<g class="vz-uj">' + lap.map(function (q, i) {
     var cx = (x0 + x1) / 2 + (w + 16) * (i - (lap.length - 1) / 2), s = '<rect class="zt-lukt" x="' + pcF(cx - w / 2 - 4) + '" y="' + (cy - h / 2 - 4) + '" width="' + pcF(w + 8) + '" height="' + (h + 8) + '" rx="12" fill="#ffd95e"/><rect x="' + pcF(cx - w / 2) + '" y="' + (cy - h / 2) + '" width="' + pcF(w) + '" height="' + h + '" rx="9" fill="#fffdf8" stroke="#e0417a" stroke-width="' + (keskeny ? 2 : 3) + '"/>';
-    if (m.fajta === "csik") { [q[0], 2, q[1], 3].forEach(function (v, j) { s += '<g transform="translate(' + pcF(cx) + ' ' + pcF(cy + (j - 1.5) * h * .212) + ')">' + BT_RAJZ.csik(m.sz[0].v[v], w * .72, h * .2, false) + '</g>'; }); return s; }
     return s + (m.fajta === "kapitany" ? vzPar(m, q[0], q[1], cx, cy, Math.min(w - 10, h), h - 12, true) : vzKartya(m, q[0], q[1], cx, cy, w - 12, h - 8));
   }).join("") + '</g>';
 }
@@ -341,7 +339,7 @@ function vzTabla(x, keskeny) {
         var hv = vzHalv(x, E, q), kk = "q" + i + "-" + q; if (hv) uj[kk] = 1;
         s += '<g' + (!hv ? cl("p" + i + "-" + q) : V.latott[kk] ? ' opacity=".16"' : ' class="vz-halv"') + '><rect x="' + pcF(cx - pw / 2) + '" y="' + pcF(y - sh / 2 + 1.5) + '" width="' + pcF(pw) + '" height="' + pcF(sh - 3) + '" rx="' + (keskeny ? 5 : 9) + '" fill="#fffdf8" stroke="#c9b8e0" stroke-width="1.4"/>' +
           (m.rend || m.oszt && m.fajta !== "kapitany" ? vzKartya(m, E, q, cx, y, pw - 4, sh - 6) : kocka ? vzElem(m, 0, i, cx, y + 17 * z, z * .78) + vzElem(m, 1, q, cx, y - 23 * z, z * .78) : all || m.oszt ? vzPar(m, i, q, cx, y, Math.min(pw, keskeny ? 56 : 92), sh - 5, dob) : vzElem(m, 0, i, cx - Math.min(G.par, pw / 4), y, z * .82) + vzElem(m, 1, q, cx + Math.min(G.par, pw / 4), y, z * .82)) + '</g>';
-        if (V.szint > 1 && !szor && !i && q === pl[1] || V.fazis === "ugyan" && m.fajta !== "csik" && (E === pl[0] && q === pl[1] || m.kies && E === pl[1] && q === pl[0])) s += '<rect class="zt-lukt" x="' + pcF(cx - pw / 2 - 2) + '" y="' + pcF(y - sh / 2) + '" width="' + pcF(pw + 4) + '" height="' + pcF(sh) + '" rx="' + (keskeny ? 6 : 11) + '" fill="none" stroke="#e0417a" stroke-width="' + (keskeny ? 3 : 4) + '"/>';
+        if (V.szint > 1 && !szor && !i && q === pl[1] || V.fazis === "ugyan" && (E === pl[0] && q === pl[1] || m.kies && E === pl[1] && q === pl[0])) s += '<rect class="zt-lukt" x="' + pcF(cx - pw / 2 - 2) + '" y="' + pcF(y - sh / 2) + '" width="' + pcF(pw + 4) + '" height="' + pcF(sh) + '" rx="' + (keskeny ? 6 : 11) + '" fill="none" stroke="#e0417a" stroke-width="' + (keskeny ? 3 : 4) + '"/>';
       });
       if (V.kod && !L.length) s += BT_RAJZ.suruKod(cx, (y0 + G.al) / 2, w * .95, (G.al - y0) * .95);
       if (szor && !iker && !vzHalv(x, 1, 0)) {   /* egy oszlop = a második tényező; a 3. helynél a kártyák együtt az elsők */
@@ -358,13 +356,13 @@ function vzHely(x, keskeny, fent) {
   var V = x.vez, sorok = function (w, fs) { var r = []; V.fuz.forEach(function (t) { r = r.concat(zfTor(t.replace(/: (\d+)$/, ":\u00a0$1").replace(/ · /g, "\u00a0·\u00a0").replace(/ = (\d+)$/, "\u00a0=\u00a0$1"), w, fs)); }); return r; }, be = vzSzam(x) ? 1 : vzMuv(x) ? 2 : 0, r, y;
   if (!keskeny) {
     r = { h: 500, tab: [10, 74, .69], fuz: [642, 74, 248, 317], fs: 16, sor: 23, uzen: [535, 420, 720, 18], gomb: [be === 1 ? 590 : be ? 700 : 535, 477, 152, 42] };
-    r.be = be === 1 ? [460, 477, 84, 42] : be ? [460, 477, 300, 42] : null; r.fl = sorok(r.fuz[2] - 30, r.fs); return r;
+    r.be = be === 1 ? [460, 477, 84, 42] : be ? [460, 477, 300, 42] : null; r.fl = sorok(r.fuz[2] - 30, r.fs); if (x.m.fal) r.fuz[3] = 0; return r;
   }
   r = { tab: [6, fent + 6, 1], fs: 14, sor: 18 }; y = fent + 6 + VZ_ELR.keskeny.h + 5;
   var uh = Math.max(3, zfTor(x.uzen || "", 314, 16).length) * 16 * 1.18 + 13;
   r.uzen = [180, y + uh / 2, 344, 16]; y += uh + 6;
   r.be = be === 1 ? [120, y + 22, 84, 44] : be ? [116, y + 22, 206, 44] : null; r.gomb = [be === 1 ? 240 : be ? 290 : 180, y + 22, 120, 44]; y += 52;
-  r.fl = sorok(316, r.fs); r.fuz = [8, y, 344, r.fl.length ? r.fl.length * r.sor + 14 : 0]; r.h = Math.ceil(y + r.fuz[3] + 8); return r;
+  r.fl = sorok(316, r.fs); r.fuz = [8, y, 344, r.fl.length && !x.m.fal ? r.fl.length * r.sor + 14 : 0]; r.h = Math.ceil(y + r.fuz[3] + 8); return r;
 }
 function vzRajz(x, keskeny, Q) {   /* Q = vzHely(…) */
   var F = Q.fuz, be = Q.be, s = '<g transform="translate(' + Q.tab[0] + ' ' + pcF(Q.tab[1]) + ') scale(' + Q.tab[2] + ')">' + vzTabla(x, keskeny) + '</g>';

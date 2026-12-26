@@ -70,7 +70,7 @@ function kaJelek(L) {
   }).join("");
 }
 function kaRajz(L) {
-  var x = L.f.ka, E = kaElr(L), B = BT_RAJZ, A = E.lap, Z = kaSzalag(L), Q = x.vez ? kaHely(L) : null, U = Q ? Q.uzen : E.uzen, s = '<g pointer-events="none">' + B.hatter(E.w, E.pult) + '</g>';
+  var x = L.f.ka, E = kaElr(L), B = BT_RAJZ, A = E.lap, Z = kaSzalag(L), Q = x.vez ? kaHely(L) : null, U = Q ? Q.uzen : E.uzen, s = '<g pointer-events="none">' + B.hatter(E.w, Q && x.m.fal ? Math.round(Q.tab[1] + VZ_ELR[L.keskeny ? "keskeny" : "teljes"].h * Q.tab[2]) : E.pult) + '</g>';
   if (Q) s += vzRajz(x, L.keskeny, Q);
   else s += '<g pointer-events="none">' + (x.kesz ? "" : kaJelek(L)) + '<g transform="translate(' + A[0] + ' ' + A[1] + ') scale(' + A[2] + ')">' + B.lap(x.a, x.e, x.kesz, { raz: x.raz }) + '</g></g>';
   kaGombok(L).forEach(function (g) { s += kaGomb(g, x, L); });

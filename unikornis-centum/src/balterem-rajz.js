@@ -240,10 +240,6 @@ function mez(x, c) { return Fo(x, 0, 0, .86, P('M-9 -20 C-4 -15 4 -15 9 -20 L24 
 function labda(s) { var b = P(El(0, 0, 12, 12), '#fffdf8', 1.8, '#5a4a6e') + T('M0 -5.5 L5.3 -1.7 L3.2 4.4 H-3.2 L-5.3 -1.7Z', '#5a4a6e'), i; for (i = 0; i < 5; i++) b += '<g transform="rotate(' + i * 72 + ')">' + L('M0 -5.5 V-11', '#5a4a6e', 1.5, 1) + '</g>'; return Fo(0, 0, 0, s, b); }
 function gomboc(x, y, c) { return Fo(x, y, 0, 1, P('M-19 8 C-22 -22 22 -22 19 8 C16 14 11 8 7 13 C3 17 -3 8 -8 13 C-12 16 -17 13 -19 8Z', c, 2) + F('M-12 -4 C-10 -10 -6 -13 0 -13', 2.4)); }
 var IZ = ['#a8704a', '#f3a8c0', '#f6df9a', '#a9d9a4', '#9fb0ee'];
-function csikKep(v, w, h, szam) {   /* egy csík: v = színindex, és ha van, a két egyforma közül melyik */
-  var c = SZK[+v.charAt(0)], s = P('M' + -w / 2 + ' ' + -h / 2 + ' H' + w / 2 + ' V' + h / 2 + ' H' + -w / 2 + 'Z', c, 1.8, kvonal(c));
-  return s + (szam && v.length > 1 ? '<circle r="' + R(h * .42) + '" fill="#fffdf8"/><text y="' + R(h * .3) + '" text-anchor="middle" font-size="' + R(h * .8) + '" ' + BETU + ' fill="#4a3a6e">' + v.charAt(1) + '</text>' : '');
-}
 function kendoKep(c) { return Fo(0, 0, 0, 1, P('M-40 -24 C-18 -14 18 -14 40 -24 C46 -14 44 -6 36 -2 C24 22 12 36 0 42 C-12 36 -24 22 -36 -2 C-44 -6 -46 -14 -40 -24Z', c, 2.4, kvonal(c)) + F('M-32 -12 C-18 -5 -4 -4 10 -5', 2.4) + P(El(0, -15, 8, 8), mix(c, '#ffffff', .25), 1.8, kvonal(c))); }
 /* egy pár egy kártyán, kb. 130 × 80; fajta: a feladaté */
 function jel(fajta, a, b) {
@@ -268,7 +264,6 @@ function elem(m, i) {
   if (m === 'ov') return Fo(0, -6, 0, 1, ov(c));
   if (m === 'kocka') return Fo(0, 0, 0, 1.25, kocka(c));
   if (m === 'szk') return Fo(0, 0, 0, 1.45, szkartya(i));
-  if (m === 'csik') return csikKep(i, 92, 34, true);
   if (m === 'mez') return Fo(0, 0, 0, 1.75, mez(0, c));
   if (m === 'gyalog') return Fo(0, 2, 0, 1.5, gyalog(0, c));
   if (m === 'kendo') return kendoKep(c);
@@ -279,6 +274,6 @@ function elem(m, i) {
   return Fo(0, 42, 0, .74, bab(c));   /* báb */
 }
 var DAM = '<pattern id="ta-bt-dam" width="74" height="124" patternUnits="userSpaceOnUse"><g fill="#ffffff">' + damaszt(37, 30, .78, '#ffffff', .34) + damaszt(0, 92, .78, '#ffffff', .34) + damaszt(74, 92, .78, '#ffffff', .34) + '</g></pattern>';
-return { BHELY: BHELY, csillar: csillar, terem: terem, feny: feny, hatter: hatter, lap: lap, elem: elem, jel: jel, csik: csikKep, bab: bab, suruKod: suruKod,
+return { BHELY: BHELY, csillar: csillar, terem: terem, feny: feny, hatter: hatter, lap: lap, elem: elem, jel: jel, bab: bab, suruKod: suruKod,
   eszkoz: { BAL: BAL, tuk: tuk, szalag: szalag, iv: iv, rozsa: rozsa, toll: toll, rokaMaszk: rokaMaszk, bagolyMaszk: bagolyMaszk, felho: felho, marvany: marvany, pilaszter: pilaszter, fuzer: fuzer }, defs: '<defs>' + DEFS + DAM + '</defs>' };
 })(ZT_RAJZ.eszkoz);

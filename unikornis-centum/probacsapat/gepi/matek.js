@@ -193,6 +193,7 @@
         else if (bf === "otoszt") { for (bi = 1; bi < 1000; bi++) if (bi % 5 === 0 && String(bi).split("").every(function (c) { return bp[1].indexOf(c) >= 0; })) bd++; }
         else if (bf === "legalabb") { for (bi = 0; bi < bp[1]; bi++) for (bj = 0; bj < bp[1]; bj++) for (bk = 0; bk < bp[1]; bk++) if (bi !== bj || bj !== bk) bd++; }
         else if (bf === "csoport") { for (bi = 0; bi < bp[1] * bp[2]; bi++) for (bj = bi + 1; bj < bp[1] * bp[2]; bj++) if (Math.floor(bi / bp[2]) === Math.floor(bj / bp[2])) bd++; }
+        else if (bf === "csik") { for (bi = 0; bi < 256; bi++) { bt = [bi & 3, bi >> 2 & 3, bi >> 4 & 3, bi >> 6].map(function (c) { return [bm.cs.ket, bm.cs.masik, bm.cs.egy, "-"][c]; }).sort().join(""); if (bt === [bm.cs.ket, bm.cs.ket, bm.cs.masik, bm.cs.egy].sort().join("")) bd++; } }
         else if (bf === "csapat") { for (bi = 0; bi < bp[1]; bi++) for (bj = bi + 1; bj < bp[1]; bj++) for (bk = bj + 1; bk < bp[1]; bk++) bd++; }
         if (bd !== h || bm.e !== h || UC.mvErtek(bm.jelek) !== h || !UC.mvJoMuvelet(bm, bm.jelek) || /undefined|NaN/.test(fel))
           hiba("piros", "matek:balterem:" + pid, "Rossz báltermi feladat — " + pid, pelda + " → várt: " + bd + " · a játéké: " + h + " · a művelete: " + bm.jelek.join(" "));
@@ -202,7 +203,7 @@
         var ki = volt.map(function (q, j) { return ertek(j)(q); }), szam = ki.join("");
         if (bf === "nullas" && ki[0] === "0" || bf === "paros" && +szam % 2 || bf === "paratlan" && !(+szam % 2)) return;
         if (bf === "atlo" && (Math.abs(volt[0] - volt[1]) === 1 || Math.abs(volt[0] - volt[1]) === bs[0].n - 1)) return;
-        bv[egyforma ? volt.slice().sort().join() : bf === "csik" ? ki.map(function (c) { return c.slice(0, 1); }).join() : volt.join()] = 1; return; } for (var q = 0; q < bs[i].n; q++) if (!bm.kies || bf === "gomboc" || volt.indexOf(q) < 0) jar(i + 1, volt.concat(q)); })(0, []);
+        bv[egyforma ? volt.slice().sort().join() : volt.join()] = 1; return; } for (var q = 0; q < bs[i].n; q++) if (!bm.kies || bf === "gomboc" || volt.indexOf(q) < 0) jar(i + 1, volt.concat(q)); })(0, []);
       bd = Object.keys(bv).length;
       if (!bn || bd !== h || bm.e !== h || /undefined|NaN/.test(fel))
         hiba("piros", "matek:balterem:" + pid, "Rossz báltermi feladat — " + pid, pelda + " → várt: " + bd + " · a játéké: " + h);

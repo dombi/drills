@@ -1,6 +1,6 @@
 /* ============ 6j5d1) 🪜 VÉGIGVEZETÉS: A ③–⑤ LÉPCSŐ MONDATAI (Bálterem, 2. kód-kör, 2026-12-19) ============
    Ugyanolyan mondat-csomagot adnak, mint a vegigvezetes.js vzSzov-ja (az hívja őket): vzSzamSzov = ③ számkártyák, vzParSzov = ④–⑤ két helyre
-   választunk, vzCsikSzov = ④ csíkok két egyformával. A ④ és az ⑤ közös kérdése (a producer, 12-19): „Hányan gondoltak ugyanarra?” Annyival osztok. */
+   választunk (a ④ csíkos zászlója: vegigvezetes-eset.js). A ④ és az ⑤ közös kérdése (a producer, 12-19): „Hányan gondoltak ugyanarra?” Annyival osztok. */
 /* ── ③ számkártyák: a kényes helynél kezdünk ── */
 var VZ_HELY = { szazas: ["százas", "a százasok helyére", "a százasok helyén", "a százasokat"], tizes: ["tízes", "a tízesek helyére", "a tízesek helyén", "a tízeseket"], egyes: ["egyes", "az egyesek helyére", "az egyesek helyén", "az egyeseket"] };
 function vzSzamSzov(m) {
@@ -78,22 +78,4 @@ function vzParSzov(m) {
     kulon: "És hány olyan fagyi van, ahol a két gombóc egyforma?", kulonH: "Csoki és csoki az egyik. Melyik ízből lehet még két egyforma?", vegso2: "Hány fagyi van összesen? A műveletben a különbözők és az egyformák is legyenek benne!",
     elv: m.oszt === 1 ? c.egyre + " Ezért nem osztunk kettővel." : c.ket + ", ezért osztunk kettővel." + (m.plusz ? " Az egyformák csak egyszer vannak, azokat külön adjuk hozzá." : ""),
     sug: { ossze: c.mas, nemesik: c.nemesik || c.mas, nemoszt: c.nemoszt, feloszt: c.feloszt, egyforma: c.egyforma, mas: c.mas } };
-}
-
-/* ── ④ csíkok, köztük két egyforma: előbb megszámozzuk a kettőt, a végén lekerül róluk a szám ── */
-function vzCsikSzov(m) {
-  var N = m.sz[0].nev, ket = "a két " + m.ket + " csík";
-  return {
-    hely: ["1.", "2.", "3.", "4."], foglalt: "Ezt a csíkot már leraktad. Válassz mást!", egy: "Ez egy kirakás. " + vzNagy(ket) + "ot most megszámoztuk. Előbb így számoljuk össze a kirakásokat!",
-    rak: ["Rakj ki egy zászlót! Koppints arra, ami legfölülre kerül!", "Mi legyen a második csík? Koppints rá!", "Mi legyen a harmadik csík? Koppints rá!", "Mi legyen legalul? Koppints rá!"],
-    elso: "Hány csík kerülhet legfölülre?", elsoH: "Bármelyik csík lehet legfölül. Számold meg őket!",
-    mind: function (s) { return "Most " + vzAz(s) + " van legfölül. Koppints mindre, ami alá kerülhet! Aztán írd be, hány van!"; }, tilos: function (s) { return vzNagy(vzAz(s)) + " már a helyén van."; },
-    jos: function (s) { return "Most " + vzAz(s) + " van legfölül. Hány csík kerülhet alá?"; }, josH: function (s, r) { return vzNagy(vzAz(s)) + " már a helyén van. " + vzNagy(vzAz(r)) + " viszont most jöhet. Koppints mindre, ami lehet!"; },
-    ossz: "Hány kirakás van összesen?", plusz: "a legfölső csíkokat és egyetlen oszlopot", tag: ["első", "második", "harmadik", "negyedik"],
-    tobb: [0, 0, "Most " + vzAz(N[0]) + " van legfölül, alatta " + vzAz(N[1]) + ". Hány csík lehet a harmadik?", "Már három csík a helyén van. Hány maradt legalulra?"], tobbH: [0, 0, "Két csíkot már leraktál. Hány maradt?", "Három csíkot már leraktál. Hány maradt?"],
-    fuz: ["Egy kirakás: melyik csík hányadik", "Legfölső csíkok: ", "Egy legfölsőhöz ennyi második: ", "Ugyanaz a zászló ennyiszer: "],
-    ugyan: "Most levesszük a számokat. " + vzNagy(ket) + " helyet cserélt. Hány kirakásból lesz ugyanez a zászló?", ugyanH: "Nézd a két zászlót! Szám nélkül látszik, hogy " + ket + " helyet cserélt?",
-    vegso: "Minden zászlót kétszer számoltunk. Hányféle zászló van valójában? Írd fel a műveletet is!", vegsoH: "24 kirakás volt, és minden zászló kétszer szerepelt. Hány marad? Írd fel a műveletet is!",
-    elv: vzNagy(ket) + " egyforma, ezért minden zászlót kétszer számoltunk. Ezért osztunk kettővel.",
-    sug: { ossze: "Egy zászlóhoz mind a négy csík kell. Egy legfölsőhöz hány második jöhet?", nemesik: "Amit már leraktál, újra leteheted?", sok: "Hány csíkból áll a zászló?", nemoszt: "Ha " + ket + " helyet cserél, más lesz a zászló?", mas: "Ha " + ket + " különböző lenne, hány kirakás lenne? És így hányszor számolod ugyanazt a zászlót?" } };
 }
