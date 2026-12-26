@@ -93,6 +93,7 @@ function felhoElsoAllapot(snap) {
     esemeny("offline", { mp: offline.mp, palya: sor.palya, esemeny: sor.db, profil: offline.profil, gyanus: offline.gyanus, alap: eltett ? 1 : 0 });
   gepJatekosJegyez();                        /* névkártya + közös gép felismerése (2+ kód ezen a gépen) */
   felhoKuld();                               /* a normalizálás miatti apró eltérések + a net nélküli különbség felmennek */
+  csodaKozol();                              /* 🏛️ a net nélkül betett közös téglák a csapathoz (csoda.js) */
   felhoKepernyoFrissit();
 }
 
@@ -132,7 +133,7 @@ function felhoKepernyoFrissit() {
   if (id === "kepernyo-nyito") nyitoFrissit();   /* 🚪 a név, az unikornis — vagy az újoncnál az első perc (nyitokep.js) */
   else if (id === "kepernyo-fomenu") renderFomenu();
   var p = P(); if (!p) return;
-  if (id === "kepernyo-paripantisz" && PP_M && !PP_M.epul) ppRender();   /* a másik gépen betett tégla */
+  if (id === "kepernyo-paripantisz") ppFrissit();   /* a másik gépen betett tégla */
   ["fomenu", "jatek", "odu", "kert", "utca", "szalon", "tk"].forEach(function (h) {
     var c = $(h + "-csillampor"); if (c) c.textContent = p.csillampor;
     var t = $(h + "-harmat"); if (t) t.textContent = p.tunderharmat || 0;

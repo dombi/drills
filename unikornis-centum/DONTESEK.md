@@ -1027,3 +1027,10 @@ asztalt `translate(115,0)`-val rajzolja), ezért a „hova kerül" tábla is a s
 ## 2026-12-26
 
 - **Paripantisz, 1. kódkör:** egy végigvitt pálya = egy tégla, egy pálya naponta legfeljebb 2-t ad (a pulton állítható: alap < csoport < egyéni). Saját város: Patkó-kapu + 4 épület, mind 8 téglából. — *A gyerekek a 2. kódkörrel együtt kapják meg (közös tér, első csoda); addig csak az MRZS-kód látja (`PP_NYITVA`), és tégla sem gyűlik.*
+- **Paripantisz, 2. kódkör: megnyílt a gyerekeknek** (`PP_NYITVA = true`; a tégla innentől gyűlik). Közös tér a főcsatorna végén, ott a csapat együtt építi az első csodát: Csillagfény-torony, 7 lépés × 15 = 105 tégla. Egy tégla vagy a saját városba, vagy a közös csodába megy, a gyerek dönt.
+  - **Csapat** = a pult csoportja (több csoportnál a legnagyobb); akinek nincs csoportja, a „mindenki” (`_alap`) csapatával épít.
+  - **Közös számláló:** `groups/{gid}/epitok/{uid}_{leny}`; mindenki csak a saját sorát írja, a szám csak nőhet. Az össztégla számolt adat, nincs külön eltárolva. Net nélkül is lehet építeni, később felmegy.
+  - **Ki mennyit tett be, a játékban nem látszik**, a gyerek csak a saját számát látja; a pult csoport-lapján és a „mindenki” lapon igen. A téren unikornis-nevek vannak, valódi név és belépő kód soha.
+  - A csoda neve titok, amíg rom; a végén a kőtábla mondja meg, kik építették. Nincs értesítés, visszaszámlálás, rangsor; ami felépült, nem megy vissza.
+  - *Kell hozzá az új `firestore.rules` a Firebase konzolon; amíg nincs kint, mindenki a saját tégláival látja a tornyot nőni, és semmi nem vész el.*
+- **Pult:** az ismeretlen unikornis-kulcs csak szűrve kerül a lapra (`lenyNev`). — *A gyerek gépéről jövő szöveg sosem kerülhet nyersen a pultra.*

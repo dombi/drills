@@ -34,7 +34,7 @@ AZON = re.compile(r"""\bid\s*:\s*["']([\w-]+)["']""")
 NYITO = {"MV_LEP_NYITVA": "balterem", "PP_NYITVA": "paripantisz"}
 UJONC_FAJL = {"nyitas.js", "nyitokep.js", "hely.js", "helyek.js", "terkep.js", "legelo.js"}
 UJONC_MENET = "2. o. (elakadás az 5. napon)"   # a legtöbb helyet ez járja be; a többi osztály a heti teljes próbában
-ALAIRAS = "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+ALAIRAS = "\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 ALTALANOS = {"rajz", "targyak", "terem", "mozgo", "elemek", "kep", "gyarto", "szov", "game", "style", "index"}
 
 

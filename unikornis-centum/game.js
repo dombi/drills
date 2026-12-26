@@ -4281,12 +4281,29 @@ function mvVarJel() {
    MENTÉS (unikornisonként):
      P().teglaOssz = hány téglát szerzett eddig (csak nő; a felhőbe különbségként megy: FELHO_SZAMLALOK, így két gép téglái összeadódnak)
      P().paripantisz = { ep: { épület-id: betett téglák 0–8 }, nap: { "2026-12-26": { pályaId: ma adott téglák } } }
+     P().teglaKozos = hány téglát tett eddig a közös csodákba (csak nő; ez is számláló a felhőben)
+     P().paripantisz.cs = { csoda-id: 1 } (melyikbe tett) · .latta = hány közös tégla volt a legutóbbi látogatásakor
      A zsebben lévő tégla SZÁMOLT adat: teglaOssz − a betettek összege (teglaVan). Így ugyanaz a szám nincs két helyen.
+   KÖZÖS CSODÁK: CSODAK sorban épülnek; a csapat összes téglájából (csoda.js: csodaOssz) számolt, hogy melyik hol tart (csodaAll).
    PULT: groups/_alap.tegla, groups/{gid}.tegla, producerConfig/{uid}.tegla = { napi: N } (0 = korlátlan); alap < csoport < egyéni,
      több csoportnál az engedékenyebb nyer. A pult (admin/index.html) ugyanezt a fájlt tölti be: itt csak függvény-definíció
      lehet, felső szinten semmi nem futhat, ami a játék globálisaira épül. */
 var TEGLA_NAPI_ALAP = 2;
 var TEGLA_EPULET = 8;   /* a szabad részen egy épület 8 tégla = 8 épülési lépés */
+/* 🗼 az unikornisok hét csodája, sorban (tervlap „Hét csoda”); egy csoda 7 lépés × 15 tégla. Új csoda = egy sor ide + a rajza
+   (paripantisz-rajz.js CSODA_RAJZ). A név titok, amíg nincs kész. */
+var CSODA_SOR = 15;     /* ennyi téglahely látszik a rakparton; ha betelik, a csoda egy lépést nő */
+var CSODAK = [
+  { id: "torony", ar: 105, nev: "Csillagfény-torony", kesz: "A fénye körbejár a lagúnán." }
+];
+/* a csapat összes téglájából: { i, cs, db: ebben a csodában lévő téglák, lepes: 0–7, sor: 0–14 a következő lépésig, kesz, mind } —
+   az éppen épülő csoda; ha már nincs következő, az utolsó, készen (mind: true, több tégla nem tehető be). */
+function csodaAll(ossz) {
+  var m = Math.max(0, Math.floor(+ossz || 0)), i = 0;
+  while (i < CSODAK.length - 1 && m >= CSODAK[i].ar) { m -= CSODAK[i].ar; i++; }
+  var c = CSODAK[i], db = Math.min(m, c.ar), kesz = db >= c.ar;
+  return { i: i, cs: c, db: db, lepes: Math.floor(db / CSODA_SOR), sor: kesz ? CSODA_SOR : db % CSODA_SOR, kesz: kesz, mind: kesz && i === CSODAK.length - 1 };
+}
 
 function teglaNapiJo(n) { return typeof n === "number" && n >= 0 && n <= 99 && Math.floor(n) === n; }
 function teglaBeallOsszevon(egyeni, csoportok, alap) {
@@ -4308,15 +4325,16 @@ function teglaHatar(f) {
 
 /* ── a mentés-ág: profilNormal (mentes.js) hívja; a hibás értékeket rendbe teszi ── */
 function teglaNormal(p) {
-  if (!(typeof p.teglaOssz === "number" && p.teglaOssz >= 0)) p.teglaOssz = 0;
+  ["teglaOssz", "teglaKozos"].forEach(function (k) { if (!(typeof p[k] === "number" && p[k] >= 0)) p[k] = 0; });
   var t = p.paripantisz;
   if (!t || typeof t !== "object" || Array.isArray(t)) t = p.paripantisz = {};
-  ["ep", "nap"].forEach(function (k) { if (!t[k] || typeof t[k] !== "object" || Array.isArray(t[k])) t[k] = {}; });
+  ["ep", "nap", "cs"].forEach(function (k) { if (!t[k] || typeof t[k] !== "object" || Array.isArray(t[k])) t[k] = {}; });
+  if ("latta" in t && !(typeof t.latta === "number" && t.latta >= 0)) delete t.latta;   /* a közös csoda utoljára látott állása (paripantisz-ter.js) */
   return p;
 }
 function teglaBetett(p) {
   var ep = (p.paripantisz || {}).ep || {};
-  return Object.keys(ep).reduce(function (s, k) { return s + (+ep[k] || 0); }, 0);
+  return Object.keys(ep).reduce(function (s, k) { return s + (+ep[k] || 0); }, 0) + (+p.teglaKozos || 0);
 }
 function teglaVan(p) { return Math.max(0, (p.teglaOssz || 0) - teglaBetett(p)); }
 /* egy tégla az épületbe; igaz, ha sikerült. Mentés: a hívó dolga. */
@@ -4326,12 +4344,20 @@ function teglaBetesz(p, id) {
   ep[id] = n + 1;
   return true;
 }
+/* egy tégla a közös csodába (ossz: a csapat összes téglája most); igaz, ha sikerült. Mentés és felhő: a hívó dolga. */
+function teglaKozosbe(p, ossz) {
+  var a = csodaAll(ossz);
+  if (a.mind || teglaVan(p) < 1) return false;
+  p.teglaKozos++; p.paripantisz.cs[a.cs.id] = 1;
+  return true;
+}
 /* egy végigvitt pálya: { uj: kapott-e, hatar } — nap: „2026-12-26” */
 function teglaSzerez(p, palyaId, nap, hatar) {
   var N = p.paripantisz.nap;
   Object.keys(N).forEach(function (d) { if (d < nap) delete N[d]; });   /* csak a mai nap számít */
   var ma = N[nap] || (N[nap] = {}), n = +ma[palyaId] || 0;
   if (n >= hatar) return { uj: false, hatar: hatar };
+  p.teglaOssz = Math.max(p.teglaOssz, teglaBetett(p));   /* ha két gépen net nélkül ugyanazt a téglát költötte el: az új tégla ne a hiányba tűnjön */
   ma[palyaId] = n + 1; p.teglaOssz++;
   return { uj: true, hatar: hatar };
 }
@@ -4347,6 +4373,183 @@ function teglaPalyaVege(palyaId, atugrott) {
     : { t: "🧱 Ez a pálya ma már adott " + (r.hatar === 1 ? "" : r.hatar + " ") + "téglát. Egy másik pálya újat ad!", szin: "#7a6f93" };
 }
 function teglaHirek() { var h = _teglaHir; _teglaHir = null; return h ? [h] : []; }
+/* ============ 3b10) 🏛️ KÖZÖS CSODA — a csapat közös téglái (Paripantisz, 2. kódkör, 2026-12-26) ============
+   Terv: terv/paripantisz-tervlap.html („Közös tér: senki ne maradjon ki”). A kép: paripantisz-ter.js · melyik csoda hol tart: tegla.js csodaAll.
+   KÖZÖS SZÁMLÁLÓ: mindenki csak a SAJÁT számát írja, a közös szám ezek összege. Így nincs mit összeütköztetni, és ismételt küldés sem ad kétszer:
+     groups/{gid}/epitok/{uid}_{leny} = { uid, leny, db: ennyi téglát tett be eddig ez az unikornis (csak nő), nev, cs: [csoda-id], alak, kin, olt, t }
+   CSAPAT = a gyerek pult-csoportja (több csoportnál a legnagyobb); aki nincs csoportban, a „mindenki” (groups/_alap) közös csapatában épít.
+   NÉV: csak az unikornis neve megy fel, a gyerek valódi neve soha (csodaNev). A darabszámot a játék sehol nem mutatja meg másnak.
+   NET NÉLKÜL: a tégla azonnal a helyére kerül (P().teglaKozos), a csapathoz akkor jut el, ha újra van net (csodaKozol). Amíg a felhőben a
+     szabály nincs kitéve (firestore.rules), vagy nincs belépve, ugyanígy a saját tégláival játszik; amint lehet, minden felmegy.
+   A csapat utoljára látott állása gyerekenként a gépen marad (uc_csoda_<uid>): net nélkül sem megy vissza a kép. */
+var CSODA_KULCS = "uc_csoda_";
+var CSODA = {
+  uid: null,       /* kinek az állása van a memóriában */
+  gid: null,       /* a csapat (csoport) azonosítója */
+  epitok: {},      /* uid_leny → { uid, leny, db, nev, cs, alak, kin, olt } */
+  leir: null,      /* az élő figyelés leiratkozója */
+  szerver: false,  /* a legutóbbi állás a szerverről jött-e (közzétenni csak ekkor szabad) */
+  tilt: false      /* a felhő elutasította az írást → a következő belépésig nem próbálja újra */
+};
+function csodaUid() { return PP_PROBA ? "proba" : FELHO.uid || (FELHO.offline && FELHO.offline.uid) || felhoGazda() || null; }
+function csodaId(k) { return (csodaUid() || "helyi") + "_" + k; }
+
+/* ── a gépen megőrzött állás ── */
+function csodaTar() {
+  var uid = csodaUid();
+  if (CSODA.uid === uid) return CSODA;
+  csodaLe();
+  CSODA.uid = uid; CSODA.gid = null; CSODA.epitok = PP_PROBA ? csodaProbaCsapat() : {};
+  if (PP_PROBA || !uid) return CSODA;
+  try {
+    var c = JSON.parse(localStorage.getItem(CSODA_KULCS + uid) || "null");
+    if (c && c.gid) { CSODA.gid = c.gid; CSODA.epitok = csodaMind(c.e); }
+  } catch (e) { elnyelt("paripantisz:gyorsitotar", e); }
+  return CSODA;
+}
+function csodaElrak() {
+  if (PP_PROBA || !CSODA.uid) return;
+  try { localStorage.setItem(CSODA_KULCS + CSODA.uid, JSON.stringify({ gid: CSODA.gid, e: CSODA.epitok })); } catch (e) { elnyelt("paripantisz:gyorsitotar", e, { tar: 1 }); }
+}
+
+/* ── ami másik géptől jön, csak ellenőrizve kerül a képre ── */
+function csodaEgyszeru(x, m) {   /* csak szám, igaz/hamis és rövid azonosító maradhat benne */
+  if (typeof x === "number") return isFinite(x) ? x : null;
+  if (typeof x === "boolean") return x;
+  if (typeof x === "string") return /^[#\w-]{0,24}$/.test(x) ? x : null;
+  if (!x || typeof x !== "object" || m > 2) return null;
+  if (Array.isArray(x)) return x.slice(0, 8).map(function (y) { return Array.isArray(y) ? null : csodaEgyszeru(y, m + 1); });
+  var r = {};
+  Object.keys(x).slice(0, 16).forEach(function (k) { if (/^\w{1,16}$/.test(k)) { var y = csodaEgyszeru(x[k], m + 1); if (y !== null) r[k] = y; } });
+  return r;
+}
+function csodaTiszta(d) {
+  if (!d || typeof d !== "object" || !LENYEK[d.leny] || typeof d.uid !== "string" || !(d.db >= 0 && d.db <= 100000)) return null;
+  return { uid: d.uid, leny: d.leny, db: Math.floor(d.db), nev: String(d.nev || LENYEK[d.leny].nev).slice(0, 24),
+    cs: (Array.isArray(d.cs) ? d.cs : []).filter(function (c) { return typeof c === "string"; }).slice(0, 12),
+    alak: d.alak === "fantasy" ? "fantasy" : "regi", kin: csodaEgyszeru(d.kin || {}, 0) || {}, olt: csodaEgyszeru(d.olt || {}, 0) || {} };
+}
+function csodaMind(e) {
+  var r = {};
+  Object.keys(e || {}).forEach(function (id) { var t = csodaTiszta(e[id]); if (t && id === t.uid + "_" + t.leny) r[id] = t; });
+  return r;
+}
+
+/* ── a saját unikornis, ahogy a többiek látják ── */
+function csodaSima(s) { return String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g, ""); }
+function csodaNev(p, k) {   /* az unikornis neve; ha a gyerek a saját nevét adta neki (a belépőkódja eleje), akkor a fajta neve */
+  var n = String((ufAlak(p) === "fantasy" && ufNevE(p)) || p.becenev || "").trim().slice(0, 24);
+  var gy = csodaSima(String(FELHO.kod || (FELHO.offline && FELHO.offline.kod) || "").split("-")[0]);
+  if (!n || (gy.length > 1 && csodaSima(n).split(" ").some(function (s) { return s.indexOf(gy) === 0; }))) return LENYEK[k].nev;
+  return n;
+}
+function csodaSajatAdat(p, k) {
+  var f = ufAlak(p) === "fantasy", o = (f ? ufOltNorm(p) : p.oltozet) || {}, olt = {};
+  (f ? UF_HELYEK : ["hat", "farok", "oldal", "lab", "nyak", "fej"]).forEach(function (h) { if (typeof o[h] === "string") olt[h] = o[h]; });
+  return csodaTiszta({ uid: csodaUid() || "helyi", leny: k, db: p.teglaKozos || 0, nev: csodaNev(p, k), cs: Object.keys(p.paripantisz.cs).sort(),
+    alak: f ? "fantasy" : "regi", kin: (f ? p.fKinezet : p.kinezet) || {}, olt: olt });
+}
+function csodaSajatP(k) { return PP_PROBA ? (k === mentes.leny ? PP_PROBA : null) : mentes.profilok[k]; }
+
+/* ── a közös szám és a résztvevők ── */
+function csodaOssz() {
+  var e = csodaTar().epitok, s = 0;
+  Object.keys(e).forEach(function (id) { s += e[id].db; });
+  LENY_SORREND.forEach(function (k) { var p = csodaSajatP(k), x = e[csodaId(k)]; if (p) s += Math.max(0, (+p.teglaKozos || 0) - (x ? x.db : 0)); });   /* ami még nem jutott el a csapathoz */
+  return s;
+}
+/* akik építenek: a többiek és a gyerek saját unikornisai (a maiak a mostani kinézetükkel), véletlen sorrendben — sosem összeg szerint */
+function csodaReszt() {
+  var e = csodaTar().epitok, ki = [], sajat = {};
+  LENY_SORREND.forEach(function (k) {
+    var p = csodaSajatP(k), id = csodaId(k); if (!p) return;
+    sajat[id] = 1;
+    if (p.teglaKozos > 0) { var d = csodaSajatAdat(PP_PROBA ? Object.assign({}, P(), { teglaKozos: p.teglaKozos, paripantisz: p.paripantisz }) : p, k); d.sajat = true; ki.push(d); }
+  });
+  Object.keys(e).forEach(function (id) { if (!sajat[id] && e[id].db > 0) ki.push(e[id]); });
+  return keverTomb(ki);
+}
+function csodaUniSVG(id, d, s) {
+  var c = LENYEK[d.leny];
+  try { return d.alak === "fantasy" ? ufUnikornisSVG(id, c.rajz, s, d.kin, d.olt) : unikornisSVG(id, c, s, d.olt, d.kin, "regi"); }
+  catch (e) { elnyelt("rajz:csapat", e); return unikornisSVG(id, c, s, null, null, "regi"); }
+}
+/* nőtt-e a gyerek legutóbbi látogatása óta (térkép-fény, odú-makett, „mi épült azóta”) */
+function csodaNott() { var l = ppTar().paripantisz.latta; return csodaOssz() > (typeof l === "number" ? l : 0); }
+function csodaLattam(ossz) {
+  var t = ppTar().paripantisz;
+  if (t.latta === ossz) return;
+  t.latta = ossz; if (!PP_PROBA) ment();
+}
+/* egy tégla a közös csodába: előbb a mentés, aztán a csapat; igaz, ha sikerült */
+function csodaBetesz() {
+  var p = ppTar();
+  if (!teglaKozosbe(p, csodaOssz())) return false;
+  p.paripantisz.latta = csodaOssz();
+  if (!PP_PROBA) { ment(); csodaKozol(); }
+  return true;
+}
+
+/* ── felhő: figyelés, közzététel ── */
+/* config.js hívja, ha megjött, melyik csoportoknak tagja: [{ id, db: tagok száma }] */
+function csodaCsapat(lista) {
+  var l = lista.slice().sort(function (a, b) { return b.db - a.db || (a.id < b.id ? -1 : 1); });
+  csodaFigyel(l.length ? l[0].id : ALAP_DOK);
+}
+function csodaFigyel(gid) {
+  if (PP_PROBA || !FELHO.db || !FELHO.uid) return;
+  csodaTar();
+  if (CSODA.leir && CSODA.gid === gid) return;
+  csodaLe();
+  if (CSODA.gid !== gid) { CSODA.gid = gid; CSODA.epitok = {}; csodaElrak(); }
+  CSODA.tilt = false;
+  var uid = CSODA.uid;
+  CSODA.leir = FELHO.db.collection("groups").doc(gid).collection("epitok").onSnapshot({ includeMetadataChanges: true }, function (snap) {
+    if (CSODA.gid !== gid || CSODA.uid !== uid) return;
+    var elott = felhoKanon(CSODA.epitok), jott = {};
+    snap.forEach(function (d) { jott[d.id] = d.data(); });
+    jott = csodaMind(jott);
+    CSODA.szerver = !snap.metadata.fromCache;
+    CSODA.epitok = CSODA.szerver ? jott : Object.assign({}, CSODA.epitok, jott);   /* net nélkül a hiányos tárból sem fogy el semmi */
+    if (CSODA.szerver) csodaKozol();
+    if (felhoKanon(CSODA.epitok) !== elott) { csodaElrak(); ppCsodaValtozott(); }
+  }, function (e) { CSODA.leir = null; CSODA.szerver = false; elnyeltFelho("paripantisz:csapat", e); });
+}
+function csodaLe() {
+  if (CSODA.leir) { try { CSODA.leir(); } catch (e) { /* csendes: már leiratkozott */ } }
+  CSODA.leir = null; CSODA.szerver = false;
+}
+/* a közös térre lépve: ha a figyelés közben leállt (pl. még nem volt kitéve a szabály), újra próbálja */
+function csodaEbred() {
+  if (PP_PROBA || !FELHO.aktiv) return;
+  CSODA.tilt = false;
+  if (!CSODA.leir) csodaFigyel(csodaTar().gid || ALAP_DOK); else csodaKozol();
+}
+/* a saját számok a csapathoz: csak friss szerver-állás mellett, és a szám sosem csökken */
+function csodaKozol() {
+  if (PP_PROBA || !FELHO.aktiv || !FELHO.kesz || !CSODA.leir || !CSODA.szerver || CSODA.tilt || CSODA.uid !== FELHO.uid) return;
+  LENY_SORREND.forEach(function (k) {
+    var p = mentes.profilok[k]; if (!p || !(p.teglaKozos > 0)) return;
+    var id = csodaId(k), volt = CSODA.epitok[id], uj = csodaSajatAdat(p, k);
+    if (volt) uj.db = Math.max(uj.db, volt.db);
+    if (volt && felhoEgyenlo(volt, uj)) return;
+    CSODA.epitok[id] = uj;
+    FELHO.db.collection("groups").doc(CSODA.gid).collection("epitok").doc(id)
+      .set(Object.assign({ t: firebase.firestore.FieldValue.serverTimestamp() }, felhoMasol(uj)))
+      .catch(function (e) { CSODA.tilt = true; elnyeltFelho("paripantisz:csapat", e); });
+  });
+  csodaElrak();
+}
+
+/* ── ?paripantiszproba: kitalált csapat a memóriában (UC.csodaProba(n): n tégla a többiektől) ── */
+function csodaProbaCsapat() {
+  return csodaMind({
+    p1_ragyogas: { uid: "p1", leny: "ragyogas", db: 11, nev: "Holdfény", cs: ["torony"] },
+    p2_tuz: { uid: "p2", leny: "tuz", db: 9, nev: "Szikra", cs: ["torony"], olt: {} },
+    p3_ejfeny: { uid: "p3", leny: "ejfeny", db: 6, nev: "Bogáncs", cs: ["torony"], alak: "fantasy" }
+  });
+}
+function csodaProba(n) { var e = csodaTar().epitok; if (PP_PROBA && e.p1_ragyogas) { e.p1_ragyogas.db += n; ppCsodaValtozott(); } return csodaOssz(); }
 /* ============ 3c) 🌱 GONDOZÁS — a visszatérés közös alapja (terv/teny-kert-tamagocsi-terv.html) ============
    Nem a kerté, hanem a visszahívásé: MINDEN gondozás és „mikor jött vissza” ezen megy át — most a Tény-kert
    virágai és a ritka mag, később a varázstojás, a kissárkány-térkép, az unikornis éhsége/álmossága és a levelek.
@@ -49738,6 +49941,7 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
   /* ── 🧺 SZEKRÉNY a szőnyegtől jobbra (a régi bolt-stand helyén) — MINDIG legfelül, hogy biztosan kattintható legyen (előnézetben nincs) ── */
   if (!elonezet) s += '<g id="odu-szekreny" class="odu-targy"><rect x="' + (SZEKRENY_X - 48) + '" y="430" width="96" height="98" fill="transparent"/>' + szekrenySVG(SZEKRENY_X, 506) + '</g>';
 
+  if (!elonezet && tag) s += ppMakettSVG();   /* 🏛️ falipolc a szekrénytől jobbra: a Paripantisz közös csodája kicsiben */
   if (!elonezet) s += '<g id="odu-hid-szikra" pointer-events="none"></g>';
 
   /* ── KOPPINTÓ RÉTEG legfelül: átlátszó mezők + névfelirat. A rajz alatta marad (fény, dísz, unikornis
@@ -49748,6 +49952,7 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
       if (t.csakTag && !tag) return;
       if (t.csakEg && !(tag && egAktiv())) return;
       if (t.csakFantasy && !ufTukorLatszik()) return;
+      if (t.csakMakett && !ppMakettVan()) return;
       if (t.id === "fa" && !KARACSONY_KINT) return;
       var h = t.hit, fw = t.felirat.length * 10 + 26, fx = t.fx - fw / 2;
       s += '<g class="odu-cel" data-cel="' + t.id + '" role="button" aria-label="' + t.felirat + '">';
@@ -49819,9 +50024,10 @@ var ODU_CELOK = [
   { id: "jelveny", felirat: "Jelvények", hit: [256, 140, 72, 62], fx: 292, fy: 136, cx: 300 },
   { id: "gyujt", felirat: "Gyűjtemény", csakTag: true, hit: [406, 238, 40, 62], fx: 428, fy: 232, cx: 420 },
   { id: "szekreny", felirat: "Szekrény", hit: [SZEKRENY_X - 48, 424, 96, 106], fx: SZEKRENY_X, fy: 426, cx: SZEKRENY_X - 84 },
-  UF_TUKOR_CEL   /* 🦄 varázstükör (fantasy.js) */
+  UF_TUKOR_CEL,   /* 🦄 varázstükör (fantasy.js) */
+  { id: "makett", felirat: "Közös tér", csakTag: true, csakMakett: true, hit: [690, 354, 76, 84], fx: 716, fy: 350, cx: 590 }   /* 🏛️ a közös csoda makettje (paripantisz.js) */
 ];
-var ODU_CEL_RAJZ = { tetoablak: "odu-t-teto", agy: "odu-t-agy", fa: "odu-t-fa", lampa: "", osveny: "odu-t-ablak", jelveny: "odu-t-jelveny", gyujt: "odu-t-gyujt", szekreny: "odu-szekreny", tukor: "odu-t-tukor" };
+var ODU_CEL_RAJZ = { tetoablak: "odu-t-teto", agy: "odu-t-agy", fa: "odu-t-fa", lampa: "", osveny: "odu-t-ablak", jelveny: "odu-t-jelveny", gyujt: "odu-t-gyujt", szekreny: "odu-szekreny", tukor: "odu-t-tukor", makett: "odu-t-makett" };
 /* mit mond és mit nyit a koppintás (a régi gombsor gombjainak viselkedése) */
 var ODU_CEL_TETT = {
   tetoablak: { szo: function () { return "Égbolt"; }, nyit: function () { egFelnez(); } },   /* lefekszik, felnéz, a kölyök rálehel az üvegre, aztán nyílik az ég (odu-eg.js) */
@@ -49830,6 +50036,7 @@ var ODU_CEL_TETT = {
   gyujt: { szo: function () { return "Gyűjtemény"; }, nyit: function () { renderGyujtemeny(); $("odu-lap").hidden = false; } },
   szekreny: { szo: function () { return "Szekrény"; }, nyit: function () { renderSzekreny(); $("odu-lap").hidden = false; } },   /* badges.js */
   tukor: { szo: function () { return "Varázstükör"; }, nyit: function () { ufTukorNyit(); } },   /* 🦄 fantasy.js */
+  makett: { szo: function () { return "Közös tér"; }, nyit: function () { PP_HOVA = "ter"; odavisz("paripantisz", "odu"); } },   /* 🏛️ oda visz, ahol a csapat építi */
   lampa: { nyit: function () {
     oduVillanyKapcsol();
     if (!ODU_SOTET && ODU_FEKSZIK) _oduAgyIdo.push(setTimeout(function () { oduFelkel(true); }, 450));   /* villanygyújtás: reggel van — felkel és nyújtózik */
@@ -52992,6 +53199,7 @@ function tenyKertPultSVG(kert, agy, cim) {
    Külön zárt egység: kifelé csak a PP_RAJZ látszik, és a rajz csak az első belépéskor készül el (ppRajz).
    • HELY[k]: egy épület neve, helye (x, y), mérete (s), magassága (m) a 1000 × 640-es képen; f() = az épület 8 lépése egymásra rajzolva,
      mindegyik egy <g class="ep" data-n="1…8">; elo() = ami a kész épületen folyamatosan mozog.
+   • CSODA_RAJZ[id]: az unikornisok hét csodája (terv/paripantisz-het-csoda-rajzterv.html ✅), 7 lépésben, ugyanígy; a közös tér képe: ter().
    • Darabkák más épülethez is: szikla, fal, kalap, abl, lampa, futo, korallAg, boltiv, poni.
    • nev(): minden azonosító és osztálynév „pp-” előtagot kap, hogy a játék többi rajzával ne keveredjen (a stílus: style.css „🏛️ Paripantisz”). */
 var PP_RAJZ = null;
@@ -53142,6 +53350,7 @@ function tavoliPalota() {
 }
 /* ================= A HÉT CSODA ================= */
 const DEF2 = `<defs>
+${lg("gFenyB",[[0,"#fff3b8",.75],[.6,"#ffe9a0",.34],[1,"#ffe9a0",0]],"1 0 0 0")}${lg("gFenyJ",[[0,"#fff3b8",.75],[.6,"#ffe9a0",.34],[1,"#ffe9a0",0]],"0 0 1 0")}
 ${lg("gKek",[[0,"#6a6bb8"],[.35,"#a9b4ea"],[.7,"#e6ecff"],[1,"#c3b6e6"]],"0 0 1 0")}
 ${lg("gZold",[[0,"#5f8f9a"],[.35,"#9fcfc0"],[.7,"#eaf6d8"],[1,"#d8cfae"]],"0 0 1 0")}
 ${lg("gAranyF",[[0,"#a8627a"],[.35,"#e8a878"],[.7,"#ffe6a8"],[1,"#eeb87c"]],"0 0 1 0")}
@@ -53160,7 +53369,7 @@ const csil5 = (x, y, r, f = "#ffe27a") => { let p = ""; for (let i = 0; i < 10; 
 const SZIV = ["#f48fa8","#ffb67d","#ffe07f","#93d9a2","#86bff5","#bd98f0"];
 function csTorony() {
   let s = alapSz();
-  s += E(7, `<g style="mix-blend-mode:screen"><g class="hinta" style="transform-origin:0 -352px;transform-box:view-box"><path d="M0,-352 L-620,-470 V-250 Z" fill="#ffe9a0" opacity=".42"/><path d="M0,-352 L620,-440 V-240 Z" fill="#ffe9a0" opacity=".42"/></g></g>`);
+  s += E(7, `<g style="mix-blend-mode:screen"><g class="hinta" style="transform-origin:0 -352px;transform-box:view-box"><path d="M0,-352 L-620,-470 V-250 Z" fill="url(#gFenyB)"/><path d="M0,-352 L620,-440 V-240 Z" fill="url(#gFenyJ)"/></g></g>`);
   s += E(2, NO(faL(98,132,"nFal") ) + PO(1.3, boltiv(0,2,28,78)) + KE(1.2, gyuruP(104,-128)));
   s += E(3, NO(faL(72,112,"gKek",-138)) + KE(1.3, gyuruP(80,-246)));
   s += E(4, NO(faL(50,72,"nFal",-256)) + KE(1.3, gyuruP(62,-322)));
@@ -53313,10 +53522,45 @@ function hatterSz(csoda) {
   s += `<rect x="-900" y="238" width="2800" height="402" fill="url(#nViz)"/><rect x="-900" y="638" width="2800" height="700" fill="#1d4d80"/>`;
   for (let i = 0; i < 44; i++) { const t = i/44, y = 242 + t*t*380, w = 12 + t*80*rnd() + 18*t; s += `<path d="M${790-t*120 + (rnd()-.5)*(60+t*260) - w/2},${y} q${w/2},${-3-t*3} ${w},0 q${-w/2},${3+t*3} ${-w},0" fill="#fff0c4" opacity="${.3+rnd()*.5}"/>`; }
   for (let i = 0; i < 46; i++) { const t = rnd(), y = 252 + t*370, w = 16 + t*60; s += `<path d="M${rnd()*960},${y} q${w/2},-5 ${w},0" stroke="#d6fbf5" stroke-width="${1.2+t*2}" fill="none" opacity="${.2+rnd()*.4}" stroke-linecap="round"/>`; }
-  /* épülő csoda a főcsatorna végén */
-  s += `<ellipse cx="505" cy="252" rx="100" ry="24" fill="url(#nLamp)" opacity=".5"/><g transform="translate(505,238) scale(.27)">${csTorony().replace(/class="ep" data-n="(\d)"/g, (m, n) => +n <= csoda ? m.replace("ep", "ep van") : m)}</g><path d="M425,256 ${"q8,-6 16,0 t16,0 ".repeat(5)}" stroke="#f4fffb" stroke-width="2.4" fill="none"/>`;
+  /* épülő csoda a főcsatorna végén (a közös tér onnan nézve): koppintásra oda visz */
+  s += `<g class="tavcs l${csoda.lepes}${csoda.lepes < 7 ? " ures" : ""}" role="button" tabindex="0" aria-label="Közös tér"><rect x="425" y="96" width="160" height="176" fill="#fff" opacity="0"/><ellipse class="tavfeny" cx="505" cy="252" rx="100" ry="24" fill="url(#nLamp)" opacity=".5"/><g transform="translate(505,238) scale(.27)"><g class="csrom">${romCs()}</g>${lepesig(CSODA_RAJZ[csoda.id](), csoda.lepes)}</g></g><path d="M425,256 ${"q8,-6 16,0 t16,0 ".repeat(5)}" stroke="#f4fffb" stroke-width="2.4" fill="none"/>`;
   return s;
 }
+/* ================= KÖZÖS TÉR: a főcsatorna vége ================= */
+const CSODA_RAJZ = { torony: csTorony };
+const lepesig = (s, l) => s.replace(/class="ep" data-n="(\d)"/g, (m, n) => +n <= l ? m.replace("ep", "ep van") : m);
+/* a csoda romja: ugyanaz mind a hétnél (a név titok, amíg nem kész) */
+function romCs() {
+  const ko = (d, f) => `<path d="${d}" fill="${f}" stroke="#40395f" stroke-width="4" stroke-linejoin="round"/>`;
+  return `<ellipse class="ragyog" cy="30" rx="270" ry="110" fill="url(#nLamp)" opacity=".5"/>` +
+    ko("M-190,80 L-184,-26 l12,-12 l14,10 l12,-20 l16,12 l4,116 Z","#8b8db4") + ko("M-96,80 L-60,18 L34,-16 L56,24 L20,80 Z","#a79dc4") + ko("M92,80 V4 l14,-14 l12,12 l16,-20 l14,16 v82 Z","#8b8db4") + ko("M176,80 l12,-46 l34,-8 l16,54 Z","#a79dc4") +
+    `<path d="M-182,-16 q12,16 24,2 q10,18 30,0 M-58,22 Q-10,0 36,-10" stroke="#6fa57c" stroke-width="8" fill="none" stroke-linecap="round"/>` + futo("M-110,64 C-80,30 -50,30 -20,2 C0,-14 20,-12 40,-24", 20) +
+    [[-214,80],[74,70],[160,96],[250,60]].map(q => `<path class="hinta" d="M${q[0]},74 q-14,${-q[1]*.35} 0,${-q[1]*.6} t2,${-q[1]*.4}" stroke="#3f7f6d" stroke-width="7" fill="none" stroke-linecap="round"/>`).join("");
+}
+function terHatter() {
+  let s = `<rect x="-900" y="-700" width="2800" height="702" fill="#4a5ab5"/><rect x="-900" width="2800" height="620" fill="url(#nEg)"/>`;
+  for (let i = 0; i < 34; i++) s += `<circle cx="${(rnd()*1000).toFixed(0)}" cy="${(rnd()*170).toFixed(0)}" r="${(.7+rnd()*1.5).toFixed(1)}" fill="#fff" opacity="${(.4+rnd()*.6).toFixed(2)}"/>`;
+  s += `<circle cx="830" cy="285" r="320" fill="url(#nNap)"/>` + felhoN(130,150,1.1,.7) + felhoN(890,120,.9,.75);
+  s += `<path d="M-40,302 C60,210 130,262 190,236 C250,205 300,270 380,302 Z M620,302 C700,250 760,262 820,240 C880,222 960,270 1060,302 Z" fill="#a996dc" opacity=".5"/><rect x="-900" y="300" width="2800" height="340" fill="url(#nViz)"/>`;
+  for (let i = 0; i < 30; i++) { const t = i/30, y = 304 + t*t*270, w = 16 + t*80*rnd() + 20*t; s += `<path d="M${(830 + (rnd()-.5)*(60+t*230) - w/2).toFixed(0)},${y.toFixed(0)} q${(w/2).toFixed(0)},${(-3-t*3).toFixed(1)} ${w.toFixed(0)},0 q${(-w/2).toFixed(0)},${(3+t*3).toFixed(1)} ${(-w).toFixed(0)},0" fill="#fff0c4" opacity="${(.3+rnd()*.5).toFixed(2)}"/>`; }
+  for (let i = 0; i < 28; i++) { const t = rnd(), y = 318 + t*250, w = 20 + t*60; s += `<path d="M${(rnd()*960).toFixed(0)},${y.toFixed(0)} q${(w/2).toFixed(0)},-5 ${w.toFixed(0)},0" stroke="#d6fbf5" stroke-width="${(1.2+t*2).toFixed(1)}" fill="none" opacity="${(.2+rnd()*.4).toFixed(2)}" stroke-linecap="round"/>`; }
+  return s;
+}
+/* a két szomszéd hely: arany felhő takarja a következő csodákat */
+const aranyFelho = (x, y, m) => `<g class="felhohely" role="button" tabindex="0" aria-label="Felhő"><circle class="ragyog" cx="${x}" cy="${y-24*m}" r="${120*m}" fill="url(#nLamp)" opacity=".8"/><g class="lebeg">${(felhoN(x-46*m,y,m*.8,1) + felhoN(x+44*m,y+8*m,m*.72,1)).replace(/nFelho/g,"gFelhoA")}</g></g>`;
+/* rakpart: kőperem (rajta a 15 téglahely) és a tér kövezete */
+function rakpart() {
+  let s = `<rect x="-900" y="586" width="2800" height="900" fill="url(#gTer)"/>`;
+  for (let i = -16; i <= 16; i++) s += `<path d="M${500+i*64},598 L${500+i*150},900" stroke="#8f6a9c" stroke-width="2" opacity=".28"/>`;
+  [616,650,704,790].forEach(y => { s += `<path d="M-900,${y} H1900" stroke="#8f6a9c" stroke-width="2" opacity=".28"/>`; });
+  s += `<rect x="-900" y="585" width="2800" height="13" fill="#fff1d6" stroke="${V}" stroke-width="2.6"/><path d="M-900,601 H1900" stroke="#5b2c68" stroke-width="5" opacity=".18"/>`;
+  for (let i = -21; i <= 29; i++) s += `<path d="M${i*62+20},586 v11" stroke="#b98fb5" stroke-width="2"/>`;
+  const oszlop = (x, t) => `<path d="M${x},590 V436 q0,-18 ${18*t},-18 h${16*t}" stroke="${V}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${x},590 V436 q0,-18 ${18*t},-18 h${16*t}" stroke="#e2ae46" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${x-13},592 q13,-20 26,0 Z" fill="url(#nArany)" stroke="${V}" stroke-width="2.6"/>` + lampa(x+34*t, 418, .9);
+  return s + oszlop(172, 1) + oszlop(828, -1);
+}
+const DEF4 = `<defs>${lg("gFelhoA",[[0,"#fffbe6"],[.5,"#ffe7a6"],[.8,"#fbcdb4",.95],[1,"#e9b6d0",0]])}${lg("gTer",[[0,"#f6dccb"],[.12,"#e6bfc6"],[.5,"#a98ac0"],[1,"#7a68ad"]])}</defs>`;
+const TETCS = [66,40,150,262,338,346,440,452];   /* meddig ér a csoda az n. lépés után (a tábla és a buborék e fölé kerül) */
+const TER = { x: 500, y: 478, s: .95 };
 const negyed = (x, t) => `<g transform="translate(${x},252) scale(${t},1)" opacity=".85">${tavoliPalota().replace(/class="ragyog"/g,"")}</g>`;
 const nev = s => s.replace(/ id="([^"]+)"/g, ' id="pp-$1"').replace(/url\(#/g, "url(#pp-").replace(/ class="([^"]+)"/g, (m, c) => ' class="' + c.trim().split(/\s+/).map(x => "pp-" + x).join(" ") + '"');
 const MAGAS = [100,70,190,250,300,330,350,370];   /* meddig ér az épület az n. tégla után (a buborék e fölé kerül) */
@@ -53324,7 +53568,7 @@ const PART = `<path d="M-900,604 L-20,590 C50,560 150,566 214,590 C250,606 262,6
 return {
   SOR: SOR, HIDAK: HIDAK.map(h => [h[0], h[1]]), HELY: HELY,
   teteje: (k, n) => HELY[k].y - HELY[k].s * (n >= 8 ? HELY[k].m : MAGAS[n]),
-  defs: () => nev(DEF + DEF2 + DEF3 + `<defs><clipPath id="cMed"><rect x="-200" y="-300" width="400" height="296"/></clipPath></defs>`),
+  defs: () => nev(DEF + DEF2 + DEF3 + DEF4 + `<defs><clipPath id="cMed"><rect x="-200" y="-300" width="400" height="296"/></clipPath></defs>`),
   hatter: csoda => { mag = 7; return nev(hatterSz(csoda) + Array.from({length:9}, (_, i) => `<path class="csill" style="animation-delay:${(-rnd()*3.4).toFixed(2)}s" d="M${(640+rnd()*160).toFixed(0)},${262+i*26} q18,-5 36,0" stroke="#fff6d8" stroke-width="3" fill="none" stroke-linecap="round"/>`).join("")); },
   tavol: () => nev(`${negyed(906,.95)}${negyed(92,-.95)}<g>${felhoN(70,246,1,.98)}${felhoN(158,262,.6,.95)}</g><g class="felhoJ">${felhoN(925,246,1.05,.98)}${felhoN(836,262,.62,.95)}</g>`),
   hidak: () => nev(HIDAK.map(h => `<g class="hid" data-a="${h[0]}" data-b="${h[1]}">${h[2]()}</g>`).join("")),
@@ -53333,19 +53577,27 @@ return {
   elo: k => nev(HELY[k].elo()),
   keret: k => { mag = 11; const h = HELY[k]; return nev(`<g class="hely" data-k="${k}" role="button" tabindex="0" transform="translate(${h.x},${h.y}) scale(${h.s})"><rect x="-250" y="-260" width="500" height="340" fill="#fff" opacity="0"/><ellipse class="ragyog romf" cy="30" rx="260" ry="110" fill="url(#nLamp)" opacity=".5"/><g class="test" clip-path="url(#cViz)"></g><g class="elo"></g><path d="M-272,66 ${"q11.3,-13 22.6,0 t22.6,0 ".repeat(12)}" stroke="#f4fffb" stroke-width="6" fill="none" stroke-linecap="round"/><g class="csobb" fill="#f4fffb">${Array.from({length:26}, (_, i) => `<circle cx="${-262+i*21}" cy="${(50-rnd()*70).toFixed(0)}" r="${(5+rnd()*12).toFixed(0)}"/>`).join("")}</g></g>`); },
   part: () => nev(PART),
+  /* a közös tér: háttér, a csoda (rom + 7 lépés), a két felhő mögötti hely, a rakpart; a téglahelyek, unikornisok: paripantisz-ter.js */
+  ter: cs => { mag = 23; return nev(terHatter() + aranyFelho(96,326,.8) + aranyFelho(906,322,.72) +
+    `<g class="cshely" role="button" tabindex="0" transform="translate(${TER.x},${TER.y}) scale(${TER.s})"><rect x="-250" y="-440" width="500" height="520" fill="#fff" opacity="0"/><g clip-path="url(#cViz)"><g class="csrom">${romCs()}</g>${CSODA_RAJZ[cs]()}</g><path d="M-298,66 ${"q12.4,-13 24.8,0 t24.8,0 ".repeat(12)}" stroke="#f4fffb" stroke-width="4.5" fill="none" stroke-linecap="round"/>` +
+    `<g class="csobb" fill="#f4fffb">${Array.from({length:30}, (_, i) => `<circle cx="${-290+i*20}" cy="${(50-rnd()*70).toFixed(0)}" r="${(4+rnd()*11).toFixed(0)}"/>`).join("")}</g></g><g class="villan"><circle cx="500" cy="280" r="330" fill="url(#nLamp)"/></g>` + rakpart()); },
+  terTeto: l => TER.y - TER.s * TETCS[l],
+  tavTeto: l => 238 - .27 * TETCS[l],
+  terOreg: () => nev(`<g class="oreg" role="button" tabindex="0" aria-label="Öreg póni">${pon({x:206,y:618,sc:.56,flip:true,kabat:"#e9e6ee",hi:"#ffffff",lo:"#bdb5c9",sorony:"#f4f2f7",oreg:true,holmi:"sal"})}<rect x="160" y="530" width="82" height="94" fill="#fff" opacity="0"/></g>`),
+  /* az odú polcára: a csoda kicsiben, saját azonosítókkal (a két rajz egyszerre is a lapon lehet) */
+  makett: (cs, l) => { mag = 31; return nev(DEF + DEF2 + `<g class="csrom">${romCs()}</g>` + lepesig(CSODA_RAJZ[cs](), l)).replace(/ id="pp-/g, ' id="ppm-').replace(/url\(#pp-/g, "url(#ppm-"); },
   eloter: () => nev(korallAg(18,648,.8,"#6b3f86","#3a2559") + korallAg(958,652,1.2,"#a1476f","#4a2350") + korallAg(884,656,.7,"#7a4a96","#3a2559")),
   oreg: () => nev(`<g class="oreg" role="button" tabindex="0">${pon({x:196,y:626,sc:.68,flip:true,kabat:"#e9e6ee",hi:"#ffffff",lo:"#bdb5c9",sorony:"#f4f2f7",oreg:true,holmi:"sal"})}<rect x="150" y="520" width="80" height="112" fill="#fff" opacity="0"/></g>`)
 };
 }
-/* ============ 10d2) 🏛️ PARIPANTISZ — a víz alól emelkedő lóváros (1. kódkör, 2026-12-26) ============
+/* ============ 10d2) 🏛️ PARIPANTISZ — a víz alól emelkedő lóváros (1–2. kódkör, 2026-12-26) ============
    Terv: terv/paripantisz-tervlap.html · rajz: terv/paripantisz-szabad-resz-rajzterv.html (✅) → paripantisz-rajz.js · a tégla szabálya: tegla.js.
-   Ebben a körben: bejárat a térképen, a saját város szabad része (Patkó-kapu + 4 épület), tégla-építés, hidak, a jobb felhő eloszlása.
-   A 2. körben jön: a közös tér, a közös számláló, az első csoda (most csak a sziklája látszik a távolban), térkép-fény, odú-makett.
-   ⚠️ A gyerekek a két kört EGYÜTT kapják meg (tervlap, Körök): addig csak a producer MRZS-kódja és a ?paripantiszproba látja, és addig tégla sem gyűlik.
-     Megnyitás a 2. kör végén: PP_NYITVA = true.
-   ?paripantiszproba: 45 próba-tégla a memóriában; a mentésbe semmi nem kerül belőle. */
-var PP_NYITVA = false;
-var PP_PROBA = /[?&]paripantiszproba\b/.test(location.search) ? teglaNormal({ teglaOssz: 45 }) : null;
+   Itt: bejárat és fény a térképen, a saját város szabad része (Patkó-kapu + 4 épület), tégla-építés, hidak, a jobb felhő eloszlása, odú-makett.
+   A közös tér (a főcsatorna vége): paripantisz-ter.js · a csapat közös téglái: csoda.js.
+   PP_NYITVA: 2026-12-26 óta nyitva a gyerekeknek. (false: csak a producer MRZS-kódja és a ?paripantiszproba látja, és tégla sem gyűlik.)
+   ?paripantiszproba: 130 próba-tégla és kitalált csapat a memóriában; a mentésbe semmi nem kerül belőle. */
+var PP_NYITVA = true;
+var PP_PROBA = /[?&]paripantiszproba\b/.test(location.search) ? teglaNormal({ teglaOssz: 130 }) : null;
 function ppNyitva() { return PP_NYITVA || !!PP_PROBA || !!(FELHO.aktiv && /^MRZS/.test(FELHO.kod || "")); }
 function ppTar() { return PP_PROBA || P(); }
 HELY_KAPU.paripantisz = ppNyitva;
@@ -53360,11 +53612,16 @@ var PP_LAKO = {
 };
 var PP_OREG = "Valaha itt állt a városunk. Segítesz felhozni?";
 var PP_FELHO = "Eloszlott egy felhő! Ott is állt valamikor egy városrész.";
-var PP_M = null;   /* a nyitott kép: { svg, gorget, epul (épület-id, amíg az épülés fut), ora } */
+var PP_M = null;   /* a nyitott kép: { svg, gorget, vh (a kép magassága), epul (épület-id, amíg az épülés fut), ora; ter: a közös tér (paripantisz-ter.js) } */
+var PP_HOVA = null;   /* "ter": a következő belépés rögtön a közös térre visz (az odú makettje állítja) */
 
-/* ── a bejárat a térképen (hely.js jsKep; a talppont a patak forrása): kis hegyorom, ölében tó, a tóban patkó-ív ── */
+/* ── a bejárat a térképen (hely.js jsKep; a talppont a patak forrása): kis hegyorom, ölében tó, a tóban patkó-ív ──
+   Halvány fény ragyog fölötte, ha a közös csoda nőtt a legutóbbi látogatás óta, vagy a gyerek még nem járt itt (nincs szám, nincs értesítés). */
+function ppFenyE() { return ppNyitva() && (csodaNott() || (!P().bemutatva.paripantisz && !ppDb("kapu") && !PP_PROBA)); }
 function ppBejaratRajz() {
   return '<g stroke-linejoin="round" stroke-linecap="round">' +
+    '<g class="pp-bejfeny" pointer-events="none"' + (ppFenyE() ? "" : ' style="display:none"') + '><g fill="#fff1a8"><circle cy="-52" cx="-4" r="112" opacity=".16"/><circle cy="-52" cx="-4" r="84" opacity=".22"/><circle cy="-52" cx="-4" r="60" opacity=".3"/></g>' +
+      '<g stroke="#fff6c9" stroke-width="7" opacity=".75">' + [-64, -38, -12, 12, 38, 64].map(function (f) { return '<path d="M0,-98 V-' + (Math.abs(f) % 24 ? 124 : 116) + '" transform="translate(-4 -24) rotate(' + f + ' 0 -20)"/>'; }).join("") + '</g></g>' +
     '<path d="M-84,-2 C-64,-34 -48,-66 -24,-86 C-10,-97 4,-88 20,-66 C38,-44 54,-22 74,2 C40,-10 -40,-12 -84,-2 Z" fill="#c9bde3" stroke="#8f80b5" stroke-width="1.6"/>' +
     '<path d="M-34,-76 C-28,-84 -20,-91 -10,-90 C-4,-88 2,-84 8,-78 C0,-74 -4,-79 -10,-74 C-18,-70 -24,-78 -34,-76 Z" fill="#fff" opacity=".9"/>' +
     '<path d="M20,-66 C26,-44 40,-24 74,2 C56,-5 44,-7 30,-8 C28,-30 22,-46 20,-66 Z" fill="#a99bc9" opacity=".55"/>' +
@@ -53375,38 +53632,63 @@ function ppBejaratRajz() {
     '</g>';
 }
 
-/* ── belépés, kilépés ── */
-function ppNyit() {
+/* ── belépés, kilépés ── (hova: "ter" = a közös tér; ha a csoda nőtt a legutóbbi látogatása óta, a térkép fénye is oda visz) */
+function ppNyit(hova) {
   mutat("kepernyo-paripantisz");   /* előbb látható legyen, hogy a kép aránya mérhető */
+  hova = hova || PP_HOVA; PP_HOVA = null;
+  if (hova === "ter" || (ppTeren() && csodaNott())) { terNyit(); return; }
   ppRender();
   var kapu = +ppTar().paripantisz.ep.kapu || 0;
   if (!P().bemutatva.paripantisz && kapu === 0) setTimeout(function () { if (ppAktiv()) ppOregSzol(); }, 700);
 }
 function ppAktiv() { return !!PP_M && $("kepernyo-paripantisz").classList.contains("aktiv"); }
 function ppZar() {
+  if (PP_M && PP_M.ter) { ppAt(ppRender); return; }   /* a közös térről a saját városba */
+  ppTerkepre();
+}
+function ppTerkepre() {
   if (PP_M) clearTimeout(PP_M.ora);
   PP_M = null; $("pp-szinter").innerHTML = "";   /* a sok mozgó rajz ne fusson a háttérben */
   visszaUgrik("paripantisz");
 }
 
-/* ── a kép ── */
-function ppRender() {
-  var R = ppRajz(), host = $("pp-szinter"), ep = ppTar().paripantisz.ep;
+/* ── a kép ── (a közös váz: a város és a közös tér is ezen áll) */
+function ppKep(belso, koppint) {
+  var host = $("pp-szinter");
   if (PP_M) clearTimeout(PP_M.ora);
-  host.innerHTML = '<div class="pp-gorget"><svg id="pp-svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">' +
-    R.defs() + R.hatter(1) + R.tavol() + R.hidak() + R.SOR.map(R.keret).join("") + R.part() +
-    '<g transform="translate(92 626)">' + unikornisSVG("pp-uni", LENYEK[mentes.leny], 0.62, P().oltozet) + '</g>' + R.oreg() + R.eloter() +
+  host.innerHTML = '<div class="pp-gorget"><svg id="pp-svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">' + belso +
     '</svg></div><button class="pp-nyil pp-nyil-b" aria-label="Balra">‹</button><button class="pp-nyil pp-nyil-j" aria-label="Jobbra">›</button>';
-  PP_M = { svg: $("pp-svg"), gorget: host.querySelector(".pp-gorget"), epul: null, ora: null };
+  PP_M = { svg: $("pp-svg"), gorget: host.querySelector(".pp-gorget"), vh: 640, epul: null, ora: null };
+  PP_M.svg.addEventListener("click", koppint);
+  PP_M.svg.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); koppint(e); } });
+  PP_M.gorget.addEventListener("scroll", function () { ppNyilak(); if (!PP_M || PP_M.gordul) return; if (PP_M.ter) terGordult(); else buborekZar(host); });
+  [["b", -1], ["j", 1]].forEach(function (n) {
+    host.querySelector(".pp-nyil-" + n[0]).addEventListener("click", function () { if (!PP_M.ter) buborekZar(host); ppGordul(PP_M.gorget.scrollLeft + n[1] * PP_M.gorget.clientWidth * .7, true); });
+  });
+}
+function ppFejlec(cim, vissza) { $("kepernyo-paripantisz").querySelector(".fej-cim").textContent = cim; $("pp-vissza").textContent = vissza; }
+function ppRender() {
+  var R = ppRajz(), a = csodaAll(csodaOssz());
+  ppKep(R.defs() + R.hatter({ id: a.cs.id, lepes: a.lepes }) + R.tavol() + ppCimke("Közös tér", 505, R.tavTeto(a.lepes) - 12, "pp-terjel") + R.hidak() + R.SOR.map(R.keret).join("") + R.part() +
+    '<g transform="translate(92 626)">' + unikornisSVG("pp-uni", LENYEK[mentes.leny], 0.62, P().oltozet) + '</g>' + R.oreg() + R.eloter(), ppKoppint);
+  ppFejlec("Paripantisz", VISSZA.paripantisz.felirat);
   R.SOR.forEach(function (k) { ppEpuletRajz(k, false); });
   ppKornyezet();
   ppMeret(true);
-  PP_M.svg.addEventListener("click", ppKoppint);
-  PP_M.svg.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ppKoppint(e); } });
-  PP_M.gorget.addEventListener("scroll", function () { ppNyilak(); if (PP_M && !PP_M.gordul) buborekZar(host); });
-  [["b", -1], ["j", 1]].forEach(function (n) {
-    host.querySelector(".pp-nyil-" + n[0]).addEventListener("click", function () { buborekZar(host); ppGordul(PP_M.gorget.scrollLeft + n[1] * PP_M.gorget.clientWidth * .7, true); });
-  });
+}
+/* felirat a képen, ami kis képernyőn sem lesz olvashatatlan (a méretét a ppMeret állítja); x, y: a tábla aljának közepe */
+function ppCimke(szoveg, x, y, osztaly, emel) {   /* emel: kis képernyőn egy sorral feljebb (a szomszéd tábla fölé) */
+  var w = Math.round(String(szoveg).length * 8.6 + 26);
+  return '<g class="pp-cimke ' + (osztaly || "") + '" data-x="' + x + '" data-y="' + y + '"' + (emel ? ' data-emel="1"' : "") + (osztaly === "pp-terjel" ? ' role="button" tabindex="0"' : "") + '><rect x="' + -w / 2 + '" y="-28" width="' + w + '" height="25" rx="12.5"/>' +
+    '<path d="M-6,-4 L0,4 L6,-4 Z"/><text y="-10" text-anchor="middle">' + bubVed(szoveg) + '</text></g>';
+}
+/* váltás a város és a közös tér között: a kép elhalványul, a másik előjön */
+function ppAt(kesz) {
+  var M = PP_M; if (!M || M.megy) return;
+  M.megy = true; clearTimeout(M.ora); buborekZar($("pp-szinter"));
+  if (nyugiMod() || window.__UC_GYORS) { kesz(); return; }
+  M.gorget.classList.add(M.ter ? "pp-ki" : "pp-be");
+  M.ora = setTimeout(function () { if (PP_M !== M || !ppAktiv()) return; kesz(); if (PP_M) PP_M.gorget.classList.add("pp-jon"); }, 420);
 }
 function ppKeret(k) { return PP_M.svg.querySelector('.pp-hely[data-k="' + k + '"]'); }
 function ppDb(k) { return Math.min(TEGLA_EPULET, +ppTar().paripantisz.ep[k] || 0); }
@@ -53436,14 +53718,29 @@ function ppKornyezet() {
   });
   PP_M.svg.querySelector(".pp-felhoJ").classList.toggle("pp-oszlik", ppMindKesz());
   PP_M.svg.querySelector(".pp-oreg").style.display = ppDb("kapu") >= TEGLA_EPULET ? "none" : "";   /* a kész kapuban áll tovább */
+  PP_M.svg.querySelectorAll(".pp-tavcs, .pp-terjel").forEach(function (e) { e.classList.toggle("pp-uj-fent", !ppTeren() || csodaNott()); });
   $("pp-tegla").textContent = teglaVan(ppTar());
+}
+/* a felhőből jött változás (másik gép, vagy egy csapattárs téglája), miközben a kép nyitva van */
+function ppFrissit() {
+  if (!ppAktiv() || PP_M.epul || PP_M.megy) return;
+  if (PP_M.ter) { $("pp-tegla").textContent = teglaVan(ppTar()); terFrissit(); } else ppRender();
+}
+function ppCsodaValtozott() {
+  var f = document.querySelector("#kepernyo-fomenu .pp-bejfeny"); if (f) f.style.display = ppFenyE() ? "" : "none";
+  if (ppAktiv() && (PP_M.ter || !document.querySelector("#pp-szinter > .kbub"))) ppFrissit();   /* a gyerek nyitott buborékját a városban nem csukja be */
 }
 
 /* ── méret: fekvő képernyőn az egész kép; álló telefonon magasságra illesztve, oldalra gördíthető ── */
 function ppMeret(kozepre) {
   if (!PP_M) return;
   var G = PP_M.gorget, W = G.clientWidth, H = G.clientHeight, magas = W / H < 1.2;
-  PP_M.svg.style.width = magas ? Math.round(H * 1000 / 640) + "px" : "100%";
+  if (!W || !H) return;   /* rejtett képernyőn nincs mit mérni */
+  if (PP_M.ter) PP_M.vh = terMagas(W, H, magas);
+  var VH = PP_M.vh, k = magas ? H / VH : Math.min(W / 1000, H / VH), cm = Math.max(1, .86 / k);
+  PP_M.svg.setAttribute("viewBox", "0 0 1000 " + VH);
+  PP_M.svg.style.width = magas ? Math.round(H * 1000 / VH) + "px" : "100%";
+  PP_M.svg.querySelectorAll(".pp-cimke").forEach(function (c) { c.setAttribute("transform", "translate(" + c.getAttribute("data-x") + " " + (c.getAttribute("data-y") - (cm > 1.15 && c.getAttribute("data-emel") ? 27 * cm : 0)) + ") scale(" + cm.toFixed(3) + ")"); });
   if (kozepre && magas) G.scrollLeft = (G.scrollWidth - W) / 2;
   ppNyilak();
 }
@@ -53458,7 +53755,7 @@ function ppGordul(x, lagyan) {
   M.gorget.scrollTo({ left: x, behavior: lagyan && !nyugiMod() ? "smooth" : "auto" });
   setTimeout(function () { M.gordul = false; }, lagyan ? 600 : 250);
 }
-window.addEventListener("resize", function () { if (ppAktiv()) { buborekZar($("pp-szinter")); ppMeret(false); } });
+window.addEventListener("resize", function () { if (ppAktiv()) { if (!PP_M.ter) buborekZar($("pp-szinter")); ppMeret(false); if (PP_M.ter) terSavHely(); } });
 
 /* ── buborékok (buborek.js) ── */
 function ppPont(x, y) {   /* a kép pontja a képernyőn; ha álló telefonon kilógna, előbb odagördül */
@@ -53479,7 +53776,7 @@ function ppBuborek(k, nema) {
   else {
     o.osztaly += " pp-sav" + (PP_IV[k] ? " pp-kes" : ""); o.kep = ppTeglaSor(n); o.kepVb = "0 0 200 17";
     if (van) { o.szoveg = n ? "" : "Mi lehetett itt?"; o.nema = nema || !!n; o.helyek = [{ nev: "🧱 Építem", fn: function () { ppEpit(k); } }]; }
-    else { o.szoveg = "Vigyél végig egy pályát, és hozhatsz egy téglát!"; o.helyek = [{ nev: "🐴 Pályát keresek", fn: ppZar }]; }
+    else { o.szoveg = "Vigyél végig egy pályát, és hozhatsz egy téglát!"; o.helyek = [{ nev: "🐴 Pályát keresek", fn: ppTerkepre }]; }
   }
   var b = buborek($("pp-szinter"), o);
   if (b && n < TEGLA_EPULET) ppSavHely(b, k);
@@ -53499,7 +53796,8 @@ function ppOregSzol() {
   buborek($("pp-szinter"), { pont: ppPont(178, 524), szoveg: PP_OREG, koppint: function () { if (!PP_PROBA) { P().bemutatva.paripantisz = 1; ment(); } } });
 }
 function ppKoppint(e) {
-  if (!PP_M || PP_M.epul) return;   /* épülés közben a kép a gyereké: nézi */
+  if (!PP_M || PP_M.epul || PP_M.megy) return;   /* épülés közben a kép a gyereké: nézi */
+  if (e.target.closest(".pp-tavcs, .pp-terjel")) { hangGomb(); ppAt(function () { terNyit(); }); return; }
   var g = e.target.closest(".pp-hely"), o = e.target.closest(".pp-oreg");
   if (g) { hangGomb(); ppBuborek(g.getAttribute("data-k")); }
   else if (o) { hangGomb(); ppOregSzol(); }
@@ -53529,6 +53827,219 @@ function ppKeszLett(k) {
   ppKornyezet(); hangVege();
   buborek($("pp-szinter"), { pont: ppPont(h.x, R.teteje(k, TEGLA_EPULET) - 6), osztaly: "pp-bub", szoveg: "Ez volt a " + h.n + "!",
     koppint: mind ? function () { if (ppAktiv()) setTimeout(function () { if (ppAktiv()) buborek($("pp-szinter"), { pont: ppPont(900, 200), szoveg: PP_FELHO }); }, 260); } : null });
+}
+
+/* ── 🏠 az odú makettje (odu.js): a közös csoda kicsiben egy falipolcon, vele együtt nő; ha nőtt a legutóbbi látogatás óta, egyszer felcsillan ──
+   Akkor kerül a polcra, ha a gyerek már járt a közös téren (addig nem tudná, mi az). */
+var PP_MAKETT = { x: 728, y: 420, csillant: null };
+function ppMakettVan() { return ppNyitva() && ppTeren(); }
+function ppMakettSVG() {
+  if (!ppMakettVan()) return "";
+  var o = csodaOssz(), a = csodaAll(o), X = PP_MAKETT.x, Y = PP_MAKETT.y, kulcs = mentes.leny + "|" + o, uj = csodaNott() && PP_MAKETT.csillant !== kulcs;
+  if (uj) PP_MAKETT.csillant = kulcs;
+  return '<g id="odu-t-makett" class="odu-targy pp-makett' + (uj ? " csillan" : "") + '">' +
+    '<path d="M' + (X - 26) + ' ' + (Y + 7) + ' l7 13 M' + (X + 26) + ' ' + (Y + 7) + ' l-7 13" stroke="#a86f42" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<rect x="' + (X - 40) + '" y="' + Y + '" width="80" height="8" rx="3" fill="#c98d5a"/><rect x="' + (X - 40) + '" y="' + Y + '" width="80" height="3" rx="1.5" fill="#e3ad7c"/>' +
+    '<g transform="translate(' + X + ' ' + (Y - 9) + ') scale(.125)"><clipPath id="ppm-lap"><rect x="-290" y="-560" width="580" height="632"/></clipPath><g clip-path="url(#ppm-lap)" class="pp-l' + a.lepes + '">' + ppRajz().makett(a.cs.id, a.lepes) + '</g></g>' +
+    '<rect x="' + (X - 36) + '" y="' + (Y - 4) + '" width="72" height="6" rx="3" fill="#8fd6f2" stroke="#5b93a8" stroke-width="1"/>' +
+    '<g class="pp-makett-szikra" pointer-events="none">' + [[-26, -30, 5], [24, -46, 6], [4, -62, 5], [30, -14, 4]].map(function (c, i) { return '<g style="animation-delay:' + (.3 + i * .25) + 's">' + csillagSVG(X + c[0], Y + c[1], c[2], "#fff2a8") + '</g>'; }).join("") + '</g></g>';
+}
+/* ============ 10d3) 🏛️ PARIPANTISZ: A KÖZÖS TÉR — a csapat itt építi az unikornisok hét csodáját (2. kódkör, 2026-12-26) ============
+   Terv: terv/paripantisz-tervlap.html (5. lépés: 7, 7b; „Közös tér: senki ne maradjon ki”) · rajz: terv/paripantisz-het-csoda-rajzterv.html (✅) → paripantisz-rajz.js ter()
+   A közös szám: csoda.js csodaOssz(); hogy abból melyik csoda hol tart: tegla.js csodaAll().
+   Egy kép, a város közös vázán (ppKep): a csoda a vízben, előtte a rakpart peremén 15 téglahely; ha betelik, a téglák a csodába repülnek, és egy lépést nő.
+   A téren ott állnak, akik építenek: az unikornisuk és annak a neve, véletlen sorrendben; hogy ki hány téglát tett be, sehol nem látszik (a gyerek csak a sajátját látja).
+   MOZGÁS: M.lat = ennyi tégla látszik most, M.hova = ennyi van valójában; a terLep egyenként utolér (a saját tégla, a „mi épült azóta” és a csapattárs
+     élőben érkező téglája ugyanaz a mozgás). A mentés mindig előbb van, mint a látvány. A visszajátszás koppintásra átugorható. */
+var TER_OREG = "Együtt építjük fel a várost. Teszel be te is egy téglát?";
+var TER_OREG_KESZ = "Nézd, mit épített a csapat!";
+var TER_AZOTA = "Ezt építette a csapat, amíg nem voltál itt.";
+var TER_FELHO = "Itt is vár valami, a felhő mögött.";
+var TER_EN = [112, 632, .62];
+var TER_TOBBI = [[880, 634, .58], [792, 616, .48], [962, 611, .44], [30, 608, .42]];   /* a többiek helye: x, talppont y, méret */
+var TER_SZIN = ["#ff9db8", "#ffd277", "#8fd6f2", "#a5dfa6", "#c5a4f5"];
+
+function ppTeren() { return typeof ppTar().paripantisz.latta === "number"; }   /* járt-e már a gyerek a közös téren */
+function terE() { return !!PP_M && !!PP_M.ter && ppAktiv(); }
+function terIdo(ms) { return nyugiMod() || window.__UC_GYORS ? Math.min(ms, 120) : ms; }
+function terMajd(fn, ms) { var M = PP_M; clearTimeout(M.ora); M.ora = setTimeout(function () { if (PP_M === M && ppAktiv()) fn(); }, terIdo(ms)); }
+
+/* ── belépés ── */
+function terNyit() {
+  csodaEbred();
+  var R = ppRajz(), o = csodaOssz(), l = ppTar().paripantisz.latta, elso = !ppTeren(), tol = elso ? o : Math.min(l, o), a = csodaAll(tol), en = mentes.leny;
+  var tobbi = csodaReszt().filter(function (d) { return !(d.sajat && d.leny === en); }).slice(0, TER_TOBBI.length);
+  var sajat = '<g transform="translate(' + TER_EN[0] + ' ' + TER_EN[1] + ')">' + unikornisSVG("pp-uni", LENYEK[en], TER_EN[2], P().oltozet) + '</g>';
+  var hatul = "", elol = "", tablak = "";
+  tobbi.forEach(function (d, i) {
+    var h = TER_TOBBI[i], g = '<g class="pp-tars" data-nev="' + bubVed(d.nev) + '" role="button" aria-label="' + bubVed(d.nev) + '" transform="translate(' + h[0] + ' ' + h[1] + ')"><g class="pp-tars-ugro"><g transform="scale(' + (h[0] > 500 ? -1 : 1) + ' 1)">' + csodaUniSVG("pp-t" + i, d, h[2]) + '</g></g></g>';
+    if (h[2] < .5) hatul += g; else elol += g;
+    tablak += ppCimke(d.nev, h[0], h[1] - 176 * h[2], "pp-nevjel", i % 3 === 0);
+  });
+  tablak += ppCimke(csodaNev(P(), en), TER_EN[0], TER_EN[1] - 176 * TER_EN[2], "pp-nevjel pp-en");
+  ppKep(R.defs() + R.ter(a.cs.id) + '<g id="pp-sor"></g>' + hatul + R.terOreg() + elol + sajat + tablak, terKoppint);
+  PP_M.ter = true; PP_M.lat = tol;
+  ppFejlec("Közös tér", "← A városom");
+  $("pp-tegla").textContent = teglaVan(ppTar());
+  terCsoda(a.lepes, false); terSor(tol);
+  ppMeret(true);
+  csodaLattam(o);
+  if (!(PP_PROBA ? PP_PROBA.pariter : P().bemutatva.pariter)) terMajd(terOregSzol, 700);
+  else if (o > tol) terMajd(function () { terJatszd(TER_AZOTA); }, 700);
+  else terMajd(function () { terSav(); }, 400);
+}
+/* a kép magassága (a viewBox alja): az építő sáv a téglahelyek alá férjen; kis képernyőn az unikornisok alá */
+function terMagas(W, H, magas) {
+  var k = magas ? H / 640 : Math.min(W / 1000, H / 640);
+  return Math.max(640, Math.round((magas || 360 / k > 440 ? 638 : 592) / (1 - Math.min(.3, 58 / H))));
+}
+
+/* ── a csoda és a téglahelyek ── */
+function terCsoda(lepes, uj) {
+  var g = PP_M.svg.querySelector(".pp-cshely"), alap = "pp-cshely pp-l" + lepes + (lepes < 7 ? " pp-ures" : "");
+  g.setAttribute("class", alap);
+  g.setAttribute("aria-label", lepes < 7 ? "Rom" : csodaAll(PP_M.lat).cs.nev);
+  g.querySelectorAll(".pp-ep").forEach(function (e) {
+    var m = +e.getAttribute("data-n");
+    e.classList.remove("pp-uj"); e.classList.toggle("pp-van", m <= lepes);
+    if (uj && m === lepes) { void e.getBoundingClientRect(); e.classList.add("pp-uj"); }
+  });
+  if (uj) { void g.getBoundingClientRect(); g.setAttribute("class", alap + " pp-megy"); }
+}
+/* a 15 téglahely, ha eddig ossz tégla van; uj: "en" (a gyerek unikornisától repül) | "mas" (fentről); teli: a betelt sor, a csodába repülés előtt */
+function terSor(ossz, uj, teli) {
+  var a = csodaAll(teli ? ossz - 1 : ossz), n = teli ? CSODA_SOR : a.sor, alap = a.lepes * CSODA_SOR, s = "", i, x;
+  if (a.mind && !teli) { PP_M.svg.querySelector("#pp-sor").innerHTML = terKotabla(); return; }
+  for (i = 0; i < CSODA_SOR; i++) {
+    x = 254 + i * 33;
+    s += '<g transform="translate(' + x + ' 566)"><rect width="29" height="19" rx="6" fill="#1d3566" opacity=".55" stroke="#bfe8f2" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    if (i < n) {
+      var j = alap + i, most = uj && i === n - 1, st = most ? (uj === "en" ? "--x:" + (150 - x) + "px;--y:-40px" : "") : "--x:" + (485 - x) + "px;--y:-120px;animation-delay:" + (i * 28) + "ms";
+      s += '<g class="pp-tegl' + (most ? uj === "en" ? " pp-entegla" : " pp-ujtegla" : teli === "repul" ? " pp-repul" : "") + '" style="' + st + '"><rect width="29" height="19" rx="6" fill="' + TER_SZIN[(j * 7 + (j * j) % 11) % 5] + '" stroke="#57305f" stroke-width="2.4"/><path d="M8,15 L18,4 L16,15 Z" fill="#fff" opacity=".9"/></g>';
+    }
+    s += '</g>';
+  }
+  PP_M.svg.querySelector("#pp-sor").innerHTML = s;
+}
+/* a kész csoda kőtáblája a rakparton (koppintásra: terTablaNyit) */
+function terKotabla() {
+  return '<g class="pp-kotabla-jel" role="button" tabindex="0" aria-label="Kik építették?"><path d="M428,588 L434,546 Q436,536 446,536 H554 Q564,536 566,546 L572,588 Z" fill="#cdbfe0" stroke="#57305f" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M438,580 L442,550 Q443,544 449,544 H551 Q557,544 558,550 L562,580 Z" fill="#e6dcf2" stroke="#9d88bd" stroke-width="1.6"/>' + csillagSVG(500, 555, 8, "#ffd277") +
+    '<path d="M454,560 h30 M516,560 h30 M452,570 h96" stroke="#8f7fae" stroke-width="3" stroke-linecap="round"/></g>';
+}
+
+/* ── a mozgás: téglánként utoléri a valódi állást ── */
+function terJatszd(felirat) {
+  var M = PP_M, b = $("pp-szinter").querySelector(":scope > .kbub");
+  M.hova = csodaOssz(); csodaLattam(M.hova);
+  if (M.lat >= M.hova) return;
+  M.epul = "ter"; M.vissza = !!felirat;
+  if (felirat) terSavBe({ szoveg: felirat, koppint: terUgor });
+  else if (b && !b.classList.contains("pp-tersav")) buborekZar($("pp-szinter"));
+  terLep();
+}
+function terLep() {
+  var M = PP_M, e = csodaAll(M.lat), uj = M.sajat ? "en" : "mas", hatra = M.hova - M.lat;
+  if (hatra <= 0) { terVege(); return; }
+  M.sajat = false; M.lat++;
+  var a = csodaAll(M.lat), ido = uj === "en" ? 850 : Math.max(80, Math.min(260, 2600 / hatra));
+  if (a.lepes === e.lepes) { terSor(M.lat, uj); terMajd(terLep, ido); return; }
+  /* betelt a sor: a 15 tégla a csodába repül, és az egy lépést nő */
+  terSor(M.lat, uj, "all");
+  terMajd(function () {
+    terSor(M.lat, null, "repul");
+    terMajd(function () {
+      hangCsilla(); terCsoda(a.lepes, true); terSor(M.lat);
+      if (a.kesz) M.keszLett = true;
+      terMajd(terLep, 2300);
+    }, 950);
+  }, uj === "en" ? 900 : 420);
+}
+function terVege() {
+  var M = PP_M, b = $("pp-szinter").querySelector(":scope > .pp-tersav"), kesz = M.keszLett;
+  M.epul = null; M.vissza = false; M.keszLett = false;
+  if (csodaOssz() > M.lat) { if (kesz) M.keszLett = true; terJatszd(); return; }   /* közben is érkezett tégla */
+  if (kesz) { hangVege(); terSav(false, true); return; }
+  if (!b || !b.querySelector(".kbub-hely")) terSav(true);   /* a csapattárs téglája alatt nyitva maradt sávot nem cseréli ki a gyerek ujja alól */
+}
+function terUgor() {   /* a visszajátszás átugrása: rögtön a mostani állás */
+  var M = PP_M; if (!terE() || !M.epul) return;
+  clearTimeout(M.ora);
+  if (!csodaAll(M.lat).kesz && csodaAll(M.hova).kesz) M.keszLett = true;
+  M.lat = M.hova; terCsoda(csodaAll(M.lat).lepes, false); terSor(M.lat);
+  terVege();
+}
+/* a csapattárs téglája, miközben a gyerek a téren van */
+function terFrissit() { if (terE() && !PP_M.epul && !PP_M.megy && csodaOssz() > PP_M.lat) terJatszd(); }
+
+/* ── a gyerek téglája ── */
+function terBetesz() {
+  if (!terE() || PP_M.megy) return;
+  if (PP_M.epul) terUgor();   /* épp egy csapattárs téglája repült */
+  if (!csodaBetesz()) { terSav(); return; }
+  var M = PP_M;
+  $("pp-tegla").textContent = teglaVan(ppTar());
+  M.epul = "ter"; M.vissza = false; M.sajat = true; M.hova = csodaOssz();
+  hangCsilla(); terLep();
+}
+
+/* ── az építő sáv a kép alján (ugyanaz a sáv, mint a saját romok alatt) ── */
+function terSavBe(o) {
+  var h = $("pp-szinter"), r = h.getBoundingClientRect();
+  o.pont = [r.left + r.width / 2, r.top + r.height * .7];
+  o.osztaly = "pp-bub pp-sav pp-tersav";
+  var b = buborek(h, o); terSavHely(); return b;
+}
+function terSavHely() {
+  var h = $("pp-szinter"), b = h.querySelector(":scope > .pp-tersav"); if (!b) return;
+  b.style.left = h.clientWidth / 2 + "px"; b.style.top = h.clientHeight - b.offsetHeight - 6 + "px";
+}
+/* oldalra gördítve (álló telefon) az építő sáv marad; ami a kép egy pontjára mutatott, az helyet ad neki */
+function terGordult() { var b = $("pp-szinter").querySelector(":scope > .kbub:not(.megy)"); if (b && !b.classList.contains("pp-tersav") && !PP_M.epul) terSav(true); }
+function terSav(nema, most) {
+  if (!terE()) return;
+  var p = ppTar(), a = csodaAll(PP_M.lat), en = +p.teglaKozos || 0, o = { nema: nema };
+  if (a.mind) {
+    o.szoveg = most ? "Ez volt a " + a.cs.nev + "!" : a.cs.nev + ": " + a.cs.kesz.charAt(0).toLowerCase() + a.cs.kesz.slice(1);
+    o.helyek = [{ nev: "Kik építették?", fn: terTablaNyit }];
+  } else if (teglaVan(p)) {
+    o.szoveg = en ? "Eddig " + en + " téglát tettél be." : a.db < CSODA_SOR ? "Mi lehetett itt?" : "Tegyél be te is egy téglát!";
+    o.helyek = [{ nev: "🧱 Beteszem", fn: terBetesz }];
+  } else {
+    o.szoveg = "Vigyél végig egy pályát, és hozhatsz egy téglát!";
+    o.helyek = [{ nev: "🐴 Pályát keresek", fn: ppTerkepre }];
+  }
+  terSavBe(o);
+}
+function terOregSzol() {
+  if (!terE()) return;
+  buborek($("pp-szinter"), { pont: ppPont(180, 532), szoveg: csodaAll(PP_M.lat).mind ? TER_OREG_KESZ : TER_OREG, koppint: function () {
+    if (PP_PROBA) PP_PROBA.pariter = 1; else if (!P().bemutatva.pariter) { P().bemutatva.pariter = 1; ment(); }
+    if (terE() && !PP_M.epul) terSav();
+  } });
+}
+function terKoppint(e) {
+  if (!terE() || PP_M.megy) return;
+  if (PP_M.epul) { if (PP_M.vissza) terUgor(); return; }
+  var tars = e.target.closest(".pp-tars"), f = e.target.closest(".pp-felhohely");
+  if (e.target.closest(".pp-kotabla-jel")) { hangGomb(); terTablaNyit(); }
+  else if (e.target.closest(".pp-oreg")) { hangGomb(); terOregSzol(); }
+  else if (f) { hangGomb(); var r = f.getBoundingClientRect(); buborek($("pp-szinter"), { pont: ppPont(f.querySelector("circle").getAttribute("cx"), 270), szoveg: TER_FELHO, koppint: function () { terSav(true); } }); }
+  else if (tars) { var u = tars.querySelector(".pp-tars-ugro"); u.classList.remove("pp-ugrik"); void u.getBoundingClientRect(); u.classList.add("pp-ugrik"); hangGomb(); if (mentes.hang) mondd(tars.getAttribute("data-nev")); }
+  else if (!$("pp-szinter").querySelector(":scope > .pp-tersav")) terSav(true);
+}
+
+/* ── a kőtábla közelről: akik ezt a csodát építették, véletlen sorrendben ── */
+function terTablaNyit() {
+  var h = $("pp-szinter"), regi = h.querySelector(".pp-lap"), a = csodaAll(csodaOssz());
+  if (regi) regi.parentNode.removeChild(regi);
+  var l = csodaReszt().filter(function (d) { return d.cs.indexOf(a.cs.id) >= 0; });
+  var b = el("div", "pp-lap");
+  b.innerHTML = '<div class="pp-kotabla" role="dialog" aria-label="' + a.cs.nev + '"><h2>' + a.cs.nev + '</h2><p>Együtt építettük!</p><div class="pp-epitok">' + l.map(function (d, i) {
+    return '<div class="pp-epito"><svg viewBox="-82 -128 164 136" aria-hidden="true">' + csodaUniSVG("pp-e" + i, d, .72) + '</svg><b>' + bubVed(d.nev) + '</b></div>'; }).join("") +
+    '</div><button type="button" class="pp-lap-zar">Szuper!</button></div>';
+  b.addEventListener("click", function (e) { if (e.target === b || e.target.closest(".pp-lap-zar")) { hangGomb(); if (b.parentNode) b.parentNode.removeChild(b); if (terE() && !PP_M.epul) terSav(true); } });
+  buborekZar(h); h.appendChild(b);
 }
 /* ============ 10d) KERT / UDVAR (1. fázis: séta) ============
    Teljesen additív: saját mentés-ág P().kert, saját DOM #kepernyo-kert + .kert-* CSS.
@@ -58572,7 +59083,7 @@ var FELHO_KAPCS = "uc_felho";               /* localStorage: "1" = felhő-mód b
 var FELHO_GAZDA = "uc_felho_gazda";         /* localStorage: melyik fiók (uid) adatai vannak a helyi mentésben */
 var FELHO_GEP_JATEKOSOK = "uc_gep_jatekosok";   /* localStorage: kik léptek be ezen a gépen (névkártyához: kód + unikornis-kinézet); 2+ = közös gép */
 var FELHO_MENTES_ELOTTE = "unikornis_centum_v1_felho_elott";   /* biztonsági másolat az első felhő-felülírás előtt */
-var FELHO_SZAMLALOK = { csillampor: 1, tunderharmat: 1, jatekMp: 1, teglaOssz: 1 };
+var FELHO_SZAMLALOK = { csillampor: 1, tunderharmat: 1, jatekMp: 1, teglaOssz: 1, teglaKozos: 1 };
 var FELHO_PENZ = { csillampor: 1, tunderharmat: 1 };   /* a számlálók közül ezek pénzek: sosem mehetnek 0 alá (sync.js, mentes.js) */   /* ezek delta-alapon (increment) szinkronizálnak */
 /* 📴 Offline 1. kör — „semmi nem vész el" (terv/offline-jatek-rendszerterv.html) */
 var FELHO_ALAP_ELOTAG = "uc_felho_alap_";   /* + uid: az utolsó, a felhőbe biztosan eljutott állapot (FELHO.alap tükre) — az offline összefésülés alapja */
@@ -58840,6 +59351,7 @@ function felhoElsoAllapot(snap) {
     esemeny("offline", { mp: offline.mp, palya: sor.palya, esemeny: sor.db, profil: offline.profil, gyanus: offline.gyanus, alap: eltett ? 1 : 0 });
   gepJatekosJegyez();                        /* névkártya + közös gép felismerése (2+ kód ezen a gépen) */
   felhoKuld();                               /* a normalizálás miatti apró eltérések + a net nélküli különbség felmennek */
+  csodaKozol();                              /* 🏛️ a net nélkül betett közös téglák a csapathoz (csoda.js) */
   felhoKepernyoFrissit();
 }
 
@@ -58879,7 +59391,7 @@ function felhoKepernyoFrissit() {
   if (id === "kepernyo-nyito") nyitoFrissit();   /* 🚪 a név, az unikornis — vagy az újoncnál az első perc (nyitokep.js) */
   else if (id === "kepernyo-fomenu") renderFomenu();
   var p = P(); if (!p) return;
-  if (id === "kepernyo-paripantisz" && PP_M && !PP_M.epul) ppRender();   /* a másik gépen betett tégla */
+  if (id === "kepernyo-paripantisz") ppFrissit();   /* a másik gépen betett tégla */
   ["fomenu", "jatek", "odu", "kert", "utca", "szalon", "tk"].forEach(function (h) {
     var c = $(h + "-csillampor"); if (c) c.textContent = p.csillampor;
     var t = $(h + "-harmat"); if (t) t.textContent = p.tunderharmat || 0;
@@ -59497,6 +60009,7 @@ function vasarlasNaplo(targyId, ar, valuta) { esemeny("vasarlas", { targyId: Str
      producerConfig/{uid}.teny = { hatar, hatarTipus, ujKor, becsempesz, osveny, tablak } (🌸 tény-motor, teny.js — tenyOsszevon)
      producerConfig/{uid}.szerszam = { k, n, latszik, liftKer } (🧰 szerszám-létrák, szerszam.js — szerszamOsszevon)
      producerConfig/{uid}.tegla = { napi } (🧱 Paripantisz: egy pálya naponta hányszor ad téglát, tegla.js; a groups/{gid} és a groups/_alap lapján is)
+     groups/{gid}/epitok — 🏛️ a csapat közös téglái (csoda.js); a gyerek csapata a csoportja, csoport nélkül a „mindenki”
      groups/{gid} = { name, members: [uid], overrides: {…ugyanígy}, kapuOrak?, ekStabil?, bank?, teny?, szerszam? }  — csoportos
    groups/_alap = { overrides } — a „mindenki (alap)” lap (Pult-mátrix 2. kör): a legalsó réteg, csak a pályánkénti mezőkre.
    Sorrend: alap < csoport(ok) < egyéni (az egyéni a legerősebb). Több csoportnál: rejtve, ha BÁRMELYIK
@@ -59597,11 +60110,13 @@ function felulirFigyel() {
     });
     FELULIR.csoportok = cs; FELULIR.csoportP = cp; FELULIR.csoportOrak = co; FELULIR.csoportStabil = cst; FELULIR.csoportBank = cb; FELULIR.csoportTeny = ct; FELULIR.csoportSzer = csz; FELULIR.csoportLeny = cl; FELULIR.csoportNyit = cn; FELULIR.csoportTegla = cte;
     felulirSzamol();
+    csodaCsapat(snap.docs.map(function (d) { return { id: d.id, db: (d.data().members || []).length }; }));   /* 🏛️ kikkel épít közösen (csoda.js) */
   }, function (e) { console.warn("[felhő] csoport-beállítás hiba:", e.code || e); }));
 }
 function felulirLeiratkozik() {
   FELULIR.leir.forEach(function (f) { try { f(); } catch (e) { /* csendes: már leiratkozott */ } });
   FELULIR.leir = [];
+  csodaLe();
 }
 
 var NEHEZ_MEZOK = ["enabled", "recommended", "extraReward", "muvelet", "tablak", "darab", "kulcs", "korlat", "kuld", "nyitva", "regi"];   /* regi: 🏰 hány régi gondolat jöjjön játékonként, amíg friss (1–2; visszater.js) */   /* nyitva: 📝 dolgozat — "igen" / "nem" (üres: a recept napjai) */   /* kuld: 🐉 0 = nem · 1–10 = rögzítve (Pult-mátrix 2. kör) */
@@ -61179,6 +61694,7 @@ document.addEventListener("pointerdown", function egyszer() {
 /* fejlesztői teszt-fogantyú (éles használatot nem zavar) */
 window.UC = {
   ppNyit: ppNyit, ppZar: ppZar, ppNyitva: ppNyitva, ppEpit: ppEpit, ppTar: ppTar, get PP_M() { return PP_M; },   /* 🏛️ PARIPANTISZ */
+  terNyit: terNyit, terBetesz: terBetesz, csodaOssz: csodaOssz, csodaAll: csodaAll, csodaReszt: csodaReszt, csodaProba: csodaProba, csodaNott: csodaNott, csodaCsapat: csodaCsapat, csodaKozol: csodaKozol, csodaNev: csodaNev, get CSODA() { return CSODA; }, CSODAK: CSODAK,   /* 🏛️ KÖZÖS TÉR */
   teglaPalyaVege: teglaPalyaVege, teglaVan: teglaVan, teglaSzerez: teglaSzerez, teglaBetesz: teglaBetesz, teglaHatar: teglaHatar, teglaBeallOsszevon: teglaBeallOsszevon, teglaNormal: teglaNormal,   /* 🧱 TÉGLA */
   fotoTar: fotoTar, fotoGepVesz: fotoGepVesz, fotoGombTesz: fotoGombTesz, fotoKereso: fotoKereso, fotoKattan: fotoKattan, fotoLefotoz: fotoLefotoz, fotoPalyaVege: fotoPalyaVege, fotoKepKer: fotoKepKer,
   albumNyit: albumNyit, albumZar: albumZar, albumFelvesz: albumFelvesz, albumGomb: albumGomb, albumLetolt: albumLetolt, get ALB() { return ALB; }, get FOTO_KERESO() { return FOTO_KERESO; },   /* 📸 fotógép + album */

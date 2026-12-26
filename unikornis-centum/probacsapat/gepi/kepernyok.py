@@ -35,7 +35,8 @@ KEPERNYOK = [
     ("Odú: heti kártya",   ["hely:odu", "katt:#het-odu"],                   "kepernyo-odu", "#het-fuzet"),
     ("Odú: ágy",           ["hely:odu", "katt:#odu-t-agy"],                 "kepernyo-odu", None),
     ("Kert",               ["hely:kert"],                                   "kepernyo-kert", None),
-    ("Paripantisz",        ["js:UC.ppNyit()"],                              "kepernyo-paripantisz", "#pp-svg"),   # 🏛️ a gyerekeknek a 2. kódkörig zárva: a próba egyenesen nyitja
+    ("Paripantisz",        ["hely:paripantisz"],                            "kepernyo-paripantisz", "#pp-svg"),   # 🏛️ a saját város
+    ("Paripantisz: közös tér", ["hely:paripantisz", "katt:.pp-terjel"],     "kepernyo-paripantisz", "#pp-svg .pp-cshely"),   # 🏛️ a csapat csodája (paripantisz-ter.js)
     ("Kert: fészer",       ["hely:kert", "katt:#kert-eszkozsor button"],    "kepernyo-kert", "#kert-feszer"),
     ("Tény-kert",          ["hely:kert", "katt:.kc-agyas"],                 "kepernyo-kert", "#tvk-vissza"),
     ("Kalandtérkép",       ["hely:odu", "js:UC.kalandNyit()"],              "kepernyo-odu", "#kaland-fedo"),   # az odúban hagyott térkép-tekercsből

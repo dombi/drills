@@ -819,6 +819,7 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
   /* ── 🧺 SZEKRÉNY a szőnyegtől jobbra (a régi bolt-stand helyén) — MINDIG legfelül, hogy biztosan kattintható legyen (előnézetben nincs) ── */
   if (!elonezet) s += '<g id="odu-szekreny" class="odu-targy"><rect x="' + (SZEKRENY_X - 48) + '" y="430" width="96" height="98" fill="transparent"/>' + szekrenySVG(SZEKRENY_X, 506) + '</g>';
 
+  if (!elonezet && tag) s += ppMakettSVG();   /* 🏛️ falipolc a szekrénytől jobbra: a Paripantisz közös csodája kicsiben */
   if (!elonezet) s += '<g id="odu-hid-szikra" pointer-events="none"></g>';
 
   /* ── KOPPINTÓ RÉTEG legfelül: átlátszó mezők + névfelirat. A rajz alatta marad (fény, dísz, unikornis
@@ -829,6 +830,7 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
       if (t.csakTag && !tag) return;
       if (t.csakEg && !(tag && egAktiv())) return;
       if (t.csakFantasy && !ufTukorLatszik()) return;
+      if (t.csakMakett && !ppMakettVan()) return;
       if (t.id === "fa" && !KARACSONY_KINT) return;
       var h = t.hit, fw = t.felirat.length * 10 + 26, fx = t.fx - fw / 2;
       s += '<g class="odu-cel" data-cel="' + t.id + '" role="button" aria-label="' + t.felirat + '">';
@@ -900,9 +902,10 @@ var ODU_CELOK = [
   { id: "jelveny", felirat: "Jelvények", hit: [256, 140, 72, 62], fx: 292, fy: 136, cx: 300 },
   { id: "gyujt", felirat: "Gyűjtemény", csakTag: true, hit: [406, 238, 40, 62], fx: 428, fy: 232, cx: 420 },
   { id: "szekreny", felirat: "Szekrény", hit: [SZEKRENY_X - 48, 424, 96, 106], fx: SZEKRENY_X, fy: 426, cx: SZEKRENY_X - 84 },
-  UF_TUKOR_CEL   /* 🦄 varázstükör (fantasy.js) */
+  UF_TUKOR_CEL,   /* 🦄 varázstükör (fantasy.js) */
+  { id: "makett", felirat: "Közös tér", csakTag: true, csakMakett: true, hit: [690, 354, 76, 84], fx: 716, fy: 350, cx: 590 }   /* 🏛️ a közös csoda makettje (paripantisz.js) */
 ];
-var ODU_CEL_RAJZ = { tetoablak: "odu-t-teto", agy: "odu-t-agy", fa: "odu-t-fa", lampa: "", osveny: "odu-t-ablak", jelveny: "odu-t-jelveny", gyujt: "odu-t-gyujt", szekreny: "odu-szekreny", tukor: "odu-t-tukor" };
+var ODU_CEL_RAJZ = { tetoablak: "odu-t-teto", agy: "odu-t-agy", fa: "odu-t-fa", lampa: "", osveny: "odu-t-ablak", jelveny: "odu-t-jelveny", gyujt: "odu-t-gyujt", szekreny: "odu-szekreny", tukor: "odu-t-tukor", makett: "odu-t-makett" };
 /* mit mond és mit nyit a koppintás (a régi gombsor gombjainak viselkedése) */
 var ODU_CEL_TETT = {
   tetoablak: { szo: function () { return "Égbolt"; }, nyit: function () { egFelnez(); } },   /* lefekszik, felnéz, a kölyök rálehel az üvegre, aztán nyílik az ég (odu-eg.js) */
@@ -911,6 +914,7 @@ var ODU_CEL_TETT = {
   gyujt: { szo: function () { return "Gyűjtemény"; }, nyit: function () { renderGyujtemeny(); $("odu-lap").hidden = false; } },
   szekreny: { szo: function () { return "Szekrény"; }, nyit: function () { renderSzekreny(); $("odu-lap").hidden = false; } },   /* badges.js */
   tukor: { szo: function () { return "Varázstükör"; }, nyit: function () { ufTukorNyit(); } },   /* 🦄 fantasy.js */
+  makett: { szo: function () { return "Közös tér"; }, nyit: function () { PP_HOVA = "ter"; odavisz("paripantisz", "odu"); } },   /* 🏛️ oda visz, ahol a csapat építi */
   lampa: { nyit: function () {
     oduVillanyKapcsol();
     if (!ODU_SOTET && ODU_FEKSZIK) _oduAgyIdo.push(setTimeout(function () { oduFelkel(true); }, 450));   /* villanygyújtás: reggel van — felkel és nyújtózik */

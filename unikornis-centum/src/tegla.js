@@ -7,12 +7,29 @@
    MENTÉS (unikornisonként):
      P().teglaOssz = hány téglát szerzett eddig (csak nő; a felhőbe különbségként megy: FELHO_SZAMLALOK, így két gép téglái összeadódnak)
      P().paripantisz = { ep: { épület-id: betett téglák 0–8 }, nap: { "2026-12-26": { pályaId: ma adott téglák } } }
+     P().teglaKozos = hány téglát tett eddig a közös csodákba (csak nő; ez is számláló a felhőben)
+     P().paripantisz.cs = { csoda-id: 1 } (melyikbe tett) · .latta = hány közös tégla volt a legutóbbi látogatásakor
      A zsebben lévő tégla SZÁMOLT adat: teglaOssz − a betettek összege (teglaVan). Így ugyanaz a szám nincs két helyen.
+   KÖZÖS CSODÁK: CSODAK sorban épülnek; a csapat összes téglájából (csoda.js: csodaOssz) számolt, hogy melyik hol tart (csodaAll).
    PULT: groups/_alap.tegla, groups/{gid}.tegla, producerConfig/{uid}.tegla = { napi: N } (0 = korlátlan); alap < csoport < egyéni,
      több csoportnál az engedékenyebb nyer. A pult (admin/index.html) ugyanezt a fájlt tölti be: itt csak függvény-definíció
      lehet, felső szinten semmi nem futhat, ami a játék globálisaira épül. */
 var TEGLA_NAPI_ALAP = 2;
 var TEGLA_EPULET = 8;   /* a szabad részen egy épület 8 tégla = 8 épülési lépés */
+/* 🗼 az unikornisok hét csodája, sorban (tervlap „Hét csoda”); egy csoda 7 lépés × 15 tégla. Új csoda = egy sor ide + a rajza
+   (paripantisz-rajz.js CSODA_RAJZ). A név titok, amíg nincs kész. */
+var CSODA_SOR = 15;     /* ennyi téglahely látszik a rakparton; ha betelik, a csoda egy lépést nő */
+var CSODAK = [
+  { id: "torony", ar: 105, nev: "Csillagfény-torony", kesz: "A fénye körbejár a lagúnán." }
+];
+/* a csapat összes téglájából: { i, cs, db: ebben a csodában lévő téglák, lepes: 0–7, sor: 0–14 a következő lépésig, kesz, mind } —
+   az éppen épülő csoda; ha már nincs következő, az utolsó, készen (mind: true, több tégla nem tehető be). */
+function csodaAll(ossz) {
+  var m = Math.max(0, Math.floor(+ossz || 0)), i = 0;
+  while (i < CSODAK.length - 1 && m >= CSODAK[i].ar) { m -= CSODAK[i].ar; i++; }
+  var c = CSODAK[i], db = Math.min(m, c.ar), kesz = db >= c.ar;
+  return { i: i, cs: c, db: db, lepes: Math.floor(db / CSODA_SOR), sor: kesz ? CSODA_SOR : db % CSODA_SOR, kesz: kesz, mind: kesz && i === CSODAK.length - 1 };
+}
 
 function teglaNapiJo(n) { return typeof n === "number" && n >= 0 && n <= 99 && Math.floor(n) === n; }
 function teglaBeallOsszevon(egyeni, csoportok, alap) {
@@ -34,15 +51,16 @@ function teglaHatar(f) {
 
 /* ── a mentés-ág: profilNormal (mentes.js) hívja; a hibás értékeket rendbe teszi ── */
 function teglaNormal(p) {
-  if (!(typeof p.teglaOssz === "number" && p.teglaOssz >= 0)) p.teglaOssz = 0;
+  ["teglaOssz", "teglaKozos"].forEach(function (k) { if (!(typeof p[k] === "number" && p[k] >= 0)) p[k] = 0; });
   var t = p.paripantisz;
   if (!t || typeof t !== "object" || Array.isArray(t)) t = p.paripantisz = {};
-  ["ep", "nap"].forEach(function (k) { if (!t[k] || typeof t[k] !== "object" || Array.isArray(t[k])) t[k] = {}; });
+  ["ep", "nap", "cs"].forEach(function (k) { if (!t[k] || typeof t[k] !== "object" || Array.isArray(t[k])) t[k] = {}; });
+  if ("latta" in t && !(typeof t.latta === "number" && t.latta >= 0)) delete t.latta;   /* a közös csoda utoljára látott állása (paripantisz-ter.js) */
   return p;
 }
 function teglaBetett(p) {
   var ep = (p.paripantisz || {}).ep || {};
-  return Object.keys(ep).reduce(function (s, k) { return s + (+ep[k] || 0); }, 0);
+  return Object.keys(ep).reduce(function (s, k) { return s + (+ep[k] || 0); }, 0) + (+p.teglaKozos || 0);
 }
 function teglaVan(p) { return Math.max(0, (p.teglaOssz || 0) - teglaBetett(p)); }
 /* egy tégla az épületbe; igaz, ha sikerült. Mentés: a hívó dolga. */
@@ -52,12 +70,20 @@ function teglaBetesz(p, id) {
   ep[id] = n + 1;
   return true;
 }
+/* egy tégla a közös csodába (ossz: a csapat összes téglája most); igaz, ha sikerült. Mentés és felhő: a hívó dolga. */
+function teglaKozosbe(p, ossz) {
+  var a = csodaAll(ossz);
+  if (a.mind || teglaVan(p) < 1) return false;
+  p.teglaKozos++; p.paripantisz.cs[a.cs.id] = 1;
+  return true;
+}
 /* egy végigvitt pálya: { uj: kapott-e, hatar } — nap: „2026-12-26” */
 function teglaSzerez(p, palyaId, nap, hatar) {
   var N = p.paripantisz.nap;
   Object.keys(N).forEach(function (d) { if (d < nap) delete N[d]; });   /* csak a mai nap számít */
   var ma = N[nap] || (N[nap] = {}), n = +ma[palyaId] || 0;
   if (n >= hatar) return { uj: false, hatar: hatar };
+  p.teglaOssz = Math.max(p.teglaOssz, teglaBetett(p));   /* ha két gépen net nélkül ugyanazt a téglát költötte el: az új tégla ne a hiányba tűnjön */
   ma[palyaId] = n + 1; p.teglaOssz++;
   return { uj: true, hatar: hatar };
 }

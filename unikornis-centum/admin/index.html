@@ -340,7 +340,7 @@ details.racs-stat{ margin-top:16px; } details.racs-stat summary{ cursor:pointer;
 <script src="../src/tudas.js?v=20261020-1"></script><!-- 📒 tudás-napló: TUDAS (megy / visszavonás számai), tudasTisztaNapok — ugyanaz a fájl, mint a játékban -->
 <script src="../src/kuldetes.js?v=20261215-1"></script><!-- 🐉 sárkány-küldetés: KULD_LIGET (ligetnevek, lépcsős), kuldFelmondos, KULD_NEM_LIGET — ugyanaz a fájl, mint a játékban -->
 <script src="../src/gondozas.js?v=20261226-2"></script><!-- 🌱 gondozás: gyakorlós nap, igény (szomjúság) — a „gyerek kertje” nézethez, ugyanaz a fájl, mint a játékban -->
-<script src="../src/tegla.js?v=20261226-2"></script><!-- 🧱 Paripantisz: a tégla napi határa (teglaBeallOsszevon, teglaHatar) -->
+<script src="../src/tegla.js?v=20261226-4"></script><!-- 🧱 Paripantisz: a tégla napi határa (teglaBeallOsszevon, teglaHatar) -->
 <script src="../src/nyitas.js?v=20261220-1"></script><!-- 🚪 újonc-menet: a beállítás összevonása (nyitasBeallOsszevon) + a gyerek állapota (nyitasPultAllapot) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/kert-tajkep.js?v=20261006-1"></script><!-- 🌿 a kert rajz-segédei (ktR, ktHash, ktP) a virágokhoz -->
 <script src="../src/teny-kert.js?v=20261006-3"></script><!-- 🌷 Tény-kert: a virágok kinézete és a tövek helye — a „gyerek kertje” ugyanazt rajzolja, mint a játék -->
@@ -426,7 +426,7 @@ function sav(a, b) {
 function tsDate(t) { return t && t.toDate ? t.toDate() : (t instanceof Date ? t : null); }
 function palyaSorrend(id) { return PALYA[id] ? PALYA[id].sorrend : 999; }
 function palyaNev(id) { var p = PALYA[id]; if (!p && A.ft.palyak[id]) return "🏔️ " + A.ft.palyak[id].nev; return p ? p.ikon + " " + p.nev : (id || "–"); }
-function lenyNev(k) { return (LENY_IKON[k] || "🦄") + " " + (LENY_NEV[k] || k || "–"); }
+function lenyNev(k) { return (LENY_IKON[k] || "🦄") + " " + (LENY_NEV[k] || esc(k || "–")); }   /* az ismeretlen kulcs a gyerek gépéről jön: csak szűrve kerülhet a lapra */
 
 /* ── játékos megnevezése: a játék által felírt kód (NÉV-szám), különben becenév / uid-eleje ── */
 function jNev(uid) {
@@ -1487,8 +1487,27 @@ function teglaKartya(sajat, uresSzoveg, hatas) {
     '<p class="kicsi halvany" style="margin-top:8px">Minden végigvitt pályáért egy tégla jár, a Paripantisz épületeihez. Egy nap akárhány különböző pályával gyűjthet; ez a szám azt korlátozza, hogy ' +
     "<b>ugyanaz</b> a pálya hányszor adjon. A félbehagyott és az átugrott pályáért nem jár. Sorrend: alap → csoport → egyéni; több csoportnál az engedékenyebb nyer.</p></div>";
 }
+/* 🏛️ a csapat közös csodája (groups/{gid}/epitok, src/csoda.js): csak néző kártya — ki mennyit tett be, azt csak a pult látja, a gyerekek nem */
+function csodaKartya(gid) { return '<div class="kartya" id="csoda-kartya" data-gid="' + esc(gid) + '" style="margin-top:10px">' + csodaKartyaBelso(gid) + "</div>"; }
+function csodaKartyaBelso(gid) {
+  var e = (A.epitok || {})[gid], s = "<h3>🏛️ Paripantisz: a közös csoda</h3>";
+  if (!e) return s + '<div class="kicsi halvany">Betöltés…</div>';
+  if (e.hiba) return s + '<div class="kicsi"><span class="rossz-sz">' + (e.hiba === "permission-denied" ? "⚠️ A közös számláló még nincs bekapcsolva." : "⚠️ Most nem sikerült betölteni (" + esc(e.hiba) + ").") + "</span>" +
+    (e.hiba === "permission-denied" ? " A Firebase konzolon ki kell tenni az új szabályokat (Firestore Database → Rules → a firestore.rules tartalma → Publish). Addig mindenki a saját tégláival játszik, és semmi nem vész el." : "") + "</div>";
+  var l = e.l.slice().sort(function (a, b) { return b.db - a.db; }), ossz = l.reduce(function (n, x) { return n + (+x.db || 0); }, 0), a = csodaAll(ossz);
+  s += '<div class="kapu-sor"><b>' + esc(a.cs.nev) + "</b><span>" + (a.kesz ? "✅ kész" : a.db + " / " + a.cs.ar + " tégla · " + a.lepes + ". lépés a 7-ből, a következőhöz még " + (CSODA_SOR - a.sor) + " tégla") + "</span></div>";
+  s += l.length ? '<div class="kicsi">' + l.map(function (x) { return esc(jNev(x.uid)) + " (" + lenyNev(x.leny) + "): <b>" + (+x.db || 0) + "</b>"; }).join(" · ") + "</div>" : '<div class="kicsi halvany">Még senki nem tett be téglát.</div>';
+  return s + '<p class="kicsi halvany" style="margin-top:8px">' + (gid === ALAP_DOK ? "Akik egyik csoportban sincsenek, itt építenek együtt." : "A csoport tagjai együtt építik. Aki több csoportban van, az a legnagyobb csoportjával épít.") +
+    " A gyerekek csak a saját tégláik számát látják, a többiekét nem.</p>";
+}
+function csodaKartyaTolt(gid) {
+  if (!A.epitok) A.epitok = {};
+  function kesz(x) { A.epitok[gid] = x; var k = $("csoda-kartya"); if (k && k.dataset.gid === gid) k.innerHTML = csodaKartyaBelso(gid); }
+  db.collection("groups").doc(gid).collection("epitok").get().then(function (snap) { kesz({ l: snap.docs.map(function (d) { return d.data(); }) }); }, function (e) { kesz({ hiba: e.code || String(e) }); });
+}
 function teglaKezelo(docRef) {
-  var FV = firebase.firestore.FieldValue;
+  var FV = firebase.firestore.FieldValue, ck = $("csoda-kartya");
+  if (ck) csodaKartyaTolt(ck.dataset.gid);
   $("tegla-napi").onchange = function () {
     ment(docRef.set({ tegla: { napi: this.value === "" ? FV.delete() : +this.value }, updatedAt: FV.serverTimestamp() }, { merge: true }));
   };
@@ -1509,7 +1528,7 @@ function rajzAlaplap(t) {
   var h = '<div class="eszkozsor"><button id="gy-vissza">← Gyerekek</button></div>' +
     '<div class="gyl"><div class="gyl-fej"><h2>🌐 Mindenki <small class="halvany">alap</small></h2>' +
     '<span class="kicsi halvany">Amit itt állítasz, minden gyerekre érvényes, akkor is, ha nincs csoportban. A csoport és a gyerek saját beállítása erősebb. ' +
-    "A 🏦 bank pályái itt nem állíthatók (a csoport- vagy a gyereklapon).</span></div>" + teglaKartya((A.alap || {}).tegla, "— alap (" + TEGLA_NAPI_ALAP + " tégla)") + mxLista(cel) + "</div>";
+    "A 🏦 bank pályái itt nem állíthatók (a csoport- vagy a gyereklapon).</span></div>" + teglaKartya((A.alap || {}).tegla, "— alap (" + TEGLA_NAPI_ALAP + " tégla)") + csodaKartya(ALAP_DOK) + mxLista(cel) + "</div>";
   var gorget = window.scrollY;
   t.innerHTML = h;
   window.scrollTo(0, gorget);
@@ -2413,7 +2432,7 @@ function rajzBeallitasok(t) {
   }
 
   h += egyeni ? teglaKartya((A.cfg[id] || {}).tegla, jatekosCsoportjai(id).length ? "— csoport szerint" : "— alap szerint", teglaHatasSzoveg(teglaHatas(id)))
-    : teglaKartya(csoportById(id).tegla, "— alap szerint");
+    : teglaKartya(csoportById(id).tegla, "— alap szerint") + csodaKartya(id);
   /* ── 🗝️ Kapu (2026-09-27): kulcs-pályák + óraszám; 0 kulcs = nincs kapu, minden nyitva ── */
   var sajatOrak = egyeni ? (A.cfg[id] || {}).kapuOrak : csoportById(id).kapuOrak;
   var orakOpc = [["", egyeni ? (jatekosCsoportjai(id).length ? "— csoport szerint" : "— alap (12 óra)") : "— alap (12 óra)"]]
@@ -2910,7 +2929,8 @@ var HIBA_TERULET = {
   fuzet: ["A füzet kinyitásakor a pálya képe nem rajzolódott újra.", "A gyerek tovább tudott játszani."],
   odu: ["Az odúban kimaradt egy jelenet.", "A gyerek tovább tudott játszani."],
   naplo: ["A napi megfigyelő napló egy része kimaradt.", "A gyerek ebből semmit nem vett észre, csak a pult adata hiányos."],
-  felhokert: ["A felhőkert kapcsolata hibázott.", "A játék többi része működött."]
+  felhokert: ["A felhőkert kapcsolata hibázott.", "A játék többi része működött."],
+  paripantisz: ["Paripantiszon a közös csoda számlálója hibázott.", "A gyerek téglája megmaradt."]
 };
 var HIBA_MONDAT = {
   "mentes:gepre": ["Nem sikerült elmenteni a játékot a gépre.", "Valószínűleg megtelt a böngésző tárhelye. Amíg a gyerek belépve, nettel játszik, a felhőbe felmegy; net nélkül elveszhet."],
@@ -2923,6 +2943,7 @@ var HIBA_MONDAT = {
   "felho:mentes": ["A felhő visszautasított egy mentést.", "A gépen megvan, de másik gépen nem látszik, amit most játszott."],
   "felho:elso-feltoltes": ["Egy új játékos első mentése nem ment fel a felhőbe.", "A gépen megvan."],
   "felho:indul": ["A játék nem tudta elindítani a felhőt.", "A gyerek valószínűleg nem tudott belépni."],
+  "paripantisz:csapat": ["Paripantiszon a tégla nem jutott el a csapathoz.", "A gyerek téglája megmaradt, és később felmegy. Ha minden gyereknél ezt látod: a Firebase konzolon még ki kell tenni az új szabályokat (firestore.rules)."],
   "program:hatter": ["Egy háttérben futó művelet nem sikerült.", "A gyerek valószínűleg nem vett észre semmit."]
 };
 function hibaMondat(d) { var h = String(d.hol || "program:hiba"); return HIBA_MONDAT[h] || HIBA_TERULET[h.split(":")[0]] || ["Valami nem sikerült a játékban.", ""]; }

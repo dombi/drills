@@ -2,6 +2,7 @@
    Külön zárt egység: kifelé csak a PP_RAJZ látszik, és a rajz csak az első belépéskor készül el (ppRajz).
    • HELY[k]: egy épület neve, helye (x, y), mérete (s), magassága (m) a 1000 × 640-es képen; f() = az épület 8 lépése egymásra rajzolva,
      mindegyik egy <g class="ep" data-n="1…8">; elo() = ami a kész épületen folyamatosan mozog.
+   • CSODA_RAJZ[id]: az unikornisok hét csodája (terv/paripantisz-het-csoda-rajzterv.html ✅), 7 lépésben, ugyanígy; a közös tér képe: ter().
    • Darabkák más épülethez is: szikla, fal, kalap, abl, lampa, futo, korallAg, boltiv, poni.
    • nev(): minden azonosító és osztálynév „pp-” előtagot kap, hogy a játék többi rajzával ne keveredjen (a stílus: style.css „🏛️ Paripantisz”). */
 var PP_RAJZ = null;
@@ -152,6 +153,7 @@ function tavoliPalota() {
 }
 /* ================= A HÉT CSODA ================= */
 const DEF2 = `<defs>
+${lg("gFenyB",[[0,"#fff3b8",.75],[.6,"#ffe9a0",.34],[1,"#ffe9a0",0]],"1 0 0 0")}${lg("gFenyJ",[[0,"#fff3b8",.75],[.6,"#ffe9a0",.34],[1,"#ffe9a0",0]],"0 0 1 0")}
 ${lg("gKek",[[0,"#6a6bb8"],[.35,"#a9b4ea"],[.7,"#e6ecff"],[1,"#c3b6e6"]],"0 0 1 0")}
 ${lg("gZold",[[0,"#5f8f9a"],[.35,"#9fcfc0"],[.7,"#eaf6d8"],[1,"#d8cfae"]],"0 0 1 0")}
 ${lg("gAranyF",[[0,"#a8627a"],[.35,"#e8a878"],[.7,"#ffe6a8"],[1,"#eeb87c"]],"0 0 1 0")}
@@ -170,7 +172,7 @@ const csil5 = (x, y, r, f = "#ffe27a") => { let p = ""; for (let i = 0; i < 10; 
 const SZIV = ["#f48fa8","#ffb67d","#ffe07f","#93d9a2","#86bff5","#bd98f0"];
 function csTorony() {
   let s = alapSz();
-  s += E(7, `<g style="mix-blend-mode:screen"><g class="hinta" style="transform-origin:0 -352px;transform-box:view-box"><path d="M0,-352 L-620,-470 V-250 Z" fill="#ffe9a0" opacity=".42"/><path d="M0,-352 L620,-440 V-240 Z" fill="#ffe9a0" opacity=".42"/></g></g>`);
+  s += E(7, `<g style="mix-blend-mode:screen"><g class="hinta" style="transform-origin:0 -352px;transform-box:view-box"><path d="M0,-352 L-620,-470 V-250 Z" fill="url(#gFenyB)"/><path d="M0,-352 L620,-440 V-240 Z" fill="url(#gFenyJ)"/></g></g>`);
   s += E(2, NO(faL(98,132,"nFal") ) + PO(1.3, boltiv(0,2,28,78)) + KE(1.2, gyuruP(104,-128)));
   s += E(3, NO(faL(72,112,"gKek",-138)) + KE(1.3, gyuruP(80,-246)));
   s += E(4, NO(faL(50,72,"nFal",-256)) + KE(1.3, gyuruP(62,-322)));
@@ -323,10 +325,45 @@ function hatterSz(csoda) {
   s += `<rect x="-900" y="238" width="2800" height="402" fill="url(#nViz)"/><rect x="-900" y="638" width="2800" height="700" fill="#1d4d80"/>`;
   for (let i = 0; i < 44; i++) { const t = i/44, y = 242 + t*t*380, w = 12 + t*80*rnd() + 18*t; s += `<path d="M${790-t*120 + (rnd()-.5)*(60+t*260) - w/2},${y} q${w/2},${-3-t*3} ${w},0 q${-w/2},${3+t*3} ${-w},0" fill="#fff0c4" opacity="${.3+rnd()*.5}"/>`; }
   for (let i = 0; i < 46; i++) { const t = rnd(), y = 252 + t*370, w = 16 + t*60; s += `<path d="M${rnd()*960},${y} q${w/2},-5 ${w},0" stroke="#d6fbf5" stroke-width="${1.2+t*2}" fill="none" opacity="${.2+rnd()*.4}" stroke-linecap="round"/>`; }
-  /* épülő csoda a főcsatorna végén */
-  s += `<ellipse cx="505" cy="252" rx="100" ry="24" fill="url(#nLamp)" opacity=".5"/><g transform="translate(505,238) scale(.27)">${csTorony().replace(/class="ep" data-n="(\d)"/g, (m, n) => +n <= csoda ? m.replace("ep", "ep van") : m)}</g><path d="M425,256 ${"q8,-6 16,0 t16,0 ".repeat(5)}" stroke="#f4fffb" stroke-width="2.4" fill="none"/>`;
+  /* épülő csoda a főcsatorna végén (a közös tér onnan nézve): koppintásra oda visz */
+  s += `<g class="tavcs l${csoda.lepes}${csoda.lepes < 7 ? " ures" : ""}" role="button" tabindex="0" aria-label="Közös tér"><rect x="425" y="96" width="160" height="176" fill="#fff" opacity="0"/><ellipse class="tavfeny" cx="505" cy="252" rx="100" ry="24" fill="url(#nLamp)" opacity=".5"/><g transform="translate(505,238) scale(.27)"><g class="csrom">${romCs()}</g>${lepesig(CSODA_RAJZ[csoda.id](), csoda.lepes)}</g></g><path d="M425,256 ${"q8,-6 16,0 t16,0 ".repeat(5)}" stroke="#f4fffb" stroke-width="2.4" fill="none"/>`;
   return s;
 }
+/* ================= KÖZÖS TÉR: a főcsatorna vége ================= */
+const CSODA_RAJZ = { torony: csTorony };
+const lepesig = (s, l) => s.replace(/class="ep" data-n="(\d)"/g, (m, n) => +n <= l ? m.replace("ep", "ep van") : m);
+/* a csoda romja: ugyanaz mind a hétnél (a név titok, amíg nem kész) */
+function romCs() {
+  const ko = (d, f) => `<path d="${d}" fill="${f}" stroke="#40395f" stroke-width="4" stroke-linejoin="round"/>`;
+  return `<ellipse class="ragyog" cy="30" rx="270" ry="110" fill="url(#nLamp)" opacity=".5"/>` +
+    ko("M-190,80 L-184,-26 l12,-12 l14,10 l12,-20 l16,12 l4,116 Z","#8b8db4") + ko("M-96,80 L-60,18 L34,-16 L56,24 L20,80 Z","#a79dc4") + ko("M92,80 V4 l14,-14 l12,12 l16,-20 l14,16 v82 Z","#8b8db4") + ko("M176,80 l12,-46 l34,-8 l16,54 Z","#a79dc4") +
+    `<path d="M-182,-16 q12,16 24,2 q10,18 30,0 M-58,22 Q-10,0 36,-10" stroke="#6fa57c" stroke-width="8" fill="none" stroke-linecap="round"/>` + futo("M-110,64 C-80,30 -50,30 -20,2 C0,-14 20,-12 40,-24", 20) +
+    [[-214,80],[74,70],[160,96],[250,60]].map(q => `<path class="hinta" d="M${q[0]},74 q-14,${-q[1]*.35} 0,${-q[1]*.6} t2,${-q[1]*.4}" stroke="#3f7f6d" stroke-width="7" fill="none" stroke-linecap="round"/>`).join("");
+}
+function terHatter() {
+  let s = `<rect x="-900" y="-700" width="2800" height="702" fill="#4a5ab5"/><rect x="-900" width="2800" height="620" fill="url(#nEg)"/>`;
+  for (let i = 0; i < 34; i++) s += `<circle cx="${(rnd()*1000).toFixed(0)}" cy="${(rnd()*170).toFixed(0)}" r="${(.7+rnd()*1.5).toFixed(1)}" fill="#fff" opacity="${(.4+rnd()*.6).toFixed(2)}"/>`;
+  s += `<circle cx="830" cy="285" r="320" fill="url(#nNap)"/>` + felhoN(130,150,1.1,.7) + felhoN(890,120,.9,.75);
+  s += `<path d="M-40,302 C60,210 130,262 190,236 C250,205 300,270 380,302 Z M620,302 C700,250 760,262 820,240 C880,222 960,270 1060,302 Z" fill="#a996dc" opacity=".5"/><rect x="-900" y="300" width="2800" height="340" fill="url(#nViz)"/>`;
+  for (let i = 0; i < 30; i++) { const t = i/30, y = 304 + t*t*270, w = 16 + t*80*rnd() + 20*t; s += `<path d="M${(830 + (rnd()-.5)*(60+t*230) - w/2).toFixed(0)},${y.toFixed(0)} q${(w/2).toFixed(0)},${(-3-t*3).toFixed(1)} ${w.toFixed(0)},0 q${(-w/2).toFixed(0)},${(3+t*3).toFixed(1)} ${(-w).toFixed(0)},0" fill="#fff0c4" opacity="${(.3+rnd()*.5).toFixed(2)}"/>`; }
+  for (let i = 0; i < 28; i++) { const t = rnd(), y = 318 + t*250, w = 20 + t*60; s += `<path d="M${(rnd()*960).toFixed(0)},${y.toFixed(0)} q${(w/2).toFixed(0)},-5 ${w.toFixed(0)},0" stroke="#d6fbf5" stroke-width="${(1.2+t*2).toFixed(1)}" fill="none" opacity="${(.2+rnd()*.4).toFixed(2)}" stroke-linecap="round"/>`; }
+  return s;
+}
+/* a két szomszéd hely: arany felhő takarja a következő csodákat */
+const aranyFelho = (x, y, m) => `<g class="felhohely" role="button" tabindex="0" aria-label="Felhő"><circle class="ragyog" cx="${x}" cy="${y-24*m}" r="${120*m}" fill="url(#nLamp)" opacity=".8"/><g class="lebeg">${(felhoN(x-46*m,y,m*.8,1) + felhoN(x+44*m,y+8*m,m*.72,1)).replace(/nFelho/g,"gFelhoA")}</g></g>`;
+/* rakpart: kőperem (rajta a 15 téglahely) és a tér kövezete */
+function rakpart() {
+  let s = `<rect x="-900" y="586" width="2800" height="900" fill="url(#gTer)"/>`;
+  for (let i = -16; i <= 16; i++) s += `<path d="M${500+i*64},598 L${500+i*150},900" stroke="#8f6a9c" stroke-width="2" opacity=".28"/>`;
+  [616,650,704,790].forEach(y => { s += `<path d="M-900,${y} H1900" stroke="#8f6a9c" stroke-width="2" opacity=".28"/>`; });
+  s += `<rect x="-900" y="585" width="2800" height="13" fill="#fff1d6" stroke="${V}" stroke-width="2.6"/><path d="M-900,601 H1900" stroke="#5b2c68" stroke-width="5" opacity=".18"/>`;
+  for (let i = -21; i <= 29; i++) s += `<path d="M${i*62+20},586 v11" stroke="#b98fb5" stroke-width="2"/>`;
+  const oszlop = (x, t) => `<path d="M${x},590 V436 q0,-18 ${18*t},-18 h${16*t}" stroke="${V}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${x},590 V436 q0,-18 ${18*t},-18 h${16*t}" stroke="#e2ae46" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${x-13},592 q13,-20 26,0 Z" fill="url(#nArany)" stroke="${V}" stroke-width="2.6"/>` + lampa(x+34*t, 418, .9);
+  return s + oszlop(172, 1) + oszlop(828, -1);
+}
+const DEF4 = `<defs>${lg("gFelhoA",[[0,"#fffbe6"],[.5,"#ffe7a6"],[.8,"#fbcdb4",.95],[1,"#e9b6d0",0]])}${lg("gTer",[[0,"#f6dccb"],[.12,"#e6bfc6"],[.5,"#a98ac0"],[1,"#7a68ad"]])}</defs>`;
+const TETCS = [66,40,150,262,338,346,440,452];   /* meddig ér a csoda az n. lépés után (a tábla és a buborék e fölé kerül) */
+const TER = { x: 500, y: 478, s: .95 };
 const negyed = (x, t) => `<g transform="translate(${x},252) scale(${t},1)" opacity=".85">${tavoliPalota().replace(/class="ragyog"/g,"")}</g>`;
 const nev = s => s.replace(/ id="([^"]+)"/g, ' id="pp-$1"').replace(/url\(#/g, "url(#pp-").replace(/ class="([^"]+)"/g, (m, c) => ' class="' + c.trim().split(/\s+/).map(x => "pp-" + x).join(" ") + '"');
 const MAGAS = [100,70,190,250,300,330,350,370];   /* meddig ér az épület az n. tégla után (a buborék e fölé kerül) */
@@ -334,7 +371,7 @@ const PART = `<path d="M-900,604 L-20,590 C50,560 150,566 214,590 C250,606 262,6
 return {
   SOR: SOR, HIDAK: HIDAK.map(h => [h[0], h[1]]), HELY: HELY,
   teteje: (k, n) => HELY[k].y - HELY[k].s * (n >= 8 ? HELY[k].m : MAGAS[n]),
-  defs: () => nev(DEF + DEF2 + DEF3 + `<defs><clipPath id="cMed"><rect x="-200" y="-300" width="400" height="296"/></clipPath></defs>`),
+  defs: () => nev(DEF + DEF2 + DEF3 + DEF4 + `<defs><clipPath id="cMed"><rect x="-200" y="-300" width="400" height="296"/></clipPath></defs>`),
   hatter: csoda => { mag = 7; return nev(hatterSz(csoda) + Array.from({length:9}, (_, i) => `<path class="csill" style="animation-delay:${(-rnd()*3.4).toFixed(2)}s" d="M${(640+rnd()*160).toFixed(0)},${262+i*26} q18,-5 36,0" stroke="#fff6d8" stroke-width="3" fill="none" stroke-linecap="round"/>`).join("")); },
   tavol: () => nev(`${negyed(906,.95)}${negyed(92,-.95)}<g>${felhoN(70,246,1,.98)}${felhoN(158,262,.6,.95)}</g><g class="felhoJ">${felhoN(925,246,1.05,.98)}${felhoN(836,262,.62,.95)}</g>`),
   hidak: () => nev(HIDAK.map(h => `<g class="hid" data-a="${h[0]}" data-b="${h[1]}">${h[2]()}</g>`).join("")),
@@ -343,6 +380,15 @@ return {
   elo: k => nev(HELY[k].elo()),
   keret: k => { mag = 11; const h = HELY[k]; return nev(`<g class="hely" data-k="${k}" role="button" tabindex="0" transform="translate(${h.x},${h.y}) scale(${h.s})"><rect x="-250" y="-260" width="500" height="340" fill="#fff" opacity="0"/><ellipse class="ragyog romf" cy="30" rx="260" ry="110" fill="url(#nLamp)" opacity=".5"/><g class="test" clip-path="url(#cViz)"></g><g class="elo"></g><path d="M-272,66 ${"q11.3,-13 22.6,0 t22.6,0 ".repeat(12)}" stroke="#f4fffb" stroke-width="6" fill="none" stroke-linecap="round"/><g class="csobb" fill="#f4fffb">${Array.from({length:26}, (_, i) => `<circle cx="${-262+i*21}" cy="${(50-rnd()*70).toFixed(0)}" r="${(5+rnd()*12).toFixed(0)}"/>`).join("")}</g></g>`); },
   part: () => nev(PART),
+  /* a közös tér: háttér, a csoda (rom + 7 lépés), a két felhő mögötti hely, a rakpart; a téglahelyek, unikornisok: paripantisz-ter.js */
+  ter: cs => { mag = 23; return nev(terHatter() + aranyFelho(96,326,.8) + aranyFelho(906,322,.72) +
+    `<g class="cshely" role="button" tabindex="0" transform="translate(${TER.x},${TER.y}) scale(${TER.s})"><rect x="-250" y="-440" width="500" height="520" fill="#fff" opacity="0"/><g clip-path="url(#cViz)"><g class="csrom">${romCs()}</g>${CSODA_RAJZ[cs]()}</g><path d="M-298,66 ${"q12.4,-13 24.8,0 t24.8,0 ".repeat(12)}" stroke="#f4fffb" stroke-width="4.5" fill="none" stroke-linecap="round"/>` +
+    `<g class="csobb" fill="#f4fffb">${Array.from({length:30}, (_, i) => `<circle cx="${-290+i*20}" cy="${(50-rnd()*70).toFixed(0)}" r="${(4+rnd()*11).toFixed(0)}"/>`).join("")}</g></g><g class="villan"><circle cx="500" cy="280" r="330" fill="url(#nLamp)"/></g>` + rakpart()); },
+  terTeto: l => TER.y - TER.s * TETCS[l],
+  tavTeto: l => 238 - .27 * TETCS[l],
+  terOreg: () => nev(`<g class="oreg" role="button" tabindex="0" aria-label="Öreg póni">${pon({x:206,y:618,sc:.56,flip:true,kabat:"#e9e6ee",hi:"#ffffff",lo:"#bdb5c9",sorony:"#f4f2f7",oreg:true,holmi:"sal"})}<rect x="160" y="530" width="82" height="94" fill="#fff" opacity="0"/></g>`),
+  /* az odú polcára: a csoda kicsiben, saját azonosítókkal (a két rajz egyszerre is a lapon lehet) */
+  makett: (cs, l) => { mag = 31; return nev(DEF + DEF2 + `<g class="csrom">${romCs()}</g>` + lepesig(CSODA_RAJZ[cs](), l)).replace(/ id="pp-/g, ' id="ppm-').replace(/url\(#pp-/g, "url(#ppm-"); },
   eloter: () => nev(korallAg(18,648,.8,"#6b3f86","#3a2559") + korallAg(958,652,1.2,"#a1476f","#4a2350") + korallAg(884,656,.7,"#7a4a96","#3a2559")),
   oreg: () => nev(`<g class="oreg" role="button" tabindex="0">${pon({x:196,y:626,sc:.68,flip:true,kabat:"#e9e6ee",hi:"#ffffff",lo:"#bdb5c9",sorony:"#f4f2f7",oreg:true,holmi:"sal"})}<rect x="150" y="520" width="80" height="112" fill="#fff" opacity="0"/></g>`)
 };

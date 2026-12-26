@@ -8,6 +8,7 @@
      producerConfig/{uid}.teny = { hatar, hatarTipus, ujKor, becsempesz, osveny, tablak } (🌸 tény-motor, teny.js — tenyOsszevon)
      producerConfig/{uid}.szerszam = { k, n, latszik, liftKer } (🧰 szerszám-létrák, szerszam.js — szerszamOsszevon)
      producerConfig/{uid}.tegla = { napi } (🧱 Paripantisz: egy pálya naponta hányszor ad téglát, tegla.js; a groups/{gid} és a groups/_alap lapján is)
+     groups/{gid}/epitok — 🏛️ a csapat közös téglái (csoda.js); a gyerek csapata a csoportja, csoport nélkül a „mindenki”
      groups/{gid} = { name, members: [uid], overrides: {…ugyanígy}, kapuOrak?, ekStabil?, bank?, teny?, szerszam? }  — csoportos
    groups/_alap = { overrides } — a „mindenki (alap)” lap (Pult-mátrix 2. kör): a legalsó réteg, csak a pályánkénti mezőkre.
    Sorrend: alap < csoport(ok) < egyéni (az egyéni a legerősebb). Több csoportnál: rejtve, ha BÁRMELYIK
@@ -108,11 +109,13 @@ function felulirFigyel() {
     });
     FELULIR.csoportok = cs; FELULIR.csoportP = cp; FELULIR.csoportOrak = co; FELULIR.csoportStabil = cst; FELULIR.csoportBank = cb; FELULIR.csoportTeny = ct; FELULIR.csoportSzer = csz; FELULIR.csoportLeny = cl; FELULIR.csoportNyit = cn; FELULIR.csoportTegla = cte;
     felulirSzamol();
+    csodaCsapat(snap.docs.map(function (d) { return { id: d.id, db: (d.data().members || []).length }; }));   /* 🏛️ kikkel épít közösen (csoda.js) */
   }, function (e) { console.warn("[felhő] csoport-beállítás hiba:", e.code || e); }));
 }
 function felulirLeiratkozik() {
   FELULIR.leir.forEach(function (f) { try { f(); } catch (e) { /* csendes: már leiratkozott */ } });
   FELULIR.leir = [];
+  csodaLe();
 }
 
 var NEHEZ_MEZOK = ["enabled", "recommended", "extraReward", "muvelet", "tablak", "darab", "kulcs", "korlat", "kuld", "nyitva", "regi"];   /* regi: 🏰 hány régi gondolat jöjjön játékonként, amíg friss (1–2; visszater.js) */   /* nyitva: 📝 dolgozat — "igen" / "nem" (üres: a recept napjai) */   /* kuld: 🐉 0 = nem · 1–10 = rögzítve (Pult-mátrix 2. kör) */

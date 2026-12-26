@@ -33,6 +33,25 @@ service cloud.firestore {
     match /groups/{gid} {
       allow read: if signedIn();
       allow write: if isAdmin();
+
+      // Paripantisz közös tere (src/csoda.js): a csapat téglái. Mindenki csak a saját unikornisa sorát írja, a szám csak nőhet;
+      // olvasni a csapat tagjai (és a pult) tudják. A „mindenki” (_alap) csapata azoké, akik egyik csoportban sincsenek.
+      match /epitok/{eid} {
+        allow read: if isAdmin() || csapattag(gid);
+        allow create: if csapattag(gid) && epitoJo(eid);
+        allow update: if csapattag(gid) && epitoJo(eid) && request.resource.data.db >= resource.data.db;
+        allow delete: if isAdmin();
+      }
+    }
+    function csapattag(gid) {
+      return signedIn() && (gid == '_alap' || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members);
+    }
+    function epitoJo(eid) {
+      let d = request.resource.data;
+      return d.uid == request.auth.uid && d.leny is string && d.leny.size() <= 30 && eid == request.auth.uid + '_' + d.leny
+        && d.db is int && d.db >= 0 && d.db <= 100000
+        && d.nev is string && d.nev.size() <= 40 && d.cs is list && d.cs.size() <= 12
+        && d.keys().hasOnly(['uid', 'leny', 'db', 'nev', 'cs', 'alak', 'kin', 'olt', 't']);
     }
 
     // Fejtörő-hegy (versenyfeladatok): a szövegek NEM a nyilvános repóban vannak, hanem itt.
