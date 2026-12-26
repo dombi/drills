@@ -36,6 +36,7 @@ MODULES = [
     "villam.js",          # 3e) ⚡ Villámkör: halmazok + kinyílás, a kör sorrendje (első 3 villám), rekord + árnyék, P().villam, villamAllapot
     "szerszam.js",        # 3f) 🧰 szerszám-létrák közös alapja: 🛗 lift, 🧰 láda (5-ből 4), napló, pult-beállítás (P().szerszam)
     "mester-valtozat.js", # 3f2) 🏅 Mesterpróba-változatok közös szabálya: eredeti / számváltozat, visszatérés-számláló, melyik jön vissza (P().mv)
+    "tegla.js",           # 3b9) 🧱 tégla: egy végigvitt pálya = egy tégla a Paripantiszhoz, napi határ (P().teglaOssz, P().paripantisz) — közös a pulttal
     "gondozas.js",        # 3c) 🌱 gondozás: gyakorlós nap, igény, napi meglepetés, érés — a visszatérés közös alapja
     "tudas.js",           # 3c2) 📒 tudás-napló: pályánként a tiszta napok, „megy-e már” (láthatatlan; P().tud)
     "visszater.js",       # 3c3) 🔁 visszatérés: friss / ingadozik / stabil lépcsőnként, a játék terve (láthatatlan; P().visszater)
@@ -173,6 +174,8 @@ MODULES = [
     "odu-elet.js",        # 10b2) élet az odúban: élénk szoba (A), élő polc (B), kis élet (F)
     "kert-tajkep.js",     # 10c2) 🌿 a patakparti C2 kert képe (fekvő/álló), hal + szitakötő — a Tény-kert is erre épül
     "teny-kert.js",       # 10c3) 🌷 Tény-kert: virág-modul (12 forma), tövek a spirálon, belesétálás + ráközelítés, közeli kép, hír
+    "paripantisz-rajz.js", # 10d1) 🏛️ Paripantisz: a rajz (kapu + 4 épület, 8 lépésben), az első belépéskor készül el
+    "paripantisz.js",     # 10d2) 🏛️ Paripantisz: bejárat, belépés, téglázás, hidak, felhő (kapu: PP_NYITVA / MRZS / ?paripantiszproba)
     "kert.js",            # 10d) kert/udvar (séta, trükkök, berendezés, ételek)
     "probafulke.js",      # 10e0) Próbafülke: a fodrászat és a Szabóság közös elemei (szekrény, levevő, buborék, vásárló-ablak, próba)
     "szalon.js",          # 10e) fodrászat/szépségszalon + utca-hub

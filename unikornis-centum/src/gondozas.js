@@ -190,13 +190,14 @@ function hetHirek() {
 
 /* ── közös hír-sor az ösvény végére („mi lett ma jobb”) ───────────────────────────
    VISSZA_HIR: a források sorrendben (adat-tábla). Mindegyik fn(opc) → tömb: szöveg, vagy
-   { t: szöveg, szin?: "#…", holnap?: 1 }. A „holnapra” kedvcsinálóból legfeljebb egy szól, a sor végén
+   { t: szöveg, szin?: "#…", holnap?: 1, visz?: hely-id (koppintásra odavisz) }. A „holnapra” kedvcsinálóból legfeljebb egy szól, a sor végén
    (csúcs–vég szabály). A forrás maga jegyzi meg, hogy már elmondta (egyszer szól).
    Új forrás (tojás, felhő, levél, pecsét) = egy új sor ebben a táblában. opc.hajt = új hajtások ezen az ösvényen. */
 var VISSZA_HIR = [
   { id: "het", fn: function () { return hetHirek(); } },                     /* 🐾 heti kártya (5. kör) */
   { id: "kert", fn: function (o) { return tenyKertHirek(o.hajt || 0); } },   /* 🌸 Tény-kert (teny-kert.js) */
   { id: "leny", fn: function () { return lenyHirek(); } },                    /* 🥚 tojás, 🐣 fióka, 🦋 elröppenés, ☁️ felhő (leny.js, 3–4. kör) */
+  { id: "tegla", fn: function () { return teglaHirek(); } },                  /* 🧱 „Kaptál egy téglát!” (tegla.js) — koppintásra odavisz */
   { id: "kuld", fn: function () { return kuldHirek(); } }                     /* 🐉 „Hoztunk egy párnát Szikra ágyához!” (kuldetes.js) */
 ];
 var VISSZA_HIR_SZIN = "#3f9e6a";
@@ -218,7 +219,7 @@ function visszaHir(opc) {
   var t = sor.map(function (h) { return h.t; });
   return {
     sor: t,
-    html: sor.map(function (h) { return '<br><span style="color:' + (h.szin || VISSZA_HIR_SZIN) + ';font-weight:800">' + h.t + '</span>'; }).join(""),
+    html: sor.map(function (h) { return '<br><span style="color:' + (h.szin || VISSZA_HIR_SZIN) + ';font-weight:800">' + (h.visz ? '<button type="button" class="hir-visz" data-visz="' + h.visz + '">' + h.t + '</button>' : h.t) + '</span>'; }).join(""),
     mondat: " " + t.join(" ").replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu, "")   /* az emojik (és a ☁️-féle változat-jel) ne hangozzanak el */.replace(/\s+/g, " ").trim()
   };
 }

@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261226-1">
+<link rel="stylesheet" href="style.css?v=20261226-2">
 <script>
 /* 📴 Offline 2. kör: a service worker (sw.js) eltesz egy példányt a játékból → net nélkül is elindul.
    Csak https-en (GitHub Pages); helyi próbán (localhost) csak ?sw-vel. Nettel mindig a legfrissebb játék jön.
@@ -212,6 +212,17 @@
     <p class="kert-sugo" id="kert-sugo">Koppints a fűre, vagy a túlparton egy virágágyásra! 🌷</p>
   </section>
 
+  <section id="kepernyo-paripantisz" class="kepernyo">
+    <header class="fejlec">
+      <button class="fej-gomb" id="pp-vissza">← Thinking horses</button>
+      <div class="fej-cim">Paripantisz</div>
+      <div class="fej-jobb">
+        <span class="csilla-szamlalo" title="Tégla – minden végigvitt pályáért jár egy"><span class="csilla-ikon">🧱</span> <b id="pp-tegla">0</b></span>
+      </div>
+    </header>
+    <div id="pp-szinter" class="pp-szinter uni-terep"></div>
+  </section>
+
   <section id="kepernyo-utca" class="kepernyo">
     <header class="fejlec">
       <button class="fej-gomb" id="utca-vissza">← Thinking horses</button>
@@ -317,6 +328,6 @@
 
 <script src="kert-hangok.js?v=20261206-1"></script>
 <script src="tk-diszek.js?v=20260924-1"></script>
-<script src="game.js?v=20261226-1"></script>
+<script src="game.js?v=20261226-2"></script>
 </body>
 </html>

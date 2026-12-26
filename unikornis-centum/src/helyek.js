@@ -52,7 +52,10 @@ HELYEK.vilag = {
        és a mai díszlet látszik (kapuZar). Nyitva: derengő száj, út a Dallam-tér felől; koppintásra a közös átmenet-horog („lemenet”,
        hely.js HELY_ATMENET — a Paripantisz majd „viz”). Rajz: terv/barlang-export.py (vilag/barlang-epul|kesz|viragos). */
     { id: "barlang",       x: 0.93, y: 0.505, w: 0.08, h: 0.12, all: [0.93, 0.515], jel: [0.93, 0.37], kep: "barlang", doboz: [0.8750, 0.4022, 0.1125, 0.3733], rk: 1.0,
-      kapu: "barlang", nincs: true, cel: { kozelkep: "barlang", atmenet: "lemenet" } }
+      kapu: "barlang", nincs: true, cel: { kozelkep: "barlang", atmenet: "lemenet" } },
+    /* 🏛️ Paripantisz (1. kódkör 12-26; tervlap P1: a patak forrásánál, a 15. hely): JS-rajz (paripantisz.js ppBejaratRajz); zárva a hely nincs (HELY_KAPU.paripantisz) */
+    { id: "paripantisz",   x: 0.151, y: 0.338, w: 0.10, h: 0.13, all: [0.196, 0.372], jel: [0.151, 0.20], rk: 1.0, jsKep: function () { return ppBejaratRajz(); },
+      kapu: "paripantisz", nincs: true, cel: { kepernyo: "paripantisz" } }
   ],
   utak: [
     ["odu", "kert", [[0.20, 0.955]]], ["kert", "postafa", []], ["odu", "erdoszel", [[0.12, 0.86]]],
@@ -61,6 +64,7 @@ HELYEK.vilag = {
     ["ter", "kut", [[0.55, 0.72]]], ["kut", "osszeado-utca", [[0.62, 0.70]]], ["osszeado-utca", "dallam-ter", [[0.77, 0.75]]],
     ["kut", "domboldal", [[0.44, 0.58], [0.47, 0.52]]], ["domboldal", "konyvtar", [[0.52, 0.47], [0.60, 0.44]]],
     ["konyvtar", "fejtoro", [[0.69, 0.36], [0.70, 0.30]]], ["fejtoro", "felveteli", [[0.80, 0.24], [0.84, 0.22]]],
+    ["kezmuvesek", "paripantisz", [[0.335, 0.60], [0.30, 0.54], [0.25, 0.48], [0.215, 0.42]]],   /* 🏛️ a patak jobb partján fel a forráshoz (csak nyitva) */
     ["dallam-ter", "barlang", [[0.87, 0.79], [0.9375, 0.76], [0.959, 0.70], [0.965, 0.629], [0.949, 0.561]]]   /* 🔮 csak nyitott barlangnál (a zárt hely nem csomópont: helyHalo) */
   ],
   jarhato: [
@@ -419,7 +423,7 @@ HELYEK["kastely-csarnok"] = {
 var HELY_NEV = {
   odu: "Odú", kert: "Kert", postafa: "Postafa", erdoszel: "Erdőszél", utca: "Utca", ter: "Nagyfa tér", "osszeado-utca": "Kanyargó utca",
   "dallam-ter": "Dallam-tér", kezmuvesek: "Kézművesek", domboldal: "Domboldal", konyvtar: "Bagolykönyvtár", fejtoro: "Fejtörő-hegy",
-  felveteli: "Doromboló-hegy", szabo: "Szabóműhely", bajital: "Bájitalkonyha", pekseg: "Mézes pékség",
+  felveteli: "Doromboló-hegy", szabo: "Szabóműhely", paripantisz: "Paripantisz", bajital: "Bájitalkonyha", pekseg: "Mézes pékség",
   bolt: "Tüske néni boltja", vasar: "Tündérvásár", zsib: "Zsivány standja", szalag: "Szalagműhely", deli: "Déli vásár", irasbeli: "Garas tornya", josda: "Jósda",
   "osszeado-liget": "Összeadó liget", letra: "Égig érő létra", csalad: "Sokablakos ház", nagyhaz: "A pince", favago: "Favágó-udvar", korte: "Körtefa",
   kovek: "Ugrókövek", kerites: "Kerítés-lépcső", bokroskert: "Bokros kert", bogyo: "Bogyó rétje",

@@ -13,6 +13,8 @@ document.addEventListener("pointerdown", function egyszer() {
 
 /* fejlesztői teszt-fogantyú (éles használatot nem zavar) */
 window.UC = {
+  ppNyit: ppNyit, ppZar: ppZar, ppNyitva: ppNyitva, ppEpit: ppEpit, ppTar: ppTar, get PP_M() { return PP_M; },   /* 🏛️ PARIPANTISZ */
+  teglaPalyaVege: teglaPalyaVege, teglaVan: teglaVan, teglaSzerez: teglaSzerez, teglaBetesz: teglaBetesz, teglaHatar: teglaHatar, teglaBeallOsszevon: teglaBeallOsszevon, teglaNormal: teglaNormal,   /* 🧱 TÉGLA */
   fotoTar: fotoTar, fotoGepVesz: fotoGepVesz, fotoGombTesz: fotoGombTesz, fotoKereso: fotoKereso, fotoKattan: fotoKattan, fotoLefotoz: fotoLefotoz, fotoPalyaVege: fotoPalyaVege, fotoKepKer: fotoKepKer,
   albumNyit: albumNyit, albumZar: albumZar, albumFelvesz: albumFelvesz, albumGomb: albumGomb, albumLetolt: albumLetolt, get ALB() { return ALB; }, get FOTO_KERESO() { return FOTO_KERESO; },   /* 📸 fotógép + album */
   villamHalmazok: villamHalmazok, villamNyitva: villamNyitva, villamTudott: villamTudott, villamKorEpit: villamKorEpit, villamKov: villamKov, villamRossz: villamRossz,

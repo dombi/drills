@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><title>Paripantisz — a hét csoda</title>
+<style>
+ body{margin:0;background:#f7f1e6;font-family:Fredoka,"Segoe UI",sans-serif;color:#3d3548;line-height:1.5}
+ main{max-width:1080px;margin:0 auto;padding:22px 20px 50px}
+ h1{font-size:27px;margin:0 0 4px;color:#4a3d63} h2{font-size:20px;margin:30px 0 8px;color:#4a3d63}
+ .keret{border-radius:18px;overflow:hidden;box-shadow:0 6px 22px #4a3d6340;background:#2c5f8a}
+ .keret svg{display:block;width:100%;height:auto}
+ .gombok{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+ button{font:inherit;border:1px solid #cbbfe0;background:#fff;border-radius:999px;padding:6px 16px;cursor:pointer;color:#4a3d63}
+ button.on{background:#4a3d63;color:#fff}
+ .ket{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+ @media(max-width:700px){.ket{grid-template-columns:1fr}}
+ .regi{border-radius:12px;overflow:hidden} li{margin:5px 0}
+ .ragyog{animation:rg 3s infinite ease-in-out}@keyframes rg{0%,100%{opacity:.6}50%{opacity:1}}
+ .lebeg{animation:lb 4s infinite ease-in-out}@keyframes lb{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+ .ring{animation:ri 5s infinite ease-in-out;transform-box:fill-box;transform-origin:50% 0}@keyframes ri{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+ .hinta{animation:hi 6s infinite ease-in-out;transform-box:fill-box;transform-origin:50% 100%}@keyframes hi{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+ .csill{animation:cs 3.4s infinite ease-in-out}@keyframes cs{0%,100%{opacity:.15;transform:translateX(-5px)}50%{opacity:.9;transform:translateX(5px)}}
+ .szall{animation:sz 7s infinite linear}@keyframes sz{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-120px);opacity:0}}
+ .kuk{animation:ku 5s infinite ease-in-out}@keyframes ku{0%,20%,100%{transform:translateY(5px)}50%,75%{transform:translateY(-3px)}}
+ .hullam{animation:cs 3s infinite}
+ .elet,.fenyek{transition:opacity 1.4s}.ures .elet,.ures .fenyek{opacity:0}
+ .kel{animation:kel 3.2s cubic-bezier(.2,.9,.3,1.06)}@keyframes kel{0%{transform:translateY(430px)}100%{transform:none}}
+ .csobb{opacity:0}.kelt .csobb{animation:csob 3.2s ease-out}@keyframes csob{0%,100%{opacity:0}15%,60%{opacity:.95}}
+ @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+ .ep{visibility:hidden}.ep.van{visibility:visible}
+ .rom{opacity:0;transition:opacity 1s}.l0 .rom{opacity:1}
+ .bub{opacity:0;pointer-events:none;transition:opacity .4s}.l0 .bub{opacity:1;pointer-events:auto;animation:lb 3s infinite ease-in-out}
+ .ep[data-n="1"].uj{animation:fel 1.7s cubic-bezier(.2,.9,.3,1.1) both}@keyframes fel{from{transform:translateY(150px)}to{transform:none}}
+ .uj .no{animation:no 1.9s ease-out both}@keyframes no{from{clip-path:inset(100% -20px 0 -20px)}to{clip-path:inset(-10px -20px -10px -20px)}}
+ .ko{opacity:0}.uj .ko{animation:ko .75s cubic-bezier(.3,.8,.4,1) both}@keyframes ko{0%{transform:translate(var(--x),var(--y)) rotate(-160deg);opacity:0}15%{opacity:1}80%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+ .uj .borda{animation:bo .7s cubic-bezier(.3,1.3,.5,1) both}@keyframes bo{0%{transform:translateY(-230px);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
+ .uj .gyuru{animation:meg .5s 1.6s both}@keyframes meg{from{opacity:0}to{opacity:1}}
+ .uj .gyongy{animation:gy .7s 1.7s cubic-bezier(.3,1.6,.5,1) both}@keyframes gy{0%{transform:translateY(-160px);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
+ .ep[data-n="3"].uj .borda,.ep[data-n="3"].uj .gyuru,.ep[data-n="3"].uj .gyongy{animation-delay:1.5s!important}
+ .uj .pop{animation:po .6s cubic-bezier(.3,1.7,.5,1) both;transform-box:fill-box;transform-origin:50% 60%}@keyframes po{from{transform:scale(.1);opacity:0}to{transform:none;opacity:1}}
+ .ep[data-n="6"].uj{animation:meg 1.4s both}
+ .porszem{opacity:0}.l1.megy .porszem{animation:pr 1.1s ease-in both}@keyframes pr{0%{transform:none;opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+ .villan{opacity:0;pointer-events:none;mix-blend-mode:screen}.l1.megy .villan{animation:vi 1.3s .5s both}.l5.megy .villan{animation:vi 1.1s 2s both}@keyframes vi{0%,100%{opacity:0}40%{opacity:1}}
+ .l1.megy .csobb,.l2.megy .csobb{animation:csob 1.8s ease-out}
+ #lepes{min-height:3em;margin:0 0 6px;font-size:17px}
+ .kartyak{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:12px}
+ .kartya{padding:6px 6px 8px;border-radius:16px;text-align:center}.kartya svg{width:100%;height:auto;display:block;border-radius:11px;margin-bottom:5px}.kartya b{font-weight:600}
+ .tomb{opacity:0;transition:opacity .6s}.l4 .tomb{opacity:1}.allv{transition:opacity .8s}.l5 .allv,.l6 .allv,.l7 .allv{opacity:0}
+ .kis *{animation:none!important}.fo{background:#7b5cc4;color:#fff;font-weight:600}
+ .ujtegla{animation:ut .6s cubic-bezier(.3,1.5,.5,1) both}@keyframes ut{from{transform:translateY(-190px) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+ #allas{font-size:17px;margin:0 0 4px;min-height:1.6em}#nev{margin:14px 0 6px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="gEg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe2f6"/><stop offset="1" stop-color="#f3efe4"/></linearGradient>
+  <linearGradient id="gViz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4ece6"/><stop offset=".45" stop-color="#7fd0d2"/><stop offset="1" stop-color="#3fa1b4"/></linearGradient>
+  <linearGradient id="gVizH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdad8" stop-opacity=".55"/><stop offset=".3" stop-color="#6cc4cb" stop-opacity=".95"/><stop offset="1" stop-color="#55b4c2" stop-opacity=".95"/></linearGradient>
+  <linearGradient id="gKo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf8fb"/><stop offset="1" stop-color="#ddd0ea"/></linearGradient>
+  <linearGradient id="gKoRom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6d3cf"/><stop offset="1" stop-color="#86a09d"/></linearGradient>
+  <linearGradient id="gArany" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#e2ae46"/></linearGradient>
+  <linearGradient id="gKagylo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0f3"/><stop offset="1" stop-color="#f0aec2"/></linearGradient>
+  <linearGradient id="gTeto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3d6f7"/><stop offset="1" stop-color="#a793d6"/></linearGradient>
+  <linearGradient id="gTurkiz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f6f2"/><stop offset="1" stop-color="#8fd3cf"/></linearGradient>
+  <linearGradient id="gFelho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4eaf6"/></linearGradient>
+  <linearGradient id="gKozFelho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="#f3e6c8"/></linearGradient>
+  <linearGradient id="gPart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e8c4"/><stop offset="1" stop-color="#e6cf9c"/></linearGradient>
+  <radialGradient id="gFeny"><stop offset="0" stop-color="#ffe07a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe07a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gRomFeny"><stop offset="0" stop-color="#e9fbff" stop-opacity=".9"/><stop offset="1" stop-color="#bff0ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gNap"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#fff2c0" stop-opacity=".8"/><stop offset="1" stop-color="#fff2c0" stop-opacity="0"/></radialGradient>
+  <clipPath id="vizFelett"><rect x="-300" y="-400" width="600" height="398"/></clipPath>
+  <linearGradient id="gKeve" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".85"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient>
+</defs></svg><svg width="0" height="0" style="position:absolute" id="defs2"></svg>
+<main><h1>🦄 Az unikornisok hét csodája</h1>
+<p>Paripantisz közös épületei, az új stílusban. Koppints egyre, és nézd meg épülés közben is.</p>
+<div class="kartyak" id="kartyak"></div>
+<h2 id="nev"></h2><div class="keret"><svg id="uj" viewBox="0 0 1000 620"></svg></div>
+<div class="gombok" id="gomb"></div><p id="allas"></p>
+<h2>Így megy a közös építés</h2><ul>
+<li>Egy végigvitt pálya egy tégla. A gyerek dönti el, hogy a saját városába vagy a csodába teszi.</li>
+<li>Egy csoda 105 tégla: 7 lépés, lépésenként 15 tégla. Öt gyereknél ez fejenként 21.</li>
+<li>Alul a 15 hely mutatja, mennyi hiányzik. A téglák színe véletlen, így nem látszik, ki mennyit tett be.</li>
+<li>Egyszerre egy csoda épül. Amíg rom, a neve titok.</li></ul></main><script>
+/* ---------- segédek ---------- */
+const K = "#4a3d63";  /* körvonal */
+let uid = 0;
+function vizFolt(w) { return ""; }   /* a romot a vízvonal vágja (ep), itt nincs folt */
+function ep(k, s) {   /* rom: a vízvonal alatti rész nem látszik, a vízen hab-gyűrű */
+  if (s) return EP[k](s);
+  return `<g clip-path="url(#vizFelett)">${EP[k](0)}</g><path d="M-62,2 q12,-4 24,0 t24,0 t24,0 t24,0 t24,0" stroke="#effdfc" stroke-width="2.4" fill="none" stroke-linecap="round" class="hullam"/><path d="M-40,10 q10,-3 20,0 M14,12 q10,-3 20,0" stroke="#effdfc" stroke-width="1.8" fill="none" opacity=".7"/>`;
+}
+function sziget(w) {   /* kő-sziget lépcsővel a vízbe */
+  return `<path d="M${-w},0 L${w},0 L${w-8},10 L${-w+8},10 Z" fill="url(#gKo)" stroke="${K}" stroke-width="2"/>
+  <path d="M${-w+8},10 L${w-8},10 L${w-14},18 L${-w+14},18 Z" fill="#d9cce6" stroke="${K}" stroke-width="1.6"/>
+  <path d="M${-w+14},18 L${w-14},18 L${w-18},24 L${-w+18},24 Z" fill="#c4dcdc" stroke="${K}" stroke-width="1.2" opacity=".8"/>
+  <path d="M${-w-6},26 q12,-5 24,0 t24,0 M${w-40},27 q10,-4 20,0 t20,0" stroke="#eafcfb" stroke-width="2" fill="none" class="hullam"/>`;
+}
+function cölöp(x) {   /* csíkos kikötőoszlop */
+  return `<g transform="translate(${x},0)"><rect x="-3.5" y="-34" width="7" height="44" rx="3" fill="#fff" stroke="${K}" stroke-width="1.6"/>
+  <path d="M-3.5,-26 l7,-5 M-3.5,-14 l7,-5 M-3.5,-2 l7,-5" stroke="#7b5cc4" stroke-width="3"/><circle cy="-36" r="4" fill="url(#gArany)" stroke="${K}" stroke-width="1.4"/></g>`;
+}
+function hinar(x, y, h) {
+  return `<path d="M${x},${y} q-5,${-h/3} 0,${-h*2/3} t0,${-h/3}" stroke="#5f9f82" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+}
+function romFeny(r, y) { return `<ellipse cx="0" cy="${y}" rx="${r}" ry="${r*.75}" fill="url(#gRomFeny)" class="ragyog"/>`; }
+function hid(x1, y1, x2, y2, emel) {   /* íves kőhíd korláttal két kő-sziget között */
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - emel, d = `M${x1},${y1} Q${mx},${my - emel} ${x2},${y2}`;
+  let s = `<path d="${d}" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f3eaf6" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M${x1},${y1-9} Q${mx},${my - emel - 9} ${x2},${y2-9}" fill="none" stroke="${K}" stroke-width="1.6"/>` +
+    `<path d="M${(x1+mx)/2},${(y1+my)/2+6} q4,-10 8,0" fill="none" stroke="${K}" stroke-width="1.2" opacity=".5"/>`;
+  for (let i = 1; i < 6; i++) { const t = i / 6, x = (1-t)*(1-t)*x1 + 2*t*(1-t)*mx + t*t*x2, y = (1-t)*(1-t)*y1 + 2*t*(1-t)*(my - emel) + t*t*y2;
+    s += `<path d="M${x},${y} v-9" stroke="${K}" stroke-width="1.6"/>`; }
+  return s + lampas(mx, my - 18);
+}
+function lampas(x, y) {
+  return `<g transform="translate(${x},${y})"><circle r="16" fill="url(#gFeny)" class="ragyog"/><path d="M0,-12 v4" stroke="${K}" stroke-width="1.5"/>
+  <path d="M-5,-8 h10 l-2,13 h-6 Z" fill="#ffe58a" stroke="${K}" stroke-width="1.6"/><path d="M-6,-8 l6,-4 l6,4" fill="#a793d6" stroke="${K}" stroke-width="1.4"/></g>`;
+}
+
+/* ---------- épületek: s = 0 rom, 1 kész, 2 lakott ---------- */
+function kapu(s) {
+  const iv = (f) => `<path d="M-40,0 C-52,-30 -56,-70 -36,-98 C-18,-120 18,-120 36,-98 C56,-70 52,-30 40,0 L22,0 C32,-28 34,-62 22,-80 C10,-96 -10,-96 -22,-80 C-34,-62 -32,-28 -22,0 Z" fill="${f}" stroke="${K}" stroke-width="2.4"/>`;
+  const szog = [[-38,-30],[-42,-60],[-30,-90],[0,-110],[30,-90],[42,-60],[38,-30]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#e2ae46" stroke="${K}" stroke-width="1"/>`).join("");
+  if (s === 0) return `${romFeny(60,-30)}<g transform="translate(0,70)">${iv("url(#gKoRom)")}${szog}<path d="M-6,-112 l4,10 l-5,8" stroke="${K}" stroke-width="1.5" fill="none"/></g>${hinar(-28,-4,22)}${hinar(30,-6,18)}${vizFolt(70,-8)}`;
+  let o = sziget(62) + iv("url(#gKo)") + szog +
+    `<path d="M-36,-98 C-18,-120 18,-120 36,-98" stroke="url(#gArany)" stroke-width="3" fill="none"/>` +
+    `<rect x="-50" y="-8" width="32" height="8" rx="2" fill="#e8dcf2" stroke="${K}" stroke-width="1.6"/><rect x="18" y="-8" width="32" height="8" rx="2" fill="#e8dcf2" stroke="${K}" stroke-width="1.6"/>`;
+  if (s === 2) o += `<path d="M-30,-86 q30,22 60,0" stroke="#7fbf8a" stroke-width="3" fill="none"/>` +
+    [-20,-6,8,22].map((x,i) => `<circle cx="${x}" cy="${-80+Math.abs(x)/6}" r="3.2" fill="${["#f6a6c1","#ffd76a","#b9a4f0","#f6a6c1"][i]}"/>`).join("") +
+    lampas(-42,-62) + lampas(42,-62) + `<path d="M0,-114 v-16" stroke="${K}" stroke-width="1.8"/><path d="M0,-130 l16,4 l-16,4 Z" fill="#7b5cc4" stroke="${K}" stroke-width="1.2" class="hullam"/>`;
+  return o;
+}
+function istallo(s) {
+  const teto = (f) => `<path d="M-66,-66 C-66,-110 -30,-132 0,-132 C30,-132 66,-110 66,-66 Z" fill="${f}" stroke="${K}" stroke-width="2.4"/>` +
+    [-52,-34,-17,0,17,34,52].map(x => `<path d="M0,-68 L${x},${-66-Math.sqrt(Math.max(0,4356-x*x))*0.95}" stroke="${K}" stroke-width="1.1" opacity=".45"/>`).join("") +
+    `<path d="M-66,-66 q11,8 22,0 t22,0 t22,0 t22,0 t22,0 t22,0" fill="none" stroke="${K}" stroke-width="2"/>`;
+  if (s === 0) return `${romFeny(64,-26)}<g transform="translate(-10,58) rotate(-14)">${teto("url(#gKoRom)")}</g><rect x="34" y="-34" width="12" height="40" fill="url(#gKoRom)" stroke="${K}" stroke-width="2"/><path d="M34,-34 l4,-6 l3,5 l5,-4" stroke="${K}" stroke-width="2" fill="url(#gKoRom)"/>${hinar(-40,-4,20)}${hinar(46,-6,16)}${vizFolt(76,-8)}`;
+  const ab = s === 2 ? "#ffe08a" : "#4d4766";
+  let o = sziget(70) + `<rect x="-56" y="-70" width="112" height="70" fill="url(#gKagylo)" stroke="${K}" stroke-width="2.4"/>` + teto("url(#gKagylo)") +
+    `<path d="M-17,0 v-30 a17,17 0 0 1 34,0 v30 Z" fill="${s===2?"#c9905a":"#4d4766"}" stroke="${K}" stroke-width="2"/>` +
+    `<circle cx="-36" cy="-44" r="9" fill="${ab}" stroke="${K}" stroke-width="2"/><circle cx="36" cy="-44" r="9" fill="${ab}" stroke="${K}" stroke-width="2"/>` + cölöp(-80);
+  if (s === 2) o += `<circle cx="-36" cy="-44" r="18" fill="url(#gFeny)" class="ragyog"/><circle cx="36" cy="-44" r="18" fill="url(#gFeny)" class="ragyog"/>` +
+    `<path d="M-15,0 q15,-12 30,0 Z" fill="#f4d27a"/>` +   /* széna */
+    `<g transform="translate(0,-8)"><ellipse cx="0" cy="0" rx="11" ry="6" fill="#e9c9a3" stroke="${K}" stroke-width="1.4"/><path d="M6,-3 c4,-6 10,-6 11,-1 c1,4 -3,6 -8,5" fill="#e9c9a3" stroke="${K}" stroke-width="1.4"/><path d="M10,-3 q2,1.5 4,0" stroke="${K}" stroke-width="1.2" fill="none"/><text x="-14" y="-10" font-size="9" fill="${K}" class="lebeg">z</text></g>` +
+    `<rect x="-48" y="-32" width="24" height="7" rx="2" fill="#c98b5e" stroke="${K}" stroke-width="1.2"/><circle cx="-43" cy="-34" r="3" fill="#f6a6c1"/><circle cx="-36" cy="-35" r="3" fill="#ffd76a"/><circle cx="-29" cy="-34" r="3" fill="#b9a4f0"/>`;
+  return o;
+}
+function korall(s) {
+  const terasz = `<path d="M-64,0 L-64,-22 L64,-22 L64,0 Z" fill="url(#gKo)" stroke="${K}" stroke-width="2.2"/><path d="M-46,-22 L-46,-42 L46,-42 L46,-22" fill="url(#gKo)" stroke="${K}" stroke-width="2.2"/>` +
+    [-54,-40,-26,-12,2,16,30,44,58].map(x => `<path d="M${x},-22 v-6" stroke="${K}" stroke-width="1.6"/>`).join("") + `<path d="M-64,-28 H64" stroke="${K}" stroke-width="1.6"/>`;
+  const ag = (x, y, c, sc) => `<g transform="translate(${x},${y}) scale(${sc})"><path d="M0,0 C-2,-12 -10,-18 -14,-30 M0,0 C1,-14 4,-24 2,-38 M0,0 C4,-10 12,-14 16,-26 M2,-22 C8,-26 10,-32 10,-36 M-6,-16 C-12,-18 -16,-20 -20,-18" stroke="${c}" stroke-width="5.5" stroke-linecap="round" fill="none"/></g>`;
+  if (s === 0) return `${romFeny(60,-20)}<path d="M-52,6 L-52,-10 L40,-10 L40,6" fill="url(#gKoRom)" stroke="${K}" stroke-width="2"/>${ag(-30,-8,"#9fb0ad",.7)}${ag(14,-8,"#9fb0ad",.55)}${ag(44,-4,"#9fb0ad",.5)}${vizFolt(72,-6)}`;
+  let o = sziget(70) + terasz + `<path d="M-30,-42 C-34,-80 -10,-96 0,-96 C10,-96 34,-80 30,-42" stroke="#e8a0b4" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-30,-42 C-34,-80 -10,-96 0,-96 C10,-96 34,-80 30,-42" stroke="${K}" stroke-width="1.2" fill="none" opacity=".5"/>`;
+  if (s === 1) o += [[-52,-28],[-20,-48],[18,-48],[52,-28],[-8,-28],[34,-28]].map(p => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="5" ry="8" fill="#ead6dd" stroke="${K}" stroke-width="1.4"/>`).join("");
+  else o += ag(-52,-26,"#f28aa5",.6) + ag(-20,-44,"#ffa36b",.75) + ag(20,-44,"#b48cf0",.75) + ag(52,-26,"#f28aa5",.6) + ag(-6,-24,"#7fd3c0",.45) + ag(34,-24,"#ffd76a",.45) +
+    `<g class="usz"><path d="M-80,-60 q8,-6 14,0 q-6,6 -14,0 Z M-80,-60 l-6,-4 v8 Z" fill="#ffb36b" stroke="${K}" stroke-width="1.2"/></g><g class="usz" style="animation-delay:-2.5s"><path d="M70,-76 q8,-6 14,0 q-6,6 -14,0 Z M70,-76 l-6,-4 v8 Z" fill="#8fd3f0" stroke="${K}" stroke-width="1.2"/></g>`;
+  return o;
+}
+function kut(s) {
+  const tal = (y, w, f) => `<path d="M${-w},${y} Q0,${y+w*.55} ${w},${y} Z" fill="${f}" stroke="${K}" stroke-width="2.2"/><ellipse cx="0" cy="${y}" rx="${w}" ry="${w*.16}" fill="#a6e1e3" stroke="${K}" stroke-width="2"/>`;
+  if (s === 0) return `${romFeny(60,-22)}<path d="M-50,-4 l10,-12 l14,6 l10,-8 v18 Z M8,-4 l8,-14 l14,8 l12,-6 l6,12 Z" fill="url(#gKoRom)" stroke="${K}" stroke-width="2"/><rect x="-6" y="-38" width="12" height="36" fill="url(#gKoRom)" stroke="${K}" stroke-width="2"/><path d="M-6,-38 l4,-5 l3,4 l5,-6 v7" fill="url(#gKoRom)" stroke="${K}" stroke-width="2"/>${hinar(-20,-4,16)}${vizFolt(72,-8)}`;
+  let o = sziget(72) + `<ellipse cx="0" cy="-4" rx="66" ry="10" fill="#efe3f4" stroke="${K}" stroke-width="2"/>` + tal(-14, 54, "url(#gKo)") +
+    `<rect x="-7" y="-64" width="14" height="50" fill="url(#gKo)" stroke="${K}" stroke-width="2"/>` + tal(-64, 26, "url(#gKo)") +
+    `<path d="M-12,-76 C-12,-92 12,-92 12,-76 Z" fill="url(#gKagylo)" stroke="${K}" stroke-width="1.8"/>` +
+    `<circle cx="0" cy="-90" r="9" fill="${s===2?"#fff6fb":"#d8cfe2"}" stroke="${K}" stroke-width="2"/><circle cx="-3" cy="-93" r="2.5" fill="#fff"/>`;
+  if (s === 2) o += `<circle cx="0" cy="-90" r="22" fill="url(#gRomFeny)" class="ragyog"/>` +
+    `<path d="M-6,-98 C-30,-120 -44,-80 -46,-60 M6,-98 C30,-120 44,-80 46,-60" stroke="#8fe0f0" stroke-width="3" fill="none" stroke-dasharray="6 5" class="hullam"/>` +
+    [-26,26].map((x,i) => `<circle cx="${x}" cy="-66" r="3.2" fill="#fff" stroke="#c9b7e6" stroke-width="1" class="csepp" style="animation-delay:${i*.6}s"/>`).join("") +
+    [-14,10,22].map((x,i) => `<circle cx="${x}" cy="-104" r="${2.5+i}" fill="none" stroke="#c9f2fb" stroke-width="1.4" class="buborek" style="animation-delay:${i*.9}s"/>`).join("");
+  return o;
+}
+function furdo(s) {
+  if (s === 0) return `${romFeny(64,-24)}<g transform="translate(0,48) rotate(8)"><path d="M-44,-60 C-44,-100 44,-100 44,-60 Z" fill="url(#gKoRom)" stroke="${K}" stroke-width="2.2"/></g>${[-50,-20,30].map(x => `<rect x="${x}" y="-30" width="11" height="32" fill="url(#gKoRom)" stroke="${K}" stroke-width="2"/>`).join("")}${hinar(-34,-4,18)}${hinar(14,-6,14)}${vizFolt(76,-8)}`;
+  const ab = s === 2 ? "#ffe08a" : "#4d4766";
+  let o = sziget(74) + `<rect x="-60" y="-66" width="120" height="66" fill="url(#gTurkiz)" stroke="${K}" stroke-width="2.4"/>` +
+    `<path d="M-44,-66 C-44,-112 44,-112 44,-66 Z" fill="url(#gTeto)" stroke="${K}" stroke-width="2.4"/>` +
+    `<path d="M-60,-66 q7.5,-8 15,0 t15,0 t15,0 t15,0 t15,0 t15,0 t15,0 t15,0" fill="none" stroke="#fff" stroke-width="3"/><path d="M-60,-66 h120" stroke="${K}" stroke-width="1.6"/>` +
+    `<circle cx="0" cy="-110" r="5" fill="url(#gArany)" stroke="${K}" stroke-width="1.6"/>` +
+    [-38,0,38].map(x => `<path d="M${x-11},-6 v-26 a11,11 0 0 1 22,0 v26 Z" fill="${ab}" stroke="${K}" stroke-width="2"/>`).join("") +
+    `<ellipse cx="0" cy="-4" rx="50" ry="6" fill="#9fe0e4" stroke="${K}" stroke-width="1.6"/>`;
+  if (s === 2) o += [-38,0,38].map(x => `<circle cx="${x}" cy="-24" r="17" fill="url(#gFeny)" class="ragyog"/>`).join("") +
+    `<path d="M-40,-4 q10,-7 20,0 t20,0 t20,0 t20,0" stroke="#fff" stroke-width="2.4" fill="none" class="hullam"/>` +
+    [[-10,-12],[0,-18],[10,-12]].map((p,i) => `<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#c9f2fb" stroke="#7fbfd0" stroke-width="1" class="buborek" style="animation-delay:${i*.5}s"/>`).join("") +
+    `<path d="M-30,-118 q-6,-8 0,-14 t0,-14 M30,-118 q6,-8 0,-14 t0,-14" stroke="#fff" stroke-width="2.4" fill="none" opacity=".75" class="lebeg"/>`;
+  return o;
+}
+
+/* ---------- torony: t = 0 alap + állvány, 1–2 emelet, 3 kész ---------- */
+function torony(t, fenyDb = 9) {
+  let o = `<ellipse cx="0" cy="4" rx="70" ry="13" fill="url(#gKo)" stroke="${K}" stroke-width="2.2"/><path d="M-70,4 v8 a70,13 0 0 0 140,0 v-8" fill="#d9cce6" stroke="${K}" stroke-width="2"/>` +
+    `<path d="M-34,0 L-30,-22 L30,-22 L34,0 Z" fill="url(#gKo)" stroke="${K}" stroke-width="2.2"/>`;
+  const em = (k) => { const y = -22 - k*52, w0 = 30 - k*4, w1 = 26 - k*4;
+    return `<path d="M${-w0},${y} L${-w1},${y-52} L${w1},${y-52} L${w0},${y} Z" fill="url(#gKo)" stroke="${K}" stroke-width="2.2"/>
+    <path d="M${-w0+2},${y-14} C${-w0/2},${y-30} ${w0/2},${y-34} ${w1},${y-46}" stroke="#a793d6" stroke-width="7" fill="none" opacity=".75"/>
+    <path d="M-5,${y-20} v-12 a5,5 0 0 1 10,0 v12 Z" fill="${t===3?"#ffe08a":"#4d4766"}" stroke="${K}" stroke-width="1.6"/>`; };
+  for (let k = 0; k < Math.min(t,3); k++) o += em(k);
+  if (t === 3) {
+    const y = -22 - 3*52;
+    o += `<g><path d="M0,${y-22} L-260,${y-60} L-260,${y+16} Z" fill="url(#gKeve)" opacity=".75"/><animateTransform attributeName="transform" type="rotate" values="-35 0 ${y-22};35 0 ${y-22};-35 0 ${y-22}" dur="7s" repeatCount="indefinite"/></g>` +
+      `<rect x="-22" y="${y-6}" width="44" height="6" rx="2" fill="url(#gArany)" stroke="${K}" stroke-width="1.8"/>` +
+      `<circle cx="0" cy="${y-22}" r="34" fill="url(#gFeny)" class="ragyog"/>` +
+      `<rect x="-14" y="${y-38}" width="28" height="32" rx="4" fill="#fff7d6" stroke="${K}" stroke-width="2"/>` +
+      `<path d="M0,${y-34} l4,8 l9,1 l-7,6 l2,9 l-8,-5 l-8,5 l2,-9 l-7,-6 l9,-1 Z" fill="#ffd34d" stroke="${K}" stroke-width="1.2"/>` +
+      `<path d="M-20,${y-38} L0,${y-62} L20,${y-38} Z" fill="url(#gTeto)" stroke="${K}" stroke-width="2"/><circle cx="0" cy="${y-64}" r="3.5" fill="url(#gArany)" stroke="${K}" stroke-width="1.2"/>` +
+      /* kőtábla */
+      `<g transform="translate(52,-6)"><path d="M-14,0 v-24 a14,10 0 0 1 28,0 v24 Z" fill="url(#gKo)" stroke="${K}" stroke-width="1.8"/>${[0,1,2].map(r => [0,1,2].map(c => `<path d="M${-8+c*8},${-18+r*7} l2.5,-4 l2.5,4 Z" fill="#b9a4f0"/>`).join("")).join("")}</g>`;
+  } else {
+    const top = -22 - 3*52 - 30, yb = -22 - t*52;
+    o += `<g stroke="#b88a5a" stroke-width="3" stroke-linecap="round"><path d="M-36,${yb+4} L-24,${top}"/><path d="M36,${yb+4} L24,${top}"/>` +
+      [0,1,2,3].filter(i => yb - i*52 > top).map(i => `<path d="M${-35+i*3},${yb-i*52} H${35-i*3}"/>`).join("") +
+      `<path d="M-34,${yb} L28,${Math.max(top,yb-52)}" opacity=".6"/></g>`;
+    for (let i = 0; i < fenyDb; i++) { const fy = yb - 10 - (i % 5) * ((yb - top) / 5.4), fx = (i % 2 ? 1 : -1) * (10 + (i * 7) % 20);
+      o += `<circle cx="${fx}" cy="${fy}" r="9" fill="url(#gFeny)" class="ragyog" style="animation-delay:${i*.27}s"/><circle cx="${fx}" cy="${fy}" r="3" fill="#fff4b8" stroke="#e2ae46" stroke-width="1"/>`; }
+  }
+  return o;
+}
+
+/* ---------- pónik ---------- */
+function poni(o) {
+  const id = "pg" + (uid++), sc = o.sc || 1;
+  const L = o.lo, B = o.kabat, H = o.hi;
+  const legNear = ["M26,-46 C26,-30 28,-16 28,-5 L35,-5 C35,-16 36,-30 40,-46 Z", "M-40,-48 C-44,-30 -36,-18 -38,-5 L-31,-5 C-29,-18 -28,-32 -22,-46 Z"];
+  const legFar = ["M14,-46 C14,-30 16,-16 16,-5 L22,-5 C22,-16 23,-30 27,-44 Z", "M-24,-46 C-28,-30 -24,-18 -26,-5 L-20,-5 C-18,-18 -18,-32 -12,-44 Z"];
+  const test = [`<ellipse cx="-4" cy="-52" rx="40" ry="17"/>`, `<ellipse cx="-30" cy="-55" rx="19" ry="18"/>`, `<ellipse cx="26" cy="-56" rx="17" ry="18"/>`,
+    `<path d="M18,-62 C26,-78 34,-92 44,-102 L60,-94 C52,-84 46,-70 42,-50 Z"/>`,
+    `<path d="M42,-104 C50,-112 62,-108 69,-96 C74,-88 79,-82 76,-77 C72,-72 64,-74 57,-79 C50,-85 44,-93 42,-104 Z"/>`,
+    `<path d="M47,-105 C47,-112 49,-117 51,-119 C54,-114 55,-109 55,-104 Z"/>`];
+  const farok = `<path d="M-46,-64 C-66,-64 -74,-42 -66,-16 C-64,-10 -58,-12 -58,-18 C-58,-36 -54,-50 -44,-56 Z"/>`;
+  const pata = [[16,22],[-26,-20],[28,35],[-38,-31]].map(p => `<path d="M${p[0]-1},-6 H${p[1]+1} V0 H${p[0]-1} Z" fill="${o.pata||"#8a6f86"}"/>`).join("");
+  let s = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${H}"/><stop offset=".55" stop-color="${B}"/><stop offset="1" stop-color="${L}"/></linearGradient></defs>`;
+  s += `<g transform="translate(${o.x},${o.y}) scale(${o.flip?-sc:sc},${sc})">`;
+  s += `<ellipse cx="0" cy="0" rx="46" ry="6" fill="#4a3d63" opacity=".12"/>`;
+  /* 1. körvonal-réteg: minden rész vastagon */
+  s += `<g fill="${K}" stroke="${K}" stroke-width="5" stroke-linejoin="round">${farok}${legFar.map(d=>`<path d="${d}"/>`).join("")}${test.join("")}${legNear.map(d=>`<path d="${d}"/>`).join("")}</g>`;
+  /* 2. kitöltés: egybeolvad */
+  s += `<g fill="${o.sorony}">${farok}</g><g fill="${L}">${legFar.map(d=>`<path d="${d}"/>`).join("")}</g>`;
+  s += `<g fill="url(#${id})">${test.join("")}${legNear.map(d=>`<path d="${d}"/>`).join("")}</g>${pata}`;
+  /* peremfény, izomvonal */
+  s += `<path d="M-46,-68 C-24,-72 4,-70 20,-68 M46,-106 C54,-110 62,-106 66,-100" stroke="#fff" stroke-width="2.2" fill="none" opacity=".6" stroke-linecap="round"/>`;
+  s += `<path d="M20,-60 C27,-52 30,-46 28,-40 M-38,-64 C-28,-62 -22,-54 -24,-46" stroke="${L}" stroke-width="1.5" fill="none" opacity=".7"/>`;
+  /* sörény */
+  s += `<path d="M44,-108 C34,-100 24,-86 16,-64 C24,-68 28,-72 32,-78 C32,-72 30,-66 28,-60 C38,-72 44,-86 50,-100 Z" fill="${o.sorony}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  s += `<path d="M48,-108 C53,-104 55,-99 52,-93 C57,-97 59,-104 54,-110 Z" fill="${o.sorony}" stroke="${K}" stroke-width="1.4"/>`;
+  /* arc */
+  s += o.oreg ? `<path d="M57,-97 q4,-3 8,0" stroke="#2d2440" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M57,-101 q4,-2 8,0" stroke="#fff" stroke-width="1.6" fill="none"/>`
+              : `<ellipse cx="61" cy="-97" rx="3.4" ry="4" fill="#2d2440"/><circle cx="62.3" cy="-98.6" r="1.3" fill="#fff"/>`;
+  s += `<path d="M72,-82 q1.5,-1.5 3,0" stroke="${K}" stroke-width="1.3" fill="none"/><path d="M69,-76 q3,1.2 5,-1" stroke="${K}" stroke-width="1.3" fill="none"/>`;
+  if (o.oreg) s += `<path d="M62,-76 q1,8 6,7 q3,-3 2,-7" fill="#f4f2f7" stroke="${K}" stroke-width="1.2"/>`;
+  if (o.szarv) s += `<path d="M50,-112 L57,-142 L59,-110 Z" fill="url(#gArany)" stroke="${K}" stroke-width="1.6"/><path d="M51.5,-118 l6,-2 M53,-126 l5,-2 M54.5,-134 l3.5,-1.5" stroke="${K}" stroke-width="1" opacity=".6"/>`;
+  /* holmik */
+  if (o.holmi === "koteny") s += `<path d="M24,-72 q12,8 24,-2" stroke="#e86f8a" stroke-width="2.4" fill="none"/><path d="M30,-66 C38,-56 38,-44 33,-36 L16,-38 C18,-48 21,-58 24,-66 Z" fill="#ffd9e2" stroke="${K}" stroke-width="1.6"/><path d="M22,-50 h10" stroke="#e86f8a" stroke-width="1.6"/>`;
+  if (o.holmi === "kalap") s += `<ellipse cx="53" cy="-110" rx="12" ry="3.2" fill="#f2d27a" stroke="${K}" stroke-width="1.4"/><path d="M46,-111 C46,-122 60,-122 60,-111 Z" fill="#f2d27a" stroke="${K}" stroke-width="1.4"/><path d="M46.5,-113.5 h13" stroke="#7b5cc4" stroke-width="2.4"/>`;
+  if (o.holmi === "kagylo") s += `<path d="M28,-74 Q38,-60 50,-76" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M33,-62 C33,-70 45,-70 45,-62 Z" fill="url(#gKagylo)" stroke="${K}" stroke-width="1.3"/><path d="M39,-62 v-6 M36,-62 l-1.5,-5 M42,-62 l1.5,-5" stroke="${K}" stroke-width=".8"/>`;
+  if (o.holmi === "sal") s += `<path d="M24,-76 Q38,-62 52,-80 L50,-72 Q38,-56 24,-68 Z" fill="#9fc7f0" stroke="${K}" stroke-width="1.5"/><path d="M30,-66 l-6,18 l7,-2 l3,-14" fill="#9fc7f0" stroke="${K}" stroke-width="1.4"/>`;
+  return s + `</g>`;
+}
+
+/* ---------- csikóhal ---------- */
+function csikohal(x, y, c, sc = 1, flip = false, d = 0) {
+  return `<g transform="translate(${x},${y}) scale(${flip?-sc:sc},${sc})"><g class="lebeg" style="animation-delay:${d}s">
+  <path d="M0,-22 C8,-24 12,-18 10,-12 C9,-6 4,-2 5,6 C6,14 2,20 -4,18 C-9,16 -8,10 -4,10 C-1,10 -1,14 -3,14" fill="${c}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M0,-22 C-4,-24 -6,-20 -4,-17 L-12,-16 C-14,-14 -12,-12 -4,-13" fill="${c}" stroke="${K}" stroke-width="1.6"/>
+  <path d="M8,-8 c5,-1 7,3 3,6" fill="#fff" opacity=".7" stroke="${K}" stroke-width="1"/>
+  <path d="M2,-22 l-1,-4 l3,2 l1,-4 l2,4" stroke="${K}" stroke-width="1.2" fill="none"/>
+  <circle cx="1" cy="-18" r="1.6" fill="#2d2440"/><circle cx="1.5" cy="-18.6" r=".6" fill="#fff"/>
+  <path d="M4,-10 h4 M3,-4 h4 M3,2 h4" stroke="${K}" stroke-width=".8" opacity=".5"/></g>
+  <circle cx="-14" cy="-20" r="2.4" fill="none" stroke="#e9fbff" stroke-width="1.2" class="buborek" style="animation-delay:${d}s"/></g>`;
+}
+
+/* ---------- felhő ---------- */
+function felho(x, y, w, h, fill = "url(#gFelho)", cls = "") {
+  let s = `<g class="${cls}">`;
+  const n = Math.max(4, Math.round(w / 40));
+  for (let i = 0; i < n; i++) { const cx = x + (i + .5) * w / n, r = h * (.45 + ((i * 37) % 10) / 30);
+    s += `<circle cx="${cx}" cy="${y + h*.55 - r*.4}" r="${r}" fill="${fill}"/>`; }
+  return s + `<rect x="${x}" y="${y+h*.5}" width="${w}" height="${h*.6}" rx="${h*.3}" fill="${fill}"/></g>`;
+}
+/* ---- új ---- */
+const V = "#57305f";                       /* meleg szilva körvonal */
+let mag = 7; const rnd = () => (mag = (mag * 16807) % 2147483647) / 2147483647;
+const mix = (a, b, t) => "#" + [1,3,5].map(i => Math.round(parseInt(a.substr(i,2),16)*(1-t) + parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,"0")).join("");
+const lg = (id, st, d = "0 0 0 1") => { const [a,b,c,e] = d.split(" "); return `<linearGradient id="${id}" x1="${a}" y1="${b}" x2="${c}" y2="${e}">${st.map(s => `<stop offset="${s[0]}" stop-color="${s[1]}" stop-opacity="${s[2] ?? 1}"/>`).join("")}</linearGradient>`; };
+const rg = (id, st) => `<radialGradient id="${id}">${st.map(s => `<stop offset="${s[0]}" stop-color="${s[1]}" stop-opacity="${s[2] ?? 1}"/>`).join("")}</radialGradient>`;
+const DEF = `<defs>
+${lg("nEg",[[0,"#4a5ab5"],[.38,"#9a8ddd"],[.72,"#f8b3c4"],[1,"#ffe3b3"]])}
+${lg("nViz",[[0,"#ffd9b5"],[.12,"#b9d3cf"],[.42,"#4fa9b9"],[1,"#1d4d80"]])}
+${rg("nNap",[[0,"#fffbe0"],[.16,"#fff0b8",.95],[.45,"#ffd49a",.4],[1,"#ffc7a0",0]])}
+${rg("nLamp",[[0,"#fff3b0",.95],[.35,"#ffc861",.5],[1,"#ff9d4a",0]])}
+${lg("nFal",[[0,"#9a6fb4"],[.28,"#dca0b8"],[.62,"#ffdcc4"],[.9,"#fff1d6"],[1,"#f0b9a4"]],"0 0 1 0")}
+${lg("nFalAlj",[[0,"#5a2f6a",.55],[.28,"#5a2f6a",0],[.75,"#5a2f6a",0],[1,"#5a2f6a",.35]])}
+${lg("nBord",[[0,"#5b2c68",.0],[.7,"#5b2c68",0],[1,"#5b2c68",.4]])}
+${lg("nBent",[[0,"#a4481f"],[.6,"#f39a3d"],[1,"#ffd874"]])}
+${lg("nFa",[[0,"#e2a268"],[1,"#8c4f3c"]])}
+${lg("nKo",[[0,"#c9a9cf"],[.5,"#8c78b0"],[1,"#3f5c8c"]])}
+${lg("nKoF",[[0,"#ffb98f",.75],[1,"#ffb98f",0]],"1 0 0 0")}
+${lg("nMoha",[[0,"#c9e08a"],[1,"#5da07d"]])}
+${lg("nArany",[[0,"#fff3b8"],[.5,"#f0b84e"],[1,"#a7643a"]])}
+${lg("nTavol",[[0,"#c9b2ec"],[1,"#f7c6d2"]])}
+${lg("nFelho",[[0,"#fff4e4"],[.55,"#f7c3cf"],[1,"#c9a6dc",0]])}
+${lg("nKeve",[[0,"#fff3c4",.5],[1,"#fff3c4",0]])}
+${rg("nGyongy",[[0,"#ffffff"],[.5,"#ffe6f2"],[1,"#b79be0"]])}
+<filter id="bl3"><feGaussianBlur stdDeviation="3"/></filter><filter id="bl8" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+<clipPath id="cViz"><rect x="-700" y="-700" width="1400" height="766"/></clipPath>
+<clipPath id="cAjto"><path d="M-46,-4 V-78 C-46,-136 46,-136 46,-78 V-4 Z"/></clipPath></defs>`;
+
+/* DARABKA: kagylókalap — csúcsból szétnyíló, harang-ívű bordák */
+function kalap(w, h, y0, n, dol = 0, C = ["#8d559f","#ef93a8","#ffd9bd"], gyongy = true) {
+  const ax = dol, ay = y0 - h, P = i => { const u = -1 + 2*i/n; return [w*Math.sin(u*Math.PI/2), y0 + w*.17*Math.cos(u*Math.PI/2)]; };
+  const el = p => `${ax + p[0]*.10},${ay + h*.34} ${p[0]*.60},${ay + h*.62} ${p[0]},${p[1]}`;
+  const viss = p => `${p[0]*.60},${ay + h*.62} ${ax + p[0]*.10},${ay + h*.34} ${ax},${ay}`;
+  let ki = "", be = "";
+  for (let i = 0; i < n; i++) { const a = P(i), b = P(i+1), t = (i+.5)/n, mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2 + w*.10;
+    const d = `M${ax},${ay} C${el(a)} Q${mx + (a[0]-b[0])*.35},${my} ${mx},${my} Q${mx - (a[0]-b[0])*.35},${my} ${b[0]},${b[1]} C${viss(b)} Z`;
+    const c = t < .5 ? mix(C[0], C[1], t*2) : mix(C[1], C[2], (t-.5)*2);
+    const kes = (Math.abs(i-(n-1)/2)*.17).toFixed(2);
+    ki += `<path class="borda" style="animation-delay:${kes}s" d="${d}" stroke="${V}" stroke-width="7" stroke-linejoin="round" fill="${V}"/>`;
+    const fp = [a[0]*.38 + b[0]*.62, (a[1]+b[1])/2];
+    be += `<g class="borda" style="animation-delay:${kes}s"><path d="${d}" fill="${c}"/><path d="${d}" fill="url(#nBord)"/><path d="M${ax},${ay} C${el(a)}" stroke="${mix(c, V, .55)}" stroke-width="2" fill="none"/>` +
+      `<path d="M${ax + fp[0]*.09},${ay + h*.24} C${ax + fp[0]*.2},${ay + h*.45} ${fp[0]*.68},${ay + h*.68} ${fp[0]*.97},${fp[1]-6}" stroke="${mix(c, "#ffffff", .6)}" stroke-width="${w*.028}" stroke-linecap="round" fill="none" opacity=".75"/></g>`; }
+  /* növekedési gyűrűk */
+  let gy = ""; for (const f of [.55,.78]) { const q = Array.from({length:n+1}, (_, i) => { const p = P(i); return [ax*(1-f) + p[0]*(f*f*.95), ay + h*f + (p[1]-y0)*f]; });
+    gy += `<path d="M${q.map(p => p.map(v => v.toFixed(1)).join(",")).join(" L")}" stroke="#7b3f78" stroke-width="2.2" fill="none" opacity=".28"/>`; }
+  return ki + be + `<g class="gyuru">${gy}</g>` + (!gyongy ? "" : `<g class="gyongy"><path d="M${ax-13},${ay+12} Q${ax},${ay-14} ${ax+13},${ay+12} Q${ax},${ay+22} ${ax-13},${ay+12} Z" fill="url(#nArany)" stroke="${V}" stroke-width="2.5"/><circle cx="${ax}" cy="${ay-13}" r="${w*.06+3}" fill="url(#nGyongy)" stroke="${V}" stroke-width="2.5"/></g>`);
+}
+/* DARABKA: hasas fal kövekkel */
+function fal(w, h, dol = 0) {
+  const d = `M${-w+dol},${-h} C${-w*1.13+dol*.5},${-h*.6} ${-w*1.1},${-h*.25} ${-w*.96},0 Q0,${w*.16} ${w*.96},0 C${w*1.1},${-h*.25} ${w*1.13+dol*.5},${-h*.6} ${w+dol},${-h} Z`;
+  let s = `<path d="${d}" fill="url(#nFal)" stroke="${V}" stroke-width="4" stroke-linejoin="round"/>`;
+  for (let i = 0; i < w/5; i++) { const u = -0.85 + rnd()*1.7, x = u*w*1.0, y = -12 - rnd()*(h-40) + w*.1*(1-u*u), b = (16 + rnd()*14)*(1 - Math.abs(u)*.45), m = 9 + rnd()*5;
+    s += `<path d="M${x-b/2},${y} q0,${-m} ${b*.3},${-m} h${b*.4} q${b*.3},0 ${b*.3},${m*.8} q0,${m*.5} ${-b*.3},${m*.5} h${-b*.45} q${-b*.25},0 ${-b*.25},${-m*.3}" fill="${rnd() > .5 ? "#fff6e4" : "#a86a94"}" opacity=".28" stroke="#8a4f7c" stroke-width="1.6"/>`; }
+  return s + `<path d="${d}" fill="url(#nFalAlj)"/>`;
+}
+const fenyKor = (x, y, r, d = 0) => `<circle class="fenyek" cx="${x}" cy="${y}" r="${r}" fill="url(#nLamp)" style="mix-blend-mode:screen"/>`;
+/* DARABKA: kerek ablak */
+function abl(x, y, r) {
+  let s = `<circle cx="${x}" cy="${y}" r="${r+7}" fill="url(#nArany)" stroke="${V}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="#4a3b78"/><circle class="fenyek" cx="${x}" cy="${y}" r="${r}" fill="url(#nBent)"/>`;
+  s += `<path d="M${x},${y+r} V${y-r} M${x},${y+r} L${x-r*.75},${y-r*.6} M${x},${y+r} L${x+r*.75},${y-r*.6}" stroke="#7a4636" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${V}" stroke-width="2.4"/>`;
+  const vy = y + r + 12;
+  s += `<path d="M${x-r-10},${vy-3} h${2*r+20} l-5,14 h${-2*r-10} Z" fill="url(#nFa)" stroke="${V}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 9; i++) { const fx = x - r - 6 + i*(2*r+12)/8, fy = vy - 6 - rnd()*9; s += `<path d="M${fx},${vy} q-7,-5 -4,-12 q7,2 4,12" fill="#5fa57a"/><circle cx="${fx}" cy="${fy}" r="${3.6 + rnd()*2.4}" fill="${["#ff8fb0","#ffd46b","#fff","#b99bff"][i%4]}" stroke="#7a3f6c" stroke-width="1"/>`; }
+  return s;
+}
+const lampa = (x, y, m = 1) => `<g transform="translate(${x},${y}) scale(${m})"><g class="ring"><path d="M0,0 v12" stroke="${V}" stroke-width="2.4"/><path d="M-9,14 Q0,4 9,14 L7,32 Q0,37 -7,32 Z" fill="#8a76b8" stroke="${V}" stroke-width="2.4"/><path class="fenyek" d="M-9,14 Q0,4 9,14 L7,32 Q0,37 -7,32 Z" fill="#ffe07d" stroke="${V}" stroke-width="2.4"/><path d="M-11,15 Q0,-3 11,15 Z" fill="url(#nArany)" stroke="${V}" stroke-width="2"/></g>${fenyKor(0,24,44)}</g>`;
+function futo(pts, n) {   /* indás levelek */
+  let s = `<path d="${pts}" stroke="#4d7d62" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const p = document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("d", pts); const L = p.getTotalLength();
+  for (let i = 0; i < n; i++) { const q = p.getPointAtLength(L*i/n), a = rnd()*360, m = .7 + rnd()*.6; s += `<path transform="translate(${q.x},${q.y}) rotate(${a}) scale(${m})" d="M0,0 C4,-10 14,-10 18,0 C14,8 4,8 0,0 Z" fill="${["#6fb27e","#8fcb86","#4f9575"][i%3]}" stroke="#35614f" stroke-width="1.3"/>`; if (i % 5 === 2) s += `<circle cx="${q.x}" cy="${q.y}" r="4.5" fill="#ffc2d6" stroke="#a04f7c" stroke-width="1.2"/>`; }
+  return s;
+}
+function korallAg(x, y, m, c, c2) { return `<g transform="translate(${x},${y}) scale(${m})"><g class="hinta"><path d="M0,0 C-6,-30 -34,-34 -40,-74 M-22,-38 C-40,-40 -54,-48 -58,-62 M0,0 C-2,-40 4,-60 -4,-104 M0,-52 C14,-62 22,-74 22,-92 M0,0 C10,-26 36,-30 44,-66 M26,-36 C42,-38 54,-44 60,-54" stroke="${c2}" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M0,0 C-6,-30 -34,-34 -40,-74 M-22,-38 C-40,-40 -54,-48 -58,-62 M0,0 C-2,-40 4,-60 -4,-104 M0,-52 C14,-62 22,-74 22,-92 M0,0 C10,-26 36,-30 44,-66 M26,-36 C42,-38 54,-44 60,-54" stroke="${c}" stroke-width="10" stroke-linecap="round" fill="none"/></g></g>`; }
+/* szikla lépcsővel */
+function szikla() {
+  let s = `<path d="M-262,14 C-250,-14 -190,-20 -120,-20 L150,-20 C215,-20 262,-8 270,16 C280,44 262,74 246,104 L-240,104 C-262,70 -276,40 -262,14 Z" fill="url(#nKo)" stroke="${V}" stroke-width="4"/>`;
+  const f = [[-262,20,-206,34,-214,100,-250,96],[-206,34,-150,28,-140,100,-214,100],[-150,28,-84,38,-90,100,-140,100],[96,38,160,30,168,100,100,100],[160,30,222,34,214,100,168,100],[222,34,268,20,250,96,214,100]];
+  f.forEach((q,i) => s += `<path d="M${q[0]},${q[1]} L${q[2]},${q[3]} L${q[4]},${q[5]} L${q[6]},${q[7]} Z" fill="${mix("#5b5c94","#f0a99c",i/5.5)}" opacity=".6" stroke="#4d3a70" stroke-width="2.2" stroke-linejoin="round"/>`);
+  /* moha-perem */
+  let m = "M-264,16 C-250,-16 -190,-24 -120,-24 L150,-24 C215,-24 264,-10 270,16 "; for (let x = 270; x > -262; x -= 28) m += `q-7,${12 + rnd()*12} -14,${2} q-7,${9 + rnd()*8} -14,-2 `;
+  s += `<path d="${m}Z" fill="url(#nMoha)" stroke="#3e6b5c" stroke-width="3" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 26; i++) { const x = -235 + rnd()*470; s += `<path d="M${x},${2+rnd()*8} q-2,-8 -5,-11 M${x},${4} q1,-9 4,-12" stroke="#4f8f6e" stroke-width="2" fill="none" stroke-linecap="round"/>`; }
+  /* lépcső */
+  for (let i = 0; i < 4; i++) { const w = 58 + i*13, y = 8 + i*17; s += `<path d="M${-w},${y} Q0,${y+9} ${w},${y} L${w+4},${y+15} Q0,${y+25} ${-w-4},${y+15} Z" fill="${mix("#ffe6cf","#7fa0bd",i/3.6)}" stroke="${V}" stroke-width="2.8" stroke-linejoin="round"/><path d="M${-w+6},${y+3} Q0,${y+12} ${w-6},${y+3}" stroke="#fff" stroke-width="2.4" fill="none" opacity=".6"/>`; }
+  return s;
+}
+function felhoN(x, y, m, o = 1) { return `<g transform="translate(${x},${y}) scale(${m})" opacity="${o}"><path d="M-130,20 C-150,-10 -110,-34 -88,-20 C-84,-62 -30,-70 -16,-38 C6,-84 74,-66 66,-22 C100,-40 142,-10 124,20 Q0,34 -130,20 Z" fill="url(#nFelho)"/><path d="M-12,-36 C6,-76 68,-62 64,-22 M70,-20 C98,-34 132,-12 124,12" stroke="#fffbe8" stroke-width="4" fill="none" opacity=".85" stroke-linecap="round"/></g>`; }
+/* ================= A HÉT CSODA ================= */
+const DEF2 = `<defs>
+${lg("gKek",[[0,"#6a6bb8"],[.35,"#a9b4ea"],[.7,"#e6ecff"],[1,"#c3b6e6"]],"0 0 1 0")}
+${lg("gZold",[[0,"#5f8f9a"],[.35,"#9fcfc0"],[.7,"#eaf6d8"],[1,"#d8cfae"]],"0 0 1 0")}
+${lg("gAranyF",[[0,"#a8627a"],[.35,"#e8a878"],[.7,"#ffe6a8"],[1,"#eeb87c"]],"0 0 1 0")}
+${lg("gHold",[[0,"#8d86c9"],[.45,"#dcdcfa"],[.8,"#fffdf0"],[1,"#d9c8ee"]],"0 0 1 0")}
+${lg("gSip",[[0,"#9a5f58"],[.3,"#f0b560"],[.55,"#fff4c0"],[.8,"#e6a34e"],[1,"#a0605a"]],"0 0 1 0")}
+${lg("gEses",[[0,"#ffffff",.95],[.6,"#bff0f6",.85],[1,"#ffffff",.6]])}
+${rg("gHoldf",[[0,"#ffffff",.9],[.4,"#cfd4ff",.45],[1,"#aab0ff",0]])}
+<clipPath id="sLab"><rect x="-300" y="-176" width="700" height="200"/></clipPath><clipPath id="sTest"><rect x="-300" y="-262" width="700" height="87"/></clipPath><clipPath id="sFej"><rect x="-300" y="-600" width="700" height="339"/></clipPath>
+<clipPath id="hAl"><rect x="-300" y="-150" width="600" height="300"/></clipPath><clipPath id="hFel"><rect x="-300" y="-500" width="600" height="351"/></clipPath></defs>`;
+const E = (n, x) => `<g class="ep" data-n="${n}">${x}</g>`, KE = (d, x) => `<g class="borda" style="animation-delay:${d}s">${x}</g>`, PO = (d, x) => `<g class="pop" style="animation-delay:${d}s">${x}</g>`, NO = x => `<g class="no">${x}</g>`;
+const faL = (w, h, g, y = 0) => `<g transform="translate(0,${y})">${fal(w, h).replace("url(#nFal)", `url(#${g})`)}</g>`;
+const alapSz = () => E(1, `<g transform="scale(1.12,1)">${szikla()}</g><ellipse cx="-20" cy="-2" rx="235" ry="17" fill="#39305f" opacity=".3"/>`);
+const boltiv = (x, y, w, h) => `<path d="M${x-w},${y} V${y-h+w} A${w},${w} 0 0 1 ${x+w},${y-h+w} V${y} Z" fill="#43376f"/><path class="fenyek" d="M${x-w},${y} V${y-h+w} A${w},${w} 0 0 1 ${x+w},${y-h+w} V${y} Z" fill="url(#nBent)"/><path d="M${x-w},${y} V${y-h+w} A${w},${w} 0 0 1 ${x+w},${y-h+w} V${y}" fill="none" stroke="url(#nArany)" stroke-width="7"/><path d="M${x-w-3.5},${y} V${y-h+w} A${w+3.5},${w+3.5} 0 0 1 ${x+w+3.5},${y-h+w} V${y}" fill="none" stroke="${V}" stroke-width="2.4"/>`;
+const gyuruP = (w, y, v = 13) => `<path d="M${-w},${y-v} Q0,${y-v+w*.17} ${w},${y-v} L${w*.96},${y} Q0,${y+w*.17} ${-w*.96},${y} Z" fill="url(#gSip)" stroke="${V}" stroke-width="3" stroke-linejoin="round"/>`;
+const csil5 = (x, y, r, f = "#ffe27a") => { let p = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, q = i % 2 ? r*.48 : r; p += (i ? "L" : "M") + (x+Math.cos(a)*q).toFixed(1) + "," + (y+Math.sin(a)*q).toFixed(1); } return `<path d="${p}Z" fill="${f}" stroke="${V}" stroke-width="2.4" stroke-linejoin="round"/>`; };
+const SZIV = ["#f48fa8","#ffb67d","#ffe07f","#93d9a2","#86bff5","#bd98f0"];
+
+function csTorony() {
+  let s = alapSz();
+  s += E(7, `<g style="mix-blend-mode:screen"><g class="hinta" style="transform-origin:0 -352px;transform-box:view-box"><path d="M0,-352 L-620,-470 V-250 Z" fill="#ffe9a0" opacity=".42"/><path d="M0,-352 L620,-440 V-240 Z" fill="#ffe9a0" opacity=".42"/></g></g>`);
+  s += E(2, NO(faL(98,132,"nFal") ) + PO(1.3, boltiv(0,2,28,78)) + KE(1.2, gyuruP(104,-128)));
+  s += E(3, NO(faL(72,112,"gKek",-138)) + KE(1.3, gyuruP(80,-246)));
+  s += E(4, NO(faL(50,72,"nFal",-256)) + KE(1.3, gyuruP(62,-322)));
+  s += E(5, PO(0, `<g transform="translate(-52,-66) scale(.62)">${abl(0,0,17)}</g>`) + PO(.2, `<g transform="translate(56,-66) scale(.62)">${abl(0,0,17)}</g>`) + PO(.4, `<g transform="translate(0,-196) scale(.85)">${abl(0,0,18)}</g>`) + PO(.6, `<g transform="translate(0,-290) scale(.55)">${abl(0,0,18)}</g>`) + fenyKor(0,-196,60));
+  s += E(6, `<path d="M-34,-334 V-374 H34 V-334 Q0,-324 -34,-334 Z" fill="#5a5297" stroke="${V}" stroke-width="3"/><path d="M-12,-330 V-374 M12,-330 V-374" stroke="${V}" stroke-width="2.4"/>` + kalap(58,64,-372,7,0,["#5b55a8","#8f8be0","#e6c6f2"]) );
+  s += E(7, `<path d="M-34,-334 V-374 H34 V-334 Q0,-324 -34,-334 Z" fill="#fff0ae" stroke="${V}" stroke-width="3"/>${csil5(0,-352,17)}<circle cy="-350" r="70" fill="url(#nLamp)" class="ragyog"/>`);
+  return s;
+}
+function terasz(w, h, y, g, n) {
+  let s = `<path d="M${-w},${y-h} L${-w*1.03},${y} Q0,${y+w*.18} ${w*1.03},${y} L${w},${y-h} Q0,${y-h+w*.18} ${-w},${y-h} Z" fill="url(#${g})" stroke="${V}" stroke-width="3.6" stroke-linejoin="round"/>`;
+  for (let i = 0; i < n; i++) { const u = -0.8 + 1.6*i/(n-1), k = 1 - Math.abs(u)*.35; s += boltiv(u*w, y + w*.085*(1-u*u) - 3, w/n*.5*k, h*.62); }
+  return s + `<ellipse cy="${y-h}" rx="${w}" ry="${w*.088}" fill="url(#nMoha)" stroke="#3e6b5c" stroke-width="3"/><path d="M${-w-5},${y-h-4} Q0,${y-h+w*.18-2} ${w+5},${y-h-4} l0,10 Q0,${y-h+w*.18+10} ${-w-5},${y-h+6} Z" fill="#fff0dc" stroke="${V}" stroke-width="2.8" stroke-linejoin="round"/>`;
+}
+function lombok(w, y, n) { let s = ""; for (let i = 0; i < n; i++) { const u = -0.95 + 1.9*i/(n-1), x = u*w, yy = y + w*.085*(1-u*u), l = 24 + rnd()*38; s += futo(`M${x},${yy} q${(rnd()-.5)*16},${l*.5} ${(rnd()-.5)*12},${l}`, 8) + `<circle cx="${x}" cy="${yy-4}" r="${9+rnd()*5}" fill="${["#ff9dba","#ffd277","#c9a5ff","#fff"][i%4]}" stroke="#8a4f7c" stroke-width="2"/><circle cx="${x+9}" cy="${yy-9}" r="6" fill="#7cc08a" stroke="#3e6b5c" stroke-width="1.8"/>`; } return s; }
+function csKert() {
+  let s = alapSz();
+  s += E(2, NO(terasz(212,82,-2,"gZold",6)));
+  s += E(3, NO(terasz(150,78,-88,"nFal",5)));
+  s += E(4, NO(terasz(92,70,-168,"gZold",3)));
+  s += E(6, PO(0, `<path d="M-16,-238 C-8,-276 -26,-296 -40,-312 M2,-238 C2,-276 18,-296 44,-316 M-6,-238 C-6,-290 -2,-310 0,-336" stroke="${V}" stroke-width="19" fill="none" stroke-linecap="round"/><path d="M-16,-238 C-8,-276 -26,-296 -40,-312 M2,-238 C2,-276 18,-296 44,-316 M-6,-238 C-6,-290 -2,-310 0,-336" stroke="#a8694f" stroke-width="12" fill="none" stroke-linecap="round"/>`) +
+    PO(.5, (() => { const b = [[-66,-318,36],[62,-322,38],[-30,-352,40],[32,-358,42],[0,-388,36],[-2,-324,34]]; return `<g class="hinta">${b.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]+3.5}" fill="${V}"/>`).join("")}${b.map((q,i) => `<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}" fill="${mix("#d977ab","#ffd3d9",(q[0]+70)/140)}"/><path d="M${q[0]-q[2]*.1},${q[1]-q[2]*.7} q${q[2]*.6},0 ${q[2]*.7},${q[2]*.6}" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>`).join("")}${Array.from({length:34}, () => { const q = b[Math.floor(rnd()*6)]; return `<circle cx="${q[0]+(rnd()-.5)*q[2]*1.5}" cy="${q[1]+(rnd()-.5)*q[2]*1.5}" r="3.6" fill="#fff6f8" opacity=".85"/>`; }).join("")}</g>`; })()));
+  s += E(5, PO(0, lombok(206,-80,11)) + PO(.3, lombok(146,-162,8)) + PO(.6, lombok(88,-234,6)));
+  const ese = (x, y1, y2, w) => `<path d="M${x-w},${y1} Q${x},${y1-7} ${x+w},${y1} L${x+w*1.25},${y2} Q${x},${y2+9} ${x-w*1.25},${y2} Z" fill="url(#gEses)"/><path class="csill" d="M${x-w*.4},${y1+6} V${y2-6} M${x+w*.45},${y1+10} V${y2-10}" stroke="#7fd3e6" stroke-width="2.6" stroke-linecap="round"/><g fill="#fff" class="ragyog"><circle cx="${x-w}" cy="${y2}" r="${w*.55}"/><circle cx="${x}" cy="${y2+4}" r="${w*.7}"/><circle cx="${x+w}" cy="${y2}" r="${w*.5}"/></g>`;
+  s += E(7, ese(30,-228,-154,13) + ese(74,-150,-68,16) + ese(118,-66,62,20) + fenyKor(0,-190,150) + [["#ffd46b",-150,-290],["#9fd8ff",150,-250],["#ffb0d0",-190,-190]].map((p,i) => `<g transform="translate(${p[1]},${p[2]})"><g class="lebeg" style="animation-delay:${-i}s"><path d="M0,0 C-20,-22 -28,4 0,4 C28,4 20,-22 0,0 M0,3 C-14,20 -18,8 0,3 C18,8 14,20 0,3" fill="${p[0]}" stroke="${V}" stroke-width="2"/></g></g>`).join(""));
+  return s;
+}
+function csOrias() {
+  const lo = poni({x:-26,y:-76,sc:2.35,kabat:"#dcc9dc",hi:"#fff6ea",lo:"#9a86b8",sorony:"url(#gSip)",pata:"#b98a58"}).replace(/stroke-width="5" stroke-linejoin/, 'stroke-width="2.6" stroke-linejoin').replace(new RegExp(K, "g"), V);
+  const sav = (id) => `<g clip-path="url(#${id})">${lo}</g>`;
+  let s = alapSz();
+  s += E(2, NO(faL(140,66,"nFal")) + KE(1.2, gyuruP(150,-64)) + PO(1.5, `<g transform="translate(0,-30)">${csil5(0,4,20)}${csil5(-58,-2,12)}${csil5(58,-2,12)}</g>`));
+  const rud = (d, w = 9) => `<path d="${d}" stroke="${V}" stroke-width="${w+5}" stroke-linecap="round"/><path d="${d}" stroke="#d99a62" stroke-width="${w}" stroke-linecap="round"/>`;
+  s += E(5, PO(.15, lo));
+  s += E(4, `<g class="tomb"><g class="no"><path d="M-128,-78 C-146,-180 -120,-300 -70,-338 L-10,-318 L60,-372 C130,-352 150,-220 130,-78 Q0,-58 -128,-78 Z" fill="url(#gHold)" stroke="${V}" stroke-width="4" stroke-linejoin="round"/><path d="M-70,-338 L-46,-230 L-122,-190 M-46,-230 L30,-190 L60,-372 M30,-190 L136,-230 M30,-190 L10,-72 M-46,-230 L-66,-76" stroke="#8d7fb4" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M60,-366 L36,-196 L128,-234 C130,-300 104,-352 60,-366 Z" fill="#fff" opacity=".35"/></g></g>`);
+  s += E(3, `<g class="allv">` + KE(0, rud("M-172,-20 V-360")) + KE(.15, rud("M172,-20 V-360")) + KE(.4, rud("M-184,-140 H184",8)) + KE(.55, rud("M-184,-250 H184",8)) + KE(.7, rud("M-184,-352 H184",8)) + KE(.9, rud("M-172,-140 L-110,-250",6) + rud("M172,-140 L110,-250",6)) + `</g>`);
+  s += E(6, PO(0, `<path d="M84,-322 C40,-330 20,-292 -2,-262 C-22,-236 -46,-232 -62,-214 C-34,-210 -14,-222 0,-236 C-8,-214 -20,-204 -28,-190 C6,-198 26,-224 38,-250 C36,-232 32,-222 30,-210 C58,-236 74,-274 90,-304 Z" fill="url(#gSip)" stroke="${V}" stroke-width="3.4" stroke-linejoin="round"/><path d="M70,-312 C40,-300 26,-262 0,-238 M80,-304 C62,-280 50,-252 38,-240" stroke="#fff3c4" stroke-width="3" fill="none" stroke-linecap="round"/>`) +
+    KE(.6, `<path d="M90,-334 L116,-432 L112,-330 Z" fill="url(#nArany)" stroke="${V}" stroke-width="3.4" stroke-linejoin="round"/><path d="M94,-350 l18,-6 M99,-370 l14,-5 M104,-390 l10,-4" stroke="${V}" stroke-width="2.4"/>`) + PO(1, futo("M8,-196 C36,-150 76,-164 92,-214", 18)));
+  s += E(7, `<circle cx="114" cy="-420" r="120" fill="url(#nLamp)" class="ragyog"/><g class="ragyog">${csil5(116,-436,13,"#fffbe0")}</g>` + [-118,118].map(x => lampa(x,-112,1)).join(""));
+  return s;
+}
+function csPiramis() {
+  const A = [6,-350], L = [-215,-34], F = [54,12], Rr = [214,-42], le = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
+  const sav = (t0, t1, n) => { let s = ""; [[L,F,"#6c63c9","#a4dcf6"],[F,Rr,"#c9f2ff","#ffe0f0"]].forEach((f, k) => { for (let i = 0; i < n; i++) { const p = (u, t) => le(le(f[0], f[1], u), A, t).map(v => v.toFixed(1)).join(","), a = p(i/n,t0), b = p((i+1)/n,t0), c = p((i+1)/n,t1), d = p(i/n,t1); const sz = () => mix(f[2], f[3], Math.min(1, rnd()*.7 + t0*.4));
+      s += `<path d="M${a} L${b} L${d} Z" fill="${sz()}" stroke="#fff" stroke-width="1.4" stroke-opacity=".65" stroke-linejoin="round"/><path d="M${b} L${c} L${d} Z" fill="${sz()}" stroke="#fff" stroke-width="1.4" stroke-opacity=".65" stroke-linejoin="round"/>`; } });
+    const q = [le(L,A,t0), le(F,A,t0), le(Rr,A,t0), le(Rr,A,t1), le(F,A,t1), le(L,A,t1)].map(p => p.map(v => v.toFixed(1)).join(",")).join(" L");
+    return s + `<path d="M${q} Z" fill="none" stroke="#4d3f8f" stroke-width="4" stroke-linejoin="round"/><path d="M${le(F,A,t0)} L${le(F,A,t1)}" stroke="#fff" stroke-width="4"/>`; };
+  const kr = (x, y, m, a, c) => `<g transform="translate(${x},${y}) rotate(${a}) scale(${m})"><path d="M-17,0 L-20,-62 L0,-96 L20,-62 L17,0 Q0,8 -17,0 Z" fill="${c}" stroke="#4d3f8f" stroke-width="4" stroke-linejoin="round"/><path d="M2,-94 L19,-62 L16,0 L4,3 L5,-58 Z" fill="#fff" opacity=".45"/><path d="M-20,-62 L5,-56 L20,-62" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/></g>`;
+  let s = alapSz();
+  s += E(7, `<g style="mix-blend-mode:screen">${SZIV.map((c,i) => `<path d="M6,-392 L${210+i*46},${-420+i*52} L${230+i*46},${-372+i*52} Z" fill="${c}" opacity=".5"/>`).join("")}<path d="M-560,-460 L6,-396 L-560,-430 Z" fill="#fff" opacity=".7"/></g>`);
+  s += E(2, NO(`<path d="M-250,-32 L58,30 L250,-42 L250,-24 L58,52 L-250,-12 Z" fill="url(#gHold)" stroke="${V}" stroke-width="3.6" stroke-linejoin="round"/><path d="M-250,-32 L58,30 L250,-42 L-20,-78 Z" fill="#eee6fb" stroke="${V}" stroke-width="3.6" stroke-linejoin="round"/>`));
+  s += E(3, NO(sav(0,.34,4))) + E(4, NO(sav(.34,.66,3))) + E(5, NO(sav(.66,.88,2)));
+  s += E(6, PO(0, kr(-226,8,.95,-14,"#c79af2")) + PO(.2, kr(-188,16,.6,8,"#8fd8f2")) + PO(.4, kr(222,4,.85,12,"#ffa9c8")) + PO(.6, kr(182,18,.55,-8,"#ffe08a")));
+  s += E(7, `<g class="lebeg"><path d="M6,-448 L32,-398 L6,-352 L-20,-398 Z" fill="url(#gHold)" stroke="#4d3f8f" stroke-width="4" stroke-linejoin="round"/><path d="M6,-448 L14,-398 L6,-352 M-20,-398 H32" stroke="#fff" stroke-width="2.4" fill="none"/></g><circle cx="6" cy="-398" r="120" fill="url(#nLamp)" class="ragyog"/><path d="M-60,-60 L40,-20 L10,-230 Z" fill="url(#nLamp)" class="ragyog" opacity=".7"/>`);
+  return s;
+}
+function csTemplom() {
+  let s = alapSz();
+  s += E(7, `<g fill="none" stroke-width="17" opacity=".82">${SZIV.map((c,i) => `<path d="M${-330+i*16},20 C${-300+i*14},${-430+i*20} ${300-i*14},${-430+i*20} ${330-i*16},20" stroke="${c}"/>`).join("")}</g>` + `<g>${felhoN(-275,20,.62)}${felhoN(278,22,.62)}</g>`);
+  s += E(2, [0,1,2].map(i => KE((2-i)*.25, `<path d="M${-216+i*17},${4-i*17} Q0,${26-i*17} ${216-i*17},${4-i*17} V${-14-i*17} Q0,${8-i*17} ${-216+i*17},${-14-i*17} Z" fill="${mix("#d8b7d8","#fff3e0",i/2)}" stroke="${V}" stroke-width="3.4" stroke-linejoin="round"/>`)).join(""));
+  s += E(4, NO(`<path d="M-150,-46 V-206 H150 V-46 Q0,-28 -150,-46 Z" fill="#6f5fa5" stroke="${V}" stroke-width="3"/>`) + PO(.6, boltiv(0,-38,36,112)));
+  s += E(3, SZIV.map((c,i) => { const x = -160 + i*64, y = -40 + 9*(1 - Math.pow((i-2.5)/2.5,2)); return KE((Math.abs(i-2.5)*.22).toFixed(2), `<path d="M${x-15},${y} Q${x-22},${y-80} ${x-14},${y-166} H${x+14} Q${x+22},${y-80} ${x+15},${y} Z" fill="${c}" stroke="${V}" stroke-width="3.2"/><path d="M${x-15},${y} Q${x-22},${y-80} ${x-14},${y-166} H${x+14} Q${x+22},${y-80} ${x+15},${y} Z" fill="url(#nFalAlj)"/><path d="M${x+5},${y-8} Q${x+9},${y-80} ${x+5},${y-158}" stroke="#fff" stroke-width="4" opacity=".6" fill="none" stroke-linecap="round"/><path d="M${x-23},${y+5} h46 v-13 h-46 Z M${x-24},${y-164} q24,14 48,0 l-4,-14 h-40 Z" fill="#fff1de" stroke="${V}" stroke-width="3" stroke-linejoin="round"/>`); }).join(""));
+  s += E(4, KE(0, `<path d="M-198,-206 Q0,-182 198,-206 V-234 Q0,-212 -198,-234 Z" fill="url(#nFal)" stroke="${V}" stroke-width="3.6" stroke-linejoin="round"/>` + SZIV.concat(SZIV).map((c,i) => `<circle cx="${-176+i*32}" cy="${-219 + 11*(1-Math.pow((i-5.5)/5.5,2))}" r="7" fill="${c}" stroke="${V}" stroke-width="2"/>`).join("")));
+  s += E(5, KE(0, `<path d="M-210,-234 Q0,-212 210,-234 Q90,-262 0,-326 Q-90,-262 -210,-234 Z" fill="url(#gAranyF)" stroke="${V}" stroke-width="4" stroke-linejoin="round"/>`) + `<g transform="translate(0,-262) scale(.9)">${kalap(66,82,-26,7,0)}</g>`);
+  s += E(6, PO(0, csil5(0,-252,20)) + PO(.3, futo("M-196,-226 C-150,-190 -110,-196 -96,-206 C-60,-180 -20,-186 0,-196 C24,-180 70,-182 96,-206 C120,-192 160,-194 196,-226", 44)) + PO(.6, [-206,206].map(x => `<path d="M${x},-236 v-44" stroke="${V}" stroke-width="4"/><path class="ring" d="M${x},-280 q22,-8 40,4 q-12,8 -4,20 q-18,-8 -36,2 Z" fill="${x < 0 ? "#f48fa8" : "#86bff5"}" stroke="${V}" stroke-width="2.6"/>`).join("")));
+  s += E(7, `<circle cx="0" cy="-90" r="130" fill="url(#nLamp)" class="ragyog"/>`);
+  return s;
+}
+function csTron() {
+  const hs = (cx, cy, r1, dx, dy, r2) => { const d = Math.hypot(dx,dy), a = (r1*r1-r2*r2+d*d)/(2*d), h = Math.sqrt(r1*r1-a*a), px = cx+a*dx/d, py = cy+a*dy/d, ux = -dy/d, uy = dx/d; return `M${px+h*ux},${py+h*uy} A${r1},${r1} 0 1 1 ${px-h*ux},${py-h*uy} A${r2},${r2} 0 1 0 ${px+h*ux},${py+h*uy} Z`; };
+  const d = hs(0,-190,158,46,-78,128), hold = `<path d="${d}" fill="url(#gHold)" stroke="${V}" stroke-width="4.5" stroke-linejoin="round"/>` + [[-104,-150,17],[-74,-106,11],[-116,-206,10],[-20,-74,14],[56,-66,9],[-46,-62,7]].map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}" fill="#a9a3dc" opacity=".45"/><path d="M${q[0]-q[2]},${q[1]} a${q[2]},${q[2]} 0 0 1 ${q[2]},${-q[2]}" stroke="#7f78bd" stroke-width="2.4" fill="none"/>`).join("") + `<path d="M118,-86 C60,-34 -50,-34 -112,-92" stroke="#fff" stroke-width="6" opacity=".75" fill="none" stroke-linecap="round"/>`;
+  let s = alapSz();
+  s += E(7, `<circle cy="-210" r="310" fill="url(#gHoldf)" class="ragyog"/>`);
+  s += E(2, [0,1,2].map(i => KE((2-i)*.25, `<path d="M${-190+i*38},${-8-i*15} a${190-i*38},${26-i*5} 0 0 0 ${380-i*76},0 v-15 a${190-i*38},${26-i*5} 0 0 0 ${-380+i*76},0 Z" fill="${mix("#8f86c8","#f6eefc",i/2)}" stroke="${V}" stroke-width="3.2"/><ellipse cy="${-23-i*15}" rx="${190-i*38}" ry="${26-i*5}" fill="${mix("#b9b0e2","#fffaf2",i/2)}" stroke="${V}" stroke-width="3"/>`)).join(""));
+  s += E(5, `<g transform="translate(42,-292) rotate(186)">${kalap(98,158,0,9,0,["#ffd0d8","#b99af0","#6f6fd0"],false)}</g>`);
+  s += E(3, NO(`<g clip-path="url(#hAl)">${hold}</g>`)) + E(4, NO(`<g clip-path="url(#hFel)">${hold}</g>`));
+  s += E(5, PO(1.1, `<path d="M-44,-142 C-60,-176 -20,-172 36,-168 C96,-172 128,-186 120,-148 C116,-124 -30,-122 -44,-142 Z" fill="#e2719c" stroke="${V}" stroke-width="3.6"/><path d="M-30,-156 C0,-162 80,-158 108,-164" stroke="#ffc2d6" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-46" cy="-148" r="8" fill="url(#nArany)" stroke="${V}" stroke-width="2.4"/><circle cx="122" cy="-154" r="8" fill="url(#nArany)" stroke="${V}" stroke-width="2.4"/>`));
+  s += E(6, [[-84,-318,64,13],[-40,-342,40,17],[8,-350,26,20],[62,-346,40,16],[112,-330,66,13]].map((q,i) => PO(i*.15, `<g class="ring"><path d="M${q[0]},${q[1]} v${q[2]}" stroke="#fff3c4" stroke-width="2.6"/>${csil5(q[0],q[1]+q[2]+q[3]*.6,q[3])}</g>`)).join("") + `<path d="M-128,-284 C-90,-352 60,-372 150,-314" stroke="${V}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-128,-284 C-90,-352 60,-372 150,-314" stroke="#f0c25e" stroke-width="5" fill="none" stroke-linecap="round"/>`);
+  s += E(7, Array.from({length:22}, () => `<circle class="ragyog" style="animation-delay:${-rnd()*3}s" cx="${-230+rnd()*460}" cy="${-420+rnd()*340}" r="${1.6+rnd()*3}" fill="#fffbe2"/>`).join("") + [-196,196].map(x => `<path d="M${x},-6 v-70" stroke="${V}" stroke-width="6"/><circle cx="${x}" cy="-90" r="19" fill="#fffbe6" stroke="${V}" stroke-width="3"/><circle cx="${x}" cy="-90" r="56" fill="url(#gHoldf)" class="ragyog"/>`).join(""));
+  return s;
+}
+function csCsarnok() {
+  const sip = (x, h, w, c) => `<path d="M${x-w},-60 V${-h} a${w},${w*.42} 0 0 1 ${2*w},0 V-60 Z" fill="url(#${c})" stroke="${V}" stroke-width="3.4"/><ellipse cx="${x}" cy="${-h}" rx="${w}" ry="${w*.42}" fill="#4a3666" stroke="${V}" stroke-width="3"/><path d="M${x-w*.5},${-h+w*2.6} q${w*.5},${-w} ${w},0 l${-w*.5},${w*.9} Z" fill="#4a3666" stroke="${V}" stroke-width="2.2"/><path d="M${x-w},${-h*.62} h${2*w}" stroke="${V}" stroke-width="2" opacity=".5"/>`;
+  let s = alapSz();
+  s += E(3, [[-150,226,16],[150,226,16],[-116,290,18],[116,290,18],[-78,350,20],[78,350,20],[-34,392,21],[34,392,21]].map((q,i) => KE((i*.12).toFixed(2), sip(q[0],q[1],q[2], i % 4 < 2 ? "gSip" : i < 4 ? "gKek" : i < 6 ? "gSip" : "gKek"))).join(""));
+  s += E(2, NO(faL(164,150,"nFal")) + KE(1.3, gyuruP(174,-146)));
+  s += E(5, PO(0, boltiv(0,12,40,108)) + PO(.3, `<g transform="translate(-102,-76)">${abl(0,0,22)}</g>`) + PO(.5, `<g transform="translate(102,-76)">${abl(0,0,22)}</g>`) + fenyKor(-102,-76,60) + fenyKor(102,-76,60) + fenyKor(0,-40,100));
+  s += E(4, `<g transform="translate(0,0)">${kalap(126,150,-146,9,0,["#5a63b4","#86b4e8","#ffe0ea"])}</g>`);
+  s += E(6, PO(0, `<path d="M-166,-146 C-130,-108 -80,-104 -52,-120 M52,-120 C80,-104 130,-108 166,-146" stroke="${V}" stroke-width="3" fill="none"/>`) + [[-142,-124],[-108,-110],[-72,-110],[72,-110],[108,-110],[142,-124]].map((q,i) => PO(.2+i*.1, `<g class="ring" style="animation-delay:${-i*.7}s"><path d="M${q[0]},${q[1]} q-11,4 -11,18 l-4,6 h30 l-4,-6 q0,-14 -11,-18 Z" fill="${SZIV[i]}" stroke="${V}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="${q[0]}" cy="${q[1]+27}" r="4" fill="url(#nArany)" stroke="${V}" stroke-width="1.6"/></g>`)).join(""));
+  s += E(7, [["♪",-190,-300,40,0],["♫",176,-330,46,1],["♪",-96,-408,34,2],["♫",96,-420,34,3],["♪",214,-210,30,4]].map(q => `<g transform="translate(${q[1]},${q[2]})"><text class="lebeg" style="animation-delay:${-q[4]*.8}s" font-size="${q[3]}" fill="#fff4c0" stroke="${V}" stroke-width="2" paint-order="stroke">${q[0]}</text></g>`).join("") + `<circle cy="-60" r="150" fill="url(#nLamp)" opacity=".45"/>`);
+  return s;
+}
+const CS = [
+  ["Csillagfény-torony", csTorony, ["Szikla","Alsó szint","Középső szint","Felső szint","Ablakok","Lámpaház","Kigyúl a csillag"], "A fénye körbejár a lagúnán."],
+  ["Függő virágkert", csKert, ["Szikla","Alsó terasz","Középső terasz","Felső terasz","Lelógó virágok","Virágzó fa","Vízesés, lepkék"], "Teraszról teraszra zuhan le a vízesés."],
+  ["Aranyszarvú Óriás", csOrias, ["Szikla","Talapzat","Állvány","Nagy kőtömb","Kibújik az unikornis","Aranysörény, szarv","Felragyog a szarva"], "Óriási kő-unikornis őrzi a kikötőt."],
+  ["Kristálypiramis", csPiramis, ["Szikla","Alaplap","Alsó kristályok","Középső kristályok","Felső kristályok","Kristálybokrok","Lebegő csúcs, szivárvány"], "A csúcsa lebeg, és szivárványra bontja a fényt."],
+  ["Szivárvány-templom", csTemplom, ["Szikla","Lépcsők","Színes oszlopok","Hátfal, gerenda","Tető","Füzér, zászlók","Szivárvány"], "Hat oszlop, a szivárvány hat színében."],
+  ["Holdfény-trón", csTron, ["Szikla","Kerek lépcsők","A hold alja","A hold csúcsai","Kagyló-háttámla, párna","Csillagfüzér","Holdfény"], "Ide bárki felülhet, aki épített."],
+  ["Zenélő csarnok", csCsarnok, ["Szikla","Falak","Óriás sípok","Kagylótető","Kapu, ablakok","Harangok","Megszólal"], "Az építők nevére külön dallamot játszik."],
+];
+/* a z-sorrendhez: sípok lépése 3, tető 4 */
+function hatter() {
+  let s = `<rect width="1000" height="620" fill="url(#nEg)"/>`;
+  for (let i = 0; i < 34; i++) s += `<circle cx="${rnd()*1000}" cy="${rnd()*170}" r="${.7+rnd()*1.5}" fill="#fff" opacity="${.4+rnd()*.6}"/>`;
+  s += `<circle cx="830" cy="285" r="320" fill="url(#nNap)"/>` + felhoN(130,150,1.1,.7) + felhoN(890,120,.9,.75);
+  s += `<g opacity=".55"><path d="M-40,302 C60,210 130,262 190,236 C250,205 300,270 380,302 Z" fill="#a996dc"/></g>` + felhoN(880,298,.9,.95) + felhoN(740,300,.6,.9) + felhoN(110,298,1.1,.8) + `<rect y="300" width="1000" height="320" fill="url(#nViz)"/>`;
+  for (let i = 0; i < 30; i++) { const t = i/30, y = 304 + t*t*300, w = 16 + t*80*rnd() + 20*t; s += `<path d="M${830 + (rnd()-.5)*(60+t*230) - w/2},${y} q${w/2},${-3-t*3} ${w},0 q${-w/2},${3+t*3} ${-w},0" fill="#fff0c4" opacity="${.3+rnd()*.5}"/>`; }
+  for (let i = 0; i < 28; i++) { const t = rnd(), y = 318 + t*280, w = 20 + t*60; s += `<path d="M${rnd()*960},${y} q${w/2},-5 ${w},0" stroke="#d6fbf5" stroke-width="${1.2+t*2}" fill="none" opacity="${.2+rnd()*.4}" stroke-linecap="round"/>`; }
+  return s;
+}
+const HAB = `<path d="M-298,66 ${"q12.4,-13 24.8,0 t24.8,0 ".repeat(12)}" stroke="#f4fffb" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+function romCs() {
+  const ko = (d, f) => `<path d="${d}" fill="${f}" stroke="#40395f" stroke-width="4" stroke-linejoin="round"/>`;
+  return `<g class="rom"><ellipse class="ragyog" cy="30" rx="270" ry="110" fill="url(#nLamp)" opacity=".5"/>` +
+    ko("M-190,80 L-184,-26 l12,-12 l14,10 l12,-20 l16,12 l4,116 Z","#8b8db4") + ko("M-96,80 L-60,18 L34,-16 L56,24 L20,80 Z","#a79dc4") + ko("M92,80 V4 l14,-14 l12,12 l16,-20 l14,16 v82 Z","#8b8db4") + ko("M176,80 l12,-46 l34,-8 l16,54 Z","#a79dc4") +
+    `<path d="M-182,-16 q12,16 24,2 q10,18 30,0 M-58,22 Q-10,0 36,-10" stroke="#6fa57c" stroke-width="8" fill="none" stroke-linecap="round"/>` + futo("M-110,64 C-80,30 -50,30 -20,2 C0,-14 20,-12 40,-24", 20) +
+    [[-214,80],[74,70],[160,96],[250,60]].map(q => `<path class="hinta" d="M${q[0]},74 q-14,${-q[1]*.35} 0,${-q[1]*.6} t2,${-q[1]*.4}" stroke="#3f7f6d" stroke-width="7" fill="none" stroke-linecap="round"/>`).join("") + `</g>`;
+}
+(function () {
+  document.getElementById("defs2").innerHTML = DEF + DEF2;
+  const HAT = hatter(), RAJZ = CS.map(c => c[1]()), svg = document.getElementById("uj");
+  document.getElementById("kartyak").innerHTML = CS.map((c, i) => `<button class="kartya" data-c="${i}"><svg class="kis l7" viewBox="190 25 620 560">${HAT}<g transform="translate(500,488)"><g clip-path="url(#cViz)">${RAJZ[i].replace(/class="ep"/g,'class="ep van"')}</g>${HAB}</g></svg><b>${i+1}. ${c[0]}</b></button>`).join("");
+  let cs = 0, db = 0, ora = null; const SZ = ["#ff9db8","#ffd277","#8fd6f2","#a5dfa6","#c5a4f5"], sorsz = Array.from({length:105}, () => Math.floor(rnd()*5));
+  const lepes = () => Math.min(7, Math.floor(db/15));
+  function epit() {
+    svg.innerHTML = HAT + `<g transform="translate(500,488)"><g clip-path="url(#cViz)">${romCs()}${RAJZ[cs]}</g>${HAB}<g class="csobb" fill="#f4fffb">${Array.from({length:30}, (_, i) => `<circle cx="${-290+i*20}" cy="${50-rnd()*70}" r="${4+rnd()*11}"/>`).join("")}</g></g><g class="villan"><circle cx="500" cy="280" r="330" fill="url(#nLamp)"/></g>` +
+      `<g>${korallAg(50,640,1.45,"#6b3f86","#3a2559")}${korallAg(130,652,.85,"#94487f","#4a2559")}${korallAg(950,650,1.5,"#a1476f","#4a2350")}${korallAg(872,655,.85,"#7a4a96","#3a2559")}</g><g id="sor"></g>`;
+  }
+  function sor(uj) { const n = db >= 105 ? 15 : db % 15, l = lepes(); let s = "";
+    for (let i = 0; i < 15; i++) { const x = 254 + i*33, van = i < n, c = SZ[sorsz[Math.min(104, (db >= 105 ? 90 : l*15) + i)]];
+      s += `<g transform="translate(${x},582)"><rect width="29" height="19" rx="6" fill="#1d3566" opacity=".55" stroke="#bfe8f2" stroke-width="1.5" stroke-dasharray="4 3"/>${van ? `<g class="${uj && i === n-1 ? "ujtegla" : ""}"><rect width="29" height="19" rx="6" fill="${c}" stroke="${V}" stroke-width="2.4"/><path d="M8,15 L18,4 L16,15 Z" fill="#fff" opacity=".9"/></g>` : ""}</g>`; }
+    document.getElementById("sor").innerHTML = s; }
+  function allit(mozog, uj) { const n = lepes();
+    svg.setAttribute("class", `l${n}` + (n < 7 ? " ures" : "") + (mozog ? " megy" : ""));
+    svg.querySelectorAll(".ep").forEach(g => { const k = +g.dataset.n; g.classList.toggle("van", k <= n); if (uj && !mozog) return; g.classList.remove("uj"); if (mozog && k === n) { void g.getBoundingClientRect(); g.classList.add("uj"); } });
+    sor(uj);
+    document.getElementById("nev").textContent = `${cs+1}. ${n === 0 ? "Mi lehetett itt?" : CS[cs][0]}`;
+    document.getElementById("allas").textContent = n === 7 ? `Kész! 105 tégla. ${CS[cs][3]}` : `${db} / 105 tégla. ` + (n ? `Kész: ${CS[cs][2][n-1].toLowerCase()}. ` : "Még rom. ") + `Még ${15 - db%15} tégla a következő lépésig.`;
+    document.querySelectorAll("#gomb [data-l]").forEach(b => { b.classList.toggle("on", +b.dataset.l === n); });
+    document.querySelectorAll(".kartya").forEach(b => b.classList.toggle("on", +b.dataset.c === cs)); }
+  function gombok() { document.getElementById("gomb").innerHTML = `<button data-t="1" class="fo">🧱 Beteszek egy téglát</button><button data-f="1">▶ Nézd végig</button>` + ["Rom"].concat(CS[cs][2]).map((x, i) => `<button data-l="${i}">${i}. ${x}</button>`).join(""); }
+  function valt(i, d) { clearTimeout(ora); cs = i; db = d; epit(); gombok(); allit(false); }
+  function film() { if (db >= 105) return; db = (lepes()+1)*15; allit(true); if (db < 105) ora = setTimeout(film, 2300); }
+  document.getElementById("gomb").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; clearTimeout(ora);
+    if (b.dataset.t) { if (db >= 105) db = 0; const r = lepes(); db++; allit(lepes() !== r, true); } else if (b.dataset.f) { db = 0; allit(false); ora = setTimeout(film, 900); } else { db = +b.dataset.l*15; allit(true); } });
+  document.getElementById("kartyak").addEventListener("click", e => { const b = e.target.closest(".kartya"); if (!b) return; valt(+b.dataset.c, 105); svg.scrollIntoView({behavior:"smooth", block:"center"}); });
+  const h = (location.hash.match(/(\d+)-(\d+)/) || [0,1,42]); valt(h[1]-1, +h[2]);
+})();
+</script></body></html>

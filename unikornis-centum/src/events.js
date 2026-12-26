@@ -157,6 +157,7 @@ function tovabbMehetE() {
 function tovabbMegoldasNelkul() {
   if (!J || !tovabbMehetE()) return;
   hangGomb(); figyelStop();
+  J.atugrott = true;   /* 🧱 átugrott feladat után nincs tégla (tegla.js) */
   if (J.feladat) J.feladat.tovabbMent = true;   /* a jó válasz utáni, még függő továbblépés (🧺 vásár füzet-Tovább ▶) ne léptessen még egyet */
   if (J.palya && J.palya.vasar) vsTovabbRejt();
   if (J.feladat && J.feladat.csalad === "felmondas") { $("bontas-lepes").hidden = true; J.feladatKesz++; allomasKesz(); return; }
@@ -259,6 +260,8 @@ function esemenyek() {
   $("utca-vissza").addEventListener("click", function () { utcaTavozik(); });   /* a szivárványkapun át (szalon.js); 2. koppintás: azonnal */
   $("tk-vissza").addEventListener("click", function () { hangGomb(); tkKilep(true); });
   $("szalon-vissza").addEventListener("click", function () { hangGomb(); mondd("Kész! Szuper lettél."); visszaUgrik("szalon"); });
+  $("pp-vissza").addEventListener("click", function () { hangGomb(); ppZar(); });
+  $("vege-szoveg").addEventListener("click", function (e) { var g = e.target.closest(".hir-visz"); if (g) { hangGomb(); odavisz(g.getAttribute("data-visz")); } });   /* a hír-sor helye (gondozas.js visszaHir) */
   $("bank-vissza").addEventListener("click", function () { hangGomb(); visszaUgrik("bank"); });
   $("szabosag-vissza").addEventListener("click", function () { hangGomb(); szabProbaVege(); mondd("Kész! Szuper lettél."); visszaUgrik("szabosag"); });
 }

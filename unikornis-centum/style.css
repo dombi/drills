@@ -3793,3 +3793,42 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 @keyframes kar-fa-szikra{ 0%{ transform:scale(.2); opacity:0; } 35%{ transform:scale(1.15); opacity:1; } 100%{ transform:scale(.5) translateY(-14px); opacity:0; } }
 @media (prefers-reduced-motion:reduce){ #kar-fa.ragyog{ animation:none; filter:brightness(1.18) drop-shadow(0 0 10px rgba(255,226,130,.9)); } .kar-fa-szikra{ animation:none; opacity:1; } }
 @media (prefers-reduced-motion:reduce){ .kar-feny, .kar-ring, #kar-fa.ragyog .kar-feny{ animation:none; } .kar-pukk{ animation:none; opacity:0; } }
+
+/* ═════ 🏛️ Paripantisz (paripantisz.js, paripantisz-rajz.js) — minden osztály „pp-” előtagú ═════ */
+.pp-szinter{ position:relative; flex:1 1 auto; width:100%; min-height:0; overflow:hidden; background:linear-gradient(#4a5ab5,#1d4d80); isolation:isolate; }
+.pp-gorget{ position:absolute; inset:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+.pp-gorget::-webkit-scrollbar{ display:none; }
+#pp-svg{ display:block; width:100%; height:100%; overflow:visible; user-select:none; -webkit-user-select:none; }
+.pp-nyil{ position:absolute; top:50%; width:46px; height:46px; margin-top:-23px; border-radius:50%; background:#fffaf2e6; color:#57305f; font-size:30px; line-height:1; box-shadow:0 2px 8px #0004; }
+.pp-nyil[hidden]{ display:none; }
+.pp-nyil-b{ left:8px; } .pp-nyil-j{ right:8px; }
+.pp-hely, .pp-oreg{ cursor:pointer; outline:none; }
+.pp-hely:focus-visible .pp-romf{ opacity:1; }
+.pp-bub .kbub-belso{ flex-direction:column; gap:7px; text-align:center; }
+.pp-bub .kbub-kep{ order:2; width:204px; height:18px; }
+.pp-bub .kbub-helyek{ justify-content:center; }
+.pp-bub .kbub-hely{ flex-direction:row; background:#7b5cc4; border-color:#5f43a3; color:#fff; font-weight:700; font-size:17px; min-height:44px; padding:8px 20px; border-radius:22px; justify-content:center; }
+.pp-bub .kbub-hely span{ white-space:nowrap; max-width:none; }
+.pp-bub .kbub-hely:hover{ background:#6a4bb3; }
+@media (max-height:480px){ .pp-bub .kbub-belso{ gap:4px; } .pp-bub .kbub-helyek{ margin-top:5px; } .pp-bub .kbub-hely{ padding:4px 18px; } }
+.hir-visz{ background:none; color:inherit; font:inherit; font-weight:800; text-decoration:underline; text-underline-offset:3px; padding:4px 8px; min-height:36px; }
+
+.pp-ep{ visibility:hidden; } .pp-ep.pp-van{ visibility:visible; }
+.pp-ragyog{ animation:pp-rg 3s infinite ease-in-out; } @keyframes pp-rg{ 0%,100%{ opacity:.6; } 50%{ opacity:1; } }
+.pp-lebeg{ animation:pp-lb 4s infinite ease-in-out; } @keyframes pp-lb{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+.pp-ring{ animation:pp-ri 5s infinite ease-in-out; transform-box:fill-box; transform-origin:50% 0; } @keyframes pp-ri{ 0%,100%{ transform:rotate(-4deg); } 50%{ transform:rotate(4deg); } }
+.pp-hinta{ animation:pp-hi 6s infinite ease-in-out; transform-box:fill-box; transform-origin:50% 100%; } @keyframes pp-hi{ 0%,100%{ transform:rotate(-2.5deg); } 50%{ transform:rotate(2.5deg); } }
+.pp-csill{ animation:pp-cs 3.4s infinite ease-in-out; } @keyframes pp-cs{ 0%,100%{ opacity:.15; transform:translateX(-5px); } 50%{ opacity:.9; transform:translateX(5px); } }
+.pp-szall{ animation:pp-sz 7s infinite linear; } @keyframes pp-sz{ 0%{ transform:translateY(0); opacity:0; } 20%{ opacity:1; } 100%{ transform:translateY(-120px); opacity:0; } }
+.pp-romf{ opacity:0; animation:none; } .pp-l0 .pp-romf{ animation:pp-rg 3s infinite ease-in-out; }
+.pp-csobb{ opacity:0; pointer-events:none; } .pp-l1.pp-megy .pp-csobb{ animation:pp-csob 1.8s ease-out; } @keyframes pp-csob{ 0%,100%{ opacity:0; } 15%,60%{ opacity:.95; } }
+.pp-ep[data-n="1"].pp-uj{ animation:pp-fel 1.7s cubic-bezier(.2,.9,.3,1.1) both; } @keyframes pp-fel{ from{ transform:translateY(150px); } to{ transform:none; } }
+.pp-uj .pp-no{ animation:pp-no 1.9s ease-out both; } @keyframes pp-no{ from{ clip-path:inset(100% -20px 0 -20px); } to{ clip-path:inset(-10px -20px -10px -20px); } }
+.pp-ko{ opacity:0; } .pp-uj .pp-ko{ animation:pp-ko .75s cubic-bezier(.3,.8,.4,1) both; } @keyframes pp-ko{ 0%{ transform:translate(var(--x),var(--y)) rotate(-160deg); opacity:0; } 15%{ opacity:1; } 80%{ transform:none; opacity:1; } 100%{ transform:none; opacity:0; } }
+.pp-uj .pp-borda{ animation:pp-bo .7s cubic-bezier(.3,1.3,.5,1) both; } @keyframes pp-bo{ 0%{ transform:translateY(-230px); opacity:0; } 30%{ opacity:1; } 100%{ transform:none; opacity:1; } }
+.pp-uj .pp-gyuru{ animation:pp-meg .5s 1.6s both; } @keyframes pp-meg{ from{ opacity:0; } to{ opacity:1; } }
+.pp-uj .pp-gyongy{ animation:pp-gy .7s 1.7s cubic-bezier(.3,1.6,.5,1) both; } @keyframes pp-gy{ 0%{ transform:translateY(-160px); opacity:0; } 30%{ opacity:1; } 100%{ transform:none; opacity:1; } }
+.pp-uj .pp-pop{ animation:pp-po .6s cubic-bezier(.3,1.7,.5,1) both; transform-box:fill-box; transform-origin:50% 60%; } @keyframes pp-po{ from{ transform:scale(.1); opacity:0; } to{ transform:none; opacity:1; } }
+.pp-hid{ opacity:0; transform:translateY(60px); transition:transform 1.3s cubic-bezier(.2,.9,.3,1.15), opacity .5s; pointer-events:none; } .pp-hid.pp-all{ opacity:1; transform:none; }
+.pp-felhoJ{ transition:opacity 2.4s, transform 2.6s; } .pp-felhoJ.pp-oszlik{ opacity:0; transform:translateX(120px); }
+@media (prefers-reduced-motion:reduce){ .pp-szinter *{ animation:none !important; transition:none !important; } .pp-l0 .pp-romf{ opacity:.9; } }

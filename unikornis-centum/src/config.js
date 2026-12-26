@@ -7,6 +7,7 @@
      producerConfig/{uid}.bank = { valtasId: { ar, korlat, ki, mod, palyak } } (🏦 Tündérbank, bank.js — bankOsszevon)
      producerConfig/{uid}.teny = { hatar, hatarTipus, ujKor, becsempesz, osveny, tablak } (🌸 tény-motor, teny.js — tenyOsszevon)
      producerConfig/{uid}.szerszam = { k, n, latszik, liftKer } (🧰 szerszám-létrák, szerszam.js — szerszamOsszevon)
+     producerConfig/{uid}.tegla = { napi } (🧱 Paripantisz: egy pálya naponta hányszor ad téglát, tegla.js; a groups/{gid} és a groups/_alap lapján is)
      groups/{gid} = { name, members: [uid], overrides: {…ugyanígy}, kapuOrak?, ekStabil?, bank?, teny?, szerszam? }  — csoportos
    groups/_alap = { overrides } — a „mindenki (alap)” lap (Pult-mátrix 2. kör): a legalsó réteg, csak a pályánkénti mezőkre.
    Sorrend: alap < csoport(ok) < egyéni (az egyéni a legerősebb). Több csoportnál: rejtve, ha BÁRMELYIK
@@ -45,6 +46,10 @@ var FELULIR = {
   csoportNyit: {},    /* gid → nyitas */
   nyitas: {},         /* összevont: { menet, osztaly } */
   szerszam: {},       /* összevont szerszám-létra beállítás (üres = alap, szerszam.js SZERSZAM_ALAP) */
+  egyeniTegla: null,  /* producerConfig/{uid}.tegla — 🧱 { napi }: egy pálya naponta hányszor ad téglát (tegla.js) */
+  csoportTegla: {},   /* gid → tegla */
+  alapTegla: null,    /* groups/_alap.tegla */
+  tegla: {},          /* összevont: { napi } (üres = alap 2) */
   egyeniP: null,      /* producerConfig/{uid}.customLevels — egyéni pályák (4b) */
   csoportP: null,     /* a csoportok customLevels-e egybe */
   palyak: {},         /* összevont egyéni pályák: id → nyers leírás (csak az aktívak) */
@@ -54,11 +59,11 @@ var FELULIR = {
 function felulirCacheBetolt() {
   try {
     var c = JSON.parse(localStorage.getItem(FELULIR_KULCS) || "null");
-    if (c && c.kesz) { FELULIR.uid = c.uid || null; FELULIR.kesz = c.kesz; FELULIR.palyak = c.palyak || {}; FELULIR.kapuOrak = c.kapuOrak || null; FELULIR.ekStabil = c.ekStabil || null; FELULIR.bank = c.bank || {}; FELULIR.teny = c.teny || {}; FELULIR.szerszam = c.szerszam || {}; FELULIR.leny = c.leny || {}; FELULIR.nyitas = c.nyitas || {}; }
+    if (c && c.kesz) { FELULIR.uid = c.uid || null; FELULIR.tegla = c.tegla || {}; FELULIR.kesz = c.kesz; FELULIR.palyak = c.palyak || {}; FELULIR.kapuOrak = c.kapuOrak || null; FELULIR.ekStabil = c.ekStabil || null; FELULIR.bank = c.bank || {}; FELULIR.teny = c.teny || {}; FELULIR.szerszam = c.szerszam || {}; FELULIR.leny = c.leny || {}; FELULIR.nyitas = c.nyitas || {}; }
   } catch (e) { elnyelt("pult:gyorsitotar", e); }
 }
 function felulirCacheTorol() {
-  FELULIR.kesz = {}; FELULIR.palyak = {}; FELULIR.kapuOrak = null; FELULIR.ekStabil = null; FELULIR.bank = {}; FELULIR.teny = {}; FELULIR.szerszam = {}; FELULIR.leny = {}; FELULIR.nyitas = {};
+  FELULIR.kesz = {}; FELULIR.tegla = {}; FELULIR.palyak = {}; FELULIR.kapuOrak = null; FELULIR.ekStabil = null; FELULIR.bank = {}; FELULIR.teny = {}; FELULIR.szerszam = {}; FELULIR.leny = {}; FELULIR.nyitas = {};
   try { localStorage.removeItem(FELULIR_KULCS); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }
 }
 
@@ -76,6 +81,7 @@ function felulirFigyel() {
     FELULIR.egyeniBank = (d.exists && d.data().bank) || {};
     FELULIR.egyeniTeny = (d.exists && d.data().teny) || {};
     FELULIR.egyeniSzer = (d.exists && d.data().szerszam) || {};
+    FELULIR.egyeniTegla = (d.exists && d.data().tegla) || {};
     FELULIR.egyeniLeny = (d.exists && d.data().leny) || {};
     FELULIR.egyeniNyit = (d.exists && d.data().nyitas) || {};
     lakatPultLe(d.exists ? d.data().lakatLe : null);   /* 🔒 a pult levette a titkos kódot (lakat.js) */
@@ -83,10 +89,11 @@ function felulirFigyel() {
   }, function (e) { console.warn("[felhő] producer-beállítás hiba:", e.code || e); }));
   FELULIR.leir.push(db.collection("groups").doc(ALAP_DOK).onSnapshot(function (d) {
     FELULIR.alap = (d.exists && d.data().overrides) || {};
+    FELULIR.alapTegla = (d.exists && d.data().tegla) || {};
     felulirSzamol();
   }, function (e) { console.warn("[felhő] alap-beállítás hiba:", e.code || e); }));
   FELULIR.leir.push(db.collection("groups").where("members", "array-contains", FELHO.uid).onSnapshot(function (snap) {
-    var cs = {}, cp = {}, co = {}, cst = {}, cb = {}, ct = {}, csz = {}, cl = {}, cn = {};
+    var cs = {}, cp = {}, co = {}, cst = {}, cb = {}, ct = {}, csz = {}, cl = {}, cn = {}, cte = {};
     snap.forEach(function (d) {
       cs[d.id] = d.data().overrides || {};
       if (typeof d.data().kapuOrak === "number") co[d.id] = d.data().kapuOrak;
@@ -94,11 +101,12 @@ function felulirFigyel() {
       if (d.data().bank) cb[d.id] = d.data().bank;
       if (d.data().teny) ct[d.id] = d.data().teny;
       if (d.data().szerszam) csz[d.id] = d.data().szerszam;
+      if (d.data().tegla) cte[d.id] = d.data().tegla;
       if (d.data().leny) cl[d.id] = d.data().leny;
       if (d.data().nyitas) cn[d.id] = d.data().nyitas;
       var l = d.data().customLevels || {}; for (var k in l) cp[k] = l[k];
     });
-    FELULIR.csoportok = cs; FELULIR.csoportP = cp; FELULIR.csoportOrak = co; FELULIR.csoportStabil = cst; FELULIR.csoportBank = cb; FELULIR.csoportTeny = ct; FELULIR.csoportSzer = csz; FELULIR.csoportLeny = cl; FELULIR.csoportNyit = cn;
+    FELULIR.csoportok = cs; FELULIR.csoportP = cp; FELULIR.csoportOrak = co; FELULIR.csoportStabil = cst; FELULIR.csoportBank = cb; FELULIR.csoportTeny = ct; FELULIR.csoportSzer = csz; FELULIR.csoportLeny = cl; FELULIR.csoportNyit = cn; FELULIR.csoportTegla = cte;
     felulirSzamol();
   }, function (e) { console.warn("[felhő] csoport-beállítás hiba:", e.code || e); }));
 }
@@ -218,12 +226,13 @@ function felulirSzamol() {
   var ujSz = szerszamOsszevon(FELULIR.egyeniSzer, Object.keys(FELULIR.csoportSzer || {}).sort().map(function (g) { return FELULIR.csoportSzer[g]; }));
   var ujL = lenyBeallOsszevon(FELULIR.egyeniLeny, Object.keys(FELULIR.csoportLeny || {}).sort().map(function (g) { return FELULIR.csoportLeny[g]; }));
   var ujN = nyitasBeallOsszevon(FELULIR.egyeniNyit, Object.keys(FELULIR.csoportNyit || {}).sort().map(function (g) { return FELULIR.csoportNyit[g]; }));
-  if (JSON.stringify(uj) === JSON.stringify(FELULIR.kesz) && JSON.stringify(ujP) === JSON.stringify(FELULIR.palyak) && ujO === FELULIR.kapuOrak && JSON.stringify(ujN) === JSON.stringify(FELULIR.nyitas) &&
+  var ujTe = teglaBeallOsszevon(FELULIR.egyeniTegla, Object.keys(FELULIR.csoportTegla || {}).map(function (g) { return FELULIR.csoportTegla[g]; }), FELULIR.alapTegla);
+  if (JSON.stringify(uj) === JSON.stringify(FELULIR.kesz) && JSON.stringify(ujTe) === JSON.stringify(FELULIR.tegla) && JSON.stringify(ujP) === JSON.stringify(FELULIR.palyak) && ujO === FELULIR.kapuOrak && JSON.stringify(ujN) === JSON.stringify(FELULIR.nyitas) &&
       JSON.stringify(ujS) === JSON.stringify(FELULIR.ekStabil) && JSON.stringify(ujB) === JSON.stringify(FELULIR.bank) &&
       JSON.stringify(ujT) === JSON.stringify(FELULIR.teny) && JSON.stringify(ujSz) === JSON.stringify(FELULIR.szerszam) &&
       JSON.stringify(ujL) === JSON.stringify(FELULIR.leny)) return;
-  FELULIR.kesz = uj; FELULIR.palyak = ujP; FELULIR.kapuOrak = ujO; FELULIR.ekStabil = ujS; FELULIR.bank = ujB; FELULIR.teny = ujT; FELULIR.szerszam = ujSz; FELULIR.leny = ujL; FELULIR.nyitas = ujN;
-  try { localStorage.setItem(FELULIR_KULCS, JSON.stringify({ uid: FELULIR.uid, kesz: uj, palyak: ujP, kapuOrak: ujO, ekStabil: ujS, bank: ujB, teny: ujT, szerszam: ujSz, leny: ujL, nyitas: ujN })); } catch (e) { elnyelt("pult:gyorsitotar", e, { tar: 1 }); }
+  FELULIR.kesz = uj; FELULIR.tegla = ujTe; FELULIR.palyak = ujP; FELULIR.kapuOrak = ujO; FELULIR.ekStabil = ujS; FELULIR.bank = ujB; FELULIR.teny = ujT; FELULIR.szerszam = ujSz; FELULIR.leny = ujL; FELULIR.nyitas = ujN;
+  try { localStorage.setItem(FELULIR_KULCS, JSON.stringify({ uid: FELULIR.uid, kesz: uj, palyak: ujP, kapuOrak: ujO, ekStabil: ujS, bank: ujB, teny: ujT, szerszam: ujSz, leny: ujL, nyitas: ujN, tegla: ujTe })); } catch (e) { elnyelt("pult:gyorsitotar", e, { tar: 1 }); }
   var akt = document.querySelector(".kepernyo.aktiv"), id = akt ? akt.id : "";
   if (id === "kepernyo-fomenu") renderFomenu();
   else if (id === "kepernyo-utca") renderUtca();     /* 🏦 a bank zárva/nyitva címkéje */

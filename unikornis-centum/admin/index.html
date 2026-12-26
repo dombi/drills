@@ -334,12 +334,13 @@ details.racs-stat{ margin-top:16px; } details.racs-stat summary{ cursor:pointer;
 <script src="../tk-diszek.js?v=20260924-1"></script>
 <script>function elnyelt(hol, e) { console.warn("[pult] " + hol, e); }</script><!-- 🐞 a közös src-fájlok ezt hívják hibánál (a játékban: src/hibajelzo.js) -->
 <script src="../src/teny.js?v=20261007-2"></script><!-- 🌸 a tény-motor közös függvényei (tenyCsaladok, tenyLepcso, tenyOsszevon…) — ugyanaz a fájl, mint a játékban -->
-<script src="../src/megfigyeles.js?v=20261018-4"></script><!-- 🔍 a gyerek-jellemzés mondatai (🧭 😊 🌳🌿🌱, kártyák, rács-jelek) — ugyanaz a fájl, mint a játékban -->
+<script src="../src/megfigyeles.js?v=20261226-2"></script><!-- 🔍 a gyerek-jellemzés mondatai (🧭 😊 🌳🌿🌱, kártyák, rács-jelek) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/szerszam.js?v=20261017-7"></script><!-- 🧰 szerszám-létrák: láda-szabály, beállítás-összevonás (szerszamOsszevon, szerszamOsszegzes) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/leny-kiser.js?v=20261020-1"></script><!-- 🐉 kölyök az ösvényen: a kapcsoló összevonása (lenyBeallOsszevon) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/tudas.js?v=20261020-1"></script><!-- 📒 tudás-napló: TUDAS (megy / visszavonás számai), tudasTisztaNapok — ugyanaz a fájl, mint a játékban -->
 <script src="../src/kuldetes.js?v=20261215-1"></script><!-- 🐉 sárkány-küldetés: KULD_LIGET (ligetnevek, lépcsős), kuldFelmondos, KULD_NEM_LIGET — ugyanaz a fájl, mint a játékban -->
-<script src="../src/gondozas.js?v=20261220-1"></script><!-- 🌱 gondozás: gyakorlós nap, igény (szomjúság) — a „gyerek kertje” nézethez, ugyanaz a fájl, mint a játékban -->
+<script src="../src/gondozas.js?v=20261226-2"></script><!-- 🌱 gondozás: gyakorlós nap, igény (szomjúság) — a „gyerek kertje” nézethez, ugyanaz a fájl, mint a játékban -->
+<script src="../src/tegla.js?v=20261226-2"></script><!-- 🧱 Paripantisz: a tégla napi határa (teglaBeallOsszevon, teglaHatar) -->
 <script src="../src/nyitas.js?v=20261220-1"></script><!-- 🚪 újonc-menet: a beállítás összevonása (nyitasBeallOsszevon) + a gyerek állapota (nyitasPultAllapot) — ugyanaz a fájl, mint a játékban -->
 <script src="../src/kert-tajkep.js?v=20261006-1"></script><!-- 🌿 a kert rajz-segédei (ktR, ktHash, ktP) a virágokhoz -->
 <script src="../src/teny-kert.js?v=20261006-3"></script><!-- 🌷 Tény-kert: a virágok kinézete és a tövek helye — a „gyerek kertje” ugyanazt rajzolja, mint a játék -->
@@ -1451,6 +1452,9 @@ function gyerekBeallitasSorok(uid) {
   sor("🔑", "Kapu", kh.kulcs.length ? kh.kulcs.length + " kulcs-pálya (🔑 a táblázatban); ha mindet végigviszi, <b>" + kh.orak + " órára</b> minden nyitva"
     : "nincs kapu — minden pálya nyitva", !kh.kulcs.length, cel("beallitasok", kartyaKeres("🗝️ Kapu")));
   if (kh.rejtett.length) sor("⚠️", "Kapu", '<span class="rossz-sz">kulcsnak jelölted, de rejtve van, ezért nem számít: ' + kh.rejtett.map(function (x) { return esc(palyaNev(x)); }).join(", ") + "</span>", false, cel("beallitasok", kartyaKeres("🗝️ Kapu")));
+  /* 🧱 Paripantisz: egy pálya naponta hányszor ad téglát */
+  var th = teglaHatas(uid);
+  sor("🧱", "Paripantisz", teglaHatasSzoveg(th), !teglaNapiJo(th.napi), cel("beallitasok", kartyaKeres("🧱")));
   /* 🌸 tény-motor */
   function vanMezo(o) { return o && Object.keys(o).some(function (k) { return o[k] != null; }); }
   sor("🌸", "Tény-kert", tenyHatasSzoveg(uid), !(vanMezo(cfg.teny) || cs.some(function (g) { return vanMezo(g.teny); })), cel("beallitasok", kartyaKeres("🌸 Tény-motor")));
@@ -1469,6 +1473,26 @@ function gyerekBeallitasSorok(uid) {
     " · lift " + (sb.liftKer ? "kérhető" : "nem kérhető") + " · 🏅 kb. minden " + sb.mv + ". pálya után jön vissza", szAlap, cel("epitokocka", kartyaKeres("🧰 Láda")));
   return l;
 }
+/* ── 🧱 Paripantisz: a tégla napi határa (src/tegla.js); alap < csoport < egyéni ── */
+function teglaHatas(uid) { return teglaBeallOsszevon((A.cfg[uid] || {}).tegla, jatekosCsoportjai(uid).map(function (g) { return g.tegla; }), (A.alap || {}).tegla); }
+function teglaHatasSzoveg(f) { var n = teglaHatar(f); return n === Infinity ? "minden végigvitt pálya egy tégla, <b>korlátlanul</b>" : "minden végigvitt pálya egy tégla, de egy pálya naponta legfeljebb <b>" + n + "</b>"; }
+/* a kártya mindhárom lapon ugyanaz; uresSzoveg: mit jelent, ha itt nincs beállítva semmi */
+function teglaKartya(sajat, uresSzoveg, hatas) {
+  var n = teglaNapiJo((sajat || {}).napi) ? String(sajat.napi) : "";
+  return '<div class="kartya" style="margin-top:10px"><h3>🧱 Paripantisz: tégla a pályákért</h3><div class="kapu-sor"><span>Egy pálya naponta ennyi téglát adhat:</span>' +
+    '<select id="tegla-napi"' + (n !== "" ? ' class="beallitva"' : "") + ">" +
+    [["", uresSzoveg], ["1", "1 tégla"], ["2", "2 tégla"], ["3", "3 tégla"], ["4", "4 tégla"], ["5", "5 tégla"], ["10", "10 tégla"], ["0", "korlátlan"]].map(function (o) {
+      return '<option value="' + o[0] + '"' + (o[0] === n ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>" +
+    (hatas ? '<div class="kicsi">Most ennél a gyereknél: ' + hatas + "</div>" : "") +
+    '<p class="kicsi halvany" style="margin-top:8px">Minden végigvitt pályáért egy tégla jár, a Paripantisz épületeihez. Egy nap akárhány különböző pályával gyűjthet; ez a szám azt korlátozza, hogy ' +
+    "<b>ugyanaz</b> a pálya hányszor adjon. A félbehagyott és az átugrott pályáért nem jár. Sorrend: alap → csoport → egyéni; több csoportnál az engedékenyebb nyer.</p></div>";
+}
+function teglaKezelo(docRef) {
+  var FV = firebase.firestore.FieldValue;
+  $("tegla-napi").onchange = function () {
+    ment(docRef.set({ tegla: { napi: this.value === "" ? FV.delete() : +this.value }, updatedAt: FV.serverTimestamp() }, { merge: true }));
+  };
+}
 function gyerekBeallitasai(uid) {
   var l = gyerekBeallitasSorok(uid);
   A.ugroCelok = l.map(function (x) { return x.cel; });
@@ -1485,11 +1509,12 @@ function rajzAlaplap(t) {
   var h = '<div class="eszkozsor"><button id="gy-vissza">← Gyerekek</button></div>' +
     '<div class="gyl"><div class="gyl-fej"><h2>🌐 Mindenki <small class="halvany">alap</small></h2>' +
     '<span class="kicsi halvany">Amit itt állítasz, minden gyerekre érvényes, akkor is, ha nincs csoportban. A csoport és a gyerek saját beállítása erősebb. ' +
-    "A 🏦 bank pályái itt nem állíthatók (a csoport- vagy a gyereklapon).</span></div>" + mxLista(cel) + "</div>";
+    "A 🏦 bank pályái itt nem állíthatók (a csoport- vagy a gyereklapon).</span></div>" + teglaKartya((A.alap || {}).tegla, "— alap (" + TEGLA_NAPI_ALAP + " tégla)") + mxLista(cel) + "</div>";
   var gorget = window.scrollY;
   t.innerHTML = h;
   window.scrollTo(0, gorget);
   $("gy-vissza").onclick = function () { A.alapLap = false; rajzol(); };
+  teglaKezelo(db.collection("groups").doc(ALAP_DOK));
   mxKezelok(t, cel);
 }
 /* a Műhely egy lapja erre a gyerekre állítva, a keresett részhez görgetve és felvillantva */
@@ -2159,7 +2184,7 @@ function beallitasokFigyel() {
     db.collection("groups").onSnapshot(function (snap) {
       var l = [];
       var alap = null;
-      snap.forEach(function (d) { var x = d.data(); if (d.id === ALAP_DOK) { alap = { overrides: x.overrides || {} }; return; } l.push({ id: d.id, name: x.name || "névtelen", members: x.members || [], overrides: x.overrides || {}, customLevels: x.customLevels || {}, kapuOrak: typeof x.kapuOrak === "number" ? x.kapuOrak : null, ekStabil: x.ekStabil || null, bank: x.bank || {}, teny: x.teny || {}, szerszam: x.szerszam || {}, leny: x.leny || {}, nyitas: x.nyitas || {} }); });
+      snap.forEach(function (d) { var x = d.data(); if (d.id === ALAP_DOK) { alap = { overrides: x.overrides || {}, tegla: x.tegla || {} }; return; } l.push({ id: d.id, name: x.name || "névtelen", members: x.members || [], overrides: x.overrides || {}, customLevels: x.customLevels || {}, kapuOrak: typeof x.kapuOrak === "number" ? x.kapuOrak : null, ekStabil: x.ekStabil || null, bank: x.bank || {}, teny: x.teny || {}, szerszam: x.szerszam || {}, leny: x.leny || {}, nyitas: x.nyitas || {}, tegla: x.tegla || {} }); });
       l.sort(function (a, b) { return a.name.localeCompare(b.name, "hu"); });
       A.groups = l; A.alap = alap || { overrides: {} }; A.groupsKesz = true; kuldRegiAtir();
       egyeniNevekFrissit();
@@ -2387,6 +2412,8 @@ function rajzBeallitasok(t) {
     cim = "Pályák — a csoport minden tagjára";
   }
 
+  h += egyeni ? teglaKartya((A.cfg[id] || {}).tegla, jatekosCsoportjai(id).length ? "— csoport szerint" : "— alap szerint", teglaHatasSzoveg(teglaHatas(id)))
+    : teglaKartya(csoportById(id).tegla, "— alap szerint");
   /* ── 🗝️ Kapu (2026-09-27): kulcs-pályák + óraszám; 0 kulcs = nincs kapu, minden nyitva ── */
   var sajatOrak = egyeni ? (A.cfg[id] || {}).kapuOrak : csoportById(id).kapuOrak;
   var orakOpc = [["", egyeni ? (jatekosCsoportjai(id).length ? "— csoport szerint" : "— alap (12 óra)") : "— alap (12 óra)"]]
@@ -2559,6 +2586,7 @@ function rajzBeallitasok(t) {
   var FV = firebase.firestore.FieldValue;
   var docRef = egyeni ? db.collection("producerConfig").doc(id) : db.collection("groups").doc(id);
   Array.prototype.forEach.call(t.querySelectorAll("[data-cel]"), function (b) { b.onclick = function () { A.bCel = b.dataset.cel; rajzol(); }; });
+  teglaKezelo(docRef);
   $("kapu-orak").onchange = function () {
     ment(docRef.set({ kapuOrak: this.value === "" ? FV.delete() : +this.value, updatedAt: FV.serverTimestamp() }, { merge: true }));
   };

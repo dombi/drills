@@ -1023,3 +1023,7 @@ asztalt `translate(115,0)`-val rajzolja), ezért a „hova kerül" tábla is a s
 ## 2026-12-13
 
 - **Mini világ szabálylista:** `terv/SZABALYOK-mini-vilag.md` az érvényes, minden tervlap, rajzterv, kódkör és átadás ezzel indul és zárul. Benne: kilépés a matekból + építés elemekből MINDEN pályán; bent fantasy = szépen rajzolt (valódi tárgy lehet); közös rajz-építőkockák már most, de minden új hely új rajzokkal is bővíti a készletet; gépi szabály-őr; „kész” = szabály-őr zöld + 4 képernyőkép a producernek. — *A Csengőkert élő megnézése: a szerkezet jó volt, de a kinti firkás technikával rajzoltam, így nem lett szép.*
+
+## 2026-12-26
+
+- **Paripantisz, 1. kódkör:** egy végigvitt pálya = egy tégla, egy pálya naponta legfeljebb 2-t ad (a pulton állítható: alap < csoport < egyéni). Saját város: Patkó-kapu + 4 épület, mind 8 téglából. — *A gyerekek a 2. kódkörrel együtt kapják meg (közös tér, első csoda); addig csak az MRZS-kód látja (`PP_NYITVA`), és tégla sem gyűlik.*

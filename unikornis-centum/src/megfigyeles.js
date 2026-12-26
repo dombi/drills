@@ -29,14 +29,14 @@ var MEGFIGY = {
 /* 🧭 a „pálya után hová ment” célok csoportjai (a „masik” = másik, már ismert pálya: semleges, csak a nevezőbe számít —
    a napló nem tudja, másik ligetben volt-e) */
 var MEGFIGY_HAJT = {
-  gyujto: { nev: "a gyűjtögetés", ikon: "🧺", celok: ["utca", "odu", "bank", "szalon"] },
+  gyujto: { nev: "a gyűjtögetés", ikon: "🧺", celok: ["utca", "odu", "bank", "szalon", "paripantisz"] },
   siker: { nev: "a siker", ikon: "🏆", celok: ["ujra"] },
   felfedezo: { nev: "a felfedezés", ikon: "🧭", celok: ["uj"] },
   gondoskodo: { nev: "a gondoskodás", ikon: "🌱", celok: ["kert", "tunemenykert"] }
 };
-var MEGFIGY_CEL_SZO = { utca: "bolt/utca", odu: "odú", bank: "bank", szalon: "fodrászat", ujra: "ugyanaz a pálya újra",
+var MEGFIGY_CEL_SZO = { utca: "bolt/utca", odu: "odú", bank: "bank", szalon: "fodrászat", paripantisz: "Paripantisz", ujra: "ugyanaz a pálya újra",
   uj: "még sosem játszott pálya", masik: "másik, ismert pálya", kert: "kert", tunemenykert: "Tüneménykert" };
-var MEGFIGY_CEL_TETT = { utca: "a boltba / az utcára ment", odu: "az odúba ment", bank: "a bankba ment", szalon: "a fodrászatba ment",
+var MEGFIGY_CEL_TETT = { utca: "a boltba / az utcára ment", odu: "az odúba ment", bank: "a bankba ment", paripantisz: "Paripantiszra ment építeni", szalon: "a fodrászatba ment",
   ujra: "ugyanazt a pályát játszotta újra", uj: "egy még sosem játszott pályát indított", masik: "egy másik, ismert pályát indított",
   kert: "a kertbe ment", tunemenykert: "a Tüneménykertbe ment" };
 var MEGFIGY_TENY_TABLA = [["ok", "az összeadás–kivonás 20-ig"], ["sd", "a szorzás–osztás 10 × 10"]];

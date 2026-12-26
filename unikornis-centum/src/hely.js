@@ -991,6 +991,7 @@ function helyCel(M, h) {
   if (c.kepernyo === "utca") utcaNyit();
   else if (c.kepernyo === "odu") oduNyit("fomenu");
   else if (c.kepernyo === "kert") kertNyit();
+  else if (c.kepernyo === "paripantisz") ppNyit();
   else if (c.kozelkep) {
     var host = M.host, L = fomenuLigetek(), at = c.atmenet && HELY_ATMENET[c.atmenet];
     var nyit = function () { renderKozelkep(host, L, c.kozelkep, null, false, false, at ? { atmenet: c.atmenet } : null); };

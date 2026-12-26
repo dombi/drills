@@ -56,6 +56,7 @@ var VISSZA = {
   odu:     { szulo: "terkep", felirat: "← " + VILAG_NEV, gomb: "odu-vissza" },
   kert:    { szulo: "terkep", felirat: "← " + VILAG_NEV, gomb: "kert-vissza" },
   utca:    { szulo: "terkep", felirat: "← " + VILAG_NEV, gomb: "utca-vissza" },
+  paripantisz: { szulo: "terkep", felirat: "← " + VILAG_NEV, gomb: "pp-vissza" },
   szalon:  { szulo: "utca",   felirat: "← Utca",   gomb: "szalon-vissza" },
   bank:    { szulo: "utca",   felirat: "← Utca",   gomb: "bank-vissza" },
   szabosag: { szulo: "utca",  felirat: "← Utca",   gomb: "szabosag-vissza" },

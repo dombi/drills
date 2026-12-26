@@ -132,6 +132,7 @@ function felhoKepernyoFrissit() {
   if (id === "kepernyo-nyito") nyitoFrissit();   /* 🚪 a név, az unikornis — vagy az újoncnál az első perc (nyitokep.js) */
   else if (id === "kepernyo-fomenu") renderFomenu();
   var p = P(); if (!p) return;
+  if (id === "kepernyo-paripantisz" && PP_M && !PP_M.epul) ppRender();   /* a másik gépen betett tégla */
   ["fomenu", "jatek", "odu", "kert", "utca", "szalon", "tk"].forEach(function (h) {
     var c = $(h + "-csillampor"); if (c) c.textContent = p.csillampor;
     var t = $(h + "-harmat"); if (t) t.textContent = p.tunderharmat || 0;

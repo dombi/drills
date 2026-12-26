@@ -101,6 +101,7 @@ function profilNormal(p, k) {
   if (typeof p.tkNyitva !== "number") p.tkNyitva = 0;   /* ÉGI TÜNEMÉNYKERT: egyszeri feloldás 💧-ért */
   if (!p.tenyek || typeof p.tenyek !== "object") p.tenyek = {};           /* 🌸 tény-motor (teny.js): kulcs → { d, e, n, h, m, fl, ln } */
   if (!p.tenyTipus || typeof p.tenyTipus !== "object") p.tenyTipus = {};   /* 🌸 a 100-as kör típusai, ugyanilyen sorokkal */
+  teglaNormal(p);                                  /* 🧱 Paripantisz (tegla.js): P().teglaOssz, P().paripantisz = { ep, nap } */
   tenyKertTar(p);                                  /* 🌷 Tamagocsi-kert (teny.js): P().tenyKert = { v: kulcs → { a, n, g }, loc, bent, mag, meg, … } */
   villamTar(p);                                    /* ⚡ Villámkör (villam.js): P().villam = { rek, nap, rh, napok, un, korok } */
   szerszamTar(p);                                  /* 🧰 szerszám-létrák (szerszam.js): P().szerszam = { t: sz → { h, l, m, mh }, n: napló, li: lift-napló } */

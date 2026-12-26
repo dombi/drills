@@ -35,6 +35,7 @@ KEPERNYOK = [
     ("Odú: heti kártya",   ["hely:odu", "katt:#het-odu"],                   "kepernyo-odu", "#het-fuzet"),
     ("Odú: ágy",           ["hely:odu", "katt:#odu-t-agy"],                 "kepernyo-odu", None),
     ("Kert",               ["hely:kert"],                                   "kepernyo-kert", None),
+    ("Paripantisz",        ["js:UC.ppNyit()"],                              "kepernyo-paripantisz", "#pp-svg"),   # 🏛️ a gyerekeknek a 2. kódkörig zárva: a próba egyenesen nyitja
     ("Kert: fészer",       ["hely:kert", "katt:#kert-eszkozsor button"],    "kepernyo-kert", "#kert-feszer"),
     ("Tény-kert",          ["hely:kert", "katt:.kc-agyas"],                 "kepernyo-kert", "#tvk-vissza"),
     ("Kalandtérkép",       ["hely:odu", "js:UC.kalandNyit()"],              "kepernyo-odu", "#kaland-fedo"),   # az odúban hagyott térkép-tekercsből
@@ -61,7 +62,7 @@ NEM_NEZI = {
 
 # a vissza-gombok, amelyekkel a térképre lehet jutni (a VISSZA tábla gombjai + a panel-zárók)
 VISSZA_GOMBOK = ["kt-vissza", "tvk-vissza", "het-zar", "odu-panel-zar", "odu-lap-zar", "szalon-vissza", "bank-vissza", "tk-vissza", "utca-vissza", "szabosag-vissza",
-                 "odu-vissza", "kert-vissza", "ft-haza", "jatek-haza", "vege-terkep", "szuloi-vissza", "fomenu-vissza"]
+                 "odu-vissza", "kert-vissza", "pp-vissza", "ft-haza", "jatek-haza", "vege-terkep", "szuloi-vissza", "fomenu-vissza"]
 
 # ② méret-őr: amit szándékosan NEM néz (se fontos elemként, se takaróként), és miért. "*" = minden képernyőn.
 MERET_KIVETEL = {
