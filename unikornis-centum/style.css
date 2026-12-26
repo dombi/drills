@@ -3810,6 +3810,13 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .pp-bub .kbub-hely{ flex-direction:row; background:#7b5cc4; border-color:#5f43a3; color:#fff; font-weight:700; font-size:17px; min-height:44px; padding:8px 20px; border-radius:22px; justify-content:center; }
 .pp-bub .kbub-hely span{ white-space:nowrap; max-width:none; }
 .pp-bub .kbub-hely:hover{ background:#6a4bb3; }
+/* az építő sáv: keskeny, áttetsző csík a rom alatt, farok nélkül (helye: ppSavHely) */
+.pp-szinter .kbub.pp-bub.pp-sav{ transform:translateX(-50%); display:flex; align-items:center; gap:12px; width:max-content; max-width:calc(100% - 12px); padding:4px 5px 4px 14px;
+  background:#ffffffb8; border-color:#ffffffc0; border-radius:26px; box-shadow:none; font-size:16px; line-height:1.2; }
+.pp-sav::after{ display:none; }
+.pp-sav .kbub-belso{ gap:4px; } .pp-sav .kbub-szoveg{ max-width:210px; } .pp-sav .kbub-szoveg:empty{ display:none; }
+.pp-sav .kbub-kep{ width:150px; height:14px; } .pp-sav .kbub-helyek{ margin:0; flex:none; } .pp-sav .kbub-hely{ padding:4px 15px; font-size:16px; max-width:none; }
+.pp-szinter .kbub.pp-bub.pp-kes{ flex-direction:column; gap:5px; padding:6px 7px 5px; border-radius:22px; } .pp-kes .kbub-szoveg{ max-width:170px; }
 @media (max-height:480px){ .pp-bub .kbub-belso{ gap:4px; } .pp-bub .kbub-helyek{ margin-top:5px; } .pp-bub .kbub-hely{ padding:4px 18px; } }
 .hir-visz{ background:none; color:inherit; font:inherit; font-weight:800; text-decoration:underline; text-underline-offset:3px; padding:4px 8px; min-height:36px; }
 

@@ -138,12 +138,24 @@ function ppBuborek(k, nema) {
   var o = { pont: ppPont(h.x, R.teteje(k, n) - 6), nema: nema, osztaly: "pp-bub" };
   if (n >= TEGLA_EPULET) o.szoveg = PP_LAKO[k];
   else {
-    o.kep = ppTeglaSor(n); o.kepVb = "0 0 200 17";
-    if (van) { o.szoveg = "Mi lehetett itt?"; o.helyek = [{ nev: "🧱 Építem", fn: function () { ppEpit(k); } }]; }
+    o.osztaly += " pp-sav" + (PP_IV[k] ? " pp-kes" : ""); o.kep = ppTeglaSor(n); o.kepVb = "0 0 200 17";
+    if (van) { o.szoveg = n ? "" : "Mi lehetett itt?"; o.nema = nema || !!n; o.helyek = [{ nev: "🧱 Építem", fn: function () { ppEpit(k); } }]; }
     else { o.szoveg = "Vigyél végig egy pályát, és hozhatsz egy téglát!"; o.helyek = [{ nev: "🐴 Pályát keresek", fn: ppZar }]; }
   }
-  buborek($("pp-szinter"), o);
+  var b = buborek($("pp-szinter"), o);
+  if (b && n < TEGLA_EPULET) ppSavHely(b, k);
 }
+/* az építő sáv a rom ALATT, a vízen ül, hogy ne takarja, ami a rom mögött van (a producer kérése, 2026-12-26);
+   a két hátsó romnál kétsoros (pp-kes) és oldalra húzódik, hogy az előttük álló házakat és a Patkó-kapu ívét alig érje */
+var PP_IV = { korall: [385, -1], furdo: [625, 1] };   /* az ív széle a képen, és merre térjen ki a sáv */
+function ppSavHely(b, k) {
+  var h = ppRajz().HELY[k], r = $("pp-szinter").getBoundingClientRect(), fel = b.offsetWidth / 2, iv = PP_IV[k];
+  var p = ppPont(h.x, h.y + h.s * 72), x = p[0] - r.left;
+  if (iv) { var sz = ppKepX(iv[0]) - r.left + iv[1] * (fel + 4); x = iv[1] < 0 ? Math.min(x, sz) : Math.max(x, sz); }
+  b.style.left = Math.max(fel + 6, Math.min(r.width - fel - 6, x)) + "px";
+  b.style.top = Math.min(p[1] - r.top + 6, r.height - b.offsetHeight - 6) + "px";
+}
+function ppKepX(x) { var m = PP_M.svg.getScreenCTM(); return m.a * x + m.e; }
 function ppOregSzol() {
   buborek($("pp-szinter"), { pont: ppPont(178, 524), szoveg: PP_OREG, koppint: function () { if (!PP_PROBA) { P().bemutatva.paripantisz = 1; ment(); } } });
 }
