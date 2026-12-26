@@ -11,7 +11,9 @@ A siker fő mérője a gyerekek viselkedése (játékadatok + élő próba).
    Lefuttatja a kellő próbát, tiszta eredménynél push-ol, végül megnézi, hogy a valódi oldal az új változatot adja-e.
    Új 🔴 vagy elakadt próba → nem megy ki semmi. A `git push` magában a horgon akad fenn, ha a játék változott és nincs rá pecsét
    (tervlap, jelentés, `probacsapat/` szabadon mehet). Új gépen egyszer: `elesit.py --telepit`.
-   Teljes próba magától fut, ha az utolsó tiszta teljes 7 napnál régebbi, vagy a változásban nyitás van (probara / `_NYITVA` / hamarosan / zarva);
+   Élesítés előtt gyors próba fut (a producer döntése, 2026-12-26). Nyitásnál a megnyíló hely alapos végigjátszásával, a térkép vagy az
+   újonc-menet változásánál egy osztály első két hetével. Új `…_NYITVA` kapcsoló = új sor az `elesit.py` `NYITO` táblájába (ismeretlen kapcsoló
+   nyitása teljes próbát kér). Ha az utolsó tiszta teljes 7 napnál régebbi, a teljes az élesítés UTÁN fut (≈ 2 óra; addig a játék ne változzon);
    `vX-stabil` tag csak teljes próbával megy ki. `--atlepes "ok"`: CSAK a producer kifejezett szavára; a `kapu-atlepesek.md`-be kerül.
    Próba önmagában, kódolás közben: `PYTHONIOENCODING=utf-8 python unikornis-centum/probacsapat/gepi_proba.py`
    (`--teljes` · `--n 50` kevesebb minta · `--csak matek,szoveg` ·

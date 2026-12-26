@@ -22,7 +22,7 @@ class Adag:
         self.J, self.szovegek, self.mp, self.hiba, self.regi = None, [], 0, "", False
 
 
-def adagok(csak, teljes, egyedul, hol, n, kepmappa):
+def adagok(csak, teljes, egyedul, hol, n, kepmappa, egy_ujonc=""):
     """egyedul: a --csak kapcsolóval hívták (ilyenkor a szabály- és az újonc-őr is végigmegy)."""
     L = []
 
@@ -53,6 +53,10 @@ def adagok(csak, teljes, egyedul, hol, n, kepmappa):
     if teljes or egyedul:
         for nev in [m[0] for m in ujonc.menetek()] + ["regi"]:
             uj("ujonc", "⑨ újonc-menet · " + nev, lambda e, l, cim, J, nev=nev: ujonc.futtat(e, J, nev), 20 if nev == "regi" else 450)
+    elif egy_ujonc:   # gyors próba, ha a térkép vagy az újonc-menet változott (elesit.py): egy osztály + a régi játékos
+        if egy_ujonc not in [m[0] for m in ujonc.menetek()]: raise ValueError("nincs ilyen újonc-menet: " + egy_ujonc)
+        for nev in (egy_ujonc, "regi"):
+            uj("ujonc", "⑨ újonc-menet · " + nev, lambda e, l, cim, J, nev=nev: ujonc.futtat(e, J, nev), 20 if nev == "regi" else 630)
     return sorted(L, key=lambda a: -a.suly)
 
 

@@ -2,7 +2,7 @@
 
 Használat (a drills mappából):
     py -3 unikornis-centum\\probacsapat\\gepi_proba.py            gyors próba (minden kód-kör után, commit előtt)
-    py -3 unikornis-centum\\probacsapat\\gepi_proba.py --teljes   teljes próba (élesítés előtt)
+    py -3 unikornis-centum\\probacsapat\\gepi_proba.py --teljes   teljes próba (hetente és stabil változat előtt)
     … --n 50          kevesebb feladat-minta pályánként (alap: 300)
     … --csak matek,szoveg   csak a megnevezett őrök (verzio, indulas, matek, piac, szoveg, kiskapu, vegig, szabaly, meret, mentes, ujonc, offline)
     … --hol odu,vasar       a gyors próba ② méret-, ⑤ kiskapu- és ⑥ végigjátszás-őre ezeket is nézi (az épp módosított
@@ -39,13 +39,14 @@ OROK = ["verzio", "indulas", "matek", "piac", "szoveg", "kiskapu", "vegig", "sza
 ISMERT = os.path.join(GEPI, "ismert.txt")
 
 
-def futas(teljes=False, csak=(), hol=(), n=300):
+def futas(teljes=False, csak=(), hol=(), n=300, ujonc=""):
     """Egy próba. Vissza: {kod, osszegzes, fajl, nemfutott, mp}; kod: 0 tiszta · 1 új piros · 2 nem futott végig."""
     egyedul = bool(csak)
     csak = set(csak) or set(OROK)
     fajta = "teljes" if teljes else "gyors"
     if csak != set(OROK): fajta += " (csak: %s)" % ", ".join(sorted(csak))
     if hol: fajta += " (hol: %s)" % ", ".join(hol)
+    if ujonc and not teljes: fajta += " (újonc: %s)" % ujonc
     t0 = time.time(); ido = time.strftime("%Y-%m-%d_%H%M")
     J = motor.Jelentes(ISMERT); nem = []; szovegek = []
     motor.ebren(True)
@@ -54,7 +55,7 @@ def futas(teljes=False, csak=(), hol=(), n=300):
             t = time.time(); verzio.futtat(motor.UC, J); J.naplo.append("verzió-őr: %.0f mp" % (time.time() - t))
         # a szöveg-őr a többi őr szövegeit olvassa: ha egyedül hívják, az indulás és a matek is kell hozzá
         kell = csak | ({"indulas", "matek"} if "szoveg" in csak else set())
-        L = sav.adagok(kell, teljes, egyedul, hol, n, os.path.join(ITT, "gepi-jelentesek", "kepek", ido))
+        L = sav.adagok(kell, teljes, egyedul, hol, n, os.path.join(ITT, "gepi-jelentesek", "kepek", ido), ujonc)
         if L: szovegek, nem = sav.futtat(L, J, ISMERT, sav.raktar(n) if teljes else None)
         if "szoveg" in csak:
             szoveg.futtat(szovegek, J, GEPI); J.naplo.append("szöveg-őr: %d szöveg" % len(szovegek))
