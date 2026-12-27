@@ -2,7 +2,7 @@
    Terv: terv/paripantisz-tervlap.html (3. változat, 2026-12-26). A szabály:
      • bármelyik végigvitt pálya egy tégla, nehézségtől függetlenül (palyaVege, a Fejtörő-hegyen ftVege → teglaPalyaVege);
      • naponta akárhány szerezhető, de EGY pálya naponta legfeljebb „napi”-szor ad téglát (alap: 2, a pulton állítható);
-     • a félbehagyott pálya és a „tovább megoldás nélkül” nem ad téglát (kiskapu);
+     • a félbehagyott pálya nem ad téglát (kiskapu); a producer próba-gombja (MRZS, atugras.js) igen, mert jó megoldásnak számít;
      • amit a gyerek nem tett be, megvár.
    MENTÉS (unikornisonként):
      P().teglaOssz = hány téglát szerzett eddig (csak nő; a felhőbe különbségként megy: FELHO_SZAMLALOK, így két gép téglái összeadódnak)
@@ -90,9 +90,9 @@ function teglaSzerez(p, palyaId, nap, hatar) {
 
 /* ── a játék hívja: pálya vége → tégla, és egy sor a közös hír-sorba (gondozas.js VISSZA_HIR) ── */
 var _teglaHir = null;
-function teglaPalyaVege(palyaId, atugrott) {
+function teglaPalyaVege(palyaId) {
   _teglaHir = null;
-  if (!ppNyitva() || atugrott) return;
+  if (!ppNyitva()) return;
   var p = ppTar(), r = teglaSzerez(p, palyaId, megfNapKulcs(), teglaHatar());
   var van = teglaVan(p);
   _teglaHir = r.uj ? { t: "🧱 Kaptál egy téglát!" + (van > 1 ? " Most " + van + " téglád van." : "") + " Építsünk Paripantiszon!", szin: "#8a4f9c", visz: "paripantisz" }

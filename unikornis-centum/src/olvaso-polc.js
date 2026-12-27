@@ -371,7 +371,7 @@ function polcDicser(f, elsore) {
   return ekE(POLC_DICSER[f.polc] || ["Ez az!"]);
 }
 function polcJo(f, elsore) {
-  kosarJo(f);                                           /* 🧺 a kosár a válaszra mozdul (kosar.js) */
+  if (!f.atugrott) kosarJo(f);                          /* 🧺 a kosár a válaszra mozdul (kosar.js) */
   if (!elsore && f.polcN && f.polcN.polcL && f.polcSzerep !== "kicsi" && f.polcSzerep !== "nagy" && !f.vezet) f.polcN.polcL.seg = Math.max(f.polcN.polcL.seg, 2);
   if (f.polcKicsiVeg) {                                  /* a lift kicsije kész → még egy testvér, vagy vissza a nagyra */
     var N = f.polcN, L = N.polcL, r = liftKicsi(L, !J.polc.kicsiHiba && elsore);

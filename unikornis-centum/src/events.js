@@ -149,21 +149,7 @@ function mikrofonInd() {
   });
 }
 function belepSzuloi() { hangGomb(); szuloiFul = mentes.leny; renderSzuloi(); mutat("kepernyo-szuloi"); }
-/* „tovább megoldás nélkül": csak Csillámharmattal ÉS csak a producer MRZS tesztkódjával (2026-09-24).
-   Minden más játékosnál — és belépés nélkül is — rejtve marad. */
-function tovabbMehetE() {
-  return mentes.leny === "csillamharmat" && FELHO.aktiv && /^MRZS/.test(FELHO.kod || "");
-}
-function tovabbMegoldasNelkul() {
-  if (!J || !tovabbMehetE()) return;
-  hangGomb(); figyelStop();
-  J.atugrott = true;   /* 🧱 átugrott feladat után nincs tégla (tegla.js) */
-  if (J.feladat) J.feladat.tovabbMent = true;   /* a jó válasz utáni, még függő továbblépés (🧺 vásár füzet-Tovább ▶) ne léptessen még egyet */
-  if (J.palya && J.palya.vasar) vsTovabbRejt();
-  if (J.feladat && J.feladat.csalad === "felmondas") { $("bontas-lepes").hidden = true; J.feladatKesz++; allomasKesz(); return; }
-  J.feladatKesz++; J.lancKov = null;         /* mérés: a kérdés-lánc maradéka is kimarad */
-  if (J.feladatKesz >= J.feladatDb) allomasKesz(); else ujFeladat();
-}
+/* „tovább megoldás nélkül" (csak MRZS): atugras.js */
 function esemenyek() {
   visszaFeliratok();   /* a közös „Vissza” tábla feliratai (ui.js) */
   billentyuzetEpit();

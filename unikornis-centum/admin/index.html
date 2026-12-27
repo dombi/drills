@@ -1485,7 +1485,7 @@ function teglaKartya(sajat, uresSzoveg, hatas) {
       return '<option value="' + o[0] + '"' + (o[0] === n ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>" +
     (hatas ? '<div class="kicsi">Most ennél a gyereknél: ' + hatas + "</div>" : "") +
     '<p class="kicsi halvany" style="margin-top:8px">Minden végigvitt pályáért egy tégla jár, a Paripantisz épületeihez. Egy nap akárhány különböző pályával gyűjthet; ez a szám azt korlátozza, hogy ' +
-    "<b>ugyanaz</b> a pálya hányszor adjon. A félbehagyott és az átugrott pályáért nem jár. Sorrend: alap → csoport → egyéni; több csoportnál az engedékenyebb nyer.</p></div>";
+    "<b>ugyanaz</b> a pálya hányszor adjon. A félbehagyott pályáért nem jár. Sorrend: alap → csoport → egyéni; több csoportnál az engedékenyebb nyer.</p></div>";
 }
 /* 🏛️ a csapat közös csodája (groups/{gid}/epitok, src/csoda.js): csak néző kártya — ki mennyit tett be, azt csak a pult látja, a gyerekek nem */
 function csodaKartya(gid) { return '<div class="kartya" id="csoda-kartya" data-gid="' + esc(gid) + '" style="margin-top:10px">' + csodaKartyaBelso(gid) + "</div>"; }

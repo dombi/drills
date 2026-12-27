@@ -176,6 +176,7 @@ MODULES = [
     "parent.js",          # 9) szülői statisztika-oldal
 
     # ── Események ──
+    "atugras.js",         # 9b) ⏭️ „tovább megoldás nélkül” (csak MRZS): az átugrott feladat mindenhol elsőre jónak számít
     "events.js",          # 10) kattintások, gombok, kézmentes hang
 
     # ── Helyszínek ──

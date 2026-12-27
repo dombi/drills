@@ -1,7 +1,7 @@
 /* ============ 6j3b) 🦄 AZ UNIKORNIS SZÓL: újdonság + ajánlás (12-27; terv: terv/unikornis-szol-tervlap.html, ✅) ============
    A térképen és a közelképeken (hely.js renderVilag, renderKozelkep) az unikornis EGY mondatot mond a közös buborékban (buborek.js):
      • belépéskor (naponta az első térképnél) egyet: újdonságot, ha van, különben ajánl valamit;
-     • pálya után: amíg van nem hallott újdonság, azt; különben 2–4 végigvitt pályánként egy ajánlást. Átugrott pálya nem számít.
+     • pálya után: amíg van nem hallott újdonság, azt; különben 2–4 végigvitt pályánként egy ajánlást. Az MRZS-es átugrott pálya is számít (atugras.js).
    Pálya és nem pálya felváltva; ugyanaz a mondat egy héten belül nem jön újra; ha nincs mit mondani, hallgat. Feladat közben soha.
    Pályánál (▶ jel) egy koppintásra indul a pálya; helynél, jutalomnál a hely nyílik ki.
 
@@ -246,8 +246,8 @@ function szolLap() {
   var lap = (FELHO.uid || (FELHO.offline || {}).uid || "gep") + ":" + tenyNap();
   if (SZOL.lap !== lap) { SZOL.lap = lap; SZOL.be = false; SZOL.erkezett = false; SZOL.hatra = 0; SZOL.ma = {}; SZOL.most = null; }
 }
-/* a pálya vége hívja (engine-logic.js palyaVege, fejtoro.js ftVege): az átugrott nem számít */
-function szolPalyaVege(id, atugrott) { szolLap(); SZOL.ma[id] = tenyNap(); if (atugrott) return; SZOL.hatra--; SZOL.erkezett = true; }
+/* a pálya vége hívja (engine-logic.js palyaVege, fejtoro.js ftVege): az MRZS-es átugrott is számít */
+function szolPalyaVege(id) { szolLap(); SZOL.ma[id] = tenyNap(); SZOL.hatra--; SZOL.erkezett = true; }
 /* új hely, ahol már járt: nem szólunk róla, és a fénye kialszik */
 function szolJart(mi) { var r = szolTar(true); if (r && !r.j[mi]) { r.j[mi] = tenyNap(); ment(); } }
 function szolPalyaIndul(id) { if (SZOL_UJ.some(function (u) { return u.palya === id; })) szolJart(id); }
