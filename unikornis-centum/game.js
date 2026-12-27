@@ -4504,9 +4504,16 @@ function csodaLattam(ossz) {
   if (t.latta === ossz) return;
   t.latta = ossz; if (!PP_PROBA) ment();
 }
+/* 🩹 a 2026-12-27 előtti gyors bezárás elvihette a betett tégla mentését, miközben a csapathoz már eljutott: a gyerek a zsebében újra látta,
+   de hiába tette be, a közös szám nem nőtt. A saját szám utoléri, amit a csapat már tud róla; a zsebében lévő tégla megmarad, és számít. */
+function csodaUtoler(p) {
+  var x = PP_PROBA ? null : csodaTar().epitok[csodaId(mentes.leny)], d = x ? x.db - (+p.teglaKozos || 0) : 0;
+  if (d > 0) { p.teglaKozos += d; p.teglaOssz += d; }
+}
 /* egy tégla a közös csodába: előbb a mentés, aztán a csapat; igaz, ha sikerült */
 function csodaBetesz() {
   var p = ppTar();
+  csodaUtoler(p);
   if (!teglaKozosbe(p, csodaOssz())) return false;
   p.paripantisz.latta = csodaOssz();
   if (!PP_PROBA) { ment(); csodaKozol(); }
@@ -60193,6 +60200,7 @@ var FELHO = {
   alap: {},           /* profilonként az utolsó ismert felhő-állapot (a 3-utas összefésülés alapja) */
   alapUser: null,
   idozito: null, leiratkozas: null, userLeir: null,
+  kilep: false,       /* a kilépés az utolsó küldésre vár (felhoKilep) */
   be: false,          /* felhő-mód ezen a gépen (felhoIndit) — a ment() ebből tudja, hogy a net nélküli játékot jelölnie kell */
   memoriaTar: false,  /* a Firestore offline tára nem elérhető (privát ablak…) → az írás csak a szerver nyugtája után számít elküldöttnek */
   kuldSzam: 0, nyugtazott: 0,  /* memoriaTar esetén: hány küldés ment el, és hányat nyugtázott a szerver */
@@ -60285,10 +60293,20 @@ function belepesCsakMost() {
 }
 /* kilépés: a mentés a gyerek hátizsákjába kerül (📴 a még fel nem ment játékkal együtt), a helyi mentés kiürül —
    a következő gyerek ne a kilépő unikornisait lássa; a kilépő legközelebb (net nélkül is) a hátizsákjából folytatja */
+var FELHO_KILEP_VAR_MS = 1500;   /* legfeljebb ennyit vár a kilépés az utolsó küldésre (net nélkül: a gép tárából megy fel legközelebb) */
 function felhoKilep() {
+  if (FELHO.kilep) return;   /* már kilépőben (dupla koppintás) */
+  if (!felhoKuld()) { felhoKilepMost(); return; }
+  /* az utolsó írás érjen célba, mielőtt a lap újratölt: az azonnali újratöltés elvitte (2026-12-27, mérve: 20-ból 1) */
+  var ora, vege = function () { if (!FELHO.kilep) return; clearTimeout(ora); FELHO.kilep = false; felhoKilepMost(); };
+  FELHO.kilep = true;
+  ora = setTimeout(vege, FELHO_KILEP_VAR_MS);
+  FELHO.db.waitForPendingWrites().then(vege, vege);
+}
+function felhoKilepMost() {
   var uid = FELHO.aktiv ? FELHO.uid : FELHO.offline ? FELHO.offline.uid : felhoGazda(), online = FELHO.aktiv || !!(FELHO.auth && FELHO.auth.currentUser);   /* (🔒 a lakat Mégse-je a felhő előtt is jöhet) */
   gepJatekosJegyez();
-  felhoKuld();
+  clearTimeout(FELHO.idozito); FELHO.idozito = null;   /* ami a várás közben változott, az „küldetlen” jelzővel megy a hátizsákba */
   FELHO.aktiv = false; FELHO.kesz = false;
   if (FELHO.leiratkozas) FELHO.leiratkozas();
   if (FELHO.userLeir) { FELHO.userLeir(); FELHO.userLeir = null; }
@@ -60374,10 +60392,16 @@ function felhoBelepve(u) {
   }, function (e) { elnyeltFelho("felho:figyeles-kod", e); LAKAT.tudjuk = u.uid; lakatValtozott(); });
   felulirFigyel();   /* producer-felülírások + csoportok (4. fázis) */
   fejtoroFigyel();   /* Fejtörő-hegy: versenyfeladatok (csak belépve olvashatók) */
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") felhoKuld(); });
-  window.addEventListener("pagehide", function () { gepJatekosJegyez(); felhoKuld(); });   /* a névkártyán a legutóbbi kinézet legyen */
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") felhoLapElmegy(); });
+  window.addEventListener("pagehide", function () { gepJatekosJegyez(); felhoLapElmegy(); });   /* a névkártyán a legutóbbi kinézet legyen */
   renderFelhoAllapot();
 }
+
+/* a lap elmegy (bezárás, másik ablak): csak a gépre mentünk, a felhőbe innen NEM küldünk. A záródó lapról indított írás nem ér célba
+   (2026-12-27, mérve: 20-ból 20 elveszett), a felhoKuld viszont elküldöttnek jelölné, és a következő indulás felülírná a régi állapottal
+   (így tűnt el a frissen kapott vagy betett tégla). Így a „küldetlen” jelző megmarad: ha a lap él tovább, az időzítő küldi; ha bezárult,
+   a következő indulás vezeti rá, pontosan egyszer (felhoElsoAllapot). Kilépés után (FELHO.kesz hamis) nem ír: az a mentés már nem az övé. */
+function felhoLapElmegy() { if (FELHO.kesz) ment(); }
 
 /* az első felhő-állapot: vagy a felhő adatai jönnek le, vagy (üres fióknál) a helyi mentés megy fel */
 function felhoElsoAllapot(snap) {
@@ -60517,8 +60541,8 @@ function felhoMentJelez() {
   clearTimeout(FELHO.idozito);
   FELHO.idozito = setTimeout(felhoKuld, 1200);
 }
-function felhoKuld() {
-  if (!FELHO.kesz || !FELHO.db) return;
+function felhoKuld() {   /* igaz, ha most indult el valami a felhőbe */
+  if (!FELHO.kesz || !FELHO.db) return false;
   clearTimeout(FELHO.idozito); FELHO.idozito = null;
   var FV = firebase.firestore.FieldValue, kuldott = false;
   if (FELHO.memoriaTar && FELHO.nyugtazott === FELHO.kuldSzam) felhoAlapRogzit(FELHO.alap);   /* minden korábbi írás megérkezett → ez a biztos alap */
@@ -60538,9 +60562,9 @@ function felhoKuld() {
   if (!FELHO.memoriaTar) {   /* az írás a Firestore offline tárában van → onnan biztosan felmegy */
     if (kuldott) felhoAlapRogzit(FELHO.alap);
     else try { localStorage.removeItem(FELHO_KULDETLEN); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }   /* nincs eltérés: a helyi = az eltett alap */
-    return;
+    return kuldott;
   }
-  if (!kuldott) return;
+  if (!kuldott) return false;
   /* offline tár nélkül az írás csak a memóriában vár: amíg a szerver nem nyugtázza, „küldetlen" marad */
   felhoKuldetlenJelol(FELHO.uid);
   var n = ++FELHO.kuldSzam, pillanat = felhoMasol(FELHO.alap), uid = FELHO.uid;
@@ -60549,6 +60573,7 @@ function felhoKuld() {
     FELHO.nyugtazott = n;
     felhoAlapRogzit(pillanat, n !== FELHO.kuldSzam || !!FELHO.idozito);   /* újabb küldés úton / készül → a jelző marad */
   }).catch(function () { /* csendes: kilépéskor félbemarad, a küldetlen jelző megmarad */ });
+  return true;
 }
 
 /* ── 📴 Offline 1. kör: „semmi nem vész el" ──

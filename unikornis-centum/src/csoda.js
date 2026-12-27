@@ -106,9 +106,16 @@ function csodaLattam(ossz) {
   if (t.latta === ossz) return;
   t.latta = ossz; if (!PP_PROBA) ment();
 }
+/* 🩹 a 2026-12-27 előtti gyors bezárás elvihette a betett tégla mentését, miközben a csapathoz már eljutott: a gyerek a zsebében újra látta,
+   de hiába tette be, a közös szám nem nőtt. A saját szám utoléri, amit a csapat már tud róla; a zsebében lévő tégla megmarad, és számít. */
+function csodaUtoler(p) {
+  var x = PP_PROBA ? null : csodaTar().epitok[csodaId(mentes.leny)], d = x ? x.db - (+p.teglaKozos || 0) : 0;
+  if (d > 0) { p.teglaKozos += d; p.teglaOssz += d; }
+}
 /* egy tégla a közös csodába: előbb a mentés, aztán a csapat; igaz, ha sikerült */
 function csodaBetesz() {
   var p = ppTar();
+  csodaUtoler(p);
   if (!teglaKozosbe(p, csodaOssz())) return false;
   p.paripantisz.latta = csodaOssz();
   if (!PP_PROBA) { ment(); csodaKozol(); }

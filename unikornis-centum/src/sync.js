@@ -13,8 +13,8 @@ function felhoMentJelez() {
   clearTimeout(FELHO.idozito);
   FELHO.idozito = setTimeout(felhoKuld, 1200);
 }
-function felhoKuld() {
-  if (!FELHO.kesz || !FELHO.db) return;
+function felhoKuld() {   /* igaz, ha most indult el valami a felhőbe */
+  if (!FELHO.kesz || !FELHO.db) return false;
   clearTimeout(FELHO.idozito); FELHO.idozito = null;
   var FV = firebase.firestore.FieldValue, kuldott = false;
   if (FELHO.memoriaTar && FELHO.nyugtazott === FELHO.kuldSzam) felhoAlapRogzit(FELHO.alap);   /* minden korábbi írás megérkezett → ez a biztos alap */
@@ -34,9 +34,9 @@ function felhoKuld() {
   if (!FELHO.memoriaTar) {   /* az írás a Firestore offline tárában van → onnan biztosan felmegy */
     if (kuldott) felhoAlapRogzit(FELHO.alap);
     else try { localStorage.removeItem(FELHO_KULDETLEN); } catch (e) { /* csendes: ha a tár tiltott, nincs mit törölni */ }   /* nincs eltérés: a helyi = az eltett alap */
-    return;
+    return kuldott;
   }
-  if (!kuldott) return;
+  if (!kuldott) return false;
   /* offline tár nélkül az írás csak a memóriában vár: amíg a szerver nem nyugtázza, „küldetlen" marad */
   felhoKuldetlenJelol(FELHO.uid);
   var n = ++FELHO.kuldSzam, pillanat = felhoMasol(FELHO.alap), uid = FELHO.uid;
@@ -45,6 +45,7 @@ function felhoKuld() {
     FELHO.nyugtazott = n;
     felhoAlapRogzit(pillanat, n !== FELHO.kuldSzam || !!FELHO.idozito);   /* újabb küldés úton / készül → a jelző marad */
   }).catch(function () { /* csendes: kilépéskor félbemarad, a küldetlen jelző megmarad */ });
+  return true;
 }
 
 /* ── 📴 Offline 1. kör: „semmi nem vész el" ──

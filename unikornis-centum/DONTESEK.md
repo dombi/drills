@@ -1034,3 +1034,8 @@ asztalt `translate(115,0)`-val rajzolja), ezért a „hova kerül" tábla is a s
   - A csoda neve titok, amíg rom; a végén a kőtábla mondja meg, kik építették. Nincs értesítés, visszaszámlálás, rangsor; ami felépült, nem megy vissza.
   - *Kell hozzá az új `firestore.rules` a Firebase konzolon; amíg nincs kint, mindenki a saját tégláival látja a tornyot nőni, és semmi nem vész el.*
 - **Pult:** az ismeretlen unikornis-kulcs csak szűrve kerül a lapra (`lenyNev`). — *A gyerek gépéről jövő szöveg sosem kerülhet nyersen a pultra.*
+
+## 2026-12-27
+
+- **Mentés bezáráskor:** a záródó lap (`pagehide`, elrejtés) már csak a gépre ment, a felhőbe nem küld; a „küldetlen” jelző megmarad, és a következő indulás vezeti rá, pontosan egyszer (`felhoLapElmegy`, db.js). A kilépés legfeljebb 1,5 mp-ig megvárja az utolsó küldést (`felhoKilep`, auth.js). — *A záródó lapról indított írás nem ér célba (mérve: 20-ból 20 elveszett), a játék mégis elküldöttnek jelölte, és a következő indulás a régi állapotot hozta vissza: így tűnt el az utolsó másodpercben kapott vagy betett tégla, csillámpor, pálya.*
+- **Paripantisz, régi nyomok:** ha a csapat több téglát tud egy unikornisról, mint a saját mentése, a saját szám utoléri, a zsebben lévő tégla megmarad (`csodaUtoler`, csoda.js).

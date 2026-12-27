@@ -23,10 +23,16 @@ function felhoBelepve(u) {
   }, function (e) { elnyeltFelho("felho:figyeles-kod", e); LAKAT.tudjuk = u.uid; lakatValtozott(); });
   felulirFigyel();   /* producer-felülírások + csoportok (4. fázis) */
   fejtoroFigyel();   /* Fejtörő-hegy: versenyfeladatok (csak belépve olvashatók) */
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") felhoKuld(); });
-  window.addEventListener("pagehide", function () { gepJatekosJegyez(); felhoKuld(); });   /* a névkártyán a legutóbbi kinézet legyen */
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") felhoLapElmegy(); });
+  window.addEventListener("pagehide", function () { gepJatekosJegyez(); felhoLapElmegy(); });   /* a névkártyán a legutóbbi kinézet legyen */
   renderFelhoAllapot();
 }
+
+/* a lap elmegy (bezárás, másik ablak): csak a gépre mentünk, a felhőbe innen NEM küldünk. A záródó lapról indított írás nem ér célba
+   (2026-12-27, mérve: 20-ból 20 elveszett), a felhoKuld viszont elküldöttnek jelölné, és a következő indulás felülírná a régi állapottal
+   (így tűnt el a frissen kapott vagy betett tégla). Így a „küldetlen” jelző megmarad: ha a lap él tovább, az időzítő küldi; ha bezárult,
+   a következő indulás vezeti rá, pontosan egyszer (felhoElsoAllapot). Kilépés után (FELHO.kesz hamis) nem ír: az a mentés már nem az övé. */
+function felhoLapElmegy() { if (FELHO.kesz) ment(); }
 
 /* az első felhő-állapot: vagy a felhő adatai jönnek le, vagy (üres fióknál) a helyi mentés megy fel */
 function felhoElsoAllapot(snap) {

@@ -74,10 +74,20 @@ function belepesCsakMost() {
 }
 /* kilépés: a mentés a gyerek hátizsákjába kerül (📴 a még fel nem ment játékkal együtt), a helyi mentés kiürül —
    a következő gyerek ne a kilépő unikornisait lássa; a kilépő legközelebb (net nélkül is) a hátizsákjából folytatja */
+var FELHO_KILEP_VAR_MS = 1500;   /* legfeljebb ennyit vár a kilépés az utolsó küldésre (net nélkül: a gép tárából megy fel legközelebb) */
 function felhoKilep() {
+  if (FELHO.kilep) return;   /* már kilépőben (dupla koppintás) */
+  if (!felhoKuld()) { felhoKilepMost(); return; }
+  /* az utolsó írás érjen célba, mielőtt a lap újratölt: az azonnali újratöltés elvitte (2026-12-27, mérve: 20-ból 1) */
+  var ora, vege = function () { if (!FELHO.kilep) return; clearTimeout(ora); FELHO.kilep = false; felhoKilepMost(); };
+  FELHO.kilep = true;
+  ora = setTimeout(vege, FELHO_KILEP_VAR_MS);
+  FELHO.db.waitForPendingWrites().then(vege, vege);
+}
+function felhoKilepMost() {
   var uid = FELHO.aktiv ? FELHO.uid : FELHO.offline ? FELHO.offline.uid : felhoGazda(), online = FELHO.aktiv || !!(FELHO.auth && FELHO.auth.currentUser);   /* (🔒 a lakat Mégse-je a felhő előtt is jöhet) */
   gepJatekosJegyez();
-  felhoKuld();
+  clearTimeout(FELHO.idozito); FELHO.idozito = null;   /* ami a várás közben változott, az „küldetlen” jelzővel megy a hátizsákba */
   FELHO.aktiv = false; FELHO.kesz = false;
   if (FELHO.leiratkozas) FELHO.leiratkozas();
   if (FELHO.userLeir) { FELHO.userLeir(); FELHO.userLeir = null; }
