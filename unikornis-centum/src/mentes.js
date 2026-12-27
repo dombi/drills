@@ -60,6 +60,7 @@ function profilNormal(p, k) {
   if (typeof p.streakRekord !== "number") p.streakRekord = 0;
   if (typeof p.dropUres !== "number") p.dropUres = 0;
   p.sorozat = { hossz: 0, utolsoPalya: null };   /* egy leülés = egy sorozat: minden betöltéskor nullázódik (7.1b) */
+  nevAtvezet(p);   /* 🏷️ egy unikornisnak egy neve van (becenev.js) */
   if (!p.kinezet) p.kinezet = alapKinezet(k);
   if (typeof p.kinezet.sorenySzin !== "number") p.kinezet.sorenySzin = 0;
   if (!p.kinezet.vanSoreny) p.kinezet.vanSoreny = { 0: 1 };

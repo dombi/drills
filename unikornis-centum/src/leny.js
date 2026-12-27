@@ -100,7 +100,7 @@ function lenyHirek() {
   var l = lenyTar();
   if (!l.hir || l.hir.nap !== tenyNap() || l.hir.mondva || !LENY_HIR[l.hir.tip]) return [];
   l.hir.mondva = 1;
-  return LENY_HIR[l.hir.tip](LENYEK[mentes.leny].nev, l.nev).map(function (h) {
+  return LENY_HIR[l.hir.tip](uniNev(P(), mentes.leny), l.nev).map(function (h) {
     if (typeof h === "string") h = { t: h };
     h.szin = LENY_HIR_SZIN;
     return h;
@@ -659,7 +659,7 @@ function lnPatakHatter() {
 }
 function lenyLeletJelenet() {
   if (!oduAktiv()) return;
-  var l = lenyTar(), p = lenyPal(), tx = 520, ty = 362, unev = LENYEK[mentes.leny].nev;
+  var l = lenyTar(), p = lenyPal(), tx = 520, ty = 362, unev = uniNev(P(), mentes.leny);
   var s = '<svg class="leny-jelenet" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">' + LN_DEFS.replace("</defs>",
     '<linearGradient id="ln-g-eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8e3f7"/><stop offset="1" stop-color="#eef6ee"/></linearGradient>' +
     '<linearGradient id="ln-g-fu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdeec0"/><stop offset="1" stop-color="#a7d99a"/></linearGradient>' +

@@ -86,6 +86,9 @@ var BEMUTATAS = {
                mondat: "Gyere, vegyünk valamit a csillámporodból!" },
   ujoncBoltUtca: { kepernyo: "kepernyo-utca", ragyog: ["#utca-szabo"], feltetel: ujoncElsoBolt,   /* a holmik a Szabóságban (2026-12-05) */
                    mondat: "Itt a Szabóság! Itt fel is próbálhatod a holmikat. Koppints rá!" },
+  /* 🏷️ 2026-12-27: aki már játszik, egyszer megtudja; az újonc az első percben ad nevet, neki nem szól */
+  nevtabla: { kepernyo: "kepernyo-odu", ragyog: ["#odu-t-nev"], feltetel: function () { return !nyitasMenet() && !ufAjandekKell() && $("odu-lap").hidden; },
+              mondat: "Ez itt a névtáblám. Koppints rá, ha új nevet adnál nekem!" },
   /* 🧺 2026-10-24: a Tündérvásár a Piactérre költözött (piac.js) — annak szól, aki eddig a térképen látta (újoncnak nem) */
   vasarKoltozott: { kepernyo: "kepernyo-fomenu", ragyog: ['.terkep-hely[data-id="ter"] .hb'],
                     feltetel: function () { return !nyitasMenet() && !!fomenuLigetek().regiok.vasar; },

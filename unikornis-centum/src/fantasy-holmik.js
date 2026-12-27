@@ -187,7 +187,7 @@ function ufRuhaHely(id) {
 }
 /* a k lóé ez a holmi, de most kölcsönben van máshol */
 function ufKolcsonbenTol(id, k) { var e = ufKolcson()[id]; return !!e && e.tol === k; }
-function ufLoNev(k) { var p = ufProfil(k), c = LENYEK[k]; return (p && p.alak && p.alak.forma === "fantasy" && p.alak.nev) || (c && c.nev) || k; }
+function ufLoNev(k) { return uniNev(ufProfil(k), k); }
 /* átadás: tol → nal */
 function ufKolcsonAd(id, tol, nal) {
   var e = ufRuhaHely(id), pt = ufProfil(tol), pn = ufProfil(nal); if (!e || !pt || !pn || !pt.oltozet || !pn.oltozet) return false;
@@ -287,10 +287,10 @@ function ufKolcsonKinek(id) {
     var mar = !!(p.oltozet.van && p.oltozet.van[id]);
     var b = el("button", "uf-tukor-kartya kicsi" + (mar ? " uf-kk-tilt" : ""));
     b.innerHTML = '<svg viewBox="-100 -142 200 160" xmlns="http://www.w3.org/2000/svg">' + unikornisSVG("uf-kk-" + k, c, 1, p.oltozet, p.kinezet || null, "regi") + "</svg>" +
-      '<span class="uf-tukor-nev">' + htmlVed(c.nev) + "</span>" + (mar ? '<span class="uf-tukor-most">Neki már van ilyen</span>' : "");
+      '<span class="uf-tukor-nev">' + htmlVed(ufLoNev(k)) + "</span>" + (mar ? '<span class="uf-tukor-most">Neki már van ilyen</span>' : "");
     b.onclick = function () {
       hangGomb();
-      if (mar) { mondd(c.nev + " már kapott ilyet."); return; }
+      if (mar) { mondd(ufLoNev(k) + " már kapott ilyet."); return; }
       ufKolcsonAtadas(id, mentes.leny, k);
     };
     sor.appendChild(b);
@@ -308,7 +308,7 @@ function ufKolcsonAtadas(id, tol, nal) {
     '<div class="uf-kk-repul' + (nyugiMod() ? " nyugi" : "") + '">' + ufRuhaKep(id) + "</div>" +
     '<div class="uf-kk-lo"><svg viewBox="-100 -142 200 160" xmlns="http://www.w3.org/2000/svg" style="transform:scaleX(-1)">' + unikornisSVG("uf-kka-n", LENYEK[nal], 1, pn.oltozet, pn.kinezet || null, "regi") + "</svg></div>";
   host.appendChild(szin);
-  var nev = ufRuhaHely(id).t.nev, kinek = (LENYEK[nal] || {}).nev || nal;
+  var nev = ufRuhaHely(id).t.nev, kinek = ufLoNev(nal);
   host.appendChild(el("div", "uf-tukor-cim", "Tessék, " + kinek + "! " + (nevelo(nev) === "az" ? "Az " : "A ") + nev + " most nálad van."));
   host.appendChild(el("div", "uf-tukor-al", "Az ő odújában, a szekrényben találja. Ennél a tükörnél visszakérheted."));
   var ok = el("button", "nagy-gomb kiemelt uf-most-nem", "✓ Rendben");

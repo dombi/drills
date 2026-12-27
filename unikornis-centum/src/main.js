@@ -14,6 +14,7 @@ document.addEventListener("pointerdown", function egyszer() {
 /* fejlesztői teszt-fogantyú (éles használatot nem zavar) */
 window.UC = {
   ppNyit: ppNyit, ppZar: ppZar, ppNyitva: ppNyitva, ppEpit: ppEpit, ppTar: ppTar, get PP_M() { return PP_M; },   /* 🏛️ PARIPANTISZ */
+  uniNev: uniNev, nevSzep: nevSzep, nevAtvezet: nevAtvezet, nevLapNyit: nevLapNyit, nevAd: nevAd, csodaNev: csodaNev,   /* 🏷️ becenev.js */
   terNyit: terNyit, terBetesz: terBetesz, csodaOssz: csodaOssz, csodaAll: csodaAll, csodaReszt: csodaReszt, csodaProba: csodaProba, csodaNott: csodaNott, csodaCsapat: csodaCsapat, csodaKozol: csodaKozol, csodaNev: csodaNev, get CSODA() { return CSODA; }, CSODAK: CSODAK,   /* 🏛️ KÖZÖS TÉR */
   teglaPalyaVege: teglaPalyaVege, teglaVan: teglaVan, teglaSzerez: teglaSzerez, teglaBetesz: teglaBetesz, teglaHatar: teglaHatar, teglaBeallOsszevon: teglaBeallOsszevon, teglaNormal: teglaNormal,   /* 🧱 TÉGLA */
   fotoTar: fotoTar, fotoGepVesz: fotoGepVesz, fotoGombTesz: fotoGombTesz, fotoKereso: fotoKereso, fotoKattan: fotoKattan, fotoLefotoz: fotoLefotoz, fotoPalyaVege: fotoPalyaVege, fotoKepKer: fotoKepKer,
@@ -70,7 +71,7 @@ window.UC = {
   eletkorMind: ELETKOR.mind, mvMind: mvMind, mvJoMuvelet: mvJoMuvelet, mvErtek: mvErtek, GEN: GEN, szamokKinyer: szamokKinyer, szo: szo,
   oduNyit: oduNyit, egNyit: egNyit, egZar: egZar, egFelnez: egFelnez, egAtkoltozes: egAtkoltozes, egAllapot: egAllapot, egHozasIndul: egHozasIndul, egVanUj: egVanUj, get EG_NYITVA() { return EG_NYITVA; },   /* 🌌 odú-ég */
   ODU_KAT: ODU_KAT, unikornisSVG: unikornisSVG, LENYEK: LENYEK,
-  ufUnikornisSVG: ufUnikornisSVG, ufNezetArt: ufNezetArt, fantasyNyitva: fantasyNyitva, ufTukorNyit: ufTukorNyit, ufAtvaltozik: ufAtvaltozik, UF_POZ: UF_POZ, fantasyRek: fantasyRek, fantasySzabaly: fantasySzabaly, fantasySzept: fantasySzept, ufAjandekJelenet: ufAjandekJelenet, ufLoValaszt: ufLoValaszt, ufNevAdas: ufNevAdas, fantasyOduNyit: fantasyOduNyit, ufKin: ufKin, ufUtcaFodraszKoppint: ufUtcaFodraszKoppint, ufUtcaLatszik: ufUtcaLatszik, szalonSzem: szalonSzem,   /* 🦄 varázsalak (fantasy.js) */
+  ufUnikornisSVG: ufUnikornisSVG, ufNezetArt: ufNezetArt, fantasyNyitva: fantasyNyitva, ufTukorNyit: ufTukorNyit, ufAtvaltozik: ufAtvaltozik, UF_POZ: UF_POZ, fantasyRek: fantasyRek, fantasySzabaly: fantasySzabaly, fantasySzept: fantasySzept, ufAjandekJelenet: ufAjandekJelenet, ufLoValaszt: ufLoValaszt, fantasyOduNyit: fantasyOduNyit, ufKin: ufKin, ufUtcaFodraszKoppint: ufUtcaFodraszKoppint, ufUtcaLatszik: ufUtcaLatszik, szalonSzem: szalonSzem,   /* 🦄 varázsalak (fantasy.js) */
   ufOlt: ufOlt, UF_HOLMIK: UF_HOLMIK, ufKolcson: ufKolcson, ufKolcsonLap: ufKolcsonLap, ufKolcsonAd: ufKolcsonAd, ufKolcsonVissza: ufKolcsonVissza, ufUtcaOltozoKoppint: ufUtcaOltozoKoppint, szabKoppint: szabKoppint,   /* 🎁 4. kör (fantasy-holmik.js) */
   oduVesz: function (kat, id) { var t = null; ODU_KAT[kat].forEach(function (x) { if (x.id === id) t = x; }); if (t) oduVesz(kat, t); },
   oduBeallit: oduBeallit, RUHAK: RUHAK,

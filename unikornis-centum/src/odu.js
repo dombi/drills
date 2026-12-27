@@ -705,6 +705,7 @@ function oduSVG(lenyKulcs, o, elonezet, arany) {
      hogy ne lógjon az ablakra, a lámpára és a vitrinre; a függő kristály-dísz ezért jobbra költözött */
   s += '<g id="odu-t-jelveny" class="odu-targy">' + jelvenyTablaSVG() + '</g>';
   if (!elonezet && ufTukorLatszik()) s += '<g id="odu-t-tukor" class="odu-targy">' + ufTukorSVG() + '</g>';   /* 🦄 varázstükör (fantasy.js): a megnyílás után a bagoly hozza */
+  if (!elonezet && tag) s += '<g id="odu-t-nev" class="odu-targy">' + nevTablaSVG() + '</g>';   /* 🏷️ névtábla (becenev.js) */
   if (tag && nyitasEbren("het")) s += hetOduKartya();   /* 📅 a heti kártya fakeretben, a jelvénytábla alatt (het.js, visszahívás 5. kör); újoncnál a 4. naptól */
 
   /* mennyezeti csillag-lámpa */
@@ -902,10 +903,11 @@ var ODU_CELOK = [
   { id: "jelveny", felirat: "Jelvények", hit: [256, 140, 72, 62], fx: 292, fy: 136, cx: 300 },
   { id: "gyujt", felirat: "Gyűjtemény", csakTag: true, hit: [406, 238, 40, 62], fx: 428, fy: 232, cx: 420 },
   { id: "szekreny", felirat: "Szekrény", hit: [SZEKRENY_X - 48, 424, 96, 106], fx: SZEKRENY_X, fy: 426, cx: SZEKRENY_X - 84 },
+  { id: "nev", felirat: "Névtábla", csakTag: true, hit: [-6, 128, 112, 74], fx: 50, fy: 128, cx: 60 },   /* 🏷️ az unikornis neve; koppintásra átnevezhető (becenev.js) */
   UF_TUKOR_CEL,   /* 🦄 varázstükör (fantasy.js) */
   { id: "makett", felirat: "Közös tér", csakTag: true, csakMakett: true, hit: [690, 354, 76, 84], fx: 716, fy: 350, cx: 590 }   /* 🏛️ a közös csoda makettje (paripantisz.js) */
 ];
-var ODU_CEL_RAJZ = { tetoablak: "odu-t-teto", agy: "odu-t-agy", fa: "odu-t-fa", lampa: "", osveny: "odu-t-ablak", jelveny: "odu-t-jelveny", gyujt: "odu-t-gyujt", szekreny: "odu-szekreny", tukor: "odu-t-tukor", makett: "odu-t-makett" };
+var ODU_CEL_RAJZ = { tetoablak: "odu-t-teto", agy: "odu-t-agy", fa: "odu-t-fa", lampa: "", osveny: "odu-t-ablak", jelveny: "odu-t-jelveny", gyujt: "odu-t-gyujt", szekreny: "odu-szekreny", tukor: "odu-t-tukor", nev: "odu-t-nev", makett: "odu-t-makett" };
 /* mit mond és mit nyit a koppintás (a régi gombsor gombjainak viselkedése) */
 var ODU_CEL_TETT = {
   tetoablak: { szo: function () { return "Égbolt"; }, nyit: function () { egFelnez(); } },   /* lefekszik, felnéz, a kölyök rálehel az üvegre, aztán nyílik az ég (odu-eg.js) */
@@ -913,6 +915,7 @@ var ODU_CEL_TETT = {
   jelveny: { szo: function () { return "Jelvények"; }, nyit: function () { renderJelveny(); $("odu-lap").hidden = false; } },
   gyujt: { szo: function () { return "Gyűjtemény"; }, nyit: function () { renderGyujtemeny(); $("odu-lap").hidden = false; } },
   szekreny: { szo: function () { return "Szekrény"; }, nyit: function () { renderSzekreny(); $("odu-lap").hidden = false; } },   /* badges.js */
+  nev: { szo: function () { return uniNev(P(), mentes.leny); }, nyit: function () { nevLapNyit(); } },   /* 🏷️ becenev.js */
   tukor: { szo: function () { return "Varázstükör"; }, nyit: function () { ufTukorNyit(); } },   /* 🦄 fantasy.js */
   makett: { szo: function () { return "Közös tér"; }, nyit: function () { PP_HOVA = "ter"; odavisz("paripantisz", "odu"); } },   /* 🏛️ oda visz, ahol a csapat építi */
   lampa: { nyit: function () {
@@ -1091,10 +1094,11 @@ function oduNyit(honnan) {
   mutat("kepernyo-odu");                    /* előbb látható legyen, hogy a szoba-terület mérhető legyen */
   kertKulcsRendez();                        /* a kert ingyenes: a régi kulcs árát egyszer visszaadjuk (kert.js) */
   renderOdu();
-  if (!nyitasJelenet("odu", "kepernyo-odu")) bemutat("szekreny");   /* 🚪 újonc: ma nyílt a heti kártya (ui.js) — különben egyszer: „Itt vannak a holmijaid…” */
+  if (!nyitasJelenet("odu", "kepernyo-odu")) bemutat(P().bemutatva.szekreny ? "nevtabla" : "szekreny");   /* 🚪 újonc: ma nyílt a heti kártya (ui.js) — különben egyszer: „Itt vannak a holmijaid…” */
   lenyOduNyit();         /* 🥚 ami vár: a patakparti lelet, a kikelés (leny.js) */
   fantasyOduNyit();      /* 🦉 a bagoly hozza a varázstükröt, ha megnyílt (fantasy.js, 2. kör) */
   egAtkoltozes();        /* 🌌 egyszer: a fali ablak szilánkjai felúsznak a tetőablakba (odu-eg.js) */
+  nevOduNyit();          /* 🏷️ a közös téri névcímke hazaküldte: a névtáblához (becenev.js) */
   erkezoBelepes();       /* 🎁 ami az érkező polcon vár: felcsillan + buborék (Kert-ajándék 6.) */
 }
 /* a szoba-terület szélesség/magasság aránya (a rugalmas szobához); rejtett képernyőn becslés */

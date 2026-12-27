@@ -163,7 +163,7 @@ function tkFeloldasVesz() {
 }
 
 /* ── belépés / kilépés ── */
-function tkNev() { var b = TK.jog && TK.jog.becenev; return String(b || (LENYEK[mentes.leny] || {}).nev || "Unikornis").slice(0, 30); }
+function tkNev() { var b = TK.jog && TK.jog.becenev; return String(b || csodaNev(P(), mentes.leny) || "Unikornis").slice(0, 30); }   /* a pulton beírt név az első; ha nincs, amit a gyerek adott */
 function tkKinezet(k) {
   k = k || {};
   var r = { sorenySzin: k.sorenySzin || 0, szemSzin: k.szemSzin || null };

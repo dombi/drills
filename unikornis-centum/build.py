@@ -57,6 +57,7 @@ MODULES = [
     # ── Grafika ──
     "renderer.js",        # 6) SVG: unikornis, jelenet, tárgyak, díszek
     "fantasy-holmik.js",  # 6+b) 🦄 a varázsalak holmijai (rajz) + varázsöltöző az utcán + kölcsönadás a tükörnél
+    "becenev.js",         # 6+c) 🏷️ becenév: egy név unikornisonként (uniNev), névtábla + névadó lap az odúban, a régi két név átvezetése
     "fantasy.js",         # 6+) 🦄 varázsalak: az új unikornis-test (oldal, szemből, hátulról, pózok, járás) + a varázstükör az odúban (P().alak)
     "osveny.js",          # 6-) a pálya-kép közös váza (út, Cél-odú, pipák) + az unikornis útja rajta (séta, kerülő, odúba)
     "figurak.js",         # 6a) 🎨 az állandó szereplők rajza (FIGURA.e → SVG fej-érem), 3 arc: vidám / gondol / ujjong

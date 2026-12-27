@@ -570,6 +570,12 @@ body.harmat-rejtett .csilla-szamlalo.harmat, body.harmat-rejtett .harmat-jel{ di
 .odu-fekszik #odu-uni-arnyek{ opacity:0; }
 .odu-targy.fel{ transform:translateY(-6px); filter:brightness(1.06) drop-shadow(0 0 6px rgba(255,224,138,.9)); }
 .odu-cel{ cursor:pointer; }
+/* 🏷️ névtábla (becenev.js): új név után meglendül a szögén */
+.nevtabla-leng{ transform-origin:0 -55px; }
+.nevtabla-leng.most{ animation:nevtabla-leng 1.5s ease-out; }
+@keyframes nevtabla-leng{ 0%,100%{ transform:rotate(0); } 15%{ transform:rotate(9deg); } 35%{ transform:rotate(-7deg); } 55%{ transform:rotate(4deg); } 75%{ transform:rotate(-2deg); } }
+.nev-sor{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+.nev-sor .nagy-gomb:disabled{ opacity:.45; cursor:default; }
 .odu-felirat{ opacity:0; transition:opacity .16s; }
 .odu-cel:hover .odu-felirat{ opacity:1; }
 .odu-targy-szikra{ animation:odu-bolt-szikra 3.6s ease-in-out infinite; opacity:.25; }
@@ -3880,7 +3886,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .pp-tersav .kbub-szoveg{ max-width:340px; }
 .pp-tars-ugro.pp-ugrik{ animation:pp-ug .55s ease-out; } @keyframes pp-ug{ 0%,100%{ transform:none; } 45%{ transform:translateY(-26px); } }
 .pp-cimke rect, .pp-cimke path{ fill:#fffaf2; stroke:#57305f; stroke-width:1.6; } .pp-cimke path{ stroke:none; } .pp-cimke text{ font:600 15px Fredoka,sans-serif; fill:#57305f; }
-.pp-nevjel{ pointer-events:none; } .pp-nevjel rect, .pp-nevjel path{ fill:#fffaf2d9; } .pp-nevjel rect{ stroke:none; } .pp-nevjel.pp-en rect, .pp-nevjel.pp-en path{ fill:#ffe9a8; }
+.pp-nevjel{ pointer-events:none; } .pp-nevjel rect, .pp-nevjel path{ fill:#fffaf2d9; } .pp-nevjel rect{ stroke:none; } .pp-nevjel.pp-en rect, .pp-nevjel.pp-en path{ fill:#ffe9a8; } .pp-nevjel.pp-en{ pointer-events:auto; cursor:pointer; }
 .pp-uj-fent.pp-terjel rect{ animation:pp-jel 1.8s infinite ease-in-out; } @keyframes pp-jel{ 0%,100%{ fill:#fffaf2; } 50%{ fill:#ffe07a; } }
 .pp-uj-fent .pp-tavfeny{ animation:pp-rg 1.8s infinite ease-in-out; }
 .pp-gorget{ transition:opacity .4s, transform .42s ease-in; transform-origin:50.5% 32%; }

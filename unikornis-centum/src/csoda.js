@@ -63,9 +63,9 @@ function csodaMind(e) {
 /* ── a saját unikornis, ahogy a többiek látják ── */
 function csodaSima(s) { return String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g, ""); }
 function csodaNev(p, k) {   /* az unikornis neve; ha a gyerek a saját nevét adta neki (a belépőkódja eleje), akkor a fajta neve */
-  var n = String((ufAlak(p) === "fantasy" && ufNevE(p)) || p.becenev || "").trim().slice(0, 24);
+  var n = uniNev(p, k);   /* becenev.js */
   var gy = csodaSima(String(FELHO.kod || (FELHO.offline && FELHO.offline.kod) || "").split("-")[0]);
-  if (!n || (gy.length > 1 && csodaSima(n).split(" ").some(function (s) { return s.indexOf(gy) === 0; }))) return LENYEK[k].nev;
+  if (gy.length > 1 && csodaSima(n.replace(/-/g, " ")).split(" ").some(function (s) { return s.indexOf(gy) === 0; })) return LENYEK[k].nev;
   return n;
 }
 function csodaSajatAdat(p, k) {

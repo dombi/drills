@@ -87,7 +87,7 @@ function ppRender() {
 /* felirat a képen, ami kis képernyőn sem lesz olvashatatlan (a méretét a ppMeret állítja); x, y: a tábla aljának közepe */
 function ppCimke(szoveg, x, y, osztaly, emel) {   /* emel: kis képernyőn egy sorral feljebb (a szomszéd tábla fölé) */
   var w = Math.round(String(szoveg).length * 8.6 + 26);
-  return '<g class="pp-cimke ' + (osztaly || "") + '" data-x="' + x + '" data-y="' + y + '"' + (emel ? ' data-emel="1"' : "") + (osztaly === "pp-terjel" ? ' role="button" tabindex="0"' : "") + '><rect x="' + -w / 2 + '" y="-28" width="' + w + '" height="25" rx="12.5"/>' +
+  return '<g class="pp-cimke ' + (osztaly || "") + '" data-x="' + x + '" data-y="' + y + '"' + (emel ? ' data-emel="1"' : "") + (/pp-terjel|pp-en/.test(osztaly || "") ? ' role="button" tabindex="0"' : "") + '><rect x="' + -w / 2 + '" y="-28" width="' + w + '" height="25" rx="12.5"/>' +
     '<path d="M-6,-4 L0,4 L6,-4 Z"/><text y="-10" text-anchor="middle">' + bubVed(szoveg) + '</text></g>';
 }
 /* váltás a város és a közös tér között: a kép elhalványul, a másik előjön */

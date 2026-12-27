@@ -179,8 +179,17 @@ function terKoppint(e) {
   if (e.target.closest(".pp-kotabla-jel")) { hangGomb(); terTablaNyit(); }
   else if (e.target.closest(".pp-oreg")) { hangGomb(); terOregSzol(); }
   else if (f) { hangGomb(); var r = f.getBoundingClientRect(); buborek($("pp-szinter"), { pont: ppPont(f.querySelector("circle").getAttribute("cx"), 270), szoveg: TER_FELHO, koppint: function () { terSav(true); } }); }
+  else if (e.target.closest(".pp-en")) { hangGomb(); terNevhez(); }
   else if (tars) { var u = tars.querySelector(".pp-tars-ugro"); u.classList.remove("pp-ugrik"); void u.getBoundingClientRect(); u.classList.add("pp-ugrik"); hangGomb(); if (mentes.hang) mondd(tars.getAttribute("data-nev")); }
   else if (!$("pp-szinter").querySelector(":scope > .pp-tersav")) terSav(true);
+}
+
+/* 🏷️ a saját névcímke: haza az odúba, a névtáblához (becenev.js nevOduNyit). Egyenesen, nem a térképen át: onnan hosszú a séta hazáig */
+function terNevhez() {
+  clearTimeout(PP_M.ora); buborekZar($("pp-szinter"));
+  PP_M = null; $("pp-szinter").innerHTML = "";
+  NEV_HOVA = true;
+  oduNyit("paripantisz");
 }
 
 /* ── a kőtábla közelről: akik ezt a csodát építették, véletlen sorrendben ── */
