@@ -3156,7 +3156,7 @@ function rajzKert(t) {
     }).join("") + "</div></div>";
 
   h += '<h3 style="margin:22px 0 8px">Ki mehet fel, és kivel van egy kertben?</h3>' +
-    '<p class="kicsi halvany" style="margin:0 0 8px">Akik ugyanabban a kertben vannak, látják egymást; más kertben lévőt nem. A becenév látszik az unikornis fölött (ha üres: az unikornis neve).</p>' +
+    '<p class="kicsi halvany" style="margin:0 0 8px">Akik ugyanabban a kertben vannak, látják egymást; más kertben lévőt nem. Az unikornis fölött az a név látszik, amelyet a gyerek adott neki; az itteni becenév csak akkor, ha még nem kapott nevet.</p>' +
     '<div class="tabla-keret"><table><tr><th>Játékos</th><th>Felmehet</th><th>Becenév</th><th>Melyik kert</th><th>Dísz-limit</th></tr>';
   A.users.forEach(function (u) {
     var j = A.kert.jog[u.uid], sz = j ? j.szoba : "kozos";

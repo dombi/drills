@@ -137,7 +137,7 @@ B: nem, csak a táblán, a tükörnél és a közös téren látszik.<br>
 <li>Olvasás mindig: <code>uniNev(p, k)</code>. Amit a többiek látnak: <code>csodaNev(p, k)</code> (a gyerek saját nevét kiszűri).</li>
 <li>Névadó lap: <code>nevLapNyit</code>, mentés: <code>nevAd</code>; a tisztítás az első percével közös (<code>epNevTisztit</code>).</li>
 <li>Tábla: <code>nevTablaSVG</code>, helye <code>NEV_TABLA</code> (x 50, y 172), az <code>ODU_CELOK</code> „nev” sora; álló telefonon is a látható részen van.</li>
-<li>Felhőkert: a pulton beírt név az első; ha ott nincs, a gyerek által adott név látszik.</li>
+<li>Felhőkert (<code>tkNev</code>): ott is a gyerek által adott név látszik, a kint lévő saját díszeken is; a pulton beírt becenév csak akkor, ha az unikornis még nem kapott nevet, vagy a gyerek a saját nevét adta neki.</li>
 <li>A <code>firestore.rules</code> nem változott.</li>
 </ul></details>
 </div>

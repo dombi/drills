@@ -1,7 +1,7 @@
 /* ============ 12g) ÉGI TÜNEMÉNYKERT (5. fázis: 5a jelenlét + 5b közös tér, mozgás + 5c gesztusok + 5d díszek) ============
    Terv: Matekos/tunemenykert-terv.html. Minden kert-adat a Realtime Database-ben él:
      kertBeall               — a producer (pult): nyitva, orak/napok/tol/ig, napiPalya, idokorlat (perc/nap)
-     kertJog/{uid}           — a producer (pult): { szoba, becenev } — aki nincs itt, annak nincs felhőlépcső
+     kertJog/{uid}           — a producer (pult): { szoba, becenev (csak ha az unikornisnak még nincs neve: tkNev) } — aki nincs itt, annak nincs felhőlépcső
      jelenlet/{szoba}/{uid}  — a játék: { nev, leny, kin, olt, x, y, t } — onDisconnect → törlődik
      gesztus/{szoba}/{uid}   — a játék: { g, cel, t } — az utolsó gesztus (5c); a többiek lejátsszák
      diszek/{szoba}/{uid}/{hely} — a játék: { tip, x, y, nev, t } — a kint lévő díszek (5d); hely = "0".."limit-1"
@@ -163,7 +163,17 @@ function tkFeloldasVesz() {
 }
 
 /* ── belépés / kilépés ── */
-function tkNev() { var b = TK.jog && TK.jog.becenev; return String(b || csodaNev(P(), mentes.leny) || "Unikornis").slice(0, 30); }   /* a pulton beírt név az első; ha nincs, amit a gyerek adott */
+/* az unikornis neve a felhőkertben: amit a gyerek adott neki (becenev.js). A pulton beírt becenév csak akkor, ha még nem kapott nevet,
+   vagy a gyerek a saját nevét adta neki (csodaNev) */
+function tkAdottNev(k) { var p = mentes.profilok[k], n = csodaNev(p, k); return nevSzep(p && p.becenev) && n === uniNev(p, k) ? n : ""; }
+function tkNev() { return String(tkAdottNev(mentes.leny) || (TK.jog && TK.jog.becenev) || csodaNev(P(), mentes.leny) || "Unikornis").slice(0, 30); }
+/* a kint lévő saját díszeken is a mostani név álljon („Nézd, Cooky virága!”). Amelyiken egy másik saját unikornis mostani neve van, az marad */
+function tkDiszNevek() {
+  var nev = tkNev(), nevek = LENY_SORREND.map(tkAdottNev).concat(nev);
+  tkDiszKintSajat().forEach(function (x) {
+    if (nevek.indexOf(TK.diszek[x.k].a.nev) < 0) TK.dRef.child(x.k).update({ nev: nev }).catch(tkHiba);
+  });
+}
 function tkKinezet(k) {
   k = k || {};
   var r = { sorenySzin: k.sorenySzin || 0, szemSzin: k.szemSzin || null };
@@ -736,7 +746,7 @@ function tkDiszekJott(snap) {
     if (kont) kont.appendChild(d);
     TK.diszek[k] = { a: a, d: d };
   });
-  TK.dBetoltve = true;
+  if (!TK.dBetoltve) { TK.dBetoltve = true; tkDiszNevek(); }   /* belépésenként egyszer */
   tkTalcaRajzol(); tkSugo();
 }
 function tkDiszPoz(d, x, y) {
