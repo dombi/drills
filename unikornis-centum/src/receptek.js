@@ -319,3 +319,23 @@ RECEPT({
     { nev: "Odú-küszöb", darab: 1, cel: true }
   ]
 });
+
+/* ══ 🖼️ KÉPCSARNOK — a Matekász-kastély 3. terme: életkorok, „Lapozd az éveket!” (kép + menet: tortaasztal.js · számolás: eletkor.js · terem: kepcsarnok.js ·
+   terv: terv/kastely-kepcsarnok-tervlap.html, ✅) ══
+   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja; ma az 1–2. lépcső van kész. NYITVA a gyerekeknek 2026-12-27 óta (a producer kérése).
+   Megnézéshez: ?kastelyproba=1 / =2 → a feladatok arról a lépcsőről jönnek. */
+RECEPT({
+  id: "kepcsarnok", nev: "Képcsarnok", ikon: "🖼️", regio: "matekasz",
+  palcim: "lapozd az éveket",
+  alap: { tipus: "kepcsarnok" },
+  darabFix: true,
+  segit: ["kep", "lepesenkent"],
+  allomasok: [
+    { nev: "Rajt" },
+    { nev: "Tortaasztal", darab: 1 },
+    { nev: "Tortaasztal", darab: 1 },
+    { nev: "Tortaasztal", darab: 1 },
+    { nev: "Tortaasztal", darab: 1 },
+    { nev: "Odú-küszöb", darab: 1, cel: true }
+  ]
+});

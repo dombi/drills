@@ -11,7 +11,7 @@ csCsobogo = function () { ELO.push(CS.csCsobogo.apply(null, arguments)); return 
 lampas = function () { ELO.push(CS.lampas.apply(null, arguments)); return ''; };
 var regiKorlat = csKorlat, regiAblak = csAblak;
 csKorlat = function () { KORLAT.push(regiKorlat.apply(null, arguments)); return ''; };
-csAblak = function (x, y, m) { return x === 1270 ? '' : regiAblak(x, y, m); };   /* itt a Bálterem ajtaja áll */
+csAblak = function (x, y, m) { return x === 1270 || x === 330 ? '' : regiAblak(x, y, m); };   /* itt a Bálterem és a Képcsarnok ajtaja áll */
 /* a boltívek ismétlődő rajza után: a lassú elemek (osztály) a kész háttérben állnak, így a nagy kép egyszer rajzolódik ki */
 kivitel('csarnok/hatter.svg', CVB, function () { ELO = []; KORLAT = []; var s = csarnok({}); return s.replace(/<circle class="pihe"[^>]*>/g, function (p) { ELO.push(p); return ''; }).replace(/ class="(lukt|uszik|leng|csillan|lang)"( style="[^"]*")?/g, ''); });
 kivitel('csarnok/elo.svg', CVB, function () { ELO = []; csarnok({}).replace(/<circle class="pihe"[^>]*>/g, function (p) { ELO.push(p); return ''; }); return ELO.join(''); });
@@ -21,7 +21,8 @@ kivitel('csarnok/elol.svg', CVB, function () {
   return '<clipPath id="kzKorlat"><path d="M-60 300 H692 V470 H-60Z M908 300 H1680 V470 H908Z' + [430]/* a földszinti ajtók jele fölé ér */.map(function (x) { return ' M' + (x - 52) + ' 404 V476 H' + (x + 52) + ' V404Z'; }).join('') + '" clip-rule="evenodd"/></clipPath><g clip-path="url(#kzKorlat)">' + padlo + '</g>' + KORLAT.join('');
 });
 /* ajtók: egy fájl = egy állapot (nyitva, vagy a legjobb jelvény mérete); a földszinten fény ömlik a padlóra */
-['zaszlo', 'bal'].forEach(function (k) {
+kivitel('csarnok/kepek-ablak.svg', [TEREM.kepek.x - 130, TEREM.kepek.y - 300, 260, 400], function () { return regiAblak(330, 356, .84); });   /* amíg a Képcsarnok zárva van, a helyén a régi ablak látszik */
+['zaszlo', 'bal', 'kepek'].forEach(function (k) {
   var t = TEREM[k];
   ['nyitva', 'kicsi', 'kozepes', 'nagy'].forEach(function (a) {
     kivitel('csarnok/' + k + '-' + a + '.svg', [t.x - 130, t.y - 300, 260, 400], function () {

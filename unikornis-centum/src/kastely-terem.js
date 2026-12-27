@@ -2,7 +2,7 @@
    Egy terem = kastelyTerem(C), a visszakapott leíró a BH_HAZ[C.haz] (babhaz.js). A terem 2400 × 720-as, a kép egy ablakot mutat belőle, és az
    épülő tárgyhoz megy (ztCam). Körülnézés (ztLapoz): nyilak a kész tárgyak között, „Egész terem” ⇄ „Közelebb”, „Az első terem” ⇄ „Az új terem”.
    C: { haz, palya, max: hány tárgy épül (16 = két rész), nevek, nyit, elr / uni / lebeg: elrendezések (a 2. rész a tükörképük; ahol az nem jó: lebeg2), szinek: a 2. rész saját színtáblája (ha nincs: a Zászlóteremé), masik: [„Az első terem”, „Az új terem”] felirat, egeszTol: hány kész tárgytól mutatja az egész termet, helye(resz): { 1..8: [x, y, méret] },
-     terem(resz): { hatul, elol }, targy(i, db: ennyi darabja van meg, resz, lent: az 5. darab is a helyén van-e): { d: [5 darab], z: rajzolási sorrend, elol }, rak(targy, TR, { lak, d, hely, H, resz }): a tárgyak hátulról
+     terem(resz): { hatul, elol }, targy(i, db: ennyi darabja van meg, resz, lent: az 5. darab is a helyén van-e): { d: [5 darab], z: rajzolási sorrend, elol, reteg?: [[darab 1–5, rajz], …] ha egy darab több rétegben áll }, rak(targy, TR, { lak, d, hely, H, resz }): a tárgyak hátulról
      előre, szel(resz): 📱 fent és lent a folytatás, defs: saját színátmenetek } */
 function kastelyTerem(C) {
 var ZT_DB = 8, ZT_MAX = C.max;   /* tárgy egy részben · a két részben együtt */
@@ -38,6 +38,13 @@ function ztSzoba(L) {
       var friss = i === lak && j === db - 1;
       b += friss && hely ? '<g class="bh-hely" opacity=".25">' + D.d[j] + '</g>' : friss && uj ? '<g class="bh-uj">' + D.d[j] + '</g>' : D.d[j];
     });
+    if (D.reteg) {   /* egy darab több rétegben is állhat (a festmény kerete a család előtt és mögötte): a lerakandó darab helye egyben dereng */
+      var kint = false; b = "";
+      D.reteg.forEach(function (q) {
+        var j = q[0] - 1, friss = i === lak && j === db - 1; if (j >= db) return;
+        if (friss && hely) { if (!kint) b += '<g class="bh-hely" opacity=".25">' + D.d[j] + '</g>'; kint = true; } else b += friss && uj ? '<g class="bh-uj">' + q[1] + '</g>' : q[1];
+      });
+    }
     if (db === 5 && !(i === lak && hely)) b += D.elol;
     return '<g transform="translate(' + R[0] + ' ' + R[1] + ') scale(' + R[2] + ')">' + b + '</g>';
   };

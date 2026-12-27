@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Képcsarnok — tervlap (Matekász-kastély, életkorok)</title>
+<style>
+:root{--bg:#f4f2fb;--panel:#fff;--ink:#22213a;--muted:#66637f;--violet:#6a55b8;--violet-soft:#ece8fa;--green:#2f8757;--green-soft:#dff3e7;--line:#e4e0f2;--warn-soft:#fff3dc}
+@media (prefers-color-scheme:dark){:root{--bg:#17162a;--panel:#211f38;--ink:#eeecfb;--muted:#b0acc9;--violet:#b3a2f0;--violet-soft:#2e2950;--green:#7fd3a2;--green-soft:#1f3a2b;--line:#34314f;--warn-soft:#3d2f14}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;padding:22px 16px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header{background:linear-gradient(120deg,#4a3a86,#8a4f8f 60%,#b8703a);color:#fff;border-radius:20px;padding:20px 22px}
+header h1{margin:0 0 4px;font-size:25px}
+.chip{display:inline-block;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;margin:8px 6px 0 0}
+h2{font-size:18px;margin:26px 0 8px;padding-left:10px;border-left:5px solid var(--violet)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.ok{background:var(--green-soft)}.warn{background:var(--warn-soft)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.n{font-weight:800;color:var(--violet)}td.n{min-width:92px}
+.opt{margin:4px 0 12px;padding-left:18px}.jav{font-weight:700;color:var(--green)}.muted,small{color:var(--muted)}
+.mb{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:2px solid #8a6a4a;padding:6px 14px;cursor:pointer;margin:3px;color:#33261c;background:#fff3dc}
+.mb[aria-pressed=true]{background:#f2c14e}.mb:disabled{opacity:.4;cursor:default}
+#kep{display:block;width:100%;background:#fffaf0;border-radius:14px;margin:8px 0}
+.kozep{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+#be{font:inherit;font-size:20px;font-weight:700;width:96px;min-height:44px;text-align:center;border:2px solid #8a6a4a;border-radius:12px;background:#fff;color:#33261c}
+#kerd{font-weight:700;margin:10px 0 4px}#uz{font-weight:700;min-height:1.6em;text-align:center;margin:8px 0 0}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+<h1>🖼️ Képcsarnok: életkorok a királyi családban</h1>
+<div>A Matekász-kastély következő terme. Telnek az évek, mindenki egyszerre öregszik, de a korkülönbség sosem változik.</div>
+<span class="chip">tervlap · 2026-12-26 · ✅ jóváhagyva (mind a 4 döntés A)</span>
+</header>
+
+<h2>1. Próbáld ki</h2>
+<div class="panel">
+<p>Válassz lépcsőt, lapozd az éveket, és írd be a választ! Minden gyertya egy év. A fölső sorban a lila gyertyák a korkülönbséget mutatják. <span class="muted">(Csak a működést mutatja, a rajz nem ilyen lesz.)</span></p>
+<div id="lepk"></div>
+<p id="kerd"></p>
+<svg id="kep" viewBox="0 0 640 250" role="img" aria-label="Születésnapi torták"></svg>
+<div class="kozep"><button class="mb" id="vissza">◀ Egy évvel vissza</button><b id="ev"></b><button class="mb" id="elore">Eltelik egy év ▶</button></div>
+<form id="ur" class="kozep" style="margin-top:8px"><input id="be" type="text" inputmode="numeric" autocomplete="off" aria-label="A válaszod"><button class="mb">Kész</button></form>
+<p id="uz" role="status"></p>
+</div>
+
+<h2>2. Már eldöntöttük</h2>
+<div class="panel ok"><ul>
+<li>A szereplők a királyi család: király, királynő, hercegnők, herceg.</li>
+<li>Két külön terem épül, más tárgyakkal: képcsarnok nappal, születésnapi díszterem este.</li>
+<li>Mindenki az 1. lépcsőről indul. Két egymás utáni, elsőre jó válasz után feljebb lép.</li>
+<li>A gyerek csak a végeredményt írja be, a számolás a füzetbe kerül.</li>
+</ul></div>
+
+<h2>3. Mit csinál a gyerek a képen?</h2>
+<div class="panel">
+<p><b>Évet lapoz.</b> Egy koppintás egy év: minden tortára egyszerre kerül egy új gyertya. Visszafelé mindenkiéről lekerül egy.</p>
+<p><b>A királynál és a királynőnél</b> a sok gyertya helyett szalag van. Ugyanúgy nő, és ugyanúgy látszik rajta a korkülönbség.</p>
+<p><b>Mikor lapozhat?</b> Az 1. lépcső legelső feladatánál rögtön. Később a torták állnak, és a lapozás akkor nyílik ki, ha téved, vagy a „Segíts!”-re koppint. Így a gondolkodás az övé marad.</p>
+</div>
+
+<h2>4. A család</h2>
+<div class="panel">
+<p>A család <b>mindig ugyanaz</b>, csak más évben járunk. Így a korkülönbség feladatról feladatra is ugyanannyi, és a gyerek erre maga jöhet rá.</p>
+<div class="tw"><table>
+<tr><th>Ki?</th><th>Rózánál ennyivel idősebb</th><th>Amikor Róza 4 éves</th></tr>
+<tr><td class="n">Róza</td><td>ő a legkisebb hercegnő</td><td>4</td></tr>
+<tr><td class="n">Vince</td><td>2 év, ő a herceg</td><td>6</td></tr>
+<tr><td class="n">Hanna</td><td>6 év, ő a nagyobbik hercegnő</td><td>10</td></tr>
+<tr><td class="n">Királynő</td><td>30 év</td><td>34</td></tr>
+<tr><td class="n">Király</td><td>36 év</td><td>40</td></tr>
+</table></div>
+<p>Hogy a számok ne legyenek mindig ugyanazok, <b>vendégek</b> is jönnek a szomszéd királyságból, más korkülönbségekkel.</p>
+</div>
+
+<h2>5. A hét lépcső</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th>Lépcső</th><th>Könnyű</th><th>Rendes</th><th>Amire rájön</th></tr>
+<tr><td class="n">1. Telik az idő</td><td>Róza 5 éves. Hány éves lesz 3 év múlva? → 8</td><td>Hanna 12 éves. Hány éves volt 5 éve? → 7<br>Vince 4 év múlva 13 éves lesz. Hány éves most? → 9</td><td>A „múlva” előre visz, az „ezelőtt” vissza.</td></tr>
+<tr><td class="n">2. A különbség marad</td><td>Róza 3, Vince 5 éves. Hány éves lesz Vince, amikor Róza 7? → 9</td><td>A királynő 40, Róza 10 éves. Hány éves volt a királynő, amikor Róza született? → 30<br>Vince 8, Hanna 12 éves. „Négy év múlva utolérlek!” – mondja Vince. Hány éves lesz akkor Hanna? → 16</td><td>Mindketten öregszünk, ezért nem érem utol.</td></tr>
+<tr><td class="n">3. Együtt hány évesek?</td><td>Róza és Vince együtt 8 évesek. Hány évesek lesznek együtt 1 év múlva? → 10</td><td>A három testvér együtt 20 éves. Hány évesek lesznek együtt 3 év múlva? → 29<br>Együtt 26 évesek. Hány évesek voltak együtt 2 éve? → 20</td><td>Egy év alatt annyival nő, ahányan vannak.</td></tr>
+<tr><td class="n">4. Együtt ennyi, ennyivel idősebb</td><td>Róza és Vince együtt 10 évesek. Hány évesek lehetnek? Több jó pár is van. Aztán kiderül: Vince 2 évvel idősebb. Hány éves Róza? → 4</td><td>Vince és Hanna együtt 24 évesek, Hanna 4 évvel idősebb. Hány éves Vince? → 10<br>Hárman együtt 38 évesek. Vince 2, Hanna 6 évvel idősebb Rózánál. Hány éves Róza? → 10</td><td>Ha leveszem a különbséget, egyforma részek maradnak.</td></tr>
+<tr><td class="n">5. Kétszer annyi idős</td><td>Róza 4 éves. Hány év múlva lesz kétszer annyi idős, mint most? → 4</td><td>Róza 3, Hanna 9 éves. Hány év múlva lesz Hanna kétszer annyi idős, mint Róza? → 3<br>Róza 10, a királynő 40 éves. Hány év múlva lesz a királynő háromszor annyi idős, mint Róza? → 5</td><td>Kétszer annyinál a kisebb éppen annyi éves, amennyi a különbség.</td></tr>
+<tr><td class="n">6. Hány év múlva?</td><td>Róza 5, Vince 7 éves. Hány év múlva lesznek együtt 20 évesek? → 4</td><td>A három testvér együtt 20 éves. Hány év múlva lesznek együtt 50 évesek? → 10<br>Róza 4, Vince 6, Hanna 10, a királynő 34 éves. Hány év múlva lesz a három gyerek együtt annyi idős, mint a királynő? → 7</td><td>Megnézem, mennyi hiányzik, és egy év mennyit hoz.</td></tr>
+<tr><td class="n">7. Vegyesen</td><td>Róza 6, Vince 8 éves. Mennyi lesz a korkülönbségük 5 év múlva? → 2</td><td>Ugyanez, de: hány évesek lesznek együtt 5 év múlva? → 24<br>Utána az 1–6. lépcső feladatai keverve.</td><td>Ő dönti el, mi változik, és mi marad.</td></tr>
+</table></div>
+<p class="muted">A példák válaszait géppel is ellenőriztem. A 2. és a 3. lépcső párban tér vissza, ha valamelyik ingadozik: az egyikben a különbség marad, a másikban az összeg nő.</p></div>
+
+<h2>6. A füzet</h2>
+<div class="panel"><div class="tw"><table>
+<tr><td class="n">1–2. lépcső</td><td>A füzet a sarokban fekszik. Egy lépés fejben is megy.</td></tr>
+<tr><td class="n">3–7. lépcső</td><td><b>A füzet magától bejön.</b> A gyerek elrakhatja, ha nem kell.</td></tr>
+<tr><td class="n">A válasz</td><td>Mindig a tortánál lévő üres négyzetbe kerül, a füzetet nem ellenőrizzük.</td></tr>
+</table></div>
+<p class="muted">Álló telefonon a füzet a képernyő alsó felét foglalja el. A rajztervben meg kell mutatni, hogy a torták fölötte is jól látszanak.</p></div>
+
+<h2>7. Ha elakad</h2>
+<div class="panel"><div class="tw"><table>
+<tr><td class="n">1. tévedés</td><td>Egy kérdés a saját hibájához, és kinyílik a lapozás. Például ha 20 helyett csak egy évet adott az összeghez: „Egy év alatt ki öregszik?”</td></tr>
+<tr><td class="n">2. tévedés vagy „Segíts!”</td><td>Végigvezetés, lépésről lépésre. A számokat akkor is ő írja be.</td></tr>
+<tr><td class="n">Utána</td><td>Ugyanilyen feladat más számokkal, kép nélkül.</td></tr>
+</table></div>
+<p><b>Felismert hibák:</b> csak az egyik öregszik · az összeg csak 1-gyel nő · a „múlva” és az „ezelőtt” felcserélve · életkort ír az eltelt évek helyett · a másik szereplő korát írja be.</p>
+<p><b>Kiskapu zárva:</b> ha végiglapozással jön ki, az épülő elem jár érte, de a feljebb lépésbe és a jelvénybe nem számít bele.</p></div>
+
+<h2>8. A két terem tárgyai</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th></th><th>Képcsarnok, nappal</th><th>Születésnapi díszterem, este</th></tr>
+<tr><td class="n">1.</td><td>Nagy családi festmény aranykeretben</td><td>Emeletes királyi torta</td></tr>
+<tr><td class="n">2.</td><td>Festőállvány palettával</td><td>Ajándékhegy</td></tr>
+<tr><td class="n">3.</td><td>Ingás állóóra</td><td>Lampionsor</td></tr>
+<tr><td class="n">4.</td><td>Forgó éggömb csillagképekkel</td><td>Cukrászkocsi süteményekkel</td></tr>
+<tr><td class="n">5.</td><td>Bársonykanapé</td><td>Zenélő körhinta</td></tr>
+<tr><td class="n">6.</td><td>Hintaló és játékpolc</td><td>Lufikapu</td></tr>
+<tr><td class="n">7.</td><td>Unikornisszobor</td><td>Bábszínház</td></tr>
+<tr><td class="n">8.</td><td>Kétszárnyú aranyajtó, ez nyílik a díszterembe</td><td>Erkély tűzijátékkal</td></tr>
+</table></div>
+<p>Minden tárgy 5 elemből épül, és megmarad. Egyik sem ismétli a Zászlóterem vagy a Bálterem tárgyait. A díszterem mind a 8 tárgya új rajz. Ez több munka, mint az eddigi 2. részek, mert ott átszínezett tárgyak vannak.</p></div>
+
+<h2>9. Jelvények</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th>Méret</th><th>Név</th><th>Mikor jár?</th></tr>
+<tr><td class="n">kicsi</td><td>Évlapozó</td><td>az első jó válasz segítség nélkül</td></tr>
+<tr><td class="n">közepes</td><td>Udvari krónikás</td><td>mind a 7 lépcsőn volt segítség nélküli jó válasz</td></tr>
+<tr><td class="n">nagy</td><td>A Képcsarnok őre</td><td>mind a 7 lépcső több napon át biztosan megy</td></tr>
+</table></div></div>
+
+<h2>10. Honnan jön?</h2>
+<div class="panel">
+<p><b>Könyvekből:</b> gyertyák két tortán (2TC 44.) · „hány éves volt, amikor született?” (2MC 70., 3TC 134.) · „három év múlva én leszek idősebb” (2TB 59.) · együtt növő szalagok, és előbb több lehetséges pár (4TC 135.) · a gyerekek együtt utolérik anyát (4MC 82.) <small>Az oldalszám a PDF oldala.</small></p>
+<p><b>Versenylapokról:</b> 32 címkézett életkoros feladat az 1–5. osztályból. Ezekből a gondolatok jönnek, a feladatok sajátok.</p>
+<p><b>Kimarad:</b> átlagéletkor, életkorok szorzata (a Kastélykonyhába való), „hány napot éltél”.</p>
+</div>
+
+<h2>11. Szabálylista</h2>
+<div class="panel"><p>Mini világ, ösvény nincs · 5 elem egy tárgy, a tárgy megmarad · a hátralévő nem látszik · szépen rajzolt belső · hang nélkül is érthető · jó válasznál csak „Igaz!” · nincs képernyős számgomb · a terem zárt kóddal készül.</p>
+<p><b>Eltérés:</b> a 2. rész nem a régi tárgyak változata, hanem új terem, mert így kérted. A királyi család nem lakó: csak a feladat képén, a tortáknál látszik, a teremben nem járkál.</p></div>
+
+<h2>12. Döntések</h2>
+<div class="panel warn">
+<p class="n">1. A család életkora</p><ul class="opt"><li><span class="jav">A ✅:</span> mindig ugyanaz a család, ugyanazokkal a korkülönbségekkel; a változatosságot a vendégek adják.</li><li>B: minden feladatban más korkülönbségek.</li></ul>
+<p class="n">2. A nevek</p><ul class="opt"><li><span class="jav">A ✅:</span> Róza, Vince, Hanna; a szülők egyszerűen király és királynő.</li><li>B: más nevek (melyek?).</li></ul>
+<p class="n">3. A füzet</p><ul class="opt"><li><span class="jav">A ✅:</span> a 3. lépcsőtől jön be magától.</li><li>B: már az 1. lépcsőtől.</li></ul>
+<p class="n">4. A 8 + 8 tárgy</p><ul class="opt"><li><span class="jav">A ✅:</span> a fenti lista.</li><li>B: cserélnél köztük (melyiket mire?).</li></ul>
+</div>
+
+<h2>13. Utána</h2>
+<div class="panel"><ol>
+<li><b>Stílusminta:</b> a képcsarnok fala, a királyi család és a torták.</li>
+<li><b>Rajzterv:</b> a két terem tárgyai.</li>
+<li><b>Kód, 3 körben:</b> 1–2. lépcső és az első tárgyak → 3–5. lépcső a füzettel → 6–7. lépcső és a díszterem.</li>
+</ol><p class="muted">Gyereknek zárva marad, amíg élőben meg nem nézted.</p></div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var F=[
+{n:'1. Telik az idő',k:'Róza 5 éves. Hány éves lesz 3 év múlva?',a:8,sz:[['Róza',5]],rossz:'Lapozz három évet előre! Hány gyertya lesz a tortán?'},
+{n:'2. A különbség marad',k:'Róza 4, Hanna 10 éves. Hány éves lesz Róza, amikor Hanna 15 éves?',a:9,sz:[['Róza',4],['Hanna',10]],rossz:'Hanna 15 éves lesz. Közben Róza is öregszik! Lapozz, és figyeld a lila gyertyákat!'},
+{n:'3. Együtt',k:'Róza 4, Vince 6, Hanna 10 éves, együtt 20 évesek. Hány évesek lesznek együtt 2 év múlva?',a:26,sz:[['Róza',4],['Vince',6],['Hanna',10]],rossz:'Egy év alatt ki öregszik? Lapozz, és számold meg az új gyertyákat!'},
+{n:'5. Kétszer annyi',k:'Róza 4, Hanna 10 éves. Hány év múlva lesz Hanna kétszer annyi idős, mint Róza?',a:2,sz:[['Róza',4],['Hanna',10]],rossz:'Lapozz addig, amíg a sárga és a lila gyertya ugyanannyi lesz Hanna tortáján! Hány év telt el?'},
+{n:'6. Hány év múlva?',k:'Róza 4, Vince 6, Hanna 10, a királynő 34 éves. Hány év múlva lesz a három gyerek együtt annyi idős, mint a királynő?',a:7,szalag:1,sz:[['Róza',4],['Vince',6],['Hanna',10],['Királynő',34]],rossz:'Egy év alatt a három gyerek együtt hárommal öregszik, a királynő eggyel. Lapozz, és nézd a két szalagot!'}];
+var C=['#f08fb0','#6fa8e0','#f2c14e','#b79be0'],i=0,t=0,kesz=false;
+function gy(x,y,sz){return '<path d="M'+x+' '+(y-19)+'q4 5 0 8q-4 -3 0 -8z" fill="#f59a23"/><rect x="'+(x-2.5)+'" y="'+(y-10)+'" width="5" height="16" rx="1.5" fill="'+sz+'" stroke="#7a5a3a" stroke-width=".8"/>'}
+function torta(x,nev,kor,kis,c){var s='',j,sor=8;
+ var sorok=Math.max(1,Math.ceil(kor/sor)),w=150,top=165;
+ s+='<rect x="'+(x-w/2)+'" y="'+(top-8)+'" width="'+w+'" height="50" rx="10" fill="'+c+'" stroke="#7a5a3a" stroke-width="2"/><path d="M'+(x-w/2)+' '+(top+8)+'q12 16 25 0t25 0t25 0t25 0t25 0t25 0" fill="none" stroke="#fff" stroke-width="4"/>';
+ for(j=kor-1;j>=0;j--){var q=j<kis?j:j-kis,r=Math.floor(q/sor)+(j<kis?0:Math.ceil(kis/sor)),o=q%sor;s+=gy(x-w/2+12+o*18,top-6-r*28,j<kis?'#ffd866':'#8b5fd0')}
+ return s+'<text x="'+x+'" y="236" text-anchor="middle" font-size="19" font-weight="700" fill="#33261c">'+nev+'</text>'}
+function rajz(){var f=F[i],s='',n=f.sz.length,j;
+ if(f.szalag){var e=9.5,x=24,o=x;for(j=0;j<3;j++){var w=(f.sz[j][1]+t)*e;s+='<rect x="'+o+'" y="60" width="'+w+'" height="40" fill="'+C[j]+'" stroke="#7a5a3a" stroke-width="2"/><text x="'+(o+w/2)+'" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#33261c">'+f.sz[j][0]+'</text>';o+=w}
+  s+='<rect x="'+x+'" y="140" width="'+(f.sz[3][1]+t)*e+'" height="40" fill="'+C[3]+'" stroke="#7a5a3a" stroke-width="2"/><text x="'+(x+80)+'" y="166" text-anchor="middle" font-size="17" font-weight="700" fill="#33261c">Királynő</text><text x="'+x+'" y="48" font-size="16" fill="#33261c">A három gyerek együtt</text>'}
+ else{var kis=f.sz[0][1]+t;for(j=0;j<n;j++)s+=torta(640*(j+.5)/n,f.sz[j][0],f.sz[j][1]+t,kis,C[j])}
+ $('kep').innerHTML=s;$('kerd').textContent=f.k;
+ $('ev').textContent=t===0?'most':t>0?t+' év múlva':(-t)+' éve';
+ $('vissza').disabled=f.sz[0][1]+t<=0;$('elore').disabled=t>=10;
+ [].forEach.call($('lepk').children,function(b,q){b.setAttribute('aria-pressed',q===i)})}
+F.forEach(function(f,q){var b=document.createElement('button');b.className='mb';b.textContent=f.n;b.onclick=function(){i=q;t=0;$('be').value='';$('uz').textContent='';rajz()};$('lepk').appendChild(b)});
+$('elore').onclick=function(){t++;rajz()};$('vissza').onclick=function(){t--;rajz()};
+$('ur').onsubmit=function(e){e.preventDefault();var v=$('be').value.trim();if(!/^\d+$/.test(v)){$('uz').textContent='Írj be egy számot!';return}$('uz').textContent=+v===F[i].a?'Igaz!':F[i].rossz};
+rajz();
+})();
+</script>
+</body></html>

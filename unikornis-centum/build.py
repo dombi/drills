@@ -139,6 +139,11 @@ MODULES = [
     "balterem-targyak.js", # 6j5a5) 💃 a Bálterem 2–7. tárgya (BT_TARGYAK: tükörfal, hárfa, rózsalugas, maszkos állvány, szökőkút, bársonyfüggöny)
     "balterem-kert.js",   # 6j5a6) 💃 a Bálterem 8. tárgya (kertajtó) és a 2. rész: kerti bál este (BT_KERT)
     "balterem.js",        # 6j5c2) 💃 Bálterem: a mini világ (BH_HAZ.balterem, két rész × 8 tárgy)
+    "kastely-diszek.js",  # 6j5a7) 🏵️ a kastély termeinek közös díszei (KASTELY_DISZ) és képernyő-apróságai (KASTELY_KOZOS)
+    "kepcsarnok-rajz.js", # 6j5a8) 🖼️ Képcsarnok-rajzkészlet (KPC_RAJZ): a királyi család, torták, gyertyák, szalag, selyemfal
+    "kepcsarnok-targyak.js", # 6j5a9) 🖼️ a Képcsarnok tárgyai és fala (KPC_TARGYAK; a fal egyszer rajzolódik, utána kép)
+    "kepcsarnok.js",      # 6j5c3) 🖼️ Képcsarnok: a mini világ (BH_HAZ.kepcsarnok)
+    "eletkor.js",         # 3i5) 🎂 életkoros feladatok: minták, hibák oka, végigvezetés lépései (ELETKOR; csak számol)
     "muvelet.js",         # 3i3) ✍️ számolós feladatok: tényezők, elbírálás, testvérfeladat (csak számol)
     "muvelet-eset.js",    # 3i4) ✍️ a ⑥–⑦ lépcső feladatai: nem egyforma ágak, kivonás, csoportok, hármas csapat (csak számol)
     "zaszlofal.js",       # 6j5d) 🚩 a zászlófal képe és menete (GEN.zaszlofal, JELENETEK.zaszlofal)
@@ -146,6 +151,7 @@ MODULES = [
     "vegigvezetes.js",    # 6j5d2) 🪜 végigvezetés: a „hányféle?” feladatok lépésről lépésre, oszlopos táblával (mondatok, menet, kép)
     "vegigvezetes-eset.js", # 6j5d3) 🪜 végigvezetés: a ⑥–⑦ lépcső esetei (lépésenkénti kérdések és képek)
     "kottaallvany.js",    # 6j5e) 🎼 Bálterem: a számolós képernyő és menete (GEN.balterem, JELENETEK.balterem)
+    "tortaasztal.js",     # 6j5f) 🎂 Képcsarnok: a tortás képernyő és menete (GEN.kepcsarnok, JELENETEK.kepcsarnok)
     "josda.js",          # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
     "josda-emelet.js", 
     "szamzar.js",         # 6m) 🔐 Számzár: a Dolgozat-gyakorló képe + feladatai (tárcsák, kar, lakatok; formák: alak talany sorba valogat szomszed kerekit muvelet)

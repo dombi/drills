@@ -181,6 +181,26 @@
         hiba("piros", "matek:zaszlofal:" + pid, "Rossz zászlófal — " + pid, pelda + " → várt: " + zj.join(",") + " · a játéké: " + (zf.mind || []).join(","));
       return f;
     }
+    if (f.csalad === "jelenet" && f.jelenet === "kepcsarnok") {
+      /* 🖼️ Képcsarnok: csak a gyereknek szóló SZÖVEGBŐL számol (a játék saját adatait nem használja), évenként lépkedve */
+      var kt = fel, km = (f.torta || {}).m || {}, kn = {}, kv = null, kr, ks, kSzul = /született\?/.test(kt);
+      var kNev = function (s) { return s.replace(/^(A|a) /, "a ").toLowerCase(); }, kLep = function (tol, d) { var i = Math.abs(d), e = tol; while (i-- > 0) e += d > 0 ? 1 : -1; return e; }, kSzam = { egy: 1, "két": 2, "három": 3, "négy": 4, "öt": 5, hat: 6 };
+      if ((kr = /^(.+?) (\d+), (.+?) (\d+) éves\./.exec(kt))) { kn[kNev(kr[1])] = +kr[2]; kn[kNev(kr[3])] = +kr[4]; }
+      else if ((kr = /^(.+?) (\d+) éves\./.exec(kt))) kn[kNev(kr[1])] = +kr[2];
+      if ((ks = /Hány éves lesz (\d+) év múlva\?/.exec(kt))) kv = kLep(+kr[2], +ks[1]);
+      else if ((ks = /Hány éves volt (\d+) évvel ezelőtt\?/.exec(kt))) kv = kLep(+kr[2], -ks[1]);
+      else if ((ks = /(\d+) év múlva (\d+) éves lesz\. Hány éves most\?/.exec(kt))) kv = kLep(+ks[2], -ks[1]);
+      else if ((ks = /(\d+) évvel ezelőtt (\d+) éves volt\. Hány éves most\?/.exec(kt))) kv = kLep(+ks[2], +ks[1]);
+      else if ((ks = /Hány éves (?:lesz|volt) (.+?), amikor (.+?) (\d+) éves (lesz|volt)\?/.exec(kt))) { kv = kLep(kn[kNev(ks[1])], +ks[3] - kn[kNev(ks[2])]); if ((ks[4] === "lesz") !== (+ks[3] > kn[kNev(ks[2])])) kv = "rossz igeidő"; }
+      else if ((ks = /Hány éves volt (.+?), amikor (.+?) született\?/.exec(kt))) kv = kLep(kn[kNev(ks[1])], -kn[kNev(ks[2])]);
+      else if ((ks = /„(.+?) év múlva utolérlek!” – mondja (.+?)\. Hány éves lesz akkor (.+?)\?/.exec(kt))) { kv = kLep(kn[kNev(ks[3])], kSzam[ks[1].toLowerCase()]); if (kLep(kn[kNev(ks[2])], kSzam[ks[1].toLowerCase()]) !== kn[kNev(ks[3])]) kv = "Vince nem éri el a másik mostani korát"; }
+      /* a királyi családban a korkülönbség állandó (Rózához képest) */
+      var kKor = { "róza": 0, vince: 2, hanna: 6, "a királynő": 30, "a király": 36 }, kk = Object.keys(kn);
+      if (kk.length === 2 && kKor[kk[0]] !== undefined && kKor[kk[1]] !== undefined && kn[kk[1]] - kn[kk[0]] !== kKor[kk[1]] - kKor[kk[0]]) kv = "más a korkülönbség a családban";
+      if (kv !== h || km.e !== h || !(h > 0) || /undefined|NaN/.test(kt))
+        hiba("piros", "matek:kepcsarnok:" + pid, "Rossz életkoros feladat — " + pid, pelda + " → várt: " + kv + " · a játéké: " + h);
+      return f;
+    }
     if (f.csalad === "jelenet" && f.jelenet === "balterem") {
       /* 💃 Bálterem: az összes lehetőséget egyenként végigjárjuk (nem szorzunk, és a játék „hányan gondoltak rá” jelét sem kérdezzük) */
       var bm = (f.ka || {}).m || {}, bs = bm.sz || [], bn = bs.length, bd = 0, bf = bm.fajta, bv = {};
@@ -266,6 +286,9 @@
   await pihen(300);
   if (UC.mvMind) UC.mvMind().forEach(function (m) {   /* 💃 a Bálterem minden mintája, a még zárt lépcsőké is */
     ellenoriz({ csalad: "jelenet", jelenet: "balterem", ka: { m: m }, helyes: m.e, felolvas: m.sorok.join(" ") }, {}, "balterem", m.minta);
+  });
+  if (UC.eletkorMind) UC.eletkorMind().forEach(function (m) {   /* 🖼️ a Képcsarnok minden mintája és testvére */
+    ellenoriz({ csalad: "jelenet", jelenet: "kepcsarnok", torta: { m: m }, helyes: m.e, felolvas: m.sorok.join(" ") }, {}, "kepcsarnok", m.m.join("-"));
   });
   var palyak = UC.PALYAK.filter(function (p) { return !p.hamarosan; });
   for (var pi = 0; pi < palyak.length; pi++) {

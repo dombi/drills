@@ -3733,6 +3733,23 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 /* 🏰 ZÁSZLÓTEREM (zaszloterem.js, zaszlofal.js, 12-18): a fal képe kitölti a képernyőt (a kőfal a képen túl is folytatódik); a feladat és az üzenet a falon áll */
 #kepernyo-jatek.ta-mod.ta-zaszloterem{ background:linear-gradient(#efe4d6 78%, #d9a878 78%); }
 #kepernyo-jatek.ta-mod.ta-balterem{ background:linear-gradient(#e2e0f4 78%, #e4d8ee 78%); }
+#kepernyo-jatek.ta-mod.ta-kepcsarnok{ background:linear-gradient(#d9e9da 78%, #d9ab78 78%); }
+/* 🖼️ KÉPCSARNOK (kepcsarnok.js, tortaasztal.js, 12-27): a család lélegzik, pislog, integet; az új gyertya felülről érkezik; inga, mutatók, éggömb, lepke */
+.kpc-lelegz{ animation:kpc-lelegz 4.4s ease-in-out infinite; } @keyframes kpc-lelegz{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-2px); } }
+.kpc-pislog{ opacity:0; animation:kpc-pislog 5.2s linear infinite; } @keyframes kpc-pislog{ 0%,94%,100%{ opacity:0; } 95.5%,98%{ opacity:1; } }
+.kpc-int{ transform-origin:40px 82px; animation:kpc-int 2.4s ease-in-out infinite; } @keyframes kpc-int{ 0%,100%{ transform:rotate(-5deg); } 50%{ transform:rotate(7deg); } }
+.kpc-copf{ transform-origin:32px -14px; animation:zt-leng 3.2s ease-in-out infinite; }
+.kpc-ringat{ transform-origin:0 100px; animation:kpc-ringat 4s ease-in-out infinite; } @keyframes kpc-ringat{ 0%,100%{ transform:rotate(-4deg); } 50%{ transform:rotate(4deg); } }
+.kpc-esik{ animation:kpc-esik .55s cubic-bezier(.3,1.5,.6,1); } @keyframes kpc-esik{ 0%{ transform:translateY(-46px); opacity:0; } 100%{ transform:translateY(0); opacity:1; } }
+.kpc-lukt2{ animation:kpc-lukt2 1.8s ease-in-out infinite; } @keyframes kpc-lukt2{ 0%,100%{ stroke-width:3; } 50%{ stroke-width:5.5; } }
+.kpc-lukt3{ animation:kpc-lukt3 1.6s ease-in-out infinite; } @keyframes kpc-lukt3{ 0%,100%{ stroke:#ffffff; stroke-width:6.5; } 50%{ stroke:#ffd23f; stroke-width:11; } }
+.kpc-inga{ animation:kpc-inga 2s ease-in-out infinite; } @keyframes kpc-inga{ 0%,100%{ transform:rotate(7deg); } 50%{ transform:rotate(-7deg); } }
+.kpc-kormut{ transform:rotate(60deg); animation:kpc-kormut 20s linear infinite; } @keyframes kpc-kormut{ to{ transform:rotate(420deg); } }
+.kpc-kormut2{ transform:rotate(-50deg); animation:kpc-kormut2 240s linear infinite; } @keyframes kpc-kormut2{ to{ transform:rotate(310deg); } }
+.kpc-kandikal{ animation:kpc-kandikal 5s ease-in-out infinite; } @keyframes kpc-kandikal{ 0%,55%,100%{ transform:translateX(0); } 70%,85%{ transform:translateX(5px); } }
+.kpc-gorog{ animation:kpc-gorog 26s linear infinite; } @keyframes kpc-gorog{ to{ transform:translateX(-200px); } }
+.kpc-repul{ animation:bt-repul 9s ease-in-out infinite; } .kpc-szarny{ animation:bt-szarny .5s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion:reduce){ .kpc-lelegz, .kpc-pislog, .kpc-int, .kpc-copf, .kpc-ringat, .kpc-esik, .kpc-lukt2, .kpc-lukt3, .kpc-inga, .kpc-kormut, .kpc-kormut2, .kpc-kandikal, .kpc-gorog, .kpc-repul, .kpc-szarny{ animation:none; } }
 .ka-gomb{ cursor:pointer; } .ka-gomb:hover{ filter:brightness(1.05); }
 .vz-elo{ cursor:pointer; } .vz-elo:hover{ filter:brightness(1.06); } .vz-uj{ animation:vz-uj .35s ease-out; } @keyframes vz-uj{ from{ opacity:0; } }   /* 🪜 végigvezetés: a fölső sor koppintható, az új kártya beúszik */
 @media (max-width:600px){   /* 📱 a tábla a teljes szélességet kapja, inkább görgetünk; az alsó sáv ne takarja a „Kész” gombot (kis telefonon elnyelte a koppintást) */

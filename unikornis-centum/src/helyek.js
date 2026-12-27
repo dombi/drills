@@ -383,7 +383,7 @@ HELYEK["fejtoro-volgy"] = {
   helyek: [
     { id: "zrinyi",  x: 0.249, y: 0.824, w: 0.16, h: 0.30, all: [0.275, 0.895], jel: [0.249, 0.50], kep: "zrinyi", rk: 2.2, doboz: [0.15, 0.48889, 0.20, 0.36667], cel: { regio: "fejtoro" } },
     { id: "kastely", x: 0.5125, y: 0.702, w: 0.26, h: 0.50, all: [0.5125, 0.79], jel: [0.5125, 0.13], kep: "kastely", lepes: 3, kapus: true, rk: 3.0, doboz: [0.33125, 0.13333, 0.3625, 0.62222],
-      ajto: [0.5125, 0.64], palyak: ["zaszlofal", "balterem"], miau: "A kapu még zárva van.",
+      ajto: [0.5125, 0.64], palyak: ["zaszlofal", "balterem", "kepcsarnok"], miau: "A kapu még zárva van.",
       get cel() { return csarnokNyilik() ? { kozelkep: "kastely-csarnok" } : { palyak: ["zaszlofal"] }; } }   /* a 2. teremtől az előcsarnokba nyílik (lent) */
   ],
   utak: [["kapu", "zrinyi", []], ["zrinyi", "kastely", [[0.375, 0.878], [0.47, 0.83]]]],
@@ -396,12 +396,12 @@ HELYEK["fejtoro-volgy"] = {
 /* ── 🏰 AZ ELŐCSARNOK (2026-12-19; terv: terv/kastely-elocsarnok-terv.html ✅, rajz: terv/csarnok-export.py → kepek/csarnok/) ──
    Közelkép a közelképben: térkép → völgy → kastélykapu → csarnok → terem, és visszafelé is így (hely.js helyGazda). Nem építős mini világ, matek nincs benne.
    Csak a kész teremnek van ajtaja; a többi helyen a csarnok berendezése áll. A következő terem világít (sorrend), az ajtófélfán a legjobb jelvény lóg
-   (jelvenyek: kicsi, közepes, nagy; kép: kep-nyitva / -kicsi / -kozepes / -nagy). Számláló nincs (csakJelzes). elol: az emeleti korlát, az unikornis mögötte jár.
+   (jelvenyek: kicsi, közepes, nagy; kép: kep-nyitva / -kicsi / -kozepes / -nagy; zarva: amíg a terem nem látszik, ez a kép áll ott, pl. kepek-ablak). Számláló nincs (csakJelzes). elol: az emeleti korlát, az unikornis mögötte jár.
    ÚJ TEREM = egy sor itt + egy sor a csarnok-export.js ajtóinál + a fenti kastély „palyak” listája. A Lovagterem a lépcső tetejére jön (0.5, 0.449). */
 function csarnokNyilik() { var pa = palyaKeres("balterem"); return !!pa && !palyaRejtve(pa); }   /* amíg csak egy terem látszik, a kapu egyenesen abba nyílik */
 HELYEK["kastely-csarnok"] = {
   nev: "Matekász-kastély", vissza: "fejtoro-volgy", sorrend: true, kodNelkul: true, csakJelzes: true,
-  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.95], hatter: "csarnok", mappa: "kepek/csarnok/", v: "20261219-2", kifestve: [-40, -20, 1680, 920] },
+  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.95], hatter: "csarnok", mappa: "kepek/csarnok/", v: "20261227-1", kifestve: [-40, -20, 1680, 920] },
   retegek: ["hatter", "elo"], eloter: "elol",
   uni: 1.1, jk: 2.2,
   pontok: { kapu: [0.46, 0.955] },
@@ -409,9 +409,12 @@ HELYEK["kastely-csarnok"] = {
     { id: "zaszloterem", x: 0.26875, y: 0.78, w: 0.15, h: 0.34, all: [0.345, 0.86], jel: [0.26875, 0.44], kep: "zaszlo", jelvenyek: ["mk-zaszlo-fa", "mk-zaszlo-kozepes", "mk-zaszlo-nagy"], rk: 3.0, doboz: [0.1875, 0.44667, 0.1625, 0.44444],
       ajto: [0.26875, 0.68], cel: { palyak: ["zaszlofal"] } },
     { id: "balterem", x: 0.79375, y: 0.444, w: 0.15, h: 0.34, all: [0.70, 0.452], jel: [0.79375, 0.10], kep: "bal", jelvenyek: ["mk-bal-kicsi", "mk-bal-kozepes", "mk-bal-nagy"], rk: 3.0, doboz: [0.7125, 0.11111, 0.1625, 0.44444],
-      ajto: [0.79375, 0.34], cel: { palyak: ["balterem"] } }
+      ajto: [0.79375, 0.34], cel: { palyak: ["balterem"] } },
+    { id: "kepcsarnok", x: 0.20625, y: 0.444, w: 0.15, h: 0.34, all: [0.30, 0.452], jel: [0.20625, 0.10], kep: "kepek", zarva: "ablak", miau: "Napos ablak. Jól látszanak a hegyek!", jelvenyek: ["mk-kep-kicsi", "mk-kep-kozepes", "mk-kep-nagy"], rk: 3.0, doboz: [0.125, 0.11111, 0.1625, 0.44444],
+      ajto: [0.20625, 0.34], cel: { palyak: ["kepcsarnok"] } }
   ],
-  utak: [["kapu", "zaszloterem", []], ["kapu", "balterem", [[0.50, 0.90], [0.50, 0.46], [0.53, 0.452]]], ["zaszloterem", "balterem", [[0.47, 0.91], [0.50, 0.87], [0.50, 0.46], [0.53, 0.452]]]],
+  utak: [["kapu", "zaszloterem", []], ["kapu", "balterem", [[0.50, 0.90], [0.50, 0.46], [0.53, 0.452]]], ["zaszloterem", "balterem", [[0.47, 0.91], [0.50, 0.87], [0.50, 0.46], [0.53, 0.452]]],
+         ["kapu", "kepcsarnok", [[0.50, 0.90], [0.50, 0.46], [0.47, 0.452]]], ["zaszloterem", "kepcsarnok", [[0.47, 0.91], [0.50, 0.87], [0.50, 0.46], [0.47, 0.452]]], ["balterem", "kepcsarnok", [[0.53, 0.452], [0.47, 0.452]]]],
   jarhato: [[[0, 0.82], [0.345, 0.82], [0.355, 0.915], [0.43, 0.90], [0.462, 0.47], [0.02, 0.47], [0.02, 0.447], [0.98, 0.447], [0.98, 0.47], [0.538, 0.47], [0.57, 0.90], [0.645, 0.915], [0.655, 0.82], [1, 0.82], [1, 1.0], [0, 1.0]]],
   diszlet: [
     { id: "csobogo", x: 0.894, y: 0.80, w: 0.14, h: 0.26, mondat: "Csobb, csobb, csobb…" },
@@ -427,7 +430,7 @@ var HELY_NEV = {
   bolt: "Tüske néni boltja", vasar: "Tündérvásár", zsib: "Zsivány standja", szalag: "Szalagműhely", deli: "Déli vásár", irasbeli: "Garas tornya", josda: "Jósda",
   "osszeado-liget": "Összeadó liget", letra: "Égig érő létra", csalad: "Sokablakos ház", nagyhaz: "A pince", favago: "Favágó-udvar", korte: "Körtefa",
   kovek: "Ugrókövek", kerites: "Kerítés-lépcső", bokroskert: "Bokros kert", bogyo: "Bogyó rétje",
-  zaszloterem: "Zászlóterem", balterem: "Bálterem",
+  zaszloterem: "Zászlóterem", balterem: "Bálterem", kepcsarnok: "Képcsarnok",
   kisgomba: "Kis gombaház", nagygomba: "Nagy gombaház", ret: "Rét", tolgy: "Öreg tölgy",
   kerekhaz: "Kerek ház", holdfeny: "Holdfény-ház", kamra: "Répás kamra", harangjatek: "Harangjátékos ház", kut: "Kút", harang: "Harangláb", lugas: "Csengős lugas",
   barlang: "Visszhang-barlang", kristalyterem: "Kétarcú terem", zrinyi: "Zrínyi-bástya", kastely: "Matekász-kastély",   /* 🔮 az id marad kristalyterem */

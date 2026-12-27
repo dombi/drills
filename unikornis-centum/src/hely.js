@@ -314,6 +314,8 @@ function helyNevTabla(M, nev, marad) {   /* marad: amíg az egér a helyen áll,
   if (!(marad && t.textContent === nev && t.classList.contains("lat"))) { t.textContent = nev; t.classList.remove("lat"); void t.offsetWidth; t.classList.add("lat"); }
   clearTimeout(M.tablaT); if (!marad) M.tablaT = setTimeout(function () { t.classList.remove("lat"); }, 2600);
 }
+/* 🏰 csarnok: a még zárt terem helyén csak egy ablak látszik (zarva), a neve se árulja el */
+function helyRejtve(M, h) { return !!(h && h.zarva && !M.halo.lathato[h.id]); }
 /* 🖱️ egérrel egy hely fölé állva a neve kiíródik (felolvasás nélkül), és ott marad, amíg az egér ott van — a producer kérése (11-24) */
 function helyNevEger(M) {
   var most = null;
@@ -321,6 +323,7 @@ function helyNevEger(M) {
     if (e.pointerType !== "mouse") return;
     var g = e.target.closest && e.target.closest(".terkep-hely"); if (!g || g === most) return;
     if (/^tutaj-/.test(g.getAttribute("data-id"))) return;   /* 🛶 a tutajnál a krétatábla hajlik le (dolgozatok.js dzTablaKezel) */
+    if (helyRejtve(M, helyKeres(M.H, g.getAttribute("data-id")))) return;
     most = g; helyNevTabla(M, helyNevOf(g.getAttribute("data-id")), true);
   });
   M.svg.addEventListener("pointerout", function (e) {
@@ -450,6 +453,7 @@ var HELY_HELY_ALLAPOT = { 2: "kopar", 3: "berendezett", 4: "berendezett", 5: "be
 function helyKepAllapot(h, j, rejt) {
   if (h.cel.kod) return "kod";
   if (h.posta) return postaAllapot(h);
+  if (rejt && h.zarva) return h.zarva;   /* 🏰 csarnok: a még zárt terem helyén a régi ablak látszik, nem ajtó */
   if (h.jelvenyek) return ["nagy", "kozepes", "kicsi"].filter(function (m, i) { return P().jelvenyek[h.jelvenyek[2 - i]]; })[0] || "nyitva";   /* 🏰 csarnok: az ajtón a legjobb jelvény lóg */
   var harom = h.lepes === 3;
   if (rejt || (j && j.ny === "alszik")) return harom ? "kopar" : "epul";
@@ -1041,7 +1045,7 @@ function kozelKoppint(id) {
   var h = helyKeres(M.H, id), j = M.jel[id] || {}, nev = helyNevOf(id);
   if (!h) return;   /* 12-14: dupla koppintás átmenet közben (pl. a barlang lemenetele) — a hely már nincs a táblán */
   if (h && h.dz && typeof dzTablaKopp === "function" && dzTablaKopp(M, h)) return;   /* 🛶 érintés: az 1. koppintás a krétatáblát hajtja le (dolgozatok.js) */
-  if (!(h && h.dz)) helyNevTabla(M, nev);
+  if (!(h && h.dz) && !helyRejtve(M, h)) helyNevTabla(M, nev);   
   if (!M.halo.lathato[id] || j.ny === "alszik") { mondd(h.miau || (h.cel.palyak ? NYITAS_MONDAT.palyaAlszik : NYITAS_MONDAT.alszik)); helySetal(M, id); return; }   /* 🐈‍⬛ Bogyó: zárva csak „Miau” */
   if (h.posta === "duc" && !h.cel.palyak.length) { mondd(POSTA_NINCS); helySetal(M, id); return; }   /* 7. kör: a galamb a dúcban ül */
   if (h.cel.palyak) { helyPalyaKoppint(M, h, j); return; }
