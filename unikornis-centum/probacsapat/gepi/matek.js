@@ -194,6 +194,8 @@
       else if ((ks = /Hány éves (?:lesz|volt) (.+?), amikor (.+?) (\d+) éves (lesz|volt)\?/.exec(kt))) { kv = kLep(kn[kNev(ks[1])], +ks[3] - kn[kNev(ks[2])]); if ((ks[4] === "lesz") !== (+ks[3] > kn[kNev(ks[2])])) kv = "rossz igeidő"; }
       else if ((ks = /Hány éves volt (.+?), amikor (.+?) született\?/.exec(kt))) kv = kLep(kn[kNev(ks[1])], -kn[kNev(ks[2])]);
       else if ((ks = /„(.+?) év múlva utolérlek!” – mondja (.+?)\. Hány éves lesz akkor (.+?)\?/.exec(kt))) { kv = kLep(kn[kNev(ks[3])], kSzam[ks[1].toLowerCase()]); if (kLep(kn[kNev(ks[2])], kSzam[ks[1].toLowerCase()]) !== kn[kNev(ks[3])]) kv = "Vince nem éri el a másik mostani korát"; }
+      /* ⑤ az élő példa: „Luca anyukája 29 éves volt, amikor Luca született. Hány éves lesz, amikor Luca is 29 éves?” */
+      if (kv === null && (ks = /^(.+?) (\d+) éves volt, amikor (.+?) született\. Hány éves lesz, amikor (.+?) is (\d+) éves\?$/.exec(kt))) { kv = ks[3] === ks[4] ? kLep(+ks[2], +ks[5]) : "nem ugyanarról szól"; kn = {}; kn[kNev(ks[3])] = 0; kn[kNev(ks[1])] = +ks[2]; }
       /* ③–⑤: együtt · ennyivel idősebb · kétszer … ötször annyi. Évenként lépkedve, illetve minden kort végigpróbálva keresi a választ */
       if (kv === null) {
         if (/Írj egy lehetőséget!$/.test(kt)) kt = km.sorok[0].indexOf(kt.split(". ")[0] + ".") === 0 ? km.sorok.join(" ") : "a nyitott kérdés más összegről szól";   /* előbb több lehetséges pár, aztán ez a kérdés jön */

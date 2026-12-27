@@ -1,14 +1,14 @@
 /* ============ 3i5) 🎂 ÉLETKOR — a Képcsarnok feladatai (csak számol, képet nem rajzol; 1–2. kód-kör, 2026-12-27) ============
-   Tervlap: terv/kastely-kepcsarnok-tervlap.html 4–7. pont (✅ mind A). Zárt névtér, kifelé: ELETKOR.
+   Tervlap: terv/kastely-kepcsarnok-tervlap.html 4–7. pont (✅ mind A); a ④–⑤ segítsége: terv/kastely-kepcsarnok-segitseg-tervlap.html (✅ mind A). Zárt névtér, kifelé: ELETKOR.
    Egy minta: [fajta, [kik], [hány évesek MOST], adat]. A királyi családban a korkülönbség mindig ugyanaz (KOR); a vendégek hoznak másikat.
      ① mulva / eve: n év múlva, n éve · lesz / volt: a jövőbeli vagy a régi korából a mostani (a képen is onnan indul)
      ② amikor: [kié ismert, mennyi] · szul: amikor a kisebb született · utol: „n év múlva utolérlek!”
-     ③ egyutt, egyuttmost · ④ parok, oszt · ⑤ dupla, tobbszor, kora: a szövegük és a végigvezetésük az eletkor-egyutt.js-ben (2. kód-kör)
+     ③ egyutt, egyuttmost · ④ parok, oszt · ⑤ szulo, dupla, tobbszor, kora: a szövegük és a végigvezetésük az eletkor-egyutt.js-ben (2. kód-kör)
    Egy feladat: { lep, kicsi, fajta, m, ki, most, t0: melyik évben áll a kép, cel: melyik évet kérdezi, kie: kinek a kora, e, sorok }. Idő: 0 = most, 3 = 3 év múlva, −3 = 3 éve.
    Párban állnak: [feladat, testvére]; a testvér a végigvezetés után jön, más számokkal, kép nélkül. */
 var ELETKOR = (function () {
 var KOR = { roza: 0, vince: 2, hanna: 6, kiralyno: 30, kiraly: 36 };
-var NEV = { roza: "Róza", vince: "Vince", hanna: "Hanna", kiralyno: "a királynő", kiraly: "a király", aron: "Áron", luca: "Luca", szomszed: "a szomszéd király" };
+var NEV = { roza: "Róza", vince: "Vince", hanna: "Hanna", kiralyno: "a királynő", kiraly: "a király", aron: "Áron", luca: "Luca", szomszed: "a szomszéd király", anyu: "az anyukája" };
 var HAROM = ["roza", "vince", "hanna"];
 var LEPCSO = [null,
   { kicsi: [[["mulva", ["roza"], [5], 3], ["mulva", ["roza"], [4], 5]]],
@@ -33,24 +33,24 @@ var LEPCSO = [null,
       [["egyuttmost", HAROM, [5, 7, 11], 2], ["egyuttmost", HAROM, [7, 9, 13], 3]],
       [["egyutt", ["kiralyno", "kiraly"], [32, 38], 5], ["egyutt", ["kiralyno", "kiraly"], [35, 41], 6]],
       [["egyuttmost", ["luca", "aron"], [8, 11], -3], ["egyuttmost", ["vince", "hanna"], [9, 13], -4]]] },
-  /* ④ együtt ennyi, ennyivel idősebb */
+  /* ④ együtt ennyi, ennyivel idősebb: kis számok, itt a próbálgatás teljes értékű megoldás. A nagy számok és a három testvér a ⑥ lépcsőre jönnek (3. kód-kör) */
   { kicsi: [[["parok", ["roza", "vince"], [4, 6], 0], ["parok", ["luca", "aron"], [4, 7], 0]]],
     rendes: [
-      [["oszt", ["vince", "hanna"], [10, 14], 0], ["oszt", ["luca", "aron"], [8, 11], 0]],
+      [["oszt", ["luca", "aron"], [8, 11], 0], ["oszt", ["vince", "hanna"], [10, 14], 0]],
       [["oszt", ["roza", "hanna"], [5, 11], 1], ["oszt", ["luca", "aron"], [9, 12], 1]],
-      [["oszt", HAROM, [10, 12, 16], 0], ["oszt", HAROM, [7, 9, 13], 0]],
-      [["oszt", ["kiralyno", "kiraly"], [35, 41], 0], ["oszt", ["aron", "szomszed"], [9, 37], 0]],
-      [["oszt", HAROM, [4, 6, 10], 2], ["oszt", HAROM, [6, 8, 12], 1]]] },
-  /* ⑤ kétszer annyi idős */
-  { kicsi: [[["dupla", ["roza"], [4], 2], ["dupla", ["vince"], [6], 2]]],
+      [["oszt", ["roza", "hanna"], [3, 9], 0], ["oszt", ["luca", "hanna"], [4, 11], 0]],
+      [["oszt", ["aron", "hanna"], [5, 9], 1], ["oszt", ["roza", "vince"], [9, 11], 1]],
+      [["oszt", ["roza", "vince"], [7, 9], 0], ["oszt", ["vince", "hanna"], [7, 11], 0]]] },
+  /* ⑤ kétszer annyi idős. Az első az élő példa (elso: mindig Lucával kezd). A háromszor, négyszer annyi a ⑦ lépcsőre jön (3. kód-kör) */
+  { elso: true, kicsi: [[["szulo", ["luca", "anyu"], [0, 29]], ["szulo", ["roza", "kiralyno"], [0, 30]]]],
     rendes: [
       [["tobbszor", ["roza", "hanna"], [3, 9], 2], ["tobbszor", ["vince", "hanna"], [2, 6], 2]],
-      [["tobbszor", ["roza", "kiralyno"], [10, 40], 3], ["tobbszor", ["aron", "szomszed"], [10, 38], 3]],
       [["tobbszor", ["vince", "hanna"], [9, 13], 2], ["tobbszor", ["luca", "aron"], [7, 10], 2]],
       [["kora", ["roza", "hanna"], [2, 8], 2], ["kora", ["vince", "hanna"], [1, 5], 2]],
-      [["tobbszor", ["hanna", "kiraly"], [7, 37], 4], ["tobbszor", ["vince", "kiralyno"], [5, 33], 5]]] }
+      [["dupla", ["roza"], [4], 2], ["dupla", ["vince"], [6], 2]],
+      [["tobbszor", ["roza", "kiralyno"], [10, 40], 2], ["tobbszor", ["aron", "szomszed"], [9, 37], 2]]] }
 ];
-var OSSZ = 7;                      /* ennyi lépcső lesz a teremben (a közepes és a nagy jelvényhez mind kell) */
+var OSSZ = 9;                      /* ennyi lépcső lesz a teremben (a közepes és a nagy jelvényhez mind kell) */
 function lepMax() { return LEPCSO.length - 1; }
 function nagy(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function nev(k, elol) { return elol ? nagy(NEV[k]) : NEV[k]; }

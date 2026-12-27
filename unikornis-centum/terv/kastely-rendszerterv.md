@@ -134,10 +134,20 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 ### 2. kód-kör: ③–⑤ lépcső füzettel, 5–8. tárgy (2026-12-27)
 - **Modul**: `eletkor-egyutt.js` (`ELETKOR_EGYUTT`): a három új gondolat szövege, hibái, végigvezetése; a minták az `eletkor.js` `LEPCSO`-jában, a közös belépő is az.
 - **③ együtt**: *egy év alatt annyival nő, ahányan vannak*. Az új gyertyák zöldek, visszafelé az eltűnők halvány helye látszik. Nagy koroknál szalagos kép.
-- **④ ennyivel idősebb**: *ha leveszem a különbséget, egyforma részek maradnak*. A gyertyák előbb egy sínen állnak, a korok nem látszanak; a piros-fehér csíkos a különbség. A lépcső első feladatánál előbb két lehetséges párt ír (`f.nyitott`), aztán derül ki a különbség. Az 1. tévedés után a gyerek saját tippje kerül a tortákra („együtt N · kell M”), és onnan lapozhat (**eltérés a tervlaptól**: ott a jó állásból indult volna, de az elárulná a választ).
-- **⑤ kétszer annyi idős**: előbb „mint most” (`dupla`), aztán „mint a másik” (`tobbszor`, `kora`). *Kétszer annyinál a kisebb éppen annyi éves, amennyi a különbség.* A végigvezetésben a gyerek lapoz, és maga mondja meg, hol van ott („Itt van ✓”, `keres` lépés).
+- **④ és ⑤**: a segítségük a javító körben (lent) megújult.
 - **Füzet**: a ③-tól az első ilyen feladatnál magától bejön (`sfBejon`), a teremben félreáll (`sfFelre`). Nyitott füzet mellett a kép telefonon is kicsi elrendezésre vált (`Q.fz`), a torták a füzet fölött maradnak. A füzet sosem válaszhely.
 - **Tárgyak**: bársonykanapé · hintaló + játékpolc · unikornisszobor · aranyajtó, `max: 8`. Az 5. darab indítja el a tárgyat, ezért az `r(kesz)` tudja, hogy lent van-e már: a **felhúzókulcstól** indul a hintaló és a vonat, az **aranykulcstól** nyílik ki az ajtó (**eltérés a rajztervtől**). A `kezben` rajz: így látszik az 5. darab, amíg a gyereknél van.
 - **8 tárgy után** új nem épül, a feladatok jönnek tovább. A nyitott ajtón át látszik az esti díszterem, bemenni a 3. kód-körtől lehet.
 - **A közös váz**: a „2. rész” (`ztResz`, `ztMasikGomb`) csak ott számít, ahol `max` nagyobb 8-nál.
 - **Az új darab** ebben a teremben csak nő-csökken, nem halványul (`kpc-uj`): a nyitott ajtón átlátszana a fal.
+
+### Javító kör: a ④–⑤ lépcső segítsége (2026-12-27; `terv/kastely-kepcsarnok-segitseg-tervlap.html`, ✅ mind A)
+- **Miért**: a producer szerint a gyertyák és a „lapozz, amíg jó nem lesz” nem módszer, mert a gyerek nem tudja máshol használni.
+- **④ együtt ennyi: táblázat** (`x.tab`, `tablaHely`, `tablaRajz`): két oszlop, középen felül a közös életkor, jobbra „mennyivel idősebb?”. A gyerek a kérdezett oszlopba ír, a másik kor magától kijön, minden próbája ott marad (ha nem fér ki, a legrégebbi esik ki). Itt a **próbálgatás teljes értékű megoldás**: a nem talált szám próba, nem tévedés, a naplóba sem kerül.
+  - 1. tévedés: kinyílik a táblázat, az első sorban az ő száma. A 2. próbától, vagy „Segíts!” után azt is megmondja, merre próbálkozzon („Írj Lucának kisebb számot!”). A mondat a beírt számokról szól, ezért „Így Róza lenne az idősebb. De Vince az idősebb!”, nem „Itt Róza az idősebb”.
+  - A legelső feladat („Hány éves lehet?”) végig a táblázatban van; a két lehetséges pár után jelenik meg a harmadik oszlop. Itt a próbálgatás nem számít botlásnak (`semleges`).
+  - Legfeljebb 25-ig, két emberrel.
+- **⑤ kétszer annyi**: a legelső feladat az **élő példa** (`szulo`: Luca anyukája 29 éves volt, amikor Luca született → 58; testvére a királynő és Róza, 30 → 60). Az 1. tévedés után a kép arra az évre áll, amit a gyerek mondott (`tippEv`), lapozó nincs. A végigvezetés három kérdés egy táblázatban, fölötte két szalag: hány éves volt a nagyobb a kisebb születésekor → hány éves lesz, amikor a kisebb is ennyi → hány év múlva. A „korkülönbség” szó nem hangzik el.
+- **Ami kikerült innen, és a 3. kód-körben külön lépcső lesz**: ⑥ nagy számok (királyi pár 35, 41 · Áron és a szomszéd király 9, 37 · a három testvér 10, 12, 16 / 7, 9, 13), a rövid úttal: a többletet leveszem, a maradékot egyformán elosztom; más mesével is. ⑦ háromszor, négyszer, ötször annyi (10, 40 ×3 · 10, 38 ×3 · 7, 37 ×4 · 5, 33 ×5). A korábbi ⑥–⑦ a ⑧–⑨ lesz, ezért `ELETKOR.OSSZ` = 9.
+- **Régi mentés**: ha egy félbehagyott testvérfeladat már nincs a lépcsőn, a játék elengedi, és rendes feladatot ad.
+- **Új figura**: Luca anyukája (`CSAL.anyu`), a királynő váza gallér és korona nélkül, Luca hajszínével, szalagjával és rózsájával.

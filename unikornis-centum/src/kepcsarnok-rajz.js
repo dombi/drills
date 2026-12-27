@@ -104,9 +104,9 @@ var CSAL = {
     s += P('M-2 -52 C-34 -54 -48 -26 -41 20 C-38 28 -34 26 -33 18 C-33 0 -26 -20 -2 -36 C20 -24 32 -8 33 14 C34 28 38 34 44 28 C50 -26 34 -54 -2 -52Z', h, 2.3) + L('M-2 -51 V-37 M-18 -47 C-32 -34 -38 -14 -38 8 M14 -48 C32 -36 40 -14 40 10', K(h), 1.4, .45) + F('M-35 -14 C-32 -30 -24 -40 -12 -45', 3.2, .5);
     return s + Fo(-1, -47, 0, 1, korona(22, 19, '#5fc4a0'));
   },
-  kiralyno: function () {
-    var h = '#7a3f34', c = KK.kir, s = '';
-    s += P('M-46 74 C-60 44 -60 14 -50 0 C-36 14 -30 40 -26 62 H26 C30 40 36 14 50 0 C60 14 60 44 46 74Z', '#fffaf2', 2.2, '#8f7ab0') + L('M-48 14 C-42 32 -38 50 -36 66 M48 14 C42 32 38 50 36 66 M-54 34 C-48 46 -44 58 -42 70 M54 34 C48 46 44 58 42 70', '#a894c8', 1.5, .6);
+  kiralyno: function (o) {   /* o.elol: aki nem királynő, annak gallér és korona helyett hajdísz */
+    o = o || {}; var h = o.h || '#7a3f34', c = o.r || KK.kir, s = '';
+    if (!o.elol) s += P('M-46 74 C-60 44 -60 14 -50 0 C-36 14 -30 40 -26 62 H26 C30 40 36 14 50 0 C60 14 60 44 46 74Z', '#fffaf2', 2.2, '#8f7ab0') + L('M-48 14 C-42 32 -38 50 -36 66 M48 14 C42 32 38 50 36 66 M-54 34 C-48 46 -44 58 -42 70 M54 34 C48 46 44 58 42 70', '#a894c8', 1.5, .6);
     s += P('M-34 -34 C-44 -68 -22 -86 0 -86 C22 -86 44 -68 34 -34Z', h, 2.3) + F('M-26 -58 C-20 -70 -10 -76 0 -77', 3, .5) + L('M-10 -84 C-18 -70 -18 -54 -14 -44 M12 -84 C20 -70 20 -54 16 -44', K(h), 1.4, .4);
     s += Bo('M-10 36 H10 C10 52 14 62 34 70 C28 92 10 100 0 102 C-10 100 -28 92 -34 70 C-14 62 -10 52 -10 36Z');
     s += T('M-10 42 C-4 50 6 50 10 41 L10 48 C4 56 -6 54 -10 48Z', '#c0604c', .28);
@@ -115,9 +115,9 @@ var CSAL = {
     s += P('M-38 66 C-32 90 -14 104 0 106 C14 104 32 90 38 66 L46 72 C42 98 20 114 0 117 C-20 114 -42 98 -46 72Z', ARANY, 1.9) + P('M0 100 C8 106 8 116 0 124 C-8 116 -8 106 0 100Z', '#f190ae', 1.6) + F('M-40 76 C-34 92 -22 102 -10 107', 1.8, .8);
     s += Bo('M-17 160 C-8 155 8 155 17 161 C22 166 20 175 13 177 C4 181 -8 181 -15 176 C-21 172 -22 164 -17 160Z', 2) + L('M-4 164 C3 164 7 168 8 173 M-9 170 C-4 170 1 172 2 177', BOR[3], 1.4, .6);
     s += ket(function (e) { return P('M' + e * 37 + ' 14 C' + (e * 37 + 4.5) + ' 20 ' + (e * 37 + 4.5) + ' 26 ' + e * 37 + ' 29 C' + (e * 37 - 4.5) + ' 26 ' + (e * 37 - 4.5) + ' 20 ' + e * 37 + ' 14Z', '#8fd0e8', 1.3); });
-    s += fej(FEJF) + arc({ tav: 15, s: .96, y: 3, szem: '#5f9a4c', szemo: '#5f3026', pilla: 1, kes: 1.2, szaj: 'ajak' });
+    s += fej(FEJF) + arc({ tav: 15, s: .96, y: 3, szem: o.sz || '#5f9a4c', szemo: o.h || '#5f3026', pilla: 1, kes: 1.2, szaj: 'ajak' });
     s += P('M-38 10 C-46 -26 -34 -52 2 -53 C36 -52 46 -26 38 10 C36 0 35 -10 29 -18 C16 -20 4 -28 -4 -37 C-10 -24 -24 -18 -31 -10 C-35 -4 -36 2 -38 10Z', h, 2.3) + L('M-4 -37 C-2 -44 2 -48 8 -51 M8 -46 C20 -40 30 -30 33 -16 M-14 -46 C-28 -38 -34 -26 -35 -10', K(h), 1.4, .42) + F('M-33 -18 C-30 -32 -22 -41 -13 -45', 3, .5);
-    return s + Fo(0, -50, 0, 1, korona(27, 32, '#b07be6', 1));
+    return s + (o.elol ? o.elol() : Fo(0, -50, 0, 1, korona(27, 32, '#b07be6', 1)));
   },
   kiraly: function (o) {
     o = o || {}; var h = o.h || '#8d5636', c = o.r || KK.kiraly, s = '';
@@ -149,6 +149,10 @@ CSAL.aron = function () {
   return borral(BORB, function () { return CSAL.vince({ h: '#33222e', r: '#6bb38a', kop: '#e0a13c', sz: '#6d4426',
     elol: function (h) { return P('M-40 6 C-50 -2 -52 -16 -46 -24 C-52 -38 -40 -50 -30 -50 C-26 -62 -10 -66 -2 -58 C8 -68 26 -62 29 -52 C42 -52 52 -38 46 -25 C53 -14 49 0 40 6 C40 -4 37 -11 32 -16 C26 -10 18 -13 15 -20 C9 -12 -2 -12 -6 -20 C-11 -11 -22 -11 -26 -17 C-34 -12 -38 -4 -40 6Z', h, 2.3) + F('M-41 -20 C-42 -34 -34 -42 -26 -43 M-18 -52 C-12 -57 -6 -56 -3 -52 M8 -54 C14 -57 21 -54 23 -48', 2.6, .42) + L('M-30 -34 C-24 -40 -16 -38 -15 -31 M2 -44 C8 -49 16 -45 15 -38 M27 -34 C32 -39 39 -35 38 -29', '#7a5a6e', 1.6, .7) + Fo(0, -52, 0, 1, korona(20, 15, '#e4873c')); } }); });
 };
+CSAL.anyu = function () {   /* Luca anyukája: a királynő váza, Luca hajszínével, szalagjával és rózsájával */
+  return borral(BORB, function () { return CSAL.kiralyno({ h: '#3d2a3a', r: '#e98f6a', sz: '#7a4a2a',
+    elol: function () { return P('M-41 -22 C-24 -46 24 -48 42 -22 L41 -13 C22 -37 -22 -36 -41 -13Z', '#59b7b0', 1.9) + F('M-30 -31 C-16 -39 6 -41 20 -36', 1.8, .7) + rozsa(31, -30, 1.05, '#fff1c9'); } }); });
+};
 CSAL.szomszed = function () { return CSAL.kiraly({ h: '#d9d5de', r: '#4f9a86', kab: '#8a5aa0', ko: '#4fb59a' }); };
 
 function bolcso(x, y, s) {
@@ -157,7 +161,7 @@ function bolcso(x, y, s) {
   b += P('M-66 16 C-40 6 40 6 66 16 C70 46 58 76 40 84 H-40 C-58 76 -70 46 -66 16Z', KK.roza, 2.4) + T('M34 10 C50 11 60 13 66 16 C70 46 58 76 40 84 H16 C34 66 40 40 34 10Z', '#6a2f5a', .15) + P('M-68 12 C-40 0 40 0 68 12 L66 26 C40 16 -40 16 -66 26Z', '#fff3f6', 1.9, '#b0708c') + F('M-56 36 C-56 52 -50 64 -42 72', 2.8, .55) + masni(0, 48, 1.3, '#fff3f6') + '</g>';
   return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')">' + b + Fo(0, -78, 0, .8, korona(17, 17, '#f190ae')) + '</g>';
 }
-var NEV = { luca: 'Luca', aron: 'Áron', szomszed: 'Szomszéd király', roza: 'Róza', vince: 'Vince', hanna: 'Hanna', kiralyno: 'Királynő', kiraly: 'Király' };
+var NEV = { luca: 'Luca', aron: 'Áron', szomszed: 'Szomszéd király', anyu: 'Anyukája', roza: 'Róza', vince: 'Vince', hanna: 'Hanna', kiralyno: 'Királynő', kiraly: 'Király' };
 function alak(ki, x, y, s, k) { return '<g transform="translate(' + R(x) + ',' + R(y) + ') scale(' + R(s * 100) / 100 + ')"><g class="kpc-lelegz" style="animation-delay:-' + (k || 0) + 's">' + CSAL[ki]() + '</g></g>'; }
 function parketta(W, al, H, cx, fh) {   /* fh: a fény csak eddig játszik rajta (ha a padló lejjebb is folytatódik) */
   var yh = al - 260, s = '<rect x="0" y="' + al + '" width="' + W + '" height="' + (H - al) + '" fill="' + G('#e2b47e') + '"/>', i, j, z = function (i) { var q = 1 - i * .066; return q > .12 ? yh + 260 / q : 1e4; }, px = function (j, y) { return R(cx + j * 46 * (y - yh) / 260); };
@@ -243,7 +247,7 @@ function asztal(W, te, H) {                                     /* fehér abrosz
   d = 'M-10 ' + (H - 30); for (i = 0; i < n; i++) d += ' Q' + R(i * w + w / 2) + ' ' + (H - 4) + ' ' + R((i + 1) * w) + ' ' + (H - 30);
   return s + L(d, '#d9b6d0', 3, .9) + L(d.replace(/ (\d+(\.\d+)?)$/, ' $1'), ARANY, 1.2, .8);
 }
-var SZIN = { roza: KK.roza, vince: KK.vince, hanna: KK.hanna, kiralyno: KK.kir, kiraly: KK.kiraly, luca: '#f3a86b', aron: '#6cbcc4', szomszed: '#8d9be0' };   /* a torta színe: család + vendégek */
+var SZIN = { roza: KK.roza, vince: KK.vince, hanna: KK.hanna, kiralyno: KK.kir, kiraly: KK.kiraly, luca: '#f3a86b', aron: '#6cbcc4', szomszed: '#8d9be0', anyu: '#ef9f86' };   /* a torta színe: család + vendégek */
 function termet(kor) { return Math.min(1, .7 + kor * .0215); }
 function szalagdb(x, y, h, reszek, e) {                        /* reszek = [[hossz, szín, név?, lüktet?]…] ; közös kezdővonal: x */
   var s = '', p = x, i, ossz = reszek.reduce(function (a, r) { return a + r[0]; }, 0), v = x + ossz * e;
@@ -260,6 +264,6 @@ function szalagdb(x, y, h, reszek, e) {                        /* reszek = [[hos
 }
 function erem(k, x, y, r) { var id = 'ta-kpc-kkE' + k + Math.round(r); return '<clipPath id="' + id + '"><path d="' + El(x, y, r, r) + '"/></clipPath>' + P(El(x, y, r + 5, r + 5), ARANY, 2) + '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + mix(SZIN[k], '#ffffff', .62) + '"/><g clip-path="url(#' + id + ')">' + alak(k, x, y + r * .24, r / 62, 1) + '</g>' + '<path d="' + El(x, y, r, r) + '" fill="none" stroke="' + K(ARANY) + '" stroke-width="1.8"/>'; }
 function defs() { var s = '<defs>' + DEFS, k; for (k in GR) s += GR[k]; return s + '</defs>'; }
-return { defs: defs, NEV: NEV, SZIN: SZIN, KK: KK, alak: alak, bolcso: bolcso, termet: termet, torta: torta, gyertya: gyertya, gyertyasin: gyertyasin, tabla: tabla, asztal: asztal, selyemfal: selyemfal, szalagdb: szalagdb, erem: erem,
+return { defs: defs, ARANY: ARANY, NEV: NEV, SZIN: SZIN, KK: KK, alak: alak, bolcso: bolcso, termet: termet, torta: torta, gyertya: gyertya, gyertyasin: gyertyasin, tabla: tabla, asztal: asztal, selyemfal: selyemfal, szalagdb: szalagdb, erem: erem,
   eszkoz: { GR: GR, KK: KK, ket: ket, Bo: Bo, masni: masni, korona: korona, alak: alak, torta: torta, ablak: ablak, lambi: lambi, parketta: parketta, selyemfal: selyemfal } };
 })(ZT_RAJZ.eszkoz, KASTELY_DISZ);

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Képcsarnok: új segítség (táblázat, kétszer annyi)</title>
+<style>
+:root{--bg:#f4f2fb;--panel:#fff;--ink:#22213a;--muted:#66637f;--violet:#6a55b8;--green:#2f8757;--green-soft:#dff3e7;--line:#dcd7ee;--warn-soft:#fff3dc;--a:#ffe9b8;--ai:#5e4300;--b:#cfeedd;--bi:#10492f;--p:#f27a72}
+@media (prefers-color-scheme:dark){:root{--bg:#17162a;--panel:#211f38;--ink:#eeecfb;--muted:#b0acc9;--violet:#b3a2f0;--green:#7fd3a2;--green-soft:#1f3a2b;--line:#3b3859;--warn-soft:#3d2f14;--a:#5a4513;--ai:#ffe7ae;--b:#1c4a35;--bi:#c9f3dc}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;padding:22px 16px 60px}
+.wrap{max-width:820px;margin:0 auto}
+header{background:#4a3a86;color:#fff;border-radius:20px;padding:20px 22px}
+header h1{margin:0 0 4px;font-size:25px;line-height:1.25}
+.chip{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;margin-top:8px}
+h2{font-size:19px;margin:28px 0 8px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.panel p:first-child{margin-top:0}.panel p:last-child{margin-bottom:0}
+.warn{background:var(--warn-soft)}
+.tw{overflow-x:auto}
+.tw table{width:100%;border-collapse:collapse;font-size:15px}
+.tw th,.tw td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid var(--line)}
+.tw th{color:var(--muted);font-weight:600}.tw tr:last-child td{border-bottom:0}
+.n{font-weight:700;color:var(--violet)}
+.uj{display:inline-block;background:var(--green-soft);color:var(--green);border-radius:6px;padding:0 7px;font-size:13px;font-weight:700}
+.muted{color:var(--muted)}
+.opt{margin:4px 0 14px;padding-left:20px}.jav{font-weight:700;color:var(--green)}
+.mb{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:2px solid var(--violet);padding:6px 14px;cursor:pointer;color:var(--ink);background:var(--panel)}
+.mb[aria-pressed=true],.mb.fo{background:#6a55b8;color:#fff;border-color:#6a55b8}
+.fulek{display:flex;flex-wrap:wrap;gap:8px}
+#demo{margin-top:14px;border:2px solid var(--line);border-radius:14px;padding:14px;max-width:520px;margin-left:auto;margin-right:auto}
+#fel{font-weight:700;font-size:18px;margin:0 0 12px;text-align:center}
+#uz{min-height:3.2em;margin:12px 0 0;text-align:center;font-size:17px;font-weight:600}
+.t{display:grid;text-align:center;font-size:22px;font-weight:700;border-radius:10px;overflow:hidden}
+.t>div{min-height:46px;padding:5px 4px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--line)}
+.t>.top{border-top:0;font-size:28px}
+.t>.a{background:var(--a);color:var(--ai)}.t>.b{background:var(--b);color:var(--bi)}
+.t>.nev{font-size:16px}
+.t>.s{font-size:14px;font-weight:600;color:var(--muted);line-height:1.25}
+.t>.jo{background:var(--green-soft);color:var(--green)}
+.t input{font:inherit;width:74px;height:42px;text-align:center;border:3px solid #d8a21e;border-radius:10px;background:#fffef9;color:#3f3260}
+.sav{display:grid;grid-template-columns:74px 1fr;gap:6px 8px;align-items:center;margin:0 0 12px;font-size:14px;font-weight:600}
+.sav .cs{display:flex;height:26px}
+.sav i{display:block;height:100%;transition:width .5s}
+.sav .y{background:#f3bf45}.sav .r{background:var(--p)}
+.also{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.sav i{transition:none}}
+@media (max-width:480px){.t{font-size:19px}.t>.s{font-size:12.5px}.t>.nev{font-size:14px}.t input{width:62px}}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+<h1>Képcsarnok: a 4. és az 5. lépcső új segítsége</h1>
+<div>Gyertyaszámolás helyett táblázat. Lapozgatás helyett egy gondolat, amit a gyerek magával visz.</div>
+<span class="chip">tervlap · 2026-12-27 · ✅ jóváhagyva, mind A</span>
+</header>
+
+<h2>1. Próbáld ki gyerekként</h2>
+<div class="panel">
+<p>Írd be a számot, és nyomj Entert! Hibázz is nyugodtan. <span class="muted">A rajz a játékban szebb lesz, itt a menet és a mondatok számítanak.</span></p>
+<div class="fulek" id="fulek">
+<button class="mb" data-d="proba" aria-pressed="true">4. lépcső: próbálgatás</button>
+<button class="mb" data-d="oszt" aria-pressed="false">Nagy számok: rövid út</button>
+<button class="mb" data-d="dupla" aria-pressed="false">5. lépcső: kétszer annyi</button>
+</div>
+<div id="demo">
+<p id="fel"></p>
+<div id="kep"></div>
+<form id="ur"><div id="tabla"></div></form>
+<p id="uz" aria-live="polite"></p>
+<div class="also" id="also"></div>
+</div>
+</div>
+
+<h2>2. Hogyan van együtt a próbálgatás és a rövid út?</h2>
+<div class="panel">
+<p><b>Ugyanaz a táblázat viszi végig a gyereket.</b> A rövid utat a saját jó sorából veszi észre, nem mi mondjuk meg neki.</p>
+<div class="tw"><table>
+<tr><th>Mikor</th><th>Mi történik a táblázatban</th></tr>
+<tr><td class="n">Kis számok</td><td>Próbálgat. Minden próbája ott marad egy sorban, és mellette látja, mennyivel idősebb Áron. Ez itt teljes értékű megoldás.</td></tr>
+<tr><td class="n">Visszanézés</td><td>Megvan a jó sor: 4 és 7. „Vedd le Áronról a 3 évet!” Marad 4 és 4. <b>Egyformák lettek, tehát ezzel is kezdhette volna.</b></td></tr>
+<tr><td class="n">Nagy számok</td><td>97-nél már sok sor kellene. Most a többlet leszedésével kezd: 97-ből 7 le, marad 90, az fele-fele.</td></tr>
+</table></div>
+<p><b>A próbálgatás később sem hiba.</b> Ha valaki a füzetében 97-nél is kipróbálgatja, a válasza ugyanúgy „Igaz!”. Ha elakad, előbb a táblázat nyílik ki az ő számával, és csak a második tévedés után jön a rövid út.</p>
+</div>
+
+<h2>3. Felnőtt magyarázatból gyereknek való</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th>Felnőttnek</th><th>A játékban</th></tr>
+<tr><td>A korkülönbség nem változik.</td><td>„Hány éves volt Hanna, amikor Róza született?” <b>6</b></td></tr>
+<tr><td>Kétszer annyinál a kisebb kora egyenlő a különbséggel.</td><td>„Amikor Róza lesz 6 éves, hány éves lesz Hanna?” <b>12</b></td></tr>
+<tr><td>Ebből kivonjuk a mostani életkort.</td><td>„6 és 12: ez kétszer annyi! Róza most 3 éves. Hány év múlva lesz 6?” <b>3</b></td></tr>
+</table></div>
+<p>A „korkülönbség” szót ki sem mondjuk. Helyette egy pillanat van, amit el tud képzelni: a kisebbik születése.</p>
+<p><b>Az élő példád lesz az 5. lépcső első, könnyű feladata</b>, így nem mi meséljük el, hanem ő számolja ki: „Luca anyukája 29 éves volt, amikor Luca született. Hány éves lesz, amikor Luca is 29 éves?” <b>58</b></p>
+</div>
+
+<h2>4. Az új lépcsősor</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th>Lépcső</th><th>Példa</th><th>Amit megtanul</th></tr>
+<tr><td class="n">1–3.</td><td colspan="2">Marad, ahogy van.</td></tr>
+<tr><td class="n">4. Együtt ennyi</td><td>Luca és Áron együtt 11 évesek, Áron 3 évvel idősebb. Hány éves Luca? → 4</td><td>Próbálgatni jó: minden sor megmutatja, merre menjek tovább.</td></tr>
+<tr><td class="n">5. Kétszer annyi</td><td>Róza 3, Hanna 9 éves. Hány év múlva lesz Hanna kétszer annyi idős? → 3</td><td>Akkor, amikor a kisebb annyi éves lesz, amennyi a nagyobb volt a születésekor.</td></tr>
+<tr><td class="n">6. Nagy számok <span class="uj">új</span></td><td>A két király együtt 97 éves, az egyik 7 évvel idősebb. → 45 és 52<br>Más mesével is: két láda alma együtt 40 kg, az egyik 10 kg-mal nehezebb. → 15 és 25 kg</td><td>Leveszem a többletet, a maradékot egyformán elosztom.</td></tr>
+<tr><td class="n">7. Háromszor annyi <span class="uj">új</span></td><td>Róza 10, a királynő 40 éves. Hány év múlva lesz a királynő háromszor annyi idős? → 5</td><td>A születéskori 30 év most két egyforma rész: egy rész 15.</td></tr>
+<tr><td class="n">8–9.</td><td colspan="2">A korábbi 6. és 7. lépcső (hány év múlva lesznek együtt ennyi évesek, vegyes feladatok).</td></tr>
+</table></div>
+<p>A 6. és a 7. lépcső feladatainak egy része ma a 4. és az 5. lépcsőn van. Ezek külön lépcsőre kerülnek, így a kisebbeknek a próbálgatás végig elég, és mégis eljutnak a „kétszer annyi” feladatokig.</p>
+</div>
+
+<h2>5. Ha elakad</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th></th><th>4. lépcső</th><th>5. lépcső</th><th>6. lépcső</th></tr>
+<tr><td class="n">Első tévedés</td><td>Kinyílik a táblázat, az első sorban az ő száma áll: „Áron itt csak 1 évvel idősebb. 3 kell.” Onnan próbálgat tovább.</td><td>A saját válasza visszakérdezve: „5 év múlva Róza 8, Hanna 14 éves lesz. Ez kétszer annyi?”</td><td>Kinyílik a táblázat az ő számával.</td></tr>
+<tr><td class="n">Második, vagy „Segíts!”</td><td>Azt is megmondja, merre próbálkozzon: „Áronnak kell a nagyobb szám!” Ha rögtön segítséget kér, üres táblázattal indul.</td><td>A születéstől induló három kérdés.</td><td>A rövid út három kérdése.</td></tr>
+<tr><td class="n">Utána</td><td colspan="3">Egy ugyanilyen feladat más számokkal, táblázat nélkül. A füzete nyitva van, abba ő is rajzolhat táblázatot.</td></tr>
+</table></div>
+<p>A táblázatban a nem talált szám <b>próba, nem tévedés</b>. A táblázattal kapott megoldásért jár az épülő darab, a feljebb lépéshez viszont önálló jó válasz kell, ahogy eddig is.</p>
+</div>
+
+<h2>6. Szabályaink szerint</h2>
+<div class="panel">
+<p>A számokat billentyűzetről ő írja, a képernyőn nincs számgomb. Minden próbája kint marad. Jó válasznál csak „Igaz!”. Hang nélkül is érthető, mert a felirat kérdez, és a kitöltendő négyzet lüktet. Telefonon a táblázat keskenyebb, mint a két torta, így a füzet fölött jobban elfér.</p>
+<p><b>Felvételi-csíra:</b> „hány éves lehet?” kérdésnél több jó sor is van, ezeket mind a táblázatba írja.</p>
+</div>
+
+<h2>7. Döntések</h2>
+<div class="panel warn">
+<p class="n">1. Hol legyen a rövid út?</p><ul class="opt"><li><span class="jav">A (javaslom):</span> külön lépcsőn, nagy számokkal. A 4. lépcsőn elég a próbálgatás.</li><li>B: a 4. lépcsőn belül, rögtön a próbálgatás után.</li></ul>
+<p class="n">2. Kiről szóljon az élő példa?</p><ul class="opt"><li><span class="jav">A (javaslom):</span> Lucáról és az anyukájáról (29 → 58). Így annak a gyereknek is jó, aki nem az anyukájával él.</li><li>B: a gyerekről magáról: „Ha anyukád 29 éves volt, amikor születtél…”</li></ul>
+<p class="n">3. A „háromszor, négyszer annyi” külön lépcső legyen?</p><ul class="opt"><li><span class="jav">A (javaslom):</span> igen, mert ott még egy gondolat kell.</li><li>B: maradjon az 5. lépcsőn.</li></ul>
+<p class="n">4. Milyen sorrendben készüljön?</p><ul class="opt"><li><span class="jav">A (javaslom):</span> előbb a 4. és az 5. lépcső javítása megy ki, mert ezt a gyerekek már látják (közepes munka). A 6–9. lépcső és az esti díszterem utána, a 3. kódkörben.</li><li>B: minden egyszerre, a 3. kódkörben.</li></ul>
+</div>
+
+<h2>8. Honnan jön?</h2>
+<div class="panel"><p><b>Táblázat:</b> 4. osztályos tankönyv (OH-MAT04TC), 134. oldal, 22. feladat. <b>Rövid út:</b> Zrínyi 2021, 3. osztály, megyei 15. és Kalmár 2019, 4. osztály, döntő. <b>Kétszer annyi:</b> Kalmár 2020, 4. osztály, döntő és Tudásbajnokság 2024/25, 3. osztály. A feladatok a játékban sajátok.</p></div>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i);},mod="proba",st={};
+var F4=[{a:"Luca",b:"Áron",bRag:"Áronnak",S:11,d:3},{a:"Vince",b:"Hanna",bRag:"Hannának",S:24,d:4},{a:"Luca",b:"Áron",bRag:"Áronnak",S:19,d:3}],f4=0;
+function be(cimke){return '<input id="be" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="'+cimke+'">';}
+function c(o,t){return '<div class="'+o+'">'+t+'</div>';}
+function gomb(id,t,fo){return '<button type="button" class="mb'+(fo?' fo':'')+'" id="'+id+'">'+t+'</button>';}
+function uz(t){$("uz").textContent=t;}
+function fok(){var b=$("be");if(b)b.focus({preventScroll:true});}
+
+/* 4. lépcső: próbálgatás */
+function rajzProba(){
+  var f=F4[f4],h=c("top","")+"";
+  $("fel").textContent=f.a+" és "+f.b+" együtt "+f.S+" évesek. "+f.b+" "+f.d+" évvel idősebb. Hány éves "+f.a+"?";
+  h='<div class="top" style="grid-column:1/3">'+f.S+'</div><div class="top s"></div>'+c("a nev",f.a)+c("b nev",f.b)+c("s",f.b+" mennyivel idősebb?");
+  st.sor.forEach(function(v){var k=f.S-2*v,jo=k===f.d;h+=c("a",v)+c("b",f.S-v)+c("s"+(jo?" jo":""),jo?k+" ✓":k<0?f.a+" az idősebb":k===0?"egyidősek":k+(k>f.d?", sok":", kevés"));});
+  if(!st.kesz)h+=c("a",be(f.a+" kora"))+c("b","?")+c("s","");
+  $("kep").innerHTML="";$("tabla").innerHTML='<div class="t" style="grid-template-columns:1fr 1fr 1fr">'+h+'</div>';
+  $("also").innerHTML=st.kesz?gomb("uj","Másik feladat",1):"";
+}
+function proba(v){
+  var f=F4[f4],k=f.S-2*v;
+  if(v>f.S){uz("Együtt csak "+f.S+" évesek. Írj kisebbet!");return;}
+  if(st.sor.indexOf(v)>=0){uz("Ezt már kipróbáltad. Írj egy másikat!");return;}
+  st.sor.push(v);st.kesz=k===f.d;rajzProba();
+  uz(st.kesz?"Igaz!":k<0?"Itt "+f.a+" az idősebb. "+f.bRag+" kell a nagyobb szám!":"Jó próba! "+f.b+" itt "+(k===0?"egyidős vele":(k<f.d?"csak ":"")+k+" évvel idősebb")+". "+f.d+" kell. Próbálj másikat!");
+}
+
+/* nagy számok: visszanézés, aztán a rövid út */
+var O=[{e:4,sz:"Ezt próbálgatással már megtaláltad: 4 és 7. Vedd le Áronról a 3 évet! Mennyi marad?",hint:"A 7-ből vegyél le 3-at!"},
+ {tov:1,sz:"4 és 4: egyformák lettek! Ezzel is kezdhetted volna."},
+ {e:90,sz:"Most nagy szám jön! Vedd le előbb a 7 évet! Mennyi marad a 97-ből?",hint:"97-ből 7 le. Mennyi marad?"},
+ {e:45,sz:"Most egyidősek lennének. Oszd el a 90-et egyformán! Mennyi jut egy királynak?",hint:"A 90 fele mennyi?"},
+ {e:52,sz:"A király visszakapja a 7 évet. Hány éves?",hint:"45 meg 7 mennyi?"},
+ {vege:1,sz:"Igaz! Cukorkát is így oszthattok el: aki többet kap, előbb megkapja a többletet, a többin egyformán osztoztok."}];
+function rajzOszt(){
+  var i=st.i,h,kis=i<2;
+  $("fel").textContent=kis?"Luca és Áron együtt 11 évesek. Áron 3 évvel idősebb.":"A két király együtt 97 éves. A király 7 évvel idősebb, mint a szomszéd király.";
+  h=c("top s","")+'<div class="top" style="grid-column:2/4">'+(kis?11:97)+'</div>'+c("s","")+c("a nev",kis?"Luca":"Szomszéd király")+c("b nev",kis?"Áron":"Király");
+  if(kis)h+=c("s","a jó sorod")+c("a",4)+c("b",7)+c("s","3 év nélkül")+c(i?"jo":"a",4)+c(i?"jo":"b",i?4:be("Áron 3 év nélkül"));
+  else{
+    h+=c("s","a többlet")+c("a","")+c("b",7);
+    h+=c("s","marad")+'<div class="'+(i>2?"s":"")+'" style="grid-column:2/4;font-size:inherit;font-weight:700;color:inherit">'+(i>2?90:be("Ennyi marad"))+'</div>';
+    if(i>2)h+=c("s","fele-fele")+c("a",i>3?45:be("Ennyi jut egynek"))+c("b",i>3?45:"");
+    if(i>3)h+=c("s","hány éves?")+c("jo",45)+c("jo",i>4?52:be("A király kora"));
+  }
+  $("kep").innerHTML="";$("tabla").innerHTML='<div class="t" style="grid-template-columns:84px 1fr 1fr">'+h+'</div>';
+  $("also").innerHTML=O[i].tov?gomb("tov","Tovább",1):O[i].vege?gomb("uj","Elölről"):"";uz(O[i].sz);
+}
+
+/* 5. lépcső: kétszer annyi */
+var D=[{e:58,sz:"Írd be, hány éves lesz akkor az anyukája!",hint:"Addig az anyukája is 29 évvel lesz idősebb: 29 meg még 29."},
+ {tov:1,sz:"Igaz! 29 és 58: kétszer annyi."},
+ {e:6,sz:"Hány éves volt Hanna, amikor Róza született?",hint:"Róza most 3 éves. 3 évvel ezelőtt Hanna is 3 évvel volt fiatalabb."},
+ {e:12,sz:"Amikor Róza lesz 6 éves, hány éves lesz Hanna?",hint:"Hanna 6 éves volt, amikor Róza született. Azóta ő is 6 évvel lett idősebb."},
+ {e:3,sz:"6 és 12: ez kétszer annyi! Róza most 3 éves. Hány év múlva lesz 6?",hint:"3-tól 6-ig hány év telik el?"},
+ {vege:1,sz:"Igaz! Hanna akkor kétszer annyi idős, amikor Róza is annyi éves, amennyi Hanna volt a születésekor."}];
+function sav(n1,n2,kis,kul,max){return '<div class="sav"><span>'+n1+'</span><div class="cs"><i class="y" style="width:'+100*kis/max+'%"></i></div><span>'+n2+'</span><div class="cs"><i class="r" style="width:'+100*kul/max+'%"></i><i class="y" style="width:'+100*kis/max+'%"></i></div></div>';}
+function rajzDupla(){
+  var i=st.i,a=i<2,h;
+  $("fel").textContent=a?"Luca anyukája 29 éves volt, amikor Luca született. Hány éves lesz, amikor Luca is 29 éves?":"Róza 3, Hanna 9 éves. Hány év múlva lesz Hanna kétszer annyi idős, mint Róza?";
+  h=c("top s","")+c("a nev top",a?"Luca":"Róza")+c("b nev top",a?"Anyukája":"Hanna");
+  if(a)h+=c("s","amikor Luca született")+c("a",0)+c("b",29)+c("s","amikor Luca 29 éves")+c(i?"jo":"a",29)+c(i?"jo":"b",i?58:be("Az anyukája kora"));
+  else{
+    h+=c("s","most")+c("a",3)+c("b",9)+c("s","amikor Róza született")+c("a",0)+c("b",i>2?6:be("Hanna kora akkor"));
+    if(i>2)h+=c("s","amikor Róza 6 éves")+c(i>3?"jo":"a",6)+c(i>3?"jo":"b",i>3?12:be("Hanna kora akkor"));
+    if(i>3)h+=c("s","hány év múlva?")+'<div'+(i>4?' class="jo"':'')+' style="grid-column:2/4">'+(i>4?3:be("Hány év múlva"))+'</div>';
+  }
+  $("kep").innerHTML=a?sav("Luca","Anyukája",i?29:0,29,58):sav("Róza","Hanna",i<2?3:i===2?0:6,6,12);
+  $("tabla").innerHTML='<div class="t" style="grid-template-columns:104px 1fr 1fr">'+h+'</div>';
+  $("also").innerHTML=D[i].tov?gomb("tov","Tovább",1):D[i].vege?gomb("uj","Elölről"):"";uz(D[i].sz);
+}
+function rajz(){mod==="proba"?rajzProba():mod==="oszt"?rajzOszt():rajzDupla();}
+function indul(m){mod=m;st=m==="proba"?{sor:[],kesz:false}:{i:0};document.querySelectorAll("#fulek .mb").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.d===m);});rajz();if(m==="proba")uz("Írj egy számot "+F4[f4].a+" alá! A másikat a táblázat kiszámolja.");}
+$("fulek").addEventListener("click",function(e){var b=e.target.closest("[data-d]");if(b){indul(b.dataset.d);fok();}});
+$("also").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="tov"){st.i++;rajz();}else{if(mod==="proba")f4=(f4+1)%F4.length;indul(mod);}fok();});
+$("ur").addEventListener("submit",function(e){
+  e.preventDefault();var b=$("be");if(!b)return;var s=b.value.trim();
+  if(!/^\d+$/.test(s)){uz("Írj be egy számot!");return;}
+  var v=+s;if(mod==="proba"){proba(v);fok();return;}
+  var L=(mod==="oszt"?O:D)[st.i];
+  if(v===L.e){st.i++;rajz();}else{b.value="";uz(L.hint);}
+  fok();
+});
+indul("proba");
+})();
+</script>
+</body>
+</html>
