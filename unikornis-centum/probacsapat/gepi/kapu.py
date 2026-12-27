@@ -9,7 +9,6 @@ import hashlib, json, os, re, subprocess, time
 UC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DRILLS = os.path.dirname(UC)
 NEM_JATEK = re.compile(r"^unikornis-centum/(terv/|probacsapat/)|\.md$")
-TELJES_NAP = 7
 
 
 def git(*args, hiba=True):
@@ -32,7 +31,7 @@ def piszkos():
 
 # ── pecsétek ──
 def _mappa():
-    m = os.path.join(git("rev-parse", "--absolute-git-dir"), "uc-proba"); os.makedirs(m, exist_ok=True)
+    m = os.path.join(git("rev-parse", "--path-format=absolute", "--git-common-dir"), "uc-proba")   # a külön másolatokkal közös; os.makedirs(m, exist_ok=True)
     return m
 
 
@@ -45,14 +44,6 @@ def pecsetel(lny, teljes):
     regi = pecset(lny) or {}
     p = {"mikor": time.time(), "nap": time.strftime("%Y-%m-%d %H:%M"), "teljes": teljes or regi.get("teljes", False)}
     with open(os.path.join(_mappa(), lny + ".json"), "w", encoding="utf-8") as f: json.dump(p, f)
-    if teljes:
-        with open(os.path.join(_mappa(), "utolso-teljes.txt"), "w") as f: f.write(str(time.time()))
-
-
-def teljes_kora():
-    """Hány napja volt az utolsó tiszta teljes próba (None: még nem volt)."""
-    try: return (time.time() - float(open(os.path.join(_mappa(), "utolso-teljes.txt")).read())) / 86400
-    except (OSError, ValueError): return None
 
 
 # ── git pre-push horog ──
@@ -89,13 +80,13 @@ def horog(sorok):
                 if lenyomat(tavoli + "^{commit}") == lny: continue   # a kint lévő játék nem változik (tervlap, jelentés, áthelyezett tag)
             except RuntimeError: pass                            # a távoli commit itt nincs meg: a git úgyis elutasítja
         p = pecset(lny)
-        if not p: miert.append("%s: ezt a játék-változatot a gépi próba még nem nézte át" % tavoli_ref)
+        if not p: miert.append("%s: ezt a játék-változatot az elesit.py még nem nézte át" % tavoli_ref)
         elif stabil and not p["teljes"]: miert.append("%s: stabil jelöléshez TELJES próba kell" % tavoli_ref)
     return miert
 
 
 def telepit(python, program):
-    ut = os.path.join(git("rev-parse", "--absolute-git-dir"), "hooks", "pre-push")
+    ut = os.path.join(git("rev-parse", "--path-format=absolute", "--git-common-dir"), "hooks", "pre-push")
     if os.path.exists(ut) and "elesit.py" not in open(ut, encoding="utf-8").read():
         raise RuntimeError("már van más pre-push horog, nem írom felül: " + ut)
     with open(ut, "w", encoding="utf-8", newline="\n") as f:

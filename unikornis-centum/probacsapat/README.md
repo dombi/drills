@@ -7,17 +7,19 @@ A siker fő mérője a gyerekek viselkedése (játékadatok + élő próba).
 ## ⭐ Új rend (a producer döntése, 2026-10-13) — ez felülírja az alábbi szint-táblát
 
 1. **Gépi próba + kapu** (token nélkül) — tervlap: `terv/kod-rendrakas-1-elesites-elotti-proba-tervlap.html`, az őröké: `terv/gepi-proba-terv.html`.
-   ⭐ **Élesítés kizárólag így:** commit, aztán a `drills` mappából, háttérben: `python unikornis-centum/probacsapat/elesit.py`.
-   Lefuttatja a kellő próbát, tiszta eredménynél push-ol, végül megnézi, hogy a valódi oldal az új változatot adja-e.
-   Új 🔴 vagy elakadt próba → nem megy ki semmi. A `git push` magában a horgon akad fenn, ha a játék változott és nincs rá pecsét
+   ⭐ **Élesítés kizárólag így:** commit, aztán a `drills` mappából: `python unikornis-centum/probacsapat/elesit.py`.
+   Rövid ellenőrzés (≈ 15 mp), tiszta eredménynél push, végül megnézi, hogy a valódi oldal az új változatot adja-e.
+   ⭐ **A producer döntése (2026-12-27): kitétel előtt nincs hosszú próba.** Előtte böngészőben próbáld ki, amit módosítottál; ezt a gép nem pótolja.
+   Egy kivétel: ha a mentés vagy a belépés változott (`VEDETT`, `VEDETT_SOR` az `elesit.py`-ban; új ilyen fájl = új név oda), előtte az
+   indulás-, a mentés- és a net nélküli őr is lefut (1–2 perc). Ezt az `elesit.py` magától eldönti.
+   ⭐ **Péntekenként 12:00-kor** fut a teljes próba (≈ 2 óra) a kint lévő változaton: `elesit.py --heti`, az alkalmazás időzített feladatából
+   (`uc-penteki-nagy-proba`). Külön másolatban fut, közben lehet dolgozni; de más próbát közben ne indíts. Csak hibánál ír a producernek.
+   Új 🔴 vagy elakadt ellenőrzés → nem megy ki semmi. A `git push` magában a horgon akad fenn, ha a játék változott és nincs rá pecsét
    (tervlap, jelentés, `probacsapat/` szabadon mehet). Új gépen egyszer: `elesit.py --telepit`.
-   Élesítés előtt gyors próba fut (a producer döntése, 2026-12-26). Nyitásnál a megnyíló hely alapos végigjátszásával, a térkép vagy az
-   újonc-menet változásánál egy osztály első két hetével. Új `…_NYITVA` kapcsoló = új sor az `elesit.py` `NYITO` táblájába (ismeretlen kapcsoló
-   nyitása teljes próbát kér). Ha az utolsó tiszta teljes 7 napnál régebbi, a teljes az élesítés UTÁN fut (≈ 2 óra; addig a játék ne változzon);
-   `vX-stabil` tag csak teljes próbával megy ki. `--atlepes "ok"`: CSAK a producer kifejezett szavára; a `kapu-atlepesek.md`-be kerül.
+   `vX-stabil` tag csak teljes próbával átnézett változatra kerülhet (a pénteki próba után, vagy `elesit.py --teljes`).
    Próba önmagában, kódolás közben: `PYTHONIOENCODING=utf-8 python unikornis-centum/probacsapat/gepi_proba.py`
    (`--teljes` · `--n 50` kevesebb minta · `--csak matek,szoveg` ·
-   `--hol odu,vasar-3` = a gyors próba ②⑤⑥⑪ őre az épp módosított képernyőt / pályát is nézze; az `elesit.py` ezt a módosított fájlok nevéből magától adja).
+   `--hol odu,vasar-3` = a gyors próba ②⑤⑥⑪ őre az épp módosított képernyőt / pályát is nézze).
    Adagokban fut (`gepi/sav.py`): tiszta lappal induló adagok; elakadt adag egyszer újrakezdődik friss Edge-dzsel, és ha akkor sem megy:
    „a próba nem futott végig” (kilépési kód 2), ami nem a játék hibája, de nem is tiszta. Egyszerre csak EGY próbát indíts (kettő már túlterheli a laptopot: ≈ 10 perc helyett 13–16, és álhibák).
    Nem nyit fület, nem foglal portot. A végén 1–2 sor összegzés; a részletek

@@ -1,24 +1,23 @@
-"""🚪 Élesítés: próba → kapu → push → a kint lévő oldal ellenőrzése (terv/kod-rendrakas-1-elesites-elotti-proba-tervlap.html).
+"""🚪 Élesítés: rövid ellenőrzés → push → a kint lévő oldal megnézése; és a pénteki nagy próba.
 
-Használat, miután a munka commitolva van (a drills mappából, háttérben — a gyors próba percekig, a teljes jóval tovább tart):
-    python unikornis-centum/probacsapat/elesit.py              a kellő próba, és ha tiszta, kimegy
-    … --csak-proba     a próba és a pecsét, push nélkül
-    … --teljes         mindenképp teljes próba
-    … --hol X,Y        ezeket a gyors próba alaposabban nézi (a módosított fájlok nevét magától hozzáteszi)
-    … --atlepes "ok"   ⚠️ CSAK a producer kifejezett szavára: előbb kimegy, a próba utólag fut; a kapu-atlepesek.md-be kerül
+Használat, miután a munka commitolva van (a drills mappából):
+    python unikornis-centum/probacsapat/elesit.py              rövid ellenőrzés, és ha tiszta, kimegy
+    … --csak-proba     az ellenőrzés és a pecsét, push nélkül
+    … --teljes         előtte teljes próba (≈ 2 óra; a vX-stabil tag csak ezzel megy ki)
+    … --heti           a pénteki nagy próba, push nélkül: a kint lévő változatot nézi, külön másolatban
     … --telepit        a git-horog beállítása ezen a gépen (egyszer kell)
 
-Mikor mi fut (a producer döntése, 2026-12-26):
-  • mindig: gyors próba, a módosított fájlok helyeivel;
-  • nyitás (egy probara / hamarosan / zarva: true eltűnt, vagy egy …_NYITVA értéke nőtt): a megnyíló hely alapos végigjátszása is;
-  • a térkép vagy az újonc-menet változott: egy osztály első két hete is (≈ 10 perc);
-  • az utolsó tiszta teljes 7 napnál régebbi: a teljes próba az élesítés UTÁN fut (≈ 2 óra), az új változat már kint van.
-A vX-stabil tag csak teljes próbával megy ki (elesit.py --teljes, utána a tag).
+Mikor mi fut (a producer döntése, 2026-12-27, „Igen, péntek 12:00”):
+  • mindig: a verzió-őr (≈ 2 mp: friss-e a game.js, lépett-e a ?v=, névütközés, néma catch);
+  • a mentés vagy a belépés változott (VEDETT, VEDETT_SOR): az indulás-, a mentés- és a net nélküli őr is (1–2 perc),
+    mert ott egy hiba a gyerekek összegyűjtött dolgait viheti el, és azt nehéz visszahozni;
+  • péntekenként 12:00-kor: a teljes próba (≈ 2 óra), az alkalmazás időzített feladatából.
+Amit módosítottál, azt előtte böngészőben próbáld ki: a rövid ellenőrzés a játék működését nem nézi.
 
-Új 🔴 → nem megy ki, a gyerekeknél a régi változat marad. 🟡 nem állít meg. A próba elakadása sem „tiszta”.
-Kilépési kód: 0 kész · 1 új piros · 2 a próba nem futott végig · 3 más ok (nincs commit, lemaradás, push-hiba).
+Új 🔴 → nem megy ki, a gyerekeknél a régi változat marad. 🟡 nem állít meg. Az ellenőrzés elakadása sem „tiszta”.
+Kilépési kód: 0 kész · 1 új piros · 2 az ellenőrzés nem futott végig · 3 más ok (nincs commit, lemaradás, push-hiba).
 """
-import argparse, hashlib, os, re, subprocess, sys, time, urllib.request
+import argparse, hashlib, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
 
 ITT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ITT, "gepi")); sys.path.insert(0, ITT)
@@ -26,16 +25,19 @@ import kapu   # noqa: E402
 from kapu import git   # noqa: E402
 
 KINT = "https://dombi.github.io/drills/unikornis-centum/"
-NAPLO = "unikornis-centum/probacsapat/kapu-atlepesek.md"
-KAPCSOLO = re.compile(r"\b(\w+_NYITVA)\s*=\s*(true|false|\d+)\b")
-ZAR = re.compile(r"\b(probara|hamarosan|zarva)\s*:\s*true\b")
-AZON = re.compile(r"""\bid\s*:\s*["']([\w-]+)["']""")
-# melyik …_NYITVA kapcsoló melyik helyet nyitja (új kapcsoló = új sor; ami itt nincs, annak nyitásakor teljes próba fut)
-NYITO = {"MV_LEP_NYITVA": "balterem", "PP_NYITVA": "paripantisz"}
-UJONC_FAJL = {"nyitas.js", "nyitokep.js", "hely.js", "helyek.js", "terkep.js", "legelo.js"}
-UJONC_MENET = "2. o. (elakadás az 5. napon)"   # a legtöbb helyet ez járja be; a többi osztály a heti teljes próbában
 ALAIRAS = "\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
-ALTALANOS = {"rajz", "targyak", "terem", "mozgo", "elemek", "kep", "gyarto", "szov", "game", "style", "index"}
+# a mentés és a belépés: ezek változása előtt a mentés-őr is fut (új ilyen fájl = új név ide)
+VEDETT = {"mentes.js", "auth.js", "db.js", "sync.js", "hatizsak.js", "lakat.js", "firebase-config.js", "sw.js", "helyreallitas.html"}
+VEDETT_SOR = re.compile(r"localStorage\.(setItem|removeItem|clear)|\bprofilNormal\b|\bsignIn|\bfirestore\(\)")
+VEDETT_OROK = ("verzio", "indulas", "mentes", "offline")
+
+
+def leker():
+    """git fetch; a rövid netkiesést kivárja (2026-12-27: kétszer is pár percre eltűnt a net)."""
+    for i in range(6):
+        if i: time.sleep(10)
+        if not subprocess.run(["git", "fetch", "-q", "origin"], cwd=kapu.DRILLS, capture_output=True).returncode: return True
+    return False
 
 
 def valtozott():
@@ -43,87 +45,51 @@ def valtozott():
             if not kapu.NEM_JATEK.search(f)]
 
 
-def holok(fajlok):
-    """A módosított src-fájlok nevéből a próba --hol szavai (balterem-rajz.js → balterem)."""
-    ki = []
-    for f in fajlok:
-        if "/src/" not in f: continue
-        for sz in [os.path.basename(f)[:-3]] + os.path.basename(f)[:-3].split("-"):
-            if len(sz) > 3 and sz not in ALTALANOS and sz not in ki: ki.append(sz)
-    return ki
+def vedett(fajlok, regi="origin/main", uj="HEAD"):
+    """Miért kell a mentés-őr is ("" = nem kell)."""
+    f = sorted(set(os.path.basename(x) for x in fajlok) & VEDETT)
+    if f: return ", ".join(f)
+    for s in git("diff", "-U0", regi, uj, "--", "unikornis-centum/src").splitlines():
+        if s[:1] in "+-" and s[:3] not in ("+++", "---") and VEDETT_SOR.search(s): return "egy mentést érintő sor"
+    return ""
 
 
-def zarak(szovegek):
-    """A játék nyitó kapcsolói a forrásból (megjegyzések nélkül): ({kapcsoló: érték}, {(zár, hely)}, {minden id})."""
-    ertek, zart, idk = {}, set(), set()
-    for sz in szovegek:
-        sz = re.sub(r"/\*.*?\*/", "", sz, flags=re.S)
-        for k, v in KAPCSOLO.findall(sz): ertek[k] = {"true": 1, "false": 0}.get(v) if v in ("true", "false") else int(v)
-        idk.update(AZON.findall(sz))
-        for m in ZAR.finditer(sz):
-            elotte = AZON.findall(sz[:m.start()])
-            zart.add((m.group(1), elotte[-1] if elotte else "?"))
-    return ertek, zart, idk
-
-
-def nyitasok(regi, uj):
-    """Mi nyílik meg a gyerekeknek a két forrás között: [hely]; "?" = nyitás, de nem tudni, hol."""
-    e0, z0, _ = zarak(regi); e1, z1, idk = zarak(uj)
-    ki = [NYITO.get(k, "?") for k, v in e1.items() if v > e0.get(k, 0)]
-    return sorted(set(ki + [h for z, h in z0 - z1 if h == "?" or h in idk]))
-
-
-def forras(commit, fajlok):
-    ki = []
-    for f in fajlok:
-        r = subprocess.run(["git", "show", commit + ":" + f], cwd=kapu.DRILLS, capture_output=True)
-        if not r.returncode: ki.append(r.stdout.decode("utf-8", "replace"))   # új / törölt fájl: az egyik oldalon nincs
-    return ki
-
-
-def ujonc_kell(fajlok, regi="origin/main", uj="HEAD"):
-    if any(os.path.basename(f) in UJONC_FAJL for f in fajlok): return True
-    return any(s[:1] in "+-" and re.search(r"\bnyitas[A-Z]|\bNYITAS_", s)
-               for s in git("diff", "-U0", regi, uj, "--", "unikornis-centum/src").splitlines())
-
-
-def terv(fajlok, regi="origin/main", uj="HEAD"):
-    """Mi fusson az élesítés előtt: (miért teljes vagy "", megnyíló helyek, újonc-menet neve vagy "")."""
-    src = [f for f in fajlok if "/src/" in f]
-    ny = nyitasok(forras(regi, src), forras(uj, src))
-    if "?" in ny: return "nyitás van a változásban, de nem tudom, melyik helyé (elesit.py: NYITO)", [], ""
-    return "", ny, UJONC_MENET if ujonc_kell(src, regi, uj) else ""
-
-
-def heti_kell():
-    kor = kapu.teljes_kora()
-    if kor is None: return "még nem volt tiszta teljes próba"
-    return "az utolsó teljes próba %d napos" % kor if kor > kapu.TELJES_NAP else ""
-
-
-def proba(teljes, hol, ujonc=""):
-    """Vissza: kilépési kód; tiszta próbánál pecsét."""
+def proba(teljes=False, csak=()):
+    """Vissza: kilépési kód; tiszta eredménynél pecsét. Jelentés csak a teljes próbáról és a hibáról marad."""
     import gepi_proba
     lny = kapu.lenyomat("HEAD")
-    r = gepi_proba.futas(teljes, (), hol, ujonc=ujonc)
+    r = gepi_proba.futas(teljes, csak)
     print(r["osszegzes"]); print("(%.0f mp · %s)" % (r["mp"], os.path.relpath(r["fajl"], kapu.DRILLS)))
     if r["kod"]: return r["kod"]
+    if not teljes: os.remove(r["fajl"])
     if kapu.piszkos() or kapu.lenyomat("HEAD") != lny:
-        print("⛔ A próba közben változott a játék, ezért nem érvényes. Futtasd újra."); return 3
+        print("⛔ Az ellenőrzés közben változott a játék, ezért nem érvényes. Futtasd újra."); return 3
     kapu.pecsetel(lny, teljes)
-    ment([r["fajl"]], "Gépi próba jelentés (%s)" % ("teljes" if teljes else "gyors"))
     return 0
 
 
-def ment(fajlok, uzenet):
-    git("add", "--", *fajlok); git("commit", "-m", uzenet + ALAIRAS, "--", *fajlok)
+def heti():
+    """A kint lévő változat teljes próbája külön másolatban: közben a drills mappában lehet dolgozni."""
+    if not leker(): print("⚠️ Nincs net: az utoljára látott kint lévő változatot nézem.")
+    masolat = os.path.join(tempfile.gettempdir(), "uc-heti-proba")
+    git("worktree", "prune")
+    if os.path.isdir(masolat): git("worktree", "remove", "--force", masolat)
+    git("worktree", "add", "--detach", masolat, "origin/main")
+    print("📅 Heti nagy próba indul (≈ 2 óra), a kint lévő változaton: " + git("rev-parse", "--short", "origin/main"))
+    try:
+        r = subprocess.run([sys.executable, "-u", os.path.join(masolat, "unikornis-centum", "probacsapat", "elesit.py"), "--teljes", "--csak-proba"],
+                           cwd=masolat, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        honnan = os.path.join(masolat, "unikornis-centum", "probacsapat", "gepi-jelentesek")
+        for f in git("-C", masolat, "ls-files", "--others", "--exclude-standard", "--", honnan).splitlines():
+            if f.endswith("_teljes.md"): shutil.copy(os.path.join(masolat, f), os.path.join(ITT, "gepi-jelentesek"))
+    finally:
+        git("worktree", "remove", "--force", masolat, hiba=False)
+    if r.returncode == 1: print("⚠️ A heti próba új pirosat talált, és ez a változat MÁR KINT VAN: javítani kell.")
+    return r.returncode
 
 
-def kitol(atlepes=False):
-    korny = dict(os.environ, UC_KAPU_ATLEPES="1") if atlepes else dict(os.environ)
-    if not atlepes: korny.pop("UC_KAPU_ATLEPES", None)
-    r = subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=kapu.DRILLS, env=korny)
-    return r.returncode == 0
+def kitol():
+    return subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=kapu.DRILLS).returncode == 0
 
 
 def kint_van(perc=6):
@@ -147,61 +113,38 @@ def kint_van(perc=6):
 
 def main():
     ap = argparse.ArgumentParser()
-    for k in ("--teljes", "--csak-proba", "--telepit", "--horog"): ap.add_argument(k, action="store_true")
-    ap.add_argument("--hol", default=""); ap.add_argument("--atlepes", default="")
+    for k in ("--teljes", "--csak-proba", "--heti", "--telepit", "--horog"): ap.add_argument(k, action="store_true")
     a = ap.parse_args()
     for f in (sys.stdout, sys.stderr):
         try: f.reconfigure(encoding="utf-8", line_buffering=True)
         except Exception: pass
     if a.horog:
-        if os.environ.get("UC_KAPU_ATLEPES"): return 0
         miert = kapu.horog(sys.stdin.read().splitlines())
         if miert: print("⛔ KAPU: nem megy ki.\n  " + "\n  ".join(miert) + "\n  Élesítés: elesit.py", file=sys.stderr)
         return 1 if miert else 0
     if a.telepit:
         print("Horog: " + kapu.telepit(sys.executable, os.path.abspath(__file__))); return 0
+    if a.heti: return heti()
 
-    git("fetch", "origin")
+    if not leker(): print("⛔ Nincs net, a tároló nem érhető el. Semmi nem ment ki; próbáld újra később."); return 3
     if int(git("rev-list", "--count", "HEAD..origin/main")):
         print("⛔ A kint lévő tárolóban van újabb munka — előbb össze kell fésülni."); return 3
     p = kapu.piszkos()
     if p: print("⛔ Nem mentett (commitolatlan) játékfájl: " + ", ".join(p[:6])); return 3
     fajlok = valtozott()
     if not fajlok and not (a.csak_proba or a.teljes):
-        print("A játék nem változott, próba nem kell."); return 0 if kitol() else 3
-    hol = holok(fajlok) + [x.strip().lower() for x in a.hol.split(",") if x.strip()]
+        print("A játék nem változott, ellenőrzés nem kell."); return 0 if kitol() else 3
 
-    if a.atlepes:
-        ut = os.path.join(kapu.DRILLS, NAPLO)
-        uj = not os.path.exists(ut)
-        with open(ut, "a", encoding="utf-8", newline="\n") as f:
-            if uj: f.write("# Kapu-átlépések\n\nA producer szavára próba nélkül kiment változatok.\n\n")
-            f.write("- %s · %s · %s\n" % (time.strftime("%Y-%m-%d %H:%M"), git("rev-parse", "--short", "HEAD"), a.atlepes))
-        ment([ut], "Kapu-átlépés feljegyzése")
-        if not kitol(atlepes=True): return 3
-        kint_van(); print("Most fut az utólagos próba.")
-        return proba(a.teljes, hol)
-
-    ok, nyilik, ujonc = terv(fajlok)
-    if a.teljes: ok = "kérésre"
-    hol += [h for h in nyilik if h not in hol]
-    pec = kapu.pecset(kapu.lenyomat("HEAD"))
-    if pec and (pec["teljes"] or not ok):
-        print("Ezt a változatot a próba már átnézte (%s)." % pec["nap"])
+    pec, miert = kapu.pecset(kapu.lenyomat("HEAD")), vedett(fajlok)
+    if pec and (pec["teljes"] or not a.teljes):
+        print("Ez a változat már át van nézve (%s)." % pec["nap"])
     else:
-        print("🤖 %s próba indul%s" % ("Teljes" if ok else "Gyors", " — " + ok if ok else
-              (" · megnyílik: " + ", ".join(nyilik) if nyilik else "") + (" · újonc-menet: " + ujonc if ujonc else "")))
-        kod = proba(bool(ok), hol, ujonc)
+        print("🤖 " + ("Teljes próba (≈ 2 óra)" if a.teljes else "Mentés-ellenőrzés (1–2 perc) — " + miert if miert else "Rövid ellenőrzés"))
+        kod = proba(a.teljes, () if a.teljes else VEDETT_OROK if miert else ("verzio",))
         if kod: print("⛔ Nem ment ki, a gyerekeknél a régi változat marad."); return kod
     if a.csak_proba: return 0
     if not kitol(): print("⛔ A push nem sikerült."); return 3
     if fajlok: kint_van()
-    heti = heti_kell()
-    if heti:
-        print("📅 Heti teljes próba indul (≈ 2 óra, az új változat már kint van; a játék fájljai addig ne változzanak) — " + heti)
-        kod = proba(True, [])
-        if kod == 1: print("⚠️ A heti próba új pirosat talált, és ez a változat MÁR KINT VAN: javítani kell.")
-        return kod
     return 0
 
 
