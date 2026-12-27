@@ -3704,6 +3704,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .bh-felirat{ position:absolute; left:50%; top:10px; transform:translateX(-50%); z-index:6; pointer-events:none; white-space:nowrap;
   background:#fdf4d8; border:3px solid #d9b8e0; border-radius:999px; padding:6px 24px; box-shadow:0 8px 20px rgba(74,59,122,.16);
   font-family:Fredoka,sans-serif; font-weight:600; font-size:clamp(20px,3.6vw,30px); color:#6a4a8a; }
+@media (max-width:700px){ .bh-felirat{ white-space:normal; width:max-content; max-width:calc(100% - 20px); box-sizing:border-box; text-align:center; text-wrap:balance; line-height:1.2; border-radius:28px; } }   /* 📱 a hosszú felirat („Kinyílt az aranyajtó! Koppints, ha mehetünk!”) két sorba törik, nem lóg ki */
 .bh-felirat[hidden], #kepernyo-jatek:not(.ta-lampashaz):not(.ta-egigfa):not(.ta-csengokert):not(.ta-ketarcu):not(.ta-kastely) .bh-felirat{ display:none; }
 #kepernyo-jatek.ta-mod.ta-egigfa{ background:linear-gradient(#f0dcbc 86%, #d9b98c 86%); }   /* 🌳 a gyökérszoba fala és padlója (gyokerszoba.js, 12-13) */
 #kepernyo-jatek.ta-mod.ta-csengokert{ background:linear-gradient(#dfeafc, #fdf2e4 62%, #bfe0a8 62%); }   /* 🔔 a Csengőkert ege és pázsitja (csengokert.js, 12-13) */
@@ -3749,7 +3750,13 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .kpc-kandikal{ animation:kpc-kandikal 5s ease-in-out infinite; } @keyframes kpc-kandikal{ 0%,55%,100%{ transform:translateX(0); } 70%,85%{ transform:translateX(5px); } }
 .kpc-gorog{ animation:kpc-gorog 26s linear infinite; } @keyframes kpc-gorog{ to{ transform:translateX(-200px); } }
 .kpc-repul{ animation:bt-repul 9s ease-in-out infinite; } .kpc-szarny{ animation:bt-szarny .5s ease-in-out infinite alternate; }
-@media (prefers-reduced-motion:reduce){ .kpc-lelegz, .kpc-pislog, .kpc-int, .kpc-copf, .kpc-ringat, .kpc-esik, .kpc-lukt2, .kpc-lukt3, .kpc-inga, .kpc-kormut, .kpc-kormut2, .kpc-kandikal, .kpc-gorog, .kpc-repul, .kpc-szarny{ animation:none; } }
+.kpc-hintal{ transform-origin:66px 10px; animation:kpc-ringat 2.6s ease-in-out infinite; }
+.kpc-vonat{ animation:kpc-vonat 7s ease-in-out infinite; } @keyframes kpc-vonat{ 0%,100%{ transform:translateX(-8px); } 50%{ transform:translateX(14px); } }
+.kpc-billen{ transform-origin:-10px -230px; animation:kpc-billen 4.5s ease-in-out infinite; } @keyframes kpc-billen{ 0%,100%{ transform:rotate(0); } 50%{ transform:rotate(-4deg); } }
+#kepernyo-jatek.ta-kepcsarnok .bh-uj{ animation-name:kpc-uj; } @keyframes kpc-uj{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.05); } }   /* az új darab csak nő-csökken, nem halványul: a nyitott aranyajtón ne látsszon át a fal */
+.kpc-lebeg{ animation:kpc-lebeg 3.2s ease-in-out infinite; } @keyframes kpc-lebeg{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+.kpc-ko *{ animation:none !important; }   /* a márványszobor nem lélegzik, nem pislog */
+@media (prefers-reduced-motion:reduce){ .kpc-hintal, .kpc-vonat, .kpc-billen, .kpc-lebeg, .kpc-lelegz, .kpc-pislog, .kpc-int, .kpc-copf, .kpc-ringat, .kpc-esik, .kpc-lukt2, .kpc-lukt3, .kpc-inga, .kpc-kormut, .kpc-kormut2, .kpc-kandikal, .kpc-gorog, .kpc-repul, .kpc-szarny{ animation:none; } }
 .ka-gomb{ cursor:pointer; } .ka-gomb:hover{ filter:brightness(1.05); }
 .vz-elo{ cursor:pointer; } .vz-elo:hover{ filter:brightness(1.06); } .vz-uj{ animation:vz-uj .35s ease-out; } @keyframes vz-uj{ from{ opacity:0; } }   /* 🪜 végigvezetés: a fölső sor koppintható, az új kártya beúszik */
 @media (max-width:600px){   /* 📱 a tábla a teljes szélességet kapja, inkább görgetünk; az alsó sáv ne takarja a „Kész” gombot (kis telefonon elnyelte a koppintást) */
@@ -3772,6 +3779,12 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 #kepernyo-jatek.ta-kastely .valaszter{ z-index:6; }   /* a „hosszú út” gomb a fal képe fölött */
 #kepernyo-jatek.ta-kastely #halld-ujra{ position:relative; z-index:1; }
 #kepernyo-jatek.ta-kastely .jl-kep{ width:min(100%, calc((100vh - 190px) * var(--jl-arany, 1.73))); }
+/* 🖼️ Képcsarnok, nyitott füzet mellett: a kép alacsonyabb a képernyőnél, ezért lejjebb áll (fölötte a selyemfal folytatódik) */
+#kepernyo-jatek.ta-kepcsarnok:not(.sf-keskeny) .jatekter.fuzet-nyitva .bagoly-buborek{ top:clamp(4px, calc((100vh - 560px) * .4), 110px); }
+/* 🖼️ 📱 Képcsarnok, nyitott füzettel: a torták, a négyzet és a gombok mind a füzet fölött látszanak (tortaasztal.js Q.fz) */
+#kepernyo-jatek.ta-kepcsarnok.sf-keskeny .jatekter.fuzet-nyitva .bagoly-buborek{ top:0; left:0; width:100%; max-width:none; margin:0; transform:none; padding:2px 6px 0; max-height:none; overflow:visible; }
+#kepernyo-jatek.ta-kepcsarnok.sf-keskeny .jatekter.fuzet-nyitva #halld-ujra{ display:none; }
+#kepernyo-jatek.ta-kepcsarnok.sf-keskeny .jatekter.fuzet-nyitva .jl-kep{ width:min(100%, calc((100vh - var(--sf-fej, 78px) - var(--sf-alj, 50vh) - 8px) * var(--jl-arany, 1))); }
 .zf-vaszon, .zf-nincs, .zf-most, .zf-kesz, .zf-szam, .zt-lapoz{ cursor:pointer; } .zf-vaszon:hover, .zf-nincs:hover, .zf-kesz:hover, .zf-szam:hover, .zt-lapoz:hover{ filter:brightness(1.06); }
 #bh-vilag.bh-varkopp{ cursor:pointer; }
 .zt-terem, .zt-uni{ transition:transform .7s ease-in-out; } .zt-nagyito, .zt-masik{ cursor:pointer; } .zt-nagyito:hover, .zt-masik:hover{ filter:brightness(1.06); }   /* lapozás a kész tárgyak között */

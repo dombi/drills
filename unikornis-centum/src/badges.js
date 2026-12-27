@@ -116,7 +116,7 @@ var JELVENYEK = [
     teljesul: function (p) { return mkLepcsok(p, function (l) { return l.napok.length >= 1; }, "balterem", MV_LEP_OSSZ); } },
   { id: "mk-bal-nagy", csalad: "E", palya: "balterem", ikon: "legyezo", nev: "A Bálterem őre", felt: "Sok napon át biztosan ment.", szin: "#f3bf45", meret: 1.08, arany: true,
     teljesul: function (p) { return mkLepcsok(p, function (l, t, i) { return vtAllapot(t, i) === "stabil"; }, "balterem", MV_LEP_OSSZ); } },
-  /* 🖼️ Képcsarnok: a közepeshez és a nagyhoz mind a 7 lépcső kell (ELETKOR.OSSZ); ma 2 van kész, így ezek még nem szerezhetők meg */
+  /* 🖼️ Képcsarnok: a közepeshez és a nagyhoz mind a 7 lépcső kell (ELETKOR.OSSZ); ma 5 van kész, így ezek még nem szerezhetők meg */
   { id: "mk-kep-kicsi", csalad: "E", palya: "kepcsarnok", ikon: "tortagyertya", nev: "Évlapozó", felt: "Segítség nélkül kiszámoltad, ki hány éves.", szin: "#f3bf45", meret: 0.72,
     teljesul: function (p) { return !!((p.visszater || {}).kepcsarnok || {}).elso; } },
   { id: "mk-kep-kozepes", csalad: "E", palya: "kepcsarnok", ikon: "tortagyertya", nev: "Udvari krónikás", felt: "Mindenféle életkoros feladatot megoldottál.", szin: "#f3bf45", meret: 0.88,

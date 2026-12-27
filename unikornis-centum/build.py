@@ -143,6 +143,7 @@ MODULES = [
     "kepcsarnok-rajz.js", # 6j5a8) 🖼️ Képcsarnok-rajzkészlet (KPC_RAJZ): a királyi család, torták, gyertyák, szalag, selyemfal
     "kepcsarnok-targyak.js", # 6j5a9) 🖼️ a Képcsarnok tárgyai és fala (KPC_TARGYAK; a fal egyszer rajzolódik, utána kép)
     "kepcsarnok.js",      # 6j5c3) 🖼️ Képcsarnok: a mini világ (BH_HAZ.kepcsarnok)
+    "eletkor-egyutt.js",  # 3i6) 🎂 életkor ③–⑤: együtt, a különbség levétele, kétszer annyi (ELETKOR_EGYUTT; csak számol)
     "eletkor.js",         # 3i5) 🎂 életkoros feladatok: minták, hibák oka, végigvezetés lépései (ELETKOR; csak számol)
     "muvelet.js",         # 3i3) ✍️ számolós feladatok: tényezők, elbírálás, testvérfeladat (csak számol)
     "muvelet-eset.js",    # 3i4) ✍️ a ⑥–⑦ lépcső feladatai: nem egyforma ágak, kivonás, csoportok, hármas csapat (csak számol)

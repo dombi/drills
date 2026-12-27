@@ -928,8 +928,8 @@ RECEPT({
 
 /* ══ 🖼️ KÉPCSARNOK — a Matekász-kastély 3. terme: életkorok, „Lapozd az éveket!” (kép + menet: tortaasztal.js · számolás: eletkor.js · terem: kepcsarnok.js ·
    terv: terv/kastely-kepcsarnok-tervlap.html, ✅) ══
-   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja; ma az 1–2. lépcső van kész. NYITVA a gyerekeknek 2026-12-27 óta (a producer kérése).
-   Megnézéshez: ?kastelyproba=1 / =2 → a feladatok arról a lépcsőről jönnek. */
+   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja; ma az 1–5. lépcső van kész. NYITVA a gyerekeknek 2026-12-27 óta (a producer kérése).
+   Megnézéshez: ?kastelyproba=1 … =5 → a feladatok arról a lépcsőről jönnek. */
 RECEPT({
   id: "kepcsarnok", nev: "Képcsarnok", ikon: "🖼️", regio: "matekasz",
   palcim: "lapozd az éveket",
@@ -36369,6 +36369,8 @@ function fzCsoportLep(F, r, c) {
    mindig az aktív GAZDA-képernyőbe kerül (SF.host: #kepernyo-jatek .jatekter vagy #kepernyo-fejtoro .ft-ter) — fejtoro.js: sfHegyFeladat.
    Senki nem szól róla: a pálya első feladatánál a tárgy egyszer megbillen; az első kinyitáskor (gyerekenként egyszer) egy felirat;
    2 rossz válasz után egy írásbeli méretű feladaton még egyszer megbillen (nem nyílik ki magától).
+   🖼️ A KÉP IS HÍVHATJA (Képcsarnok, 2026-12-27): sfBejon(kell) = a füzet magától bejön, ha ez a feladat kéri, vagy ha a gyerek vette elő; amit a gyerek
+   elrakott, abban a játékban nem jön vissza magától (J.sfElrakta). sfFelre() = csendben félrecsúszik, amíg a kép mást mutat (a terem, „Tedd a helyére!”).
    Mérés (láthatatlan): megfFuzet (megf-naplo.js) — feladatonként kínálva / elővette / hány jegyet írt. */
 
 var BILL_GAZDA = "palya";
@@ -36490,6 +36492,7 @@ function sfNyit(magatol) {
   if (!SF.f || !SF.host || !sfKell(SF.f) || SF.nyitva) return;
   if (!magatol) { hangGomb(); ceruzaSerceg(.15); }
   sfMeretek();
+  if (!magatol && J) J.sfElrakta = false;
   SF.nyitva = true; SF.magatol = !!magatol; if (!magatol) SF.elovette = true;   /* a magától nyitott füzet nem „elővétel”: a mérés az első beírt jegyet nézi */
   var kj = SF.host, jt = kj.querySelector(SF.ter);
   kj.classList.add("sf-be"); if (jt) jt.classList.add("fuzet-nyitva");
@@ -36503,7 +36506,7 @@ function sfNyit(magatol) {
 }
 function sfZar(csendben) {
   if (!SF.nyitva) return;
-  if (!csendben) { hangGomb(); ceruzaSerceg(.12); }
+  if (!csendben) { hangGomb(); ceruzaSerceg(.12); if (J) J.sfElrakta = true; }
   SF.nyitva = false;
   var kj = SF.host, jt = kj && kj.querySelector(SF.ter);
   if (kj) kj.classList.remove("sf-be", "sf-keskeny"); if (jt) jt.classList.remove("fuzet-nyitva");
@@ -36512,6 +36515,9 @@ function sfZar(csendben) {
   sfGazda("palya");
   sfPalyaUjra();
 }
+function sfBejon(kell) { if (J && !SF.nyitva && SF.kinal && J.sfElrakta !== true && (kell || J.sfElrakta === false)) sfNyit(true); }
+function sfFelre() { if (SF.nyitva) sfZar(true); }
+function sfAlul() { return !!(SF.nyitva && SF.host && SF.host.classList.contains("sf-keskeny")); }   /* 📱 a képernyő alsó felében áll-e */
 /* a pálya képe a szélességéből dönti el az elrendezését (jlRajz: JL.keskeny) — nyitáskor / záráskor újra */
 function sfPalyaUjra() {
   try { if (typeof JL !== "undefined" && JL && jlAktiv()) jlRajz(); } catch (e) { elnyelt("fuzet:rajz", e); }
@@ -40027,7 +40033,7 @@ function ztLakott() { return taLakas(C.palya).lakott; }
 /* az épülő tárgy; ha mind kész, minden állomásnál másikhoz megy a kép */
 function ztTargy() { var l = ztLakott(); return l < ZT_MAX ? l % ZT_DB : Math.max(0, (J ? J.allomasIdx : 1) - 1) % Math.min(ZT_DB, ZT_MAX); }   /* a részen belül, 0–7 */
 /* melyik rész látszik (0, 1), hány kész tárgy van benne, és hol vannak a tárgyai */
-function ztResz(L) { return ztLakott() >= ZT_DB && !(L && L.ztMasik) ? 1 : 0; }
+function ztResz(L) { return ZT_MAX > ZT_DB && ztLakott() >= ZT_DB && !(L && L.ztMasik) ? 1 : 0; }   /* amíg a teremnek csak egy része van kész, mindig az látszik */
 function ztKesz(L) { return Math.min(ZT_DB, ztLakott() - ZT_DB * ztResz(L)); }
 function ztHelye(L) { return C.helye(ztResz(L)); }
 function ztElr(L) {
@@ -40093,7 +40099,7 @@ function ztNyilak(L) {
   return (L.ztEgesz ? [] : [-1, 1]).map(function (ir) {
     if (ztKovKam(L, ir) == null) return "";
     return '<g class="zt-lapoz" data-ir="' + ir + '" transform="translate(' + (ir < 0 ? 46 : E.w - 46) + ' ' + E.h * .5 + ') scale(' + ir + ' 1)"><circle r="40" fill="transparent"/><circle r="29" fill="#fffaf0" stroke="#c9a24f" stroke-width="4"/><path d="M-6 -13 L9 0 L-6 13" fill="none" stroke="#5a3f66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>';
-  }).join("") + (ztVanKesz() ? ztNagyito(L, E) : "") + (ztLakott() >= ZT_DB ? ztMasikGomb(L, E) : "");
+  }).join("") + (ztVanKesz() ? ztNagyito(L, E) : "") + (ZT_MAX > ZT_DB && ztLakott() >= ZT_DB ? ztMasikGomb(L, E) : "");
 }
 function ztNagyito(L, E) {   /* nagyító jellel és szóval: „Egész terem” ⇄ „Közelebb” */
   var w = L.ztEgesz ? 158 : 188;
@@ -40139,7 +40145,7 @@ return {
     var h = ztHova(L), E = ztElr(L), w = L.bhKesk ? 300 : 660;
     return [Math.max(0, Math.min(E.w - w, h[0] - w / 2)), (L.bhKesk ? 66 : 76) + E.dy, w, L.bhKesk ? 480 : 390];
   },
-  hova: ztHova, lebeg: { get teljes() { return ztLebeg("teljes"); }, get keskeny() { return ztLebeg("keskeny"); } }, lebegX: 1.15, varKopp: true, nezelod: ztNezelod, haza: ztHaza,
+  hova: ztHova, lebeg: { get teljes() { return ztLebeg("teljes"); }, get keskeny() { return ztLebeg("keskeny"); } }, lebegX: C.lebegX || 1.15, varKopp: true, nezelod: ztNezelod, haza: ztHaza,
   nev: C.nevek, nyit: C.nyit, kulcs: function (L) { return !!(L.zfAll || L.allKesz) + "|" + !!L.ztMasik; }, fejFlip: false };
 }
 /* ============ 6j5c) 🏰 ZÁSZLÓTEREM — a Matekász-kastély 1. terme, a „Mindet kirakom” pálya mini világa (1–3. kód-kör, 2026-12-19) ============
@@ -40745,8 +40751,8 @@ var KPC_RAJZ = (function (E, D) {
 var G = E.G, K = E.K, P = E.P, L = E.L, F = E.F, T = E.T, El = E.El, Sz = E.Sz, Fo = E.Fo, R = E.R, vel = E.vel, mix = E.mix, tincs = E.tincs, ARANY = E.ARANY;
 var szalag = D.szalag, iv = D.iv, balLang = D.balLang, damaszt = D.damaszt, pilaszter = D.pilaszter, rozsa = D.rozsa, felho = D.felho;
 var GR = {};
-var DEFS = '<linearGradient id="ta-kpc-kbFenylo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".08"/><stop offset="1" stop-color="#7a5a9a" stop-opacity=".18"/></linearGradient><radialGradient id="ta-kpc-kbSelyemF"><stop offset="0" stop-color="#fffdf4" stop-opacity=".95"/><stop offset="1" stop-color="#fffdf4" stop-opacity="0"/></radialGradient><linearGradient id="ta-kpc-kkEg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0f2"/><stop offset=".6" stop-color="#d6eefa"/><stop offset="1" stop-color="#fdf4dc"/></linearGradient><linearGradient id="ta-kpc-kkFal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2f0e2"/><stop offset=".6" stop-color="#d0e5d5"/><stop offset="1" stop-color="#bfd9c8"/></linearGradient><linearGradient id="ta-kpc-kkMezo" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#fdf0da"/><stop offset="1" stop-color="#f4dcb8"/></linearGradient><linearGradient id="ta-kpc-kkNap" x1=".2" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff3c0" stop-opacity=".5"/><stop offset=".8" stop-color="#fff3c0" stop-opacity=".16"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/></linearGradient><linearGradient id="ta-kpc-kkVaszon" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#cfe3f0"/><stop offset=".6" stop-color="#f3e6d0"/><stop offset="1" stop-color="#d9c09a"/></linearGradient><radialGradient id="ta-kpc-ktGomb" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#8fa4ea" stop-opacity=".9"/><stop offset=".5" stop-color="#5563b8" stop-opacity=".35"/><stop offset="1" stop-color="#2f2a6a" stop-opacity=".55"/></radialGradient><linearGradient id="ta-kpc-ktKup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></linearGradient><linearGradient id="ta-kpc-kzRet2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6e8ae"/><stop offset="1" stop-color="#93cb80"/></linearGradient>';
-var KK = { fal: '#d3e6d6', bor: '#f9d2b6', bk: '#8a4c40', sarga: '#ffcf45', piros: '#e23b3b', roza: '#f190ae', vince: '#74a7e6', hanna: '#7fc9a8', kir: '#b99be6', kiraly: '#cf5a6c', fa: '#dba873' };
+var DEFS = '<linearGradient id="ta-kpc-kbFenylo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".08"/><stop offset="1" stop-color="#7a5a9a" stop-opacity=".18"/></linearGradient><radialGradient id="ta-kpc-kbSelyemF"><stop offset="0" stop-color="#fffdf4" stop-opacity=".95"/><stop offset="1" stop-color="#fffdf4" stop-opacity="0"/></radialGradient><linearGradient id="ta-kpc-kkEg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0f2"/><stop offset=".6" stop-color="#d6eefa"/><stop offset="1" stop-color="#fdf4dc"/></linearGradient><linearGradient id="ta-kpc-kkFal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2f0e2"/><stop offset=".6" stop-color="#d0e5d5"/><stop offset="1" stop-color="#bfd9c8"/></linearGradient><linearGradient id="ta-kpc-kkMezo" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#fdf0da"/><stop offset="1" stop-color="#f4dcb8"/></linearGradient><linearGradient id="ta-kpc-kkNap" x1=".2" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff3c0" stop-opacity=".5"/><stop offset=".8" stop-color="#fff3c0" stop-opacity=".16"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/></linearGradient><linearGradient id="ta-kpc-kkVaszon" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#cfe3f0"/><stop offset=".6" stop-color="#f3e6d0"/><stop offset="1" stop-color="#d9c09a"/></linearGradient><radialGradient id="ta-kpc-ktGomb" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#8fa4ea" stop-opacity=".9"/><stop offset=".5" stop-color="#5563b8" stop-opacity=".35"/><stop offset="1" stop-color="#2f2a6a" stop-opacity=".55"/></radialGradient><linearGradient id="ta-kpc-ktKup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b8" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></linearGradient><linearGradient id="ta-kpc-kzRet2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6e8ae"/><stop offset="1" stop-color="#93cb80"/></linearGradient><linearGradient id="ta-kpc-ktEstf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b4d2"/><stop offset=".6" stop-color="#f2c3c6"/><stop offset="1" stop-color="#f7cfb8"/></linearGradient><filter id="ta-kpc-ktMarv" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="matrix" values=".17 .33 .1 0 .43  .17 .32 .1 0 .41  .16 .31 .13 0 .47  0 0 0 1 0"/></filter>';
+var KK = { uj: '#86d96f', fal: '#d3e6d6', bor: '#f9d2b6', bk: '#8a4c40', sarga: '#ffcf45', piros: '#e23b3b', roza: '#f190ae', vince: '#74a7e6', hanna: '#7fc9a8', kir: '#b99be6', kiraly: '#cf5a6c', fa: '#dba873' };
 
 /* szimmetrikus alak a jobb feléből: [x0,y0, (c1x,c1y,c2x,c2y,x,y)…] */
 function Sy(p) {
@@ -40932,8 +40938,23 @@ function tobblet(x, y, s, fig, k) {                             /* „ennyivel t
   return Fo(R(x), R(y), 0, s, '<path' + (fig ? ' class="kpc-lukt3"' : '') + ' d="' + d + '" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linejoin="round"/>' + P(d, KK.piros, 1.8, '#8c1420') + L('M-5 -3 L5 -9.5 M-5 -11.5 L5 -18 M-5 -20 L3.6 -25.6', '#ffffff', 3, 1) + L('M0 -27 V-30', '#5a4050', 1.6, 1) + lang('0,-29', '.46,.52', k));
 }
 function lang(h, m, k) { return '<g transform="translate(' + h + ') scale(' + m + ')"><g class="zt-lang" style="animation-delay:-' + R(k * .31 % 1.3) + 's">' + balLang() + '</g></g>'; }
-function gyertya(x, y, s, uj, k) {
-  return Fo(R(x), R(y), 0, s, '<g' + (uj ? ' class="kpc-esik"' : '') + '>' + P('M-5 0 V-24 C-3 -27 3 -27 5 -24 V0 C3 2.4 -3 2.4 -5 0Z', KK.sarga, 1.7, '#94620e') + F('M-2 -4 V-20', 2, .8) + L('M0 -26 V-29', '#5a4050', 1.6, 1) + lang('0,-28', '.44,.5', k) + '</g>');
+function gyertya(x, y, s, uj, k, c) {   /* c: a szín, ha nem sárga (zöld = az új gyertya) */
+  return Fo(R(x), R(y), 0, s, '<g' + (uj ? ' class="kpc-esik"' : '') + '>' + P('M-5 0 V-24 C-3 -27 3 -27 5 -24 V0 C3 2.4 -3 2.4 -5 0Z', c || KK.sarga, 1.7, c ? '#2f6b26' : '#94620e') + F('M-2 -4 V-20', 2, .8) + L('M0 -26 V-29', '#5a4050', 1.6, 1) + lang('0,-28', '.44,.5', k) + '</g>');
+}
+function eltunt(x, y, s) { return Fo(R(x), R(y), 0, s, '<path d="M-5 0 V-24 C-3 -27 3 -27 5 -24 V0 C3 2.4 -3 2.4 -5 0Z" fill="#ffffff" fill-opacity=".55" stroke="#a58aa8" stroke-width="1.8" stroke-dasharray="4 3"/>'); }   /* itt állt egy gyertya */
+function allo(x, y, s, piros) {   /* egy gyertya a sínen: még nem ég, mert még senkié */
+  var d = 'M-5 0 V-24 C-3 -27 3 -27 5 -24 V0Z';
+  return Fo(R(x), R(y), 0, s, L('M0 -26 V-31', '#5a4050', 1.7, 1) + (piros ? P(d, KK.piros, 1.8, '#8c1420') + L('M-4.4 -3 L4.4 -9 M-4.4 -11 L4.4 -17 M-4.4 -19 L3.4 -24', '#ffffff', 2.8, 1) : P(d, KK.sarga, 1.7, '#94620e') + F('M-2 -4 V-20', 2, .8)));
+}
+/* 🕯️ GYERTYASÍN: az „együtt ennyi évesek” gyertyái egy aranysínen, tízesével. n = [sárga, ennyi üres hely marad utána (már a tortákon vannak)]; o: { w: szélesség, sor: hány fér egy sorba, s: gyertya mérete, tav: sorköz } */
+function gyertyasin(cx, y, n, o) {
+  var S = n[0] + n[1], sorok = Math.ceil(S / o.sor), s = '', i, r;
+  for (r = 0; r < sorok; r++) {
+    var a = r * o.sor, b = Math.min(S, a + o.sor), db = b - a, k = Math.min(o.koz, o.w / (db + Math.floor((db - 1) / 10) * .8 + 1)), hossz = (db - 1) * k + Math.floor((db - 1) / 10) * k * .8, x0 = cx - hossz / 2, yy = y + r * o.tav;
+    s += P('M' + R(x0 - k) + ' ' + (yy - 1) + ' H' + R(x0 + hossz + k) + ' C' + R(x0 + hossz + k + 5) + ' ' + (yy + 2) + ' ' + R(x0 + hossz + k + 5) + ' ' + (yy + 6) + ' ' + R(x0 + hossz + k) + ' ' + (yy + 9) + ' H' + R(x0 - k) + ' C' + R(x0 - k - 5) + ' ' + (yy + 6) + ' ' + R(x0 - k - 5) + ' ' + (yy + 2) + ' ' + R(x0 - k) + ' ' + (yy - 1) + 'Z', ARANY, 1.8) + F('M' + R(x0 - k + 3) + ' ' + (yy + 1.6) + ' H' + R(x0 + hossz), 1.8);
+    for (i = 0; i < db; i++) { var x = x0 + (i + Math.floor(i / 10) * .8) * k; s += a + i < n[0] ? allo(x, yy, o.s) : T(El(R(x), yy + 3.4, 3.4 * o.s + .6, 2 * o.s + .4), '#7a4a1a', .55); }
+  }
+  return s;
 }
 function emelet(R0, ry, h, c, minta) {
   var i, s, n = Math.max(6, Math.round(R0 / 13)), d, w = 2 * R0 / n;
@@ -40956,7 +40977,8 @@ function torta(kis, kul, c, o) {
     var ks = Math.min(R2 * 1.66 / Math.max(5, kul - 1), o.koz * 1.25);   /* egy sorban, elöl: legfeljebb 6 (nagyobb különbségnél szalag van) */
     for (i = 0; i < kul; i++) s += tobblet((i - (kul - 1) / 2) * ks, tf - h2 + r2 * .5, o.gs * 1.2, o.fig, i);
   }
-  for (i = 0; i < kis; i++) { r = Math.floor(i / o.sor); var q = i % o.sor; x = (q - (o.sor - 1) / 2) * o.koz + (o.sor > 5 ? (q > 4 ? 5 : -5) : 0) + (r % 2 ? o.koz * .5 : 0) - (kis > o.sor ? o.koz * .25 : 0); s += gyertya(x, ry * (.24 + r * o.lep), o.gs, o.uj && i >= kis - 1, i + 3); }
+  var alap = o.alap == null ? kis : o.alap, tele = Math.max(kis, alap);   /* alap: ennyi volt a lapozás előtt; ami azóta jött: zöld, ami eltűnt: halvány */
+  for (i = 0; i < tele; i++) { r = Math.floor(i / o.sor); var q = i % o.sor; x = (q - (o.sor - 1) / 2) * o.koz + (o.sor > 5 ? (q > 4 ? 5 : -5) : 0) + (r % 2 ? o.koz * .5 : 0) - (tele > o.sor ? o.koz * .25 : 0); s += i < kis ? gyertya(x, ry * (.24 + r * o.lep), o.gs, o.uj && i >= kis - 1, i + 3, i >= alap ? KK.uj : '') : eltunt(x, ry * (.24 + r * o.lep), o.gs); }
   return s;
 }
 function tabla(x, y, t, s) { var w = t.length * 5.6 + 20; return Fo(x, y, 0, s || 1, P('M' + -w + ' 0 C' + (-w + 4) + ' -6 ' + (-w + 4) + ' -12 ' + (-w + 8) + ' -15 H' + (w - 8) + ' C' + (w - 4) + ' -12 ' + (w - 4) + ' -6 ' + w + ' 0 C' + (w - 4) + ' 6 ' + (w - 4) + ' 12 ' + (w - 8) + ' 15 H' + (-w + 8) + ' C' + (-w + 4) + ' 12 ' + (-w + 4) + ' 6 ' + -w + ' 0Z', ARANY, 1.9) + P('M' + (-w + 10) + ' 0 V-10 H' + (w - 10) + ' V10 H' + (-w + 10) + 'Z', '#fffaf0', 1.1, '#b98a34') + '<text x="0" y="6.5" text-anchor="middle" font-size="19" font-weight="700" font-family="Fredoka,Segoe UI,sans-serif" fill="#4a3a6e">' + t + '</text>'); }
@@ -40983,16 +41005,18 @@ function szalagdb(x, y, h, reszek, e) {                        /* reszek = [[hos
 }
 function erem(k, x, y, r) { var id = 'ta-kpc-kkE' + k + Math.round(r); return '<clipPath id="' + id + '"><path d="' + El(x, y, r, r) + '"/></clipPath>' + P(El(x, y, r + 5, r + 5), ARANY, 2) + '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + mix(SZIN[k], '#ffffff', .62) + '"/><g clip-path="url(#' + id + ')">' + alak(k, x, y + r * .24, r / 62, 1) + '</g>' + '<path d="' + El(x, y, r, r) + '" fill="none" stroke="' + K(ARANY) + '" stroke-width="1.8"/>'; }
 function defs() { var s = '<defs>' + DEFS, k; for (k in GR) s += GR[k]; return s + '</defs>'; }
-return { defs: defs, NEV: NEV, SZIN: SZIN, KK: KK, alak: alak, bolcso: bolcso, termet: termet, torta: torta, gyertya: gyertya, tabla: tabla, asztal: asztal, selyemfal: selyemfal, szalagdb: szalagdb, erem: erem,
-  eszkoz: { GR: GR, KK: KK, Bo: Bo, masni: masni, korona: korona, alak: alak, torta: torta, ablak: ablak, lambi: lambi, parketta: parketta, selyemfal: selyemfal } };
+return { defs: defs, NEV: NEV, SZIN: SZIN, KK: KK, alak: alak, bolcso: bolcso, termet: termet, torta: torta, gyertya: gyertya, gyertyasin: gyertyasin, tabla: tabla, asztal: asztal, selyemfal: selyemfal, szalagdb: szalagdb, erem: erem,
+  eszkoz: { GR: GR, KK: KK, ket: ket, Bo: Bo, masni: masni, korona: korona, alak: alak, torta: torta, ablak: ablak, lambi: lambi, parketta: parketta, selyemfal: selyemfal } };
 })(ZT_RAJZ.eszkoz, KASTELY_DISZ);
-/* ============ 6j5a9) 🖼️ A KÉPCSARNOK TÁRGYAI ÉS FALA (1. kód-kör, 2026-12-27) ============
+/* ============ 6j5a9) 🖼️ A KÉPCSARNOK TÁRGYAI ÉS FALA (1–2. kód-kör, 2026-12-27) ============
    Forrás: terv/utca-rajzok/kastely-kep-targyak.js (rajzterv ✅), VÁLTOZATLAN formákkal, zárt névtérben. Egy tárgy: { d: [5 darab], z, elol, reteg: [[melyik darab, rajz], …] }
-   (egy darab több rétegben is állhat: a festmény kerete a család előtt és a háttér mögötte ugyanaz a darab). Kész: 1–4. tárgy; az 5–8. a 2. kód-körben jön.
+   (egy darab több rétegben is állhat: a festmény kerete a család előtt és a háttér mögötte ugyanaz a darab). r(kesz): kesz = az 5. darab is a helyén van (a hintaló és a
+   vonat ekkor indul el, az ajtó ekkor nyílik ki). { kezben: rajz } a sor végén: így látszik az 5. darab, amíg a gyerek a helyére nem teszi. Az esti díszterem 8 tárgya a 3. kód-körben jön.
    A FAL egyszer rajzolódik ki, utána kép (fal()): ha minden mozdulatnál a selymet és a parkettát is újra kellene rajzolni, a széles terem akadozna. */
 var KPC_TARGYAK = (function (E, D, C) {
 var G = E.G, K = E.K, P = E.P, L = E.L, F = E.F, T = E.T, El = E.El, Sz = E.Sz, Fo = E.Fo, R = E.R, vel = E.vel, mix = E.mix, ARANY = E.ARANY, FA = E.FA;
-var szalag = D.szalag, damaszt = D.damaszt, felho = D.felho, pilaszter = D.pilaszter, GR = C.GR, KK = C.KK, alak = C.alak, ablak = C.ablak, lambi = C.lambi, parketta = C.parketta, selyemfal = C.selyemfal;
+var szalag = D.szalag, damaszt = D.damaszt, felho = D.felho, pilaszter = D.pilaszter, iv = D.iv, bezP = D.bezP, lampion = D.lampion, fuzer = D.fuzer, rozsa = D.rozsa, tincs = E.tincs,
+    GR = C.GR, KK = C.KK, ket = C.ket, Bo = C.Bo, masni = C.masni, korona = C.korona, torta = C.torta, alak = C.alak, ablak = C.ablak, lambi = C.lambi, parketta = C.parketta, selyemfal = C.selyemfal;
 var FA2 = '#a8643f', BARS = '#dd7f9c', EST = '#8f7fd0';
 function rr(x, y, w, h, r) { return 'M' + (x + r) + ' ' + y + ' H' + (x + w - r) + ' Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + r) + ' V' + (y + h - r) + ' Q' + (x + w) + ' ' + (y + h) + ' ' + (x + w - r) + ' ' + (y + h) + ' H' + (x + r) + ' Q' + x + ' ' + (y + h) + ' ' + x + ' ' + (y + h - r) + ' V' + (y + r) + ' Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Z'; }
 function arny(rx, x) { return '<ellipse cx="' + (x || 0) + '" cy="3" rx="' + rx + '" ry="11" fill="#4a2f4a" opacity=".18"/>'; }
@@ -41001,6 +41025,16 @@ function gomb(x, y, r, c) { return P(El(x, y, r, r), c || ARANY, 1.6) + T(El(x -
 function uni(x, y, s) { return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')">' + unikornisSVG('kpc-vaszon', LENYEK[mentes.leny], .74, mentes.profilok[mentes.leny].oltozet) + '</g>'; }
 function csillag(x, y, r, c, w) { var d = '', i, a, q; for (i = 0; i < 10; i++) { a = i * Math.PI / 5; q = i % 2 ? r * .5 : r; d += (i ? ' L' : 'M') + R(x + q * Math.sin(a)) + ' ' + R(y - q * Math.cos(a)); } return P(d + 'Z', c || ARANY, w || 1.6); }
 function lepke(x, y, s, c) { return Fo(x, y, 0, s, '<g class="kpc-szarny">' + P('M0 0 C-6 -16 -22 -14 -18 -2 C-22 8 -8 12 0 2Z M0 0 C6 -16 22 -14 18 -2 C22 8 8 12 0 2Z', c, 1.5) + '</g>' + L('M0 -5 V8', '#5a3a4a', 2.4, 1)); }
+/* játékló oldalról, jobbra néz; (0,0) a hasa alatt a földön */
+function lo(c, sor, nyereg) {
+  return P('M-62 -58 C-66 -50 -70 -40 -72 -26 L-56 -22 C-50 -36 -38 -50 -32 -60Z M36 -62 C48 -56 62 -44 72 -26 L56 -20 C48 -36 38 -48 26 -58Z', mix(c, '#5a3a5a', .2), 2) + tincs(-62, -92, -96, -44, 11, sor) + tincs(-62, -88, -84, -34, 8, sor) +
+    P('M-62 -78 C-66 -104 -40 -112 -14 -106 C4 -104 16 -110 24 -126 C30 -144 44 -158 62 -158 L66 -171 L75 -156 C86 -150 95 -136 105 -126 C109 -117 100 -107 90 -110 C80 -111 72 -114 64 -114 C61 -100 58 -88 52 -76 C48 -62 52 -40 58 -20 L42 -16 C36 -34 30 -50 24 -60 C6 -53 -14 -53 -30 -60 C-38 -46 -44 -30 -46 -16 L-62 -20 C-62 -42 -62 -58 -62 -78Z', c, 2.4) +
+    T('M-60 -66 C-30 -52 20 -52 50 -72 C48 -62 50 -48 54 -32 L42 -30 C36 -42 30 -52 24 -60 C6 -53 -14 -53 -30 -60 C-38 -46 -42 -36 -44 -26 L-60 -30Z', '#4a2f5a', .14) + F('M-54 -86 C-50 -98 -34 -101 -18 -98 M36 -140 C42 -148 50 -151 58 -151', 2.8, .7) +
+    tincs(56, -160, 18, -122, 9, sor) + tincs(48, -152, 8, -108, 9, sor) + tincs(38, -142, 6, -96, 8, sor) + tincs(66, -160, 82, -138, 5, sor) +
+    T(El(79, -138, 3.6, 4.6), '#3b2a56') + T(El(78, -140, 1.5, 1.7), '#ffffff') + L('M97 -114 C93 -112 89 -112 86 -114', '#7a4a4a', 1.8, .9) + T(El(82, -124, 5, 3), '#f58a8f', .55) +
+    (nyereg ? P('M-34 -108 C-22 -98 0 -98 14 -110 C18 -92 14 -78 4 -72 C-8 -68 -20 -70 -28 -76 C-36 -86 -38 -98 -34 -108Z', nyereg, 2) + L('M-28 -84 C-16 -76 0 -76 10 -86', ARANY, 2.6, 1) + F('M-28 -100 C-20 -94 -10 -92 -2 -93', 2, .7) + L('M62 -154 C66 -138 72 -124 80 -112 M70 -132 C80 -134 90 -132 98 -126', '#c9566a', 3, .95) : '');
+}
+function hang(x, y, k, c) { return '<g transform="translate(' + x + ',' + y + ')"><g class="bt-hangj" style="animation-delay:-' + k + 's">' + P('M-9 8 C-9 2 1 0 3 5 V-16 L17 -20 V2 C17 9 7 11 6 5 C6 1 11 -1 14 0 V-12 L6 -10 V9 C5 15 -8 15 -9 8Z', c, 1.4) + '</g></g>'; }
 function vago(id, d) { GR[id] = '<clipPath id="' + id + '"><path d="' + d + '"/></clipPath>'; return ''; }
 function drap(a, b, y, c) { var m = (a + b) / 2, k = (b - a) / 154.6; return P('M' + a + ' ' + y + ' H' + b + ' C' + (b - 18 * k) + ' ' + (y + 40) + ' ' + (m + 40 * k) + ' ' + (y + 52) + ' ' + m + ' ' + (y + 52) + ' C' + (m - 40 * k) + ' ' + (y + 52) + ' ' + (a + 18 * k) + ' ' + (y + 40) + ' ' + a + ' ' + y + 'Z', c, 2) + L('M' + (a + 24 * k) + ' ' + (y + 2) + ' C' + (a + 46 * k) + ' ' + (y + 32) + ' ' + (m + 20 * k) + ' ' + (y + 40) + ' ' + (b - 30 * k) + ' ' + (y + 18), K(c), 1.5, .4) + L('M' + (a + 10 * k) + ' ' + (y + 22) + ' C' + (a + 30 * k) + ' ' + (y + 48) + ' ' + (m - 40 * k) + ' ' + (y + 54) + ' ' + m + ' ' + (y + 54) + ' C' + (m + 40 * k) + ' ' + (y + 54) + ' ' + (b - 30 * k) + ' ' + (y + 48) + ' ' + (b - 10 * k) + ' ' + (y + 22), ARANY, 4, 1); }
 
@@ -41041,13 +41075,51 @@ var KT = [null,
     [4, vago('ta-kpc-ktGo', El(0, y, 80, 80)) + '<g clip-path="url(#ta-kpc-ktGo)"><g transform="translate(-60,' + y + ')"><g class="kpc-gorog">' + ck + '</g></g></g>'],
     [3, F('M-64 ' + (y - 26) + ' C-56 ' + (y - 48) + ' -40 ' + (y - 62) + ' -22 ' + (y - 68), 5, .6)],
     [2, P('M-106 ' + y + ' C-104 ' + (y + 34) + ' 104 ' + (y + 34) + ' 106 ' + y + ' V' + (y + 12) + ' C104 ' + (y + 48) + ' -104 ' + (y + 48) + ' -106 ' + (y + 12) + 'Z', c, 2.2) + F('M-96 ' + (y + 12) + ' C-70 ' + (y + 28) + ' -30 ' + (y + 33) + ' 10 ' + (y + 32), 2.4, .6) + gomb(0, y + 34, 5)],
-    [5, P('M0 ' + (y - 96) + ' C56 ' + (y - 96) + ' 98 ' + (y - 50) + ' 98 ' + y + ' H88 C88 ' + (y - 46) + ' 50 ' + (y - 86) + ' 0 ' + (y - 86) + ' C-50 ' + (y - 86) + ' -88 ' + (y - 46) + ' -88 ' + y + ' H-98 C-98 ' + (y - 50) + ' -56 ' + (y - 96) + ' 0 ' + (y - 96) + 'Z', ARANY, 1.9) + F('M-90 ' + (y - 20) + ' C-84 ' + (y - 58) + ' -50 ' + (y - 88) + ' -10 ' + (y - 92), 2) + P('M-5 ' + (y - 96) + ' L0 ' + (y - 116) + ' L5 ' + (y - 96) + 'Z', ARANY, 1.5) + csillag(0, y - 122, 11) + '<circle class="zt-lukt" cy="' + y + '" r="120" fill="url(#ta-zt-feny)" opacity=".2"/>' + Sz(-60, y - 90, 9, 0) + Sz(74, y - 74, 8, 1) + Sz(-24, y + 30, 7, 1.7) + Sz(36, y - 20, 8, .5)]]; } }
+    [5, P('M0 ' + (y - 96) + ' C56 ' + (y - 96) + ' 98 ' + (y - 50) + ' 98 ' + y + ' H88 C88 ' + (y - 46) + ' 50 ' + (y - 86) + ' 0 ' + (y - 86) + ' C-50 ' + (y - 86) + ' -88 ' + (y - 46) + ' -88 ' + y + ' H-98 C-98 ' + (y - 50) + ' -56 ' + (y - 96) + ' 0 ' + (y - 96) + 'Z', ARANY, 1.9) + F('M-90 ' + (y - 20) + ' C-84 ' + (y - 58) + ' -50 ' + (y - 88) + ' -10 ' + (y - 92), 2) + P('M-5 ' + (y - 96) + ' L0 ' + (y - 116) + ' L5 ' + (y - 96) + 'Z', ARANY, 1.5) + csillag(0, y - 122, 11) + '<circle class="zt-lukt" cy="' + y + '" r="120" fill="url(#ta-zt-feny)" opacity=".2"/>' + Sz(-60, y - 90, 9, 0) + Sz(74, y - 74, 8, 1) + Sz(-24, y + 30, 7, 1.7) + Sz(36, y - 20, 8, .5)]]; } },
+/* 5 */ { r: function (kesz) {
+  var c = BARS, i, gm = '';
+  for (i = 0; i < 9; i++) { var gx = -112 + (i % 5) * 56 + (i > 4 ? 28 : 0), gy = i > 4 ? -138 : -170; gm += L('M' + gx + ' ' + gy + ' L' + (gx - 27) + ' ' + (gy + 30) + ' M' + gx + ' ' + gy + ' L' + (gx + 27) + ' ' + (gy + 30), K(c), 1.4, .28) + gomb(gx, gy, 4.4); }
+  var zsamoly = '<g transform="translate(0,2)">' + P('M-38 -22 L-44 -2 H-34 L-28 -22Z M38 -22 L44 -2 H34 L28 -22Z', ARANY, 1.6) + P('M-52 -24 C-56 -48 -40 -52 0 -52 C40 -52 56 -48 52 -24 C30 -18 -30 -18 -52 -24Z', mix(c, '#ffffff', .25), 2.2) + P('M-53 -28 C-30 -20 30 -20 53 -28 L52 -20 C30 -12 -30 -12 -52 -20Z', ARANY, 1.6) + F('M-42 -40 C-30 -46 -10 -47 10 -46', 2.6, .7) + '</g><g class="kpc-lebeg">' + lepke(4, -62, 1.05, '#ffd27a') + '</g>';
+  return [[1, arny(196) + [-150, -52, 52, 150].map(function (x) { var e = x < 0 ? -1 : 1; return P('M' + (x - 10) + ' -44 H' + (x + 10) + ' C' + (x + 12) + ' -28 ' + (x + e * 12) + ' -16 ' + (x + e * 14) + ' -4 C' + (x + e * 14) + ' 4 ' + (x + e * 2) + ' 4 ' + (x + e * 3) + ' -4 C' + (x + 2) + ' -18 ' + (x - 10) + ' -28 ' + (x - 10) + ' -44Z', ARANY, 1.8); }).join('') + P('M-172 -58 H172 C174 -44 160 -38 140 -40 C90 -44 50 -32 0 -32 C-50 -32 -90 -44 -140 -40 C-160 -38 -174 -44 -172 -58Z', ARANY, 2) + gomb(0, -46, 7, '#e4636a') + F('M-160 -53 H120', 2)],
+    [3, P('M-164 -70 V-150 C-164 -186 -128 -194 -96 -186 C-60 -178 -44 -210 0 -212 C44 -210 60 -178 96 -186 C128 -194 164 -186 164 -150 V-70Z', c, 2.5) + gm + P('M-172 -140 C-176 -192 -130 -204 -96 -196 C-60 -188 -44 -222 0 -224 C44 -222 60 -188 96 -196 C130 -204 176 -192 172 -140 L163 -142 C164 -182 128 -194 96 -186 C60 -178 44 -210 0 -212 C-44 -210 -60 -178 -96 -186 C-128 -194 -164 -182 -163 -142Z', ARANY, 1.9) + gomb(0, -219, 8, '#e4636a') + F('M-152 -120 V-148 C-150 -168 -134 -176 -114 -176', 3, .45)],
+    [2, P('M-158 -56 C-162 -84 -156 -94 -140 -94 H140 C156 -94 162 -84 158 -56 C100 -50 -100 -50 -158 -56Z', mix(c, '#ffffff', .16), 2.3) + L('M0 -92 V-54', K(c), 1.6, .4) + F('M-146 -84 C-120 -89 -60 -89 -10 -88 M10 -88 C50 -89 90 -89 116 -88', 3, .6)],
+    [4, [-1, 1].map(function (e) { return '<g transform="scale(' + e + ',1)">' + P('M138 -56 C136 -84 136 -106 146 -118 C152 -134 186 -136 190 -114 C192 -98 180 -94 178 -84 C176 -72 178 -64 176 -54Z', c, 2.4) + P(El(168, -116, 14, 13), mix(c, '#ffffff', .2), 1.8) + gomb(168, -116, 4.6) + F('M146 -66 C145 -84 146 -98 152 -108', 2.6, .5) + '</g>'; }).join('') + Fo(-104, -96, -12, 1, P('M-28 -28 C-10 -22 10 -22 28 -28 C22 -10 22 10 28 28 C10 22 -10 22 -28 28 C-22 10 -22 -10 -28 -28Z', '#8f8ad8', 2.1) + damaszt(0, -2, .6, '#fff1c9', .9) + F('M-20 -20 C-16 -8 -16 6 -19 16', 2.2, .6)) + Fo(102, -94, 10, 1, P(El(0, 0, 29, 27), '#7fc9a8', 2.1) + L('M0 0 C-10 -8 -18 -14 -22 -16 M0 0 C2 -12 2 -20 0 -26 M0 0 C10 -8 18 -12 23 -15 M0 0 C-12 6 -20 10 -24 14 M0 0 C2 12 2 20 0 26 M0 0 C12 6 18 10 23 14', K('#7fc9a8'), 1.3, .4) + gomb(0, 0, 5))],
+    [5, zsamoly + Sz(-168, -194, 8, .2) + Sz(150, -196, 8, 1.2)]].concat({ kezben: zsamoly }); } },
+/* 6 */ { r: function (kesz) {   /* az 5. darab a vonat felhúzókulcsa: amíg nincs a helyén, a ló és a vonat áll */
+  var c = '#c98a58', moz = function (n) { return '<g' + (kesz ? ' class="' + n + '"' : '') + '>'; }, kulcs = Fo(-84, -24, 0, 1, P('M-3 0 H3 V-26 H-3Z', ARANY, 1.6) + P(El(-13, -34, 12, 10) + El(13, -34, 12, 10), ARANY, 1.9) + P(El(-13, -34, 5, 4) + El(13, -34, 5, 4), '#fff1c4', 1.3) + gomb(0, -32, 6, '#e4636a') + F('M-21 -39 C-18 -42 -14 -43 -10 -42', 1.8)), lv = Fo(66, -4, 0, 1, lo('#fdf3ee', '#e78fae', '#74a7e6') + P('M-104 -22 C-64 6 54 6 104 -24 L108 -14 C58 18 -66 18 -108 -12Z', ARANY, 2) + F('M-92 -12 C-50 6 20 7 60 -1', 2));
+  return [[1, arny(172) + P('M-172 0 V-262 C-172 -300 -20 -300 -20 -262 V0 H-34 V-8 H-158 V0Z', c, 2.4) + ['M-160 -254 C-156 -282 -36 -282 -32 -254 V-206 H-160Z', rr(-160, -196, 128, 82, 3), rr(-160, -104, 128, 88, 3)].map(function (d) { return P(d, mix(c, '#4a2a4a', .34), 1.8); }).join('') + F('M-166 -10 V-258 C-164 -280 -130 -288 -100 -289', 2.4, .6) + csillag(-96, -296, 13)],
+    [2, /* baba, labda, torony, maci */ Fo(-132, -208, 0, 1, P('M-14 0 C-14 -14 -8 -22 0 -24 C8 -22 14 -14 14 0Z', '#f190ae', 1.6) + Bo('M-10 -32 C-10 -46 10 -46 10 -32 C10 -20 -10 -20 -10 -32Z', 1.6) + P('M-11 -30 C-14 -48 14 -48 11 -30 C6 -40 -6 -40 -11 -30Z', '#d99a4e', 1.4) + T(El(-4, -31, 1.3, 1.6) + El(4, -31, 1.3, 1.6), '#3b2a56')) + Fo(-64, -226, 0, 1, P(El(0, 0, 19, 19), '#ffcf45', 1.8) + P('M0 -19 C10 -8 10 8 0 19 C-10 8 -10 -8 0 -19Z', '#e8736f', 1.4) + F('M-13 -7 C-11 -12 -7 -14 -4 -15', 2)) + Fo(-134, -114, 0, 1, P(rr(-17, -20, 34, 20, 4), '#74a7e6', 1.6) + P(rr(-13, -38, 26, 18, 4), '#7fc9a8', 1.6) + P('M-11 -38 L0 -56 L11 -38Z', '#e8736f', 1.6)) + Fo(-68, -114, 0, 1, P('M-20 0 C-24 -18 -14 -28 0 -28 C14 -28 24 -18 20 0 C12 4 -12 4 -20 0Z', '#b9794a', 1.8) + P('M-18 -40 C-26 -54 -12 -60 -8 -52 C-4 -54 4 -54 8 -52 C12 -60 26 -54 18 -40 C18 -26 -18 -26 -18 -40Z', '#c98a58', 1.8) + T(El(-6, -42, 1.8, 2.2) + El(6, -42, 1.8, 2.2), '#3b2a56') + P(El(0, -35, 5, 3.6), '#f3dcc0', 1.1) + masni(0, -26, .5, '#e4636a'))],
+    [2, moz('kpc-vonat') + Fo(-96, -18, 0, 1, P(rr(-46, -34, 34, 26, 4), '#e8736f', 1.7) + P(rr(-6, -26, 44, 18, 6), '#7fc9a8', 1.7) + P('M20 -26 V-38 H30 V-26Z', ARANY, 1.4) + P(rr(-10, -42, 20, 34, 4), '#8f8ad8', 1.7) + [-36, -20, 2, 26].map(function (x) { return gomb(x, -5, 6); }).join('')) + '</g>'],
+    [3, moz('kpc-hintal') + lv + '</g>'],
+    [4, (function () { var p = [-22, -262, 20, -210, 110, -210, 160, -262], s = L(iv(p), ARANY, 2, 1), k; for (k = 1; k < 7; k++) { var u = bezP(p, k / 7); s += L('M' + R(u[0]) + ' ' + R(u[1]) + ' v8', ARANY, 1.5, 1) + csillag(u[0], u[1] + 18, 11, ['#ffcf45', '#f190ae', '#8fd0e8'][k % 3]); } return s + gomb(160, -262, 6); })()],
+    [5, moz('kpc-vonat') + kulcs + '</g>' + Sz(66, -196, 10, 0) + Sz(150, -140, 8, .8) + Sz(-96, -322, 8, 1.5) + hang(-14, -30, .5, '#f190ae') + hang(150, -190, 2.6, '#8f8ad8')]].concat({ kezben: kulcs }); } },
+/* 7 */ { r: function (kesz) {
+  var m = '#ece6f2', sz, i;
+  function szarny(x, y, s, t) { var a = ''; for (i = 0; i < 6; i++) a += Fo(0, 0, -78 + i * 17, 1 - i * .085, P('M0 6 C-14 -20 -16 -66 -2 -112 C12 -70 14 -22 8 4Z', i % 2 ? m : mix(m, '#ffffff', .4), 1.8, '#8f86a8') + L('M2 -8 C-2 -40 -2 -70 -2 -98', '#a59cc0', 1.2, .5)); return Fo(x, y, t, s, a + P('M-10 10 C-22 -6 -14 -26 4 -26 C18 -22 18 0 10 12Z', m, 1.8, '#8f86a8')); }
+  sz = '<g class="kpc-ko" filter="url(#ta-kpc-ktMarv)"><g transform="translate(0,-128) scale(1.24)">' + ufUnikornisSVG('kpc-szobor', 'korall', 1, null, null) + '</g></g>';
+  var szarv = /* a varázsalak saját szarva, ugyanabban a rendszerben, csak arannyal */ '<g transform="translate(0,-128) scale(1.24) scale(.5) translate(-190,-272)" stroke-linejoin="round" stroke-linecap="round"><path d="M288 45 L300 48 L322 3 Z" fill="#ffd65c" stroke="#a5701a" stroke-width="2.4"/><path d="M293.3 38.4 L305.4 36.9 M298.6 31.9 L308.9 29.9 M303.9 25.3 L312.3 22.9 M309.3 18.8 L315.7 15.8 M314.6 12.2 L319.2 8.8" fill="none" stroke="#c98a1a" stroke-width="1.7"/></g>';
+  return [[1, arny(116) + P('M-104 0 V-18 C-96 -20 -92 -24 -90 -32 H90 C92 -24 96 -20 104 -18 V0 C60 6 -60 6 -104 0Z', m, 2.3, '#83799c') + P('M-82 -32 V-104 H82 V-32Z', m, 2.3, '#83799c') + P('M-98 -104 C-96 -118 -90 -122 -84 -126 H84 C90 -122 96 -118 98 -104Z', m, 2.3, '#83799c') + P(rr(-62, -92, 124, 48, 5), mix(m, '#ffffff', .5), 1.6, '#9a90b4') + P('M-90 -32 H90 V-26 H-90Z', ARANY, 1.3) + F('M-76 -38 V-98 M-88 -114 H60', 2.4, .9) + L('M30 -36 C40 -50 34 -64 46 -78 M-50 -8 C-30 -14 -10 -6 14 -12', '#b8aed0', 1.5, .6)],
+    [3, '<g class="kpc-billen">' + szarny(-4, -236, .92, -14) + '</g>'], [2, sz], [3, '<g class="kpc-billen">' + szarny(-12, -226, 1.06, -4) + '</g>'],
+    [4, '<g transform="translate(0,-104)">' + fuzer(-78, 78, 0, 26) + '</g>' + [[-96, 0], [98, 2]].map(function (q) { return Fo(q[0], q[1], 0, 1, rozsa(-8, -8, .8, '#f7c3b4') + rozsa(8, -10, .9, '#f09ab0')); }).join('')],
+    [5, '<circle class="zt-lukt" cx="71" cy="-281" r="56" fill="url(#ta-zt-feny)" opacity=".8"/>' + szarv + Sz(82, -297, 11, 0) + Sz(-84, -330, 9, .8) + Sz(96, -236, 8, 1.5) + Sz(-30, -196, 7, 2)]].concat({ kezben: szarv }); } },
+/* 8 */ { r: function (kesz) {   /* az 5. darab az aranykulcs: a zárba kerül, és az ajtó kinyílik; mögötte az esti díszterem */
+  var be = 'M-104 0 V-236 C-104 -306 -56 -340 0 -340 C56 -340 104 -306 104 -236 V0Z', i, kij;
+  kij = vago('ta-kpc-ktAj', be) + '<g clip-path="url(#ta-kpc-ktAj)"><rect x="-110" y="-345" width="220" height="350" fill="url(#ta-kpc-ktEstf)"/><circle cy="-150" r="130" fill="url(#ta-zt-feny)"/>' + P('M-110 -60 H110 V5 H-110Z', '#b48ac8', 1.6) + T('M-60 5 L-24 -60 H24 L60 5Z', '#f2a6bf', .9) + [[-62, -250, 0], [0, -226, .7], [62, -250, 1.3]].map(function (q, k) { return L('M' + q[0] + ' -340 V' + (q[1] - 22), ARANY, 1.5, 1) + lampion(q[0], q[1], .95, ['#f190ae', '#ffcf45', '#8fd0e8'][k], q[2]); }).join('') + Fo(0, -62, 0, .52, torta(0, 0, KK.roza, { R: 70, ry: 22, h: 34, h2: 30, sor: 5, sor2: 5, koz: 10, gs: 1, lep: .5 })) + '</g>';
+  function szar(e, ny) { return '<g transform="scale(' + e + ',1)">' + (ny ? P('M104 0 V-236 C104 -262 98 -284 88 -300 L136 -318 C150 -290 152 -262 152 -230 V18Z', ARANY, 2.4) + P('M112 -24 V-120 L142 -122 V-10Z M112 -140 V-240 L141 -246 V-142Z', mix(ARANY, '#ffffff', .3), 1.7) + gomb(143, -132, 5, '#e4636a') + F('M108 -8 V-230', 2.4) : P('M0 0 V-340 C56 -340 104 -306 104 -236 V0Z', ARANY, 2.4) + F('M8 -8 V-326', 2.4)) + '</g>'; }
+  function dom(e) { return '<g transform="scale(' + e + ',1)">' + P(rr(16, -118, 74, 98, 6), mix(ARANY, '#ffffff', .28), 1.8) + P('M16 -140 V-296 C52 -292 90 -274 90 -232 V-140Z', mix(ARANY, '#ffffff', .28), 1.8) + damaszt(53, -70, 1, mix(ARANY, '#8a4a1a', .35), .9) + damaszt(52, -210, 1.5, mix(ARANY, '#8a4a1a', .35), .9) + P(El(10, -132, 5.5, 9), '#e4636a', 1.6) + '</g>'; }
+  function kulcs(x, y, m) { return Fo(x, y, 0, m, P('M-5 8 H5 V70 H20 V80 H5 V88 H16 V98 H-5Z', ARANY, 2.1) + P(El(-15, -4, 14, 14), ARANY, 2.1) + P(El(15, -4, 14, 14), ARANY, 2.1) + P(El(0, -22, 15, 15), ARANY, 2.1) + gomb(0, -7, 10, '#e4636a') + F('M-24 -10 C-22 -15 -18 -16 -14 -15 M-8 -30 C-5 -34 0 -35 4 -33', 2)); }
+  return [[5, kij], [3, kesz ? '' : szar(1) + szar(-1)], [4, kesz ? '' : dom(1) + dom(-1)],
+    [1, arny(168) + ket(function (e) { return '<g transform="scale(' + e + ',1)">' + P('M104 6 V-236 H140 V6Z', '#fffaf0', 2.3, '#8a6a52') + P('M98 8 V-14 H146 V8Z M98 -236 H146 V-250 H98Z', ARANY, 1.8) + L('M116 -20 V-228 M128 -20 V-228', '#c9b196', 3, .5) + '</g>'; }) + P('M-156 10 C-156 -2 156 -2 156 10 C100 16 -100 16 -156 10Z', '#e8d9c8', 2, '#8a6a52')],
+    [2, P('M-140 -250 C-140 -330 -72 -378 0 -378 C72 -378 140 -330 140 -250 H104 C100 -306 56 -340 0 -340 C-56 -340 -100 -306 -104 -250Z', '#fffaf0', 2.4, '#8a6a52') + F('M-128 -262 C-122 -324 -66 -364 -6 -367', 2.6) + Fo(0, -376, 0, 1.25, korona(34, 34, '#b07be6', 1))],
+    [5, szar(1, 1) + szar(-1, 1) + kulcs(127, -112, .62) + '<path class="zt-lukt" d="M-104 6 H104 L150 24 H-150Z" fill="#ffe08a" opacity=".6"/>' + Sz(-120, -350, 11, 0) + Sz(124, -340, 10, 1) + Sz(0, -436, 9, 1.7)]].concat({ kezben: kulcs(0, -132, 1) }); } }
 ];
 /* helyük a 2400 × 720-as teremben: [x, y, méret] */
 var HELYE = { 1: [1200, 326, 1], 2: [686, 652, .94], 3: [918, 612, .94], 4: [1700, 652, .98], 5: [1200, 676, .9], 6: [232, 664, .98], 7: [1490, 640, .84], 8: [2180, 604, 1] };
-function targy(k) {
-  var r = KT[k].r(), d = ['', '', '', '', ''];
+function targy(k, kesz) {
+  var r = KT[k].r(kesz), d = ['', '', '', '', ''], kezben = r[r.length - 1].kezben;
+  if (kezben) r = r.slice(0, -1);
   r.forEach(function (q) { d[q[0] - 1] += q[1]; });
+  if (kezben) d[4] = kezben;
   return { d: d, z: [0, 1, 2, 3, 4], elol: '', reteg: r };
 }
 
@@ -41094,36 +41166,168 @@ var KIFUT = [[-3000, 122, '#9fd0f2'], [120, 512, '#d3e6d6'], [500, 594, '#d9a878
 function terem() { return { hatul: KIFUT + eg() + fal(), elol: '<g transform="translate(460,300)"><g class="kpc-repul">' + lepke(0, 0, 1, '#ffd27a') + '</g></g>' }; }
 return { targy: targy, terem: terem, HELYE: HELYE };
 })(ZT_RAJZ.eszkoz, KASTELY_DISZ, KPC_RAJZ.eszkoz);
-/* ============ 6j5c3) 🖼️ KÉPCSARNOK — a Matekász-kastély 3. terme, az életkoros pálya mini világa (1. kód-kör, 2026-12-27) ============
+/* ============ 6j5c3) 🖼️ KÉPCSARNOK — a Matekász-kastély 3. terme, az életkoros pálya mini világa (1–2. kód-kör, 2026-12-27) ============
    Tervek (✅ mind): terv/kastely-kepcsarnok-tervlap.html, -stilusminta.html, -rajzterv.html. A rajz a KPC_TARGYAK és a KPC_RAJZ készletből, a váz a termek közös
    váza (kastely-terem.js), a feladat képe: tortaasztal.js, a számolás: eletkor.js. Zárt névtér: kifelé csak a BH_HAZ.kepcsarnok és a TA_HAZ.kepcsarnok látszik.
-   MARADANDÓ, tárgyanként 5 darab: ① családi festmény ② festőállvány (a vásznán a gyerek saját unikornisa) ③ állóóra ④ éggömb. Az 5–8. tárgy a 2., az esti
-   díszterem (2. rész, más tárgyakkal) a 3. kód-körben jön: addig max = 4. A hátralévő nem látszik. */
+   MARADANDÓ, tárgyanként 5 darab: ① családi festmény ② festőállvány (a vásznán a gyerek saját unikornisa) ③ állóóra ④ éggömb ⑤ bársonykanapé
+   ⑥ hintaló és játékpolc ⑦ unikornisszobor ⑧ kétszárnyú aranyajtó (kinyílik; mögötte az esti díszterem látszik). A díszterem, a 2. rész a saját 8 tárgyával a
+   3. kód-körben jön: addig max = 8. A hátralévő nem látszik. */
 (function () {
-var NEV = ["a családi festmény", "a festőállvány", "az állóóra", "az éggömb"];
+var NEV = ["a családi festmény", "a festőállvány", "az állóóra", "az éggömb", "a bársonykanapé", "a hintaló és a játékpolc", "az unikornisszobor", "az aranyajtó"];
 var ELR = { teljes: { w: 1200, h: 720, dy: 0, uni: [250, 694, 1.02], fekszik: [420, 690] }, keskeny: { w: 480, h: 900, dy: 130, uni: [84, 850, .74], fekszik: [270, 846] } };
 /* hol lebeg az új darab, és hol áll / fekszik az unikornis: tárgyanként, hogy az épülő tárgyat és a családi festményt (az arcokat) ne takarja */
-var LEBEG = { teljes: { 0: [215, 350, 210], 3: [860, 600, 190], 4: [1060, 350, 210] }, keskeny: { 0: [240, 690, 190] } };
-var UNI = { 3: [[110, 694], [860, 690]] };
+var LEBEG = { teljes: { 0: [215, 350, 210], 3: [860, 600, 190], 4: [1060, 350, 210], 5: [925, 480, 180], 6: [470, 330, 190], 7: [1040, 350, 200], 8: [700, 330, 200] }, keskeny: { 0: [240, 690, 190], 5: [240, 235, 170], 6: [240, 320, 180], 7: [240, 345, 170], 8: [120, 230, 170] } };
+var UNI = { 3: [[110, 694], [860, 690]], 5: [[250, 694], [900, 690]], 6: [[560, 694], [820, 690]], 7: [[250, 694], [880, 690]], 8: [[680, 694], [640, 690]] };
 TA_HAZ.kepcsarnok = "kepcsarnok";
 BH_HAZ.kepcsarnok = kastelyTerem({
-  haz: "kepcsarnok", palya: "kepcsarnok", max: 4, egeszTol: 2, nevek: NEV, nyit: "", elr: ELR, uni: UNI, lebeg: LEBEG,
+  haz: "kepcsarnok", palya: "kepcsarnok", max: 8, egeszTol: 2, nevek: NEV, nyit: "Kinyílt az aranyajtó!", elr: ELR, uni: UNI, lebeg: LEBEG, lebegX: 2,   /* a kis darabok (kulcs, aranyszarv, zsámoly) a kézben kétszer akkorák, hogy telefonon is jól látszódjanak */
+ 
   helye: function () { return KPC_TARGYAK.HELYE; }, terem: KPC_TARGYAK.terem, szel: function () { return ""; },   /* a kifutó fal a KPC_TARGYAK.terem része */
-  targy: function (i) { return KPC_TARGYAK.targy(i + 1); },
-  rak: function (targy, TR) { return targy(0) + targy(2) + targy(3) + targy(1) + TR.elol; },
+  targy: function (i, db, resz, lent) { return KPC_TARGYAK.targy(i + 1, lent); },
+  rak: function (targy, TR) { return targy(7) + targy(0) + targy(2) + targy(6) + targy(4) + targy(3) + targy(1) + targy(5) + TR.elol; },
   get defs() { return KPC_RAJZ.defs(); }   /* a színátmenetek rajzolás közben gyűlnek */
 });
 })();
-/* ============ 3i5) 🎂 ÉLETKOR — a Képcsarnok feladatai (csak számol, képet nem rajzol; 1. kód-kör, 2026-12-27) ============
+/* ============ 3i6) 🎂 ÉLETKOR, 3–5. LÉPCSŐ — együtt hány évesek, a különbség levétele, kétszer annyi idős (csak számol; 2. kód-kör, 2026-12-27) ============
+   Tervlap: terv/kastely-kepcsarnok-tervlap.html 5. pont (✅). A minták az eletkor.js LEPCSO-jában állnak, a közös belépő is az (ELETKOR.feladat / sug / lepesek);
+   ez a fájl a három új gondolat szövegét, hibáit és végigvezetését adja. Kifelé: ELETKOR_EGYUTT.
+     ③ egyutt: [kik, korok, n] n év múlva (−n: n éve) · egyuttmost: a jövőbeli vagy a régi összegből a mostani
+        Fő gondolat: egy év alatt annyival nő, ahányan vannak. A képen az új gyertyák zöldek.
+     ④ parok: előbb több lehetséges pár, aztán kiderül a különbség · oszt: [kik, korok, kié a kérdés]
+        Fő gondolat: ha leveszem a különbséget, egyforma részek maradnak. A képen a gyertyák előbb a sínen állnak, a korok nem látszanak.
+     ⑤ dupla: kétszer annyi, „mint most” · tobbszor: [kik, korok, hányszor annyi] hány év múlva / hány éve · kora: hány éves lesz akkor a kisebb
+        Fő gondolat: kétszer annyinál a kisebb éppen annyi éves, amennyi a különbség.
+   Egy lépés a végigvezetésben: { l: lapozni kell (cel: meddig) · keres: lapoz, és maga mondja meg, hogy ott van-e · e: ezt a számot várja · kul: a piros gyertyákat számolja ·
+     egys: a négyzet alatti szó · hint: ha téved · oszt: hol állnak a gyertyák (0: a sínen, 1: a piros már a tortán, 2: mind a tortán) · mutat: két tévedés után ez az állás · resz: két tévedés után a részek számmal is látszanak · vege } */
+var ELETKOR_EGYUTT = (function () {
+var SZOR = ["", "egyszer", "kétszer", "háromszor", "négyszer", "ötször"], SZOROS = ["", "", "kétszerese", "háromszorosa", "négyszerese"];
+function nev(k, elol) { return ELETKOR.nev(k, elol); }
+function nagy(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function ossz(f, t) { return f.most.reduce(function (a, b) { return a + b; }, 0) + f.ki.length * t; }
+function kul(f, i) { return f.most[i] - f.most[0]; }
+function kulossz(f) { return f.most.reduce(function (a, b) { return a + b - f.most[0]; }, 0); }
+function testverek(f) { return f.ki.every(function (k) { return k === "roza" || k === "vince" || k === "hanna"; }); }
+/* „Vince 2, Hanna 6 évvel idősebb Rózánál.” · „Hanna 4 évvel idősebb, mint Vince.” */
+function kulonbseg(f) { return f.ki.length > 2 ? nev(f.ki[1], 1) + " " + kul(f, 1) + ", " + nev(f.ki[2]) + " " + kul(f, 2) + " évvel idősebb Rózánál." : nev(f.ki[1], 1) + " " + kul(f, 1) + " évvel idősebb, mint " + nev(f.ki[0]) + "."; }
+
+function feladat(f, a) {
+  var k0 = f.most[0], k1 = f.most[1], n, h = f.ki.length > 2, kik = h ? "A három testvér" : nagy(nev(f.ki[0])) + " és " + (f.ki[1] ? nev(f.ki[1]) : ""), ek = h ? "éves" : "évesek";
+  if (f.fajta === "egyutt" || f.fajta === "egyuttmost") {
+    n = Math.abs(a); f.egyutt = true; f.egyseg = "évesek"; f.kie = -1;
+    if (f.fajta === "egyutt") { f.cel = a; f.sorok = [kik + " együtt " + ossz(f, 0) + " " + ek + ".", a > 0 ? "Hány évesek lesznek együtt " + n + " év múlva?" : "Hány évesek voltak együtt " + n + " évvel ezelőtt?"]; }
+    else { f.t0 = a; f.sorok = [kik + " " + n + (a > 0 ? " év múlva" : " évvel ezelőtt") + " együtt " + ossz(f, a) + " " + ek + " " + (a > 0 ? (h ? "lesz" : "lesznek") : h ? "volt" : "voltak") + ".", "Hány évesek most együtt?"]; }
+    f.e = ossz(f, f.cel);
+  } else if (f.fajta === "oszt" || f.fajta === "parok") {
+    f.oszt = true; f.kie = a; f.e = f.most[a];
+    f.sorok = [kik + " együtt " + ossz(f, 0) + " " + ek + ". " + (f.fajta === "parok" ? "Kiderült: " + kulonbseg(f) : kulonbseg(f)), "Hány éves " + nev(f.ki[a]) + "?"];
+    if (f.fajta === "parok") f.nyitott = [kik + " együtt " + ossz(f, 0) + " " + ek + ".", "Hány éves lehet " + nev(f.ki[0]) + "? Írj egy lehetőséget!"];
+  } else if (f.fajta === "dupla") {
+    f.cel = k0 * (a - 1); f.e = f.cel; f.szor = a; f.egyseg = "év múlva";
+    f.sorok = [nev(f.ki[0], 1) + " " + k0 + " éves.", "Hány év múlva lesz " + SZOR[a] + " annyi idős, mint most?"];
+  } else {
+    f.cel = (k1 - k0) / (a - 1) - k0; f.szor = a; n = Math.abs(f.cel);
+    var ket = nev(f.ki[0], 1) + " " + k0 + ", " + nev(f.ki[1]) + " " + k1 + " éves.", B = nev(f.ki[1]), A = nev(f.ki[0]);
+    if (f.fajta === "kora") { f.kie = 0; f.e = k0 + f.cel; f.sorok = [ket, "Hány éves lesz " + A + ", amikor " + B + " " + SZOR[a] + " annyi idős lesz, mint ő?"]; }
+    else { f.kie = -1; f.e = n; f.egyseg = f.cel > 0 ? "év múlva" : "évvel ezelőtt"; f.sorok = [ket, (f.cel > 0 ? "Hány év múlva lesz " : "Hány évvel ezelőtt volt ") + B + " " + SZOR[a] + " annyi idős, mint " + A + "?"]; }
+  }
+}
+
+/* ═════ 1. tévedés: egy kérdés a gyerek saját válaszához ═════ */
+function sug(f, v) { return f.egyutt ? sugEgyutt(f, v) : f.oszt ? sugOszt(f, v) : sugSzor(f, v); }
+function sugEgyutt(f, v) {
+  var N = f.ki.length, d = f.cel - f.t0, n = Math.abs(d), S0 = ossz(f, f.t0), elore = d > 0, mi = f.szalag ? "rovátka" : "gyertya";
+  if (v === S0 - d * N) return f.cel === 0 ? (elore ? "Azóta idősebbek lettek, vagy fiatalabbak?" : "Most idősebbek, vagy fiatalabbak, mint akkor lesznek?") : elore ? "Akkor idősebbek lesznek, vagy fiatalabbak?" : "Akkor idősebbek voltak, vagy fiatalabbak?";
+  if (v === S0) return n + (elore ? " év alatt ki lesz idősebb?" : " évvel korábban ki fiatalabb?");
+  if (v === S0 + d) return elore ? "Ez csak " + n + " évvel több. Csak egyikük öregszik?" : "Ez csak " + n + " évvel kevesebb. Csak egyikük fiatalabb?";
+  if (v === N * n) return elore ? "Ennyi új " + mi + " jön. De hány évesek együtt?" : "Ennyi " + mi + " tűnik el. De hány évesek együtt?";
+  return elore ? "Egy év alatt hány új " + mi + " jön? Lapozz egyet!" : "Egy év alatt hány " + mi + " tűnik el? Lapozz vissza egyet!";
+}
+/* a gyerek tippjéből kirakott korok: a legkisebb kora, ha a kérdezett ennyi idős lenne */
+function tippKis(f, v) { return v - kul(f, f.kie); }
+function masik(f, v) { return f.most.indexOf(v) >= 0 && f.most.indexOf(v) !== f.kie; }   /* a másik szereplő korát írta be */
+function tippJo(f, v) { var a = tippKis(f, v); return a >= 0 && v <= ossz(f, 0) && (f.szalag || a <= 20); }
+function sugOszt(f, v) {
+  var K = nev(f.ki[f.kie]), a = tippKis(f, v), S = ossz(f, 0), i, m = [];
+  if (masik(f, v)) return "Ennyi éves " + nev(f.ki[f.most.indexOf(v)]) + ". És " + K + "?";
+  if (v > S) return "Együtt csak " + S + " évesek. Egyikük sem lehet ennyi!";
+  if (a > 20 && !f.szalag) return "Ez túl sok: együtt csak " + S + " évesek.";
+  if (a < 0) return "Ha " + K + " " + v + " éves, akkor " + nev(f.ki[0]) + " még meg sem született.";
+  for (i = 0; i < f.ki.length; i++) if (i !== f.kie) m.push(nev(f.ki[i]) + " " + (a + kul(f, i)));
+  return "Ha " + K + " " + v + " éves, akkor " + m.join(", ") + ". Ez együtt " + (a * f.ki.length + kulossz(f)) + ". Sok vagy kevés?";
+}
+function sugSzor(f, v) {
+  var A = nev(f.ki[0]), B = f.ki[1] ? nev(f.ki[1]) : "", kis = f.most[0], elore = f.cel > 0, sz = SZOR[f.szor], akkor = elore ? " lesz akkor " : " volt akkor ";
+  if (f.fajta === "dupla") return v === kis + f.cel ? "Ennyi éves lesz akkor " + A + ". De hány év múlva?" : v + " év múlva " + A + " " + (kis + v) + " éves lesz. Ez " + sz + " annyi, mint a " + kis + "?";
+  if (f.fajta === "kora") {
+    if (v === Math.abs(f.cel)) return "Ennyi év múlva lesz. De hány éves lesz akkor " + A + "?";
+    if (v === f.most[1] + f.cel) return "Ennyi éves lesz akkor " + B + ". És " + A + "?";
+    return "Amikor " + A + " " + v + " éves, " + B + " " + (v + f.kul) + ". Ez " + sz + " annyi?";
+  }
+  if (v === kis + f.cel) return "Ennyi éves" + akkor + A + ". De hány " + (elore ? "év múlva?" : "évvel ezelőtt?");
+  if (v === f.most[1] + f.cel) return "Ennyi éves" + akkor + B + ". De hány " + (elore ? "év múlva?" : "évvel ezelőtt?");
+  if (!elore && v > kis) return "Ennyi évvel ezelőtt " + A + " még meg sem született.";
+  if (!elore && v === kis) return v + " évvel ezelőtt született " + A + ", " + B + " pedig " + (f.most[1] - v) + " éves volt. Ez " + sz + " annyi?";
+  return v + (elore ? " év múlva " : " évvel ezelőtt ") + A + " " + (elore ? kis + v : kis - v) + ", " + B + " " + (elore ? f.most[1] + v : f.most[1] - v) + " éves" + (elore ? " lesz" : " volt") + ". Ez " + sz + " annyi?";
+}
+
+/* ═════ végigvezetés ═════ */
+function lepesek(f) { return f.egyutt ? lepEgyutt(f) : f.oszt ? lepOszt(f) : lepSzor(f); }
+function lepEgyutt(f) {
+  var N = f.ki.length, d = f.cel - f.t0, n = Math.abs(d), elore = d > 0, S0 = ossz(f, f.t0), mi = f.szalag ? "rovátka" : "gyertya", hol = (f.szalag ? "szalag" : "tort") + (elore ? (f.szalag ? "on" : "án") : f.szalag ? "ról" : "áról"), L = [];
+  L.push({ l: 1, cel: f.t0 + (elore ? 1 : -1), sz: elore ? "Lapozz egy évet előre! Figyeld, hány új " + mi + " jön!" : "Lapozz egy évet vissza! Figyeld, hány " + mi + " tűnik el!" });
+  L.push({ e: N, egys: mi, sz: elore ? "Hány új " + mi + " jött egy év alatt?" : "Hány " + mi + " tűnt el egy év alatt?", hint: elore ? "Nézd végig mindegyiket! Az új " + mi + " zöld." : "Nézd végig mindegyiket! Ami eltűnt, az halvány." });
+  if (n > 1) {
+    L.push({ l: 1, sz: "Lapozz tovább: összesen " + n + " évet " + (elore ? "előre!" : "vissza!") });
+    L.push({ e: N * n, egys: mi, sz: elore ? "Hány új " + mi + " jött összesen?" : "Hány " + mi + " tűnt el összesen?", hint: "Egy " + hol + " " + n + (elore ? " új van. És " + (N > 2 ? "hármon" : "kettőn") : " tűnt el. És " + (N > 2 ? "háromról" : "kettőről")) + " összesen?" });
+  }
+  L.push({ e: f.e, sz: (f.t0 ? "Akkor" : "Most") + " együtt " + S0 + " évesek" + (f.t0 ? (f.t0 > 0 ? " lesznek" : " voltak") : "") + ". " + (elore ? "Jött " + N * n + " új " : "Eltűnt " + N * n + " ") + mi + ". Hány évesek " + (f.cel === 0 ? "most" : elore ? "lesznek" : "voltak") + " együtt?", hint: elore ? "A " + S0 + " és a " + N * n + " együtt mennyi?" : "Mennyi marad a " + S0 + " évből?" });
+  L.push({ vege: 1, sz: N > 2 ? "Add össze otthon három ember korát! Jövőre hárommal több lesz, mert mindenki egy évvel idősebb lesz." : "Add össze a korodat egy barátodéval! Jövőre kettővel több lesz, mert mindketten egy évvel idősebbek lesztek." });
+  return L;
+}
+function lepOszt(f) {
+  var N = f.ki.length, D = kulossz(f), S = ossz(f, 0), K = nev(f.ki[f.kie]), sz = f.szalag, L = [];
+  L.push({ oszt: 1, e: S - D, egys: sz ? "év" : "gyertya", sz: (N > 2 ? nev(f.ki[1], 1) + " " + kul(f, 1) + ", " + nev(f.ki[2]) + " " + kul(f, 2) + " évvel idősebb: ez a piros az övék." : nev(f.ki[1], 1) + " " + kul(f, 1) + " évvel idősebb: ez a piros az övé.") + " Mennyi sárga marad?", hint: "Összesen " + S + ". Ebből " + D + " a piros. Mennyi a sárga?" });
+  L.push({ oszt: 1, mutat: 2, e: f.most[0], egys: sz ? "év" : "gyertya", sz: "Ezt a " + (S - D) + " sárgát egyformán osztjuk el. Mennyi jut egyiküknek?", hint: N > 2 ? "Három egyforma részre osztjuk." : "Két egyforma részre osztjuk." });
+  if (f.kie) L.push({ oszt: 2, resz: 1, e: f.e, sz: "Hány éves " + K + "? A piros is az övé.", hint: "A sárga és a piros együtt mennyi?" });
+  L.push({ vege: 1, oszt: 2, sz: "Matricákat is így oszthattok el: aki többet kap, előbb megkapja a többletet, a többin egyformán osztoztok." });
+  return L;
+}
+function lepSzor(f) {
+  var A = nev(f.ki[0]), elore = f.cel > 0, n = Math.abs(f.cel), sz = SZOR[f.szor], m = f.szor - 1, L = [];
+  if (f.fajta === "dupla") {
+    L.push({ keres: 1, sz: "Lapozz előre, amíg ugyanannyi zöld gyertya lesz, mint sárga!" });
+    L.push({ e: f.e, egys: "év", sz: "Hány év telt el?", hint: "Egy zöld gyertya egy év. Számold meg!" });
+    L.push({ vege: 1, sz: "Ha most 10 éves vagy, 10 év múlva leszel kétszer ennyi idős." });
+    return L;
+  }
+  var B = nev(f.ki[1]), BN = nev(f.ki[1], 1), resz = f.szalag ? "a piros részt" : "a piros gyertyákat";
+  L.push({ e: f.kul, kul: 1, sz: BN + " mennyivel idősebb, mint " + A + "? Nézd " + resz + "!" });
+  L.push({ keres: 1, sz: "Lapozz " + (elore ? "előre" : "vissza") + ", amíg " + (m === 1 ? B + " " + (f.szalag ? "szalagján" : "tortáján") + " ugyanannyi sárga lesz, mint piros!" : "a piros éppen " + SZOR[m] + " annyi lesz, mint a sárga!") });
+  L.push(f.fajta === "kora" ? { e: f.e, egys: "éves", sz: "Itt " + B + " " + sz + " annyi idős. Hány éves ekkor " + A + "?", hint: "Számold meg a sárga gyertyákat!" }
+    : { e: f.e, egys: "év", sz: "Itt " + B + " " + sz + " annyi idős. Hány évet lapoztál?", hint: nev(f.ki[0], 1) + " most " + f.most[0] + " éves, itt " + (f.most[0] + f.cel) + ". Hány év a kettő között?" });
+  L.push({ vege: 1, sz: f.szor === 2 ? "Ha a " + (testverek(f) ? "testvéred" : "barátod") + " 3 évvel idősebb nálad, pont akkor volt kétszer annyi idős, mint te, amikor te 3 éves voltál." : "Egy felnőtt csak egyetlen évben lehet pont " + sz + " annyi idős, mint te." });
+  return L;
+}
+/* a „keres” lépésnél: itt még nem jó, mert… */
+function megNem(f, t) {
+  var a = f.most[0] + t, m = f.szor - 1;
+  if (f.fajta === "dupla") return "Itt " + f.most[0] + " sárga és " + Math.max(0, t) + " zöld gyertya van. Lapozz még!";
+  return m === 1 ? "Itt a sárga " + a + ", a piros " + f.kul + ". Lapozz még!" : "Itt a sárga " + a + ", ennek a " + SZOROS[m] + " " + m * a + ". De a piros " + f.kul + ". Lapozz még!";
+}
+return { feladat: feladat, sug: sug, lepesek: lepesek, megNem: megNem, ossz: ossz, kul: kul, kulossz: kulossz, tippKis: tippKis, tippJo: tippJo, masik: masik };
+})();
+/* ============ 3i5) 🎂 ÉLETKOR — a Képcsarnok feladatai (csak számol, képet nem rajzol; 1–2. kód-kör, 2026-12-27) ============
    Tervlap: terv/kastely-kepcsarnok-tervlap.html 4–7. pont (✅ mind A). Zárt névtér, kifelé: ELETKOR.
    Egy minta: [fajta, [kik], [hány évesek MOST], adat]. A királyi családban a korkülönbség mindig ugyanaz (KOR); a vendégek hoznak másikat.
      ① mulva / eve: n év múlva, n éve · lesz / volt: a jövőbeli vagy a régi korából a mostani (a képen is onnan indul)
      ② amikor: [kié ismert, mennyi] · szul: amikor a kisebb született · utol: „n év múlva utolérlek!”
+     ③ egyutt, egyuttmost · ④ parok, oszt · ⑤ dupla, tobbszor, kora: a szövegük és a végigvezetésük az eletkor-egyutt.js-ben (2. kód-kör)
    Egy feladat: { lep, kicsi, fajta, m, ki, most, t0: melyik évben áll a kép, cel: melyik évet kérdezi, kie: kinek a kora, e, sorok }. Idő: 0 = most, 3 = 3 év múlva, −3 = 3 éve.
    Párban állnak: [feladat, testvére]; a testvér a végigvezetés után jön, más számokkal, kép nélkül. */
 var ELETKOR = (function () {
 var KOR = { roza: 0, vince: 2, hanna: 6, kiralyno: 30, kiraly: 36 };
 var NEV = { roza: "Róza", vince: "Vince", hanna: "Hanna", kiralyno: "a királynő", kiraly: "a király", aron: "Áron", luca: "Luca", szomszed: "a szomszéd király" };
+var HAROM = ["roza", "vince", "hanna"];
 var LEPCSO = [null,
   { kicsi: [[["mulva", ["roza"], [5], 3], ["mulva", ["roza"], [4], 5]]],
     rendes: [
@@ -41137,7 +41341,32 @@ var LEPCSO = [null,
       [["szul", ["roza", "kiralyno"], [10, 40]], ["szul", ["aron", "szomszed"], [9, 37]]],
       [["utol", ["vince", "hanna"], [8, 12], 4], ["utol", ["luca", "aron"], [7, 10], 3]],
       [["amikor", ["vince", "hanna"], [9, 13], [0, 3]], ["amikor", ["luca", "vince"], [8, 11], [0, 5]]],
-      [["szul", ["roza", "hanna"], [5, 11]], ["szul", ["luca", "aron"], [6, 9]]]] }
+      [["szul", ["roza", "hanna"], [5, 11]], ["szul", ["luca", "aron"], [6, 9]]]] },
+  /* ③ együtt hány évesek */
+  { kicsi: [[["egyutt", ["roza", "vince"], [3, 5], 1], ["egyutt", ["luca", "aron"], [3, 6], 1]]],
+    rendes: [
+      [["egyutt", HAROM, [4, 6, 10], 3], ["egyutt", HAROM, [5, 7, 11], 4]],
+      [["egyutt", HAROM, [6, 8, 12], -2], ["egyutt", HAROM, [8, 10, 14], -3]],
+      [["egyutt", ["vince", "hanna"], [7, 11], 5], ["egyutt", ["luca", "aron"], [8, 11], 4]],
+      [["egyuttmost", HAROM, [5, 7, 11], 2], ["egyuttmost", HAROM, [7, 9, 13], 3]],
+      [["egyutt", ["kiralyno", "kiraly"], [32, 38], 5], ["egyutt", ["kiralyno", "kiraly"], [35, 41], 6]],
+      [["egyuttmost", ["luca", "aron"], [8, 11], -3], ["egyuttmost", ["vince", "hanna"], [9, 13], -4]]] },
+  /* ④ együtt ennyi, ennyivel idősebb */
+  { kicsi: [[["parok", ["roza", "vince"], [4, 6], 0], ["parok", ["luca", "aron"], [4, 7], 0]]],
+    rendes: [
+      [["oszt", ["vince", "hanna"], [10, 14], 0], ["oszt", ["luca", "aron"], [8, 11], 0]],
+      [["oszt", ["roza", "hanna"], [5, 11], 1], ["oszt", ["luca", "aron"], [9, 12], 1]],
+      [["oszt", HAROM, [10, 12, 16], 0], ["oszt", HAROM, [7, 9, 13], 0]],
+      [["oszt", ["kiralyno", "kiraly"], [35, 41], 0], ["oszt", ["aron", "szomszed"], [9, 37], 0]],
+      [["oszt", HAROM, [4, 6, 10], 2], ["oszt", HAROM, [6, 8, 12], 1]]] },
+  /* ⑤ kétszer annyi idős */
+  { kicsi: [[["dupla", ["roza"], [4], 2], ["dupla", ["vince"], [6], 2]]],
+    rendes: [
+      [["tobbszor", ["roza", "hanna"], [3, 9], 2], ["tobbszor", ["vince", "hanna"], [2, 6], 2]],
+      [["tobbszor", ["roza", "kiralyno"], [10, 40], 3], ["tobbszor", ["aron", "szomszed"], [10, 38], 3]],
+      [["tobbszor", ["vince", "hanna"], [9, 13], 2], ["tobbszor", ["luca", "aron"], [7, 10], 2]],
+      [["kora", ["roza", "hanna"], [2, 8], 2], ["kora", ["vince", "hanna"], [1, 5], 2]],
+      [["tobbszor", ["hanna", "kiraly"], [7, 37], 4], ["tobbszor", ["vince", "kiralyno"], [5, 33], 5]]] }
 ];
 var OSSZ = 7;                      /* ennyi lépcső lesz a teremben (a közepes és a nagy jelvényhez mind kell) */
 function lepMax() { return LEPCSO.length - 1; }
@@ -41145,6 +41374,10 @@ function nagy(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function nev(k, elol) { return elol ? nagy(NEV[k]) : NEV[k]; }
 function feladat(lep, kicsi, m) {
   var f = { lep: lep, kicsi: !!kicsi, fajta: m[0], m: m, ki: m[1], most: m[2], t0: 0, cel: 0, kie: 0 }, a = m[3], A = m[1][0], B = m[1][1], k0 = m[2][0], k1 = m[2][1];
+  if (lep > 2) {   /* ③–⑤: eletkor-egyutt.js */
+    f.kul = f.ki.length > 1 ? k1 - k0 : 0; f.szalag = Math.max.apply(null, f.most) > 20;
+    ELETKOR_EGYUTT.feladat(f, a); return f;
+  }
   if (f.fajta === "mulva") { f.cel = a; f.sorok = [nev(A, 1) + " " + k0 + " éves.", "Hány éves lesz " + a + " év múlva?"]; }
   else if (f.fajta === "eve") { f.cel = -a; f.sorok = [nev(A, 1) + " " + k0 + " éves.", "Hány éves volt " + a + " évvel ezelőtt?"]; }
   else if (f.fajta === "lesz") { f.t0 = a; f.sorok = [nev(A, 1) + " " + a + " év múlva " + (k0 + a) + " éves lesz.", "Hány éves most?"]; }
@@ -41177,6 +41410,7 @@ function oka(f, v) {
   return "mas";
 }
 function sug(f, v) {
+  if (f.lep > 2) return ELETKOR_EGYUTT.sug(f, v);
   var o = oka(f, v), K = nev(f.ki[f.kie]), KN = nev(f.ki[f.kie], 1), elore = f.cel > f.t0, n = Math.abs(f.cel - f.t0), akkor = f.cel === 0 ? "van most" : elore ? "lesz akkor" : "volt akkor";
   if (o === "irany") return f.cel === 0 ? (elore ? "Azóta idősebb lett, vagy fiatalabb?" : "Most idősebb, vagy fiatalabb, mint akkor lesz?") : elore ? "Akkor idősebb lesz, vagy fiatalabb?" : "Akkor idősebb volt, vagy fiatalabb?";
   if (o === "evek") return "Ennyi év telik el. De hány éves " + (f.cel === 0 ? "most" : elore ? "lesz akkor" : "volt akkor") + " " + K + "?";
@@ -41192,6 +41426,7 @@ function sug(f, v) {
 
 /* ═════ végigvezetés: egy kép és néhány rövid kérdés; a számot mindig a gyerek írja be. l: lapozni kell · e: ezt a számot várja · vege: a gondolat egy mondatban ═════ */
 function lepesek(f) {
+  if (f.lep > 2) return ELETKOR_EGYUTT.lepesek(f);
   var elore = f.cel > f.t0, n = Math.abs(f.cel - f.t0), K = nev(f.ki[f.kie]), I = f.ki.length > 1 ? 1 - f.kie : 0, ismert = nev(f.ki[I]), L = [];
   if (f.lep === 1) {
     L.push({ l: 1, sz: f.cel === 0 ? "Lapozz " + n + " évet " + (elore ? "előre" : "vissza") + ", a mostani évhez!" : "Lapozz " + n + " évet " + (elore ? "előre!" : "vissza!") });
@@ -42774,16 +43009,19 @@ JELENETEK.balterem = {
     return { gepel: x.m.e, sor: t + jelsor(x.m.jelek) + " Enter " + jegy(x.m.e) };
   }
 };
-/* ============ 6j5f) 🎂 TORTAASZTAL — „Lapozd az éveket!” (Matekász-kastély, Képcsarnok; 1. kód-kör, 2026-12-27) ============
+/* ============ 6j5f) 🎂 TORTAASZTAL — „Lapozd az éveket!” (Matekász-kastély, Képcsarnok; 1–2. kód-kör, 2026-12-27) ============
    Tervlap: terv/kastely-kepcsarnok-tervlap.html 3–7. pont, stílusminta 4–6. pont (✅ mind A). A feladatok és az elbírálás az eletkor.js-é, a lépcsők a
    visszater.js-é, a rajz a kepcsarnok-rajz.js-é, a terem a kepcsarnok.js-é; itt a KÉP és a MENET van (GEN.kepcsarnok, JELENETEK.kepcsarnok). Egy játék = 5 feladat.
    Egy gyertya = egy év. Sárga: a legkisebb kora, minden tortán ugyanannyi; piros csíkos: a korkülönbség, sosem változik (ez a terem fő gondolata: mindig ugyanannyival). Felnőttnél szalag: egy rovátka egy év.
    A gyerek csak a végeredményt írja a négyzetbe (BILLENTYŰZETEN; képernyős számgomb nincs).
      • jó → „Igaz!”, és a kép a kérdezett évre áll · 1. tévedés → egy kérdés a saját hibájához, és kinyílik a LAPOZÁS (egy koppintás = egy év, mindenkinél)
      • 2. tévedés vagy „Segíts!” → VÉGIGVEZETÉS (ELETKOR.lepesek): a számokat ott is a gyerek írja · utána a TESTVÉRFELADAT, kép nélkül
+   ③ együtt hány évesek: ami lapozáskor jön, zöld, ami eltűnik, halvány · ④ együtt ennyi, ennyivel idősebb: a gyertyák a SÍNEN állnak (a korok nem látszanak); 1. tévedés után a
+   gyerek saját tippje kerül a tortákra („együtt 28 · kell 24”), és onnan lapoz · ⑤ kétszer annyi: végigvezetéskor ő keresi meg az évet, és ő mondja meg, hogy ott van-e (keres).
+   A ③-tól a 📓 füzet magától bejön (sfBejon); telefonon az alsó felébe, olyankor a kép tömörebb (Q.fz). A teremben félrecsúszik (sfFelre).
    Lapozással kijött válasz: az épülő darab jár, de lépcsőbe, jelvénybe nem számít (visszater.js: elsore = hamis). Zárt névtér. */
 (function () {
-var B = KPC_RAJZ, KZ = KASTELY_KOZOS, PALYA = "kepcsarnok", SARGA = B.KK.sarga, PIROS = "#f27a72";
+var B = KPC_RAJZ, KZ = KASTELY_KOZOS, PALYA = "kepcsarnok", SARGA = B.KK.sarga, ZOLD = B.KK.uj, PIROS = "#f27a72", EE = ELETKOR_EGYUTT;
 ["#f3cf7a", "#bfe0c4", "#f0b5c8", "#c9b6ee"].forEach(function (c, i) { VS_SZIN[PALYA + (i + 1)] = { teto: c, csik: "#fff", sotet: "#6a4f7c", cimer: "🎂" }; });
 
 /* egy játékon belül előbb minden feladatfajta sorra kerül; egy pár (feladat + testvére) közül véletlenszerűen az egyik jön */
@@ -42801,72 +43039,101 @@ GEN.kepcsarnok = function () {
   var T = t.testver && Array.isArray(t.testver.m) && ELETKOR.LEPCSO[t.testver.lep] ? t.testver : null;
   var lep = T ? T.lep : regi && regi < t.lep ? regi : Math.min(t.lep, max), pr = T ? 0 : Math.min(KZ.probaLep(), max); if (pr) lep = pr;
   var kicsi = T ? kicsiE(lep, T.m) : (pr || lep === t.lep) && !vtLep(t, lep).ut;   /* új gondolat első feladata: kicsi */
-  var m = ELETKOR.feladat(lep, kicsi, T ? T.m : minta(lep, kicsi)), sz = m.sorok.join(" "), nyit = lep === 1 && kicsi && !T;
-  return { csalad: "jelenet", jelenet: PALYA, torta: { m: m, be: "", t: m.t0, lap: nyit, kep: !T, tev: 0, vez: null, uj: false, kesz: false, uzen: T ? "Most egy ilyen egyedül!" : nyit ? "Lapozhatsz! Egy koppintás egy év." : "" },
+  var m = ELETKOR.feladat(lep, kicsi, T ? T.m : minta(lep, kicsi)), nyitva = !!m.nyitott && !T, sz = (nyitva ? m.nyitott : m.sorok).join(" "), nyit = lep === 1 && kicsi && !T;
+  return { csalad: "jelenet", jelenet: PALYA, torta: { m: m, be: "", t: m.t0, lap: nyit, kep: !T, tev: 0, vez: null, uj: false, kesz: false, nyitva: nyitva, parok: [], proba: false, uzen: T ? "Most egy ilyen egyedül!" : nyit ? "Lapozhatsz! Egy koppintás egy év." : "" },
            kartyaHTML: '<span class="bk-kerdes">' + sz + '</span>', szoveg: sz, felolvas: sz, helyes: m.e, joKiir: "Igaz!", keplet: "életkor", tipp: "",
            naplo: { tipus: PALYA, kerdes: "lépcső " + lep + (kicsi ? " kicsi" : "") + (T ? " testvér" : "") + " · " + m.fajta + " " + m.ki.join("+") + " " + m.most.join(",") + " = " + m.e, forma: "j" } };
 };
 
 /* ═════════════════ A KÉP ═════════════════ */
-function lapozhat(x) { return !x.kesz && (x.vez ? !!lepes(x).l : x.lap); }
+function lapozhat(x) { return !x.kesz && (x.vez ? !!(lepes(x).l || lepes(x).keres) : x.lap); }
 function lepes(x) { return x.vez.L[x.vez.i]; }
-function figyel(x) { return !!(x.vez && !x.kesz && x.m.kul && (lepes(x).kul || lepes(x).l)); }   /* a különbségről van szó: a piros gyertyák lüktetnek */
-function hatarok(x) { var k = Math.min.apply(null, x.m.most); return [-k, Math.min(20 - k, Math.max(x.m.cel, x.m.t0, 0) + 4)]; }   /* a legkisebb megszületéséig, előre néhány évvel túl is */
+function celja(x) { var S = x.vez && lepes(x); return S && S.cel != null ? S.cel : x.m.cel; }   /* a végigvezetés lapozása eddig tart */
+function figyel(x) { return !!(x.vez && !x.kesz && x.m.kul && !x.m.egyutt && !x.m.oszt && (lepes(x).kul || lepes(x).l || lepes(x).keres)); }   /* a különbségről van szó: a piros gyertyák lüktetnek */
+function hatarok(x) {   /* a legkisebb megszületéséig, előre néhány évvel túl is; a tortára 20 gyertya fér */
+  var m = x.m, k = Math.min.apply(null, m.most), f = x.proba ? x.tf : Math.max(m.cel, m.t0, 0) + 4;
+  return [k > 20 ? Math.min(m.cel, m.t0, 0) - 4 : -k, m.szalag && (k > 16 || x.proba) ? f : Math.min(20 - k, f)];
+}
 function evNev(t) { return t === 0 ? "most" : t > 0 ? t + " év múlva" : -t + " évvel ezelőtt"; }
+function sorok(x) { return x.nyitva ? x.m.nyitott : x.m.sorok; }
+/* ④: hol állnak a gyertyák: 0 = mind a sínen, 1 = a piros már a tortán, 2 = mind a tortán; más feladatnál mindig 2 */
+function allas(x) { return !x.m.oszt || x.kesz ? 2 : x.vez ? x.vez.oszt : x.proba || x.par ? 2 : 0; }
+function zoldTol(x) { return x.m.egyutt || x.m.fajta === "dupla" ? x.m.most[0] + x.m.t0 : null; }   /* innen új (zöld) a gyertya */
 /* az elrendezés: hol a szereplők, a négyzet, a gombok */
 function hely(L) {
-  var x = L.f.torta, n = x.m.ki.length, k = L.keskeny, fs = k ? 15.5 : 22, sor = [], s = x.m.sorok, egy = s.join(" ");
-  if (k) s.forEach(function (t) { sor = sor.concat(KZ.tor(t, 340, fs)); }); else sor = egy.length > 74 ? KZ.ketSor(s) : [egy];
+  var x = L.f.torta, m = x.m, n = m.ki.length, k = L.keskeny, fz = k && sfAlul(), fs = k ? 15.5 : 22, sor = [], s = sorok(x), egy = s.join(" "), jobb = m.kie !== 0;   /* jobb: a négyzet a képtől jobbra áll */
+  if (k) s.forEach(function (t) { var u = KZ.tor(t, 340, fs); sor = sor.concat(u.length === 2 && u[1].length < 14 ? KZ.ketSor(t.split(" ")) : u); }); else sor = egy.length > 74 ? KZ.ketSor(s.length > 1 && s[0].length < 78 && s[1].length < 78 ? s : egy.split(" ")) : [egy];
   var szh = sor.length * fs * 1.18 + (k ? 12 : 14), szw = k ? 351 : Math.max(420, Math.min(860, Math.max.apply(null, sor.map(function (t) { return t.length; })) * fs * .52 + 44));
+  var Q = { fz: fz, sor: sor, fs: fs, al: k ? 156 : 322 }, U = k ? [350, 16] : [220, 20], us = x.uzen ? KZ.tor(x.uzen, U[0] - 24, U[1]) : [], uh = us.length ? us.length * U[1] * 1.18 + 16 : 0;
+  Q.us = us; Q.uh = uh; Q.uw = us.length ? Math.min(U[0], Math.max.apply(null, us.map(function (t) { return t.length; })) * U[1] * .54 + 36) : 0;
   if (k) {
-    var y0 = Math.max(74, 12 + szh), g = y0 + 380;
-    return { w: 375, h: y0 + 430, sor: sor, fs: fs, szal: [187.5, 6 + szh / 2, szw, szh], y0: y0, al: 156, cx: n > 1 ? [96, 280] : [187.5], ev: n > 1 && !x.m.szalag ? [187.5, y0 + 20] : [x.m.szalag ? 260 : 66, y0 + (x.m.szalag ? 12 : 24)],
-             uzen: [187.5, y0 + 268, 350, 16], lap: [[88, y0 + 321, 156, 42, 15.5], [283, y0 + 321, 144, 42, 15.5]], seg: [66, g, 104, 46, 19], kesz: [309, g, 104, 46, 19], neg: [187.5, g, 76, 46], uni: [0, 0, .1] };
+    var y0 = fz ? szh + 10 : Math.max(74, 12 + szh), g = fz ? y0 + 236 + (uh ? uh + 10 : 6) + 21 : y0 + 380, ny = fz ? 42 : 46;
+    Q.w = 375; Q.h = fz ? g + 40 : y0 + 430; Q.szal = [187.5, (fz ? 3 : 6) + szh / 2, szw, szh]; Q.y0 = y0; Q.cx = n > 2 ? [64, 187, 311] : n > 1 ? [96, 280] : [187.5];
+    Q.ev = fz || n > 1 && !m.szalag ? [187.5, y0 + (fz ? 16 : 20)] : [m.szalag ? 260 : 66, y0 + (m.szalag ? 12 : 24)];
+    Q.lap = fz ? [[52, y0 + 17, 50, 34, 19], [323, y0 + 17, 50, 34, 19]] : [[88, y0 + 321, 156, 42, 15.5], [283, y0 + 321, 144, 42, 15.5]];
+    Q.uzen = [187.5, fz ? y0 + 238 + uh / 2 : lapozhat(x) ? Math.min(y0 + 268, y0 + 297 - uh / 2) : Math.max(y0 + 268, y0 + 236 + uh / 2)];
+    Q.seg = [66, g, 104, ny, 19]; Q.kesz = [309, g, 104, ny, 19]; Q.neg = [187.5, g, 76, ny]; Q.uni = [0, 0, .1];
+    return Q;
   }
-  var neg = x.m.szalag ? [250, 396] : n > 1 ? (x.m.kie ? [604, 396] : [310, 396]) : [452, 396];
-  return { w: 900, h: 520, sor: sor, fs: fs, szal: [450, Math.max(34, 7 + szh / 2), szw, szh], y0: 0, al: 322, cx: n > 1 ? (x.m.kie ? [136, 420] : [136, 524]) : [280], ev: x.m.szalag ? [520, 398] : n > 1 ? [x.m.kie ? 278 : 330, 104] : [92, 130],
-           uzen: [782, 0, 220, 20], lap: [[98, 492, 184, 44, 18.5], [290, 492, 170, 44, 18.5]], seg: [452, 492, 116, 44, 21], kesz: [592, 492, 128, 44, 21], neg: [neg[0], neg[1], 80, 60], uni: [806, 512, .84] };
+  var N = m.szalag ? [250, 396] : n > 2 ? [655, 404] : n > 1 ? (jobb ? [604, 396] : [310, 396]) : [452, 396];
+  Q.w = 900; Q.h = 520; Q.szal = [450, Math.max(34, 7 + szh / 2), szw, szh]; Q.y0 = 0; Q.cx = n > 2 ? [100, 304, 508] : n > 1 ? (jobb ? [136, 420] : [136, 524]) : [280];
+  Q.ev = m.szalag ? [520, 398] : n > 2 ? [304, 92] : n > 1 ? [jobb ? 278 : 330, 104] : [92, 130];
+  Q.lap = [[98, 492, 184, 44, 18.5], [290, 492, 170, 44, 18.5]]; Q.seg = [452, 492, 116, 44, 21]; Q.kesz = [592, 492, 128, 44, 21]; Q.neg = [N[0], N[1], 80, 60]; Q.uni = [806, 512, .84];
+  Q.uzen = [782, Math.max(Q.szal[1] + Q.szal[3] / 2 + 10 + uh / 2, 306 - uh / 2)];
+  return Q;
 }
 var HATTER = {};
-function hatter(k, H) {   /* zöld selyemfal és parketta; a kép két szélén és alján túl is folytatódik */
+function hatter(k, H) {   /* zöld selyemfal és parketta; a kép két szélén és alján túl is folytatódik (nyitott füzet mellett a kép alatt nagy hely marad) */
   var kulcs = k ? "k" : "t"; if (HATTER[kulcs]) return HATTER[kulcs];
   var W = k ? 375 : 900, al = k ? 540 : 452, X = k ? 78 : 624;
   return HATTER[kulcs] = '<g pointer-events="none"><g transform="translate(' + -X + ',-198)">' + B.selyemfal(W + 2 * X, al + 198) + '</g><rect x="' + -X + '" y="-198" width="' + (W + 2 * X) + '" height="' + (al + 198) + '" fill="#fffaf0" opacity=".42"/>' +
-    '<g transform="translate(' + -X + ',0)">' + B.eszkoz.parketta(W + 2 * X, al, al + 300, W / 2 + X) + '</g><rect x="' + -X + '" y="' + al + '" width="' + (W + 2 * X) + '" height="7" fill="#f0cf74" stroke="#a87a1e" stroke-width="1.4"/></g>';
+    '<g transform="translate(' + -X + ',0)">' + B.eszkoz.parketta(W + 2 * X, al, al + 760, W / 2 + X) + '</g><rect x="' + -X + '" y="' + al + '" width="' + (W + 2 * X) + '" height="7" fill="#f0cf74" stroke="#a87a1e" stroke-width="1.4"/></g>';
 }
 function cimke(x, y, t, m, c) {   /* egy szám a torta emelete mellett: a már kiszámolt rész */
   return '<g transform="translate(' + x + ' ' + y + ')"><rect x="' + -m + '" y="' + -m * .72 + '" width="' + 2 * m + '" height="' + m * 1.44 + '" rx="' + m * .5 + '" fill="' + c + '" stroke="#fffaf0" stroke-width="2.4"/><text y="' + m * .36 + '" text-anchor="middle" font-size="' + m + '" font-weight="700" font-family="Fredoka,sans-serif" fill="#33224a">' + t + '</text></g>';
 }
 /* tortás kép: a szereplők az asztal mögött, előttük a tortájuk */
 function tortaKep(L, Q) {
-  var x = L.f.torta, m = x.m, k = L.keskeny, al = Q.al, kis = m.most[0] + x.t, s = "", e = "", V = x.vez, fig = figyel(x);
-  var o = k ? { R: 76, ry: 29, h: 25, h2: 22, sor: 10, koz: 12.6, gs: .7, lep: .56, uj: x.uj, fig: fig } : { R: 112, ry: 36, h: 44, h2: 44, sor: 10, koz: 18.6, gs: 1.06, lep: .52, uj: x.uj, fig: fig };
+  var x = L.f.torta, m = x.m, n = m.ki.length, k = L.keskeny, al = Q.al, kis = m.most[0] + x.t, s = "", e = "", V = x.vez, fig = figyel(x), A = allas(x), P2 = A === 2 && x.par && !x.vez && !x.kesz && !x.proba ? x.par : null, sin = A < 2 && x.kep;
+  var o = k ? (n > 2 ? { R: 50, ry: 23, h: 24, h2: 22, sor: 5, koz: 16, gs: .66, lep: .56 } : { R: 76, ry: 29, h: 25, h2: 22, sor: 10, koz: 12.6, gs: .7, lep: .56 }) : n > 2 ? { R: 82, ry: 29, h: 38, h2: 36, sor: 10, koz: 13.8, gs: .86, lep: .55 } : { R: 112, ry: 36, h: 44, h2: 44, sor: 10, koz: 18.6, gs: 1.06, lep: .52 };
+  o.uj = x.uj; o.fig = fig; o.alap = zoldTol(x); if (m.fajta === "dupla") { o.sor = m.most[0]; o.lep = .66; }   /* a zöld sor a sárga alá kerül: látszik, mikor ugyanannyi */
+  if (k && n > 2 && kis > 15) { o.sor = 7; o.koz = 12; }
   m.ki.forEach(function (q, i) {
-    var kor = m.most[i] + x.t, cx = Q.cx[i];
-    s += !kor ? B.bolcso(cx, al - (k ? 34 : 104), k ? .62 : 1.2) : B.alak(q, cx, al - (k ? 62 + kor * 2.3 : 112 + kor * 3.4), (k ? .56 : 1.06) * B.termet(kor), i * 1.3);
+    var cx = Q.cx[i], kul = m.most[i] - m.most[0], kor = A < 2 || P2 ? 8 + Math.min(6, kul) : m.most[i] + x.t, b = P2 ? P2[i] : A < 2 ? 0 : kis, m3 = n > 2 ? .88 : 1;   /* a sínnél a termet sem árulja el a kort */
+    if (!kor) s += B.bolcso(cx, al - (k ? 34 : 104 * m3), (k ? .62 : 1.2) * m3);
+    else s += B.alak(q, cx, al - (sin && k ? 50 : k ? (62 + kor * 2.3) * (n > 2 ? .96 : 1) : (112 + kor * 3.4) * m3), (k ? (sin ? .5 : .56) : sin ? .97 : 1.06) * m3 * B.termet(kor), i * 1.3);
     if (x.kep) {
-      e += '<g transform="translate(' + cx + ',' + (al + (k ? 10 : 20)) + ')">' + B.torta(kis, m.most[i] - m.most[0], B.SZIN[q], o) + '</g>';
-      if (V && V.kulTud && i && m.kul) e += cimke(cx + (k ? 64 : 96), al - (k ? 26 : 44), m.kul, k ? 13 : 19, "#ffc9c4");
-      if (V && V.reszek) e += cimke(cx - (k ? 80 : 118), al + (k ? 22 : 42), kis, k ? 13 : 19, "#ffe38f");
+      e += '<g transform="translate(' + cx + ',' + (al + (k ? 10 : 20)) + ')">' + B.torta(b, A && !P2 ? kul : 0, B.SZIN[q], o) + '</g>';
+      if (V && V.kulTud && i && kul) e += cimke(cx + (k ? 64 : 96), al - (k ? 26 : 44), kul, k ? 13 : 19, "#ffc9c4");
+      if (V && V.reszek && A === 2) e += cimke(cx - o.R * 1.05, al + (k ? 22 : 42), kis, k ? 13 : 19, "#ffe38f");
     }
     e += B.tabla(cx, k ? 221 : 442, B.NEV[q], k ? .74 : 1.1);
   });
   var X = k ? 88 : 660;   /* a kép szélén túl is folytatódik */
-  return s + '<g transform="translate(' + -X + ',0)">' + B.asztal((k ? 375 : 900) + 2 * X, al, k ? 236 : 462) + '</g>' + e;
+  s += '<g transform="translate(' + -X + ',0)">' + B.asztal((k ? 375 : 900) + 2 * X, al, k ? 236 : 462) + '</g>' + e;
+  if (sin) { var S = EE.ossz(m, 0), D = A ? EE.kulossz(m) : 0; s += B.gyertyasin(k ? 187.5 : (Q.cx[0] + Q.cx[n - 1]) / 2, k ? (S > 20 ? 26 : 40) : 102, [S - D, D], k ? { w: 330, koz: 17, sor: 20, s: .6, tav: 30 } : { w: 590, koz: 19, sor: 40, s: .86, tav: 40 }); }
+  return s;
 }
-/* szalagos kép: közös kezdővonal, egy rovátka egy év; a rövid szalagon ott állnak a gyertyák is */
+/* szalagos kép: közös kezdővonal, egy rovátka egy év; a rövid szalagon ott állnak a gyertyák is. ④-nél fölül az „együtt” szalag áll, a két ember sora még üres */
 function szalagKep(L, Q) {
-  var x = L.f.torta, m = x.m, k = L.keskeny, V = x.vez, kis = m.most[0] + x.t, max = m.most[1] + hatarok(x)[1], X = k ? 84 : 136, e = (k ? 262 : 500) / max, h = k ? 27 : 44, y = k ? [58, 156] : [122, 276], r = k ? 27 : 48, s = "", i;
-  var ex = X - r - (k ? 12 : 22);
+  var x = L.f.torta, m = x.m, k = L.keskeny, V = x.vez, A = allas(x), kis = m.most[0] + x.t, S = m.oszt ? EE.ossz(m, 0) : 0, max = A < 2 ? S : m.most[1] + hatarok(x)[1], X = k ? 84 : 136, e = (k ? 262 : 500) / max, h = k ? 27 : 44, y = k ? [58, 156] : [122, 276], r = k ? 27 : 48, s = "", i, ny = A < 2 && x.kep;
+  if (ny) { y = k ? [78, 162] : [150, 284]; r = k ? 24 : 42; } else if (Q.fz) y = [74, 162];   /* telefonon, füzettel: az érmek a lapozó nyilak alatt */
+  var ex = X - r - (k ? 12 : 22), z = zoldTol(x), u = z == null ? 0 : x.t - m.t0, alap = u > 0 ? z : kis;   /* u: ennyi az új (zöld) rovátka, vagy ennyi tűnt el */
+  function sav(kul, a, b, f) { return [[alap, SARGA, a], [Math.max(0, u), ZOLD, ""], [Math.max(0, -u), "#fffaf0", ""], [kul, PIROS, b, f]]; }
   s += '<path d="M' + X + ' ' + (y[0] - (k ? 34 : 56)) + ' V' + (y[1] + h + (k ? 12 : 18)) + '" stroke="#8a6a4a" stroke-width="2" opacity=".6"/>';
-  if (x.kep) {
+  if (ny) {
+    var H = k ? 24 : 36, Y = k ? 12 : 78, D = A ? m.kul : 0;
+    s += B.szalagdb(X, Y, H, [[S - D, SARGA, A ? "" : String(S)], [D, "#fffaf0", ""]], e) + B.tabla(X - (k ? 40 : 66), Y + H / 2, "Együtt", k ? .58 : .9);
+    if (A) s += B.szalagdb(X, y[1], h, [[m.kul, PIROS, k && m.kul < 12 ? "" : String(m.kul)]], e);
+  } else if (x.kep) {
     s += '<path d="M' + pcF(X + kis * e) + ' ' + (y[0] + h) + ' V' + (y[1] + h) + '" stroke="#8a6a4a" stroke-width="2" stroke-dasharray="5 6" opacity=".7"/>';
-    s += B.szalagdb(X, y[0], h, [[kis, SARGA, V && V.reszek ? String(kis) : ""]], e) + B.szalagdb(X, y[1], h, [[kis, SARGA, V && V.reszek && kis ? String(kis) : ""], [m.kul, PIROS, V && V.kulTud ? String(m.kul) : "", figyel(x)]], e);
-    for (i = 0; i < kis; i++) s += B.gyertya(X + (i + .5) * e, y[0] - 1, k ? .5 : .84, x.uj && i === kis - 1, i);
+    s += B.szalagdb(X, y[0], h, sav(0, V && V.reszek ? String(kis) : ""), e) + B.szalagdb(X, y[1], h, sav(m.kul, V && V.reszek && kis ? String(kis) : "", V && V.kulTud ? String(m.kul) : "", figyel(x)), e);
+    if (max <= 60 && kis <= 20) for (i = 0; i < kis; i++) s += B.gyertya(X + (i + .5) * e, y[0] - 1, k ? .5 : .84, x.uj && i === kis - 1, i, z != null && i >= z ? ZOLD : "");
+    if (m.szor > 2 && kis && (V && !lepes(x).kul || x.kesz)) for (i = 1; i < m.szor; i++) s += '<path d="M' + pcF(X + kis * e * i) + ' ' + (y[1] + h + 3) + ' q' + pcF(kis * e / 2) + ' ' + (k ? 16 : 26) + ' ' + pcF(kis * e) + ' 0" fill="none" stroke="#c98a1a" stroke-width="' + (k ? 2.6 : 4) + '" stroke-linecap="round"/>';   /* a sárga ennyiszer fér a pirosba */
   }
   m.ki.forEach(function (q, j) {
     var ey = y[j] + h / 2 - (k ? 6 : 8);
-    s += !(m.most[j] + x.t) ? B.bolcso(ex, ey - (k ? 6 : 10), k ? .42 : .72) : B.erem(q, ex, ey, r);
+    s += A === 2 && !(m.most[j] + x.t) ? B.bolcso(ex, ey - (k ? 6 : 10), k ? .42 : .72) : B.erem(q, ex, ey, r);
     s += B.tabla(Math.max(ex, k ? (B.NEV[q].length * 5.6 + 20) * .58 + 2 : (B.NEV[q].length * 5.6 + 20) * .9 + 4), y[j] + h / 2 + r + (k ? 4 : 8), B.NEV[q], k ? .58 : .9);
   });
   return s;
@@ -42876,25 +43143,28 @@ function gomb(g, t, sz, sotet, hiv) {
     '<text y="' + g[4] * .33 + '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="' + g[4] + '" fill="' + (sotet ? "#fff" : "#5a3f66") + '">' + sz + '</text></g>';
 }
 function negyzet(N, x, k) {   /* ide írja a választ */
-  var ir = irhat(x), fs = N[3] * .66, meg = x.kesz || !!(x.vez && lepes(x).vege), v = meg ? String(x.m.e) : x.be;   /* meg: megvan a válasz, a négyzetben marad */
+  var ir = irhat(x), fs = N[3] * .66, S = x.vez && !x.kesz ? lepes(x) : null, meg = x.kesz || !!(S && S.vege), v = meg ? String(x.m.e) : x.be;   /* meg: megvan a válasz, a négyzetben marad */
+  var alatt = S && !S.vege ? S.egys || (S.kul ? "évvel" : x.m.egyutt ? "évesek" : S.e !== undefined ? "éves" : x.m.egyseg || "éves") : x.m.egyseg || "éves";
+  var fol = k ? "" : x.m.egyutt && !(S && S.egys) ? "Együtt" : x.m.oszt && x.m.ki.length > 2 && !(S && S.egys) ? B.NEV[x.m.ki[x.m.kie]] : "", szo = function (t, y) { return '<text y="' + y + '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="' + (k ? 13.5 : 18) + '" fill="#4a3a6e">' + t + '</text>'; };
   return '<g pointer-events="none" transform="translate(' + N[0] + ' ' + pcF(N[1]) + ')"' + (ir || meg ? "" : ' opacity=".45"') + '><rect' + (ir && !x.be ? ' class="kpc-lukt2"' : '') + ' x="' + -N[2] / 2 + '" y="' + -N[3] / 2 + '" width="' + N[2] + '" height="' + N[3] + '" rx="10" fill="#fffef9" stroke="' + (meg ? "#3f9a5a" : "#d8a21e") + '" stroke-width="3.4"/>' +
-    '<text y="' + fs * .36 + '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="' + fs + '" fill="' + (meg ? "#2f8a4b" : "#3f3260") + '">' + v + '</text><text y="' + (N[3] / 2 + (k ? 15 : 21)) + '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="' + (k ? 13.5 : 18) + '" fill="#4a3a6e">' + (x.vez && !x.kesz && lepes(x).kul ? "évvel" : "éves") + '</text></g>';
+    '<text y="' + fs * .36 + '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="' + fs + '" fill="' + (meg ? "#2f8a4b" : "#3f3260") + '">' + v + '</text>' + szo(alatt, N[3] / 2 + (k ? 15 : 21)) + (fol ? szo(fol, -N[3] / 2 - 9) : "") + '</g>';
 }
 function irhat(x) { return !x.kesz && (!x.vez || lepes(x).e !== undefined); }   /* most számot várunk-e */
 function rajz(L) {
-  var x = L.f.torta, k = L.keskeny, Q = hely(L), V = x.vez, s = hatter(k, Q.h), S = V ? lepes(x) : null, elore = V && S.l && x.m.cel > x.t;
+  var x = L.f.torta, k = L.keskeny, Q = hely(L), V = x.vez, s = hatter(k, Q.h), S = V ? lepes(x) : null, elore = V && S.l && celja(x) > x.t;
   s += '<g pointer-events="none"' + (k ? ' transform="translate(0 ' + pcF(Q.y0) + ')"' : '') + '>' + (x.m.szalag ? szalagKep(L, Q) : tortaKep(L, Q)) + '</g>';
-  if (lapozhat(x)) { var H = hatarok(x); if (x.t > H[0]) s += gomb(Q.lap[0], "vissza", "◀ Egy évvel vissza", 0, V && !elore); if (x.t < H[1]) s += gomb(Q.lap[1], "elore", "Eltelik egy év ▶", 0, elore); }
-  if (lapozhat(x) || x.t !== 0 || x.lap) s += '<g pointer-events="none">' + KZ.tabla(Q.ev[0], Q.ev[1], k ? 112 : 158, k ? 26 : 36, [evNev(x.t)], k ? 15 : 19, "#ffe9b0") + '</g>';
+  if (lapozhat(x)) {
+    var H = hatarok(x), lf = Q.fz ? ["◀", "▶"] : x.proba ? ["◀ Fiatalabbak", "Idősebbek ▶"] : ["◀ Egy évvel vissza", "Eltelik egy év ▶"];
+    if (x.t > H[0]) s += gomb(Q.lap[0], "vissza", lf[0], 0, V && S.l && !elore); if (x.t < H[1]) s += gomb(Q.lap[1], "elore", lf[1], 0, elore);
+  }
+  if (x.proba) s += '<g pointer-events="none">' + KZ.tabla(Q.ev[0], Q.ev[1], k ? 176 : 232, k ? 26 : 36, ["együtt " + EE.ossz(x.m, x.t) + " · kell " + EE.ossz(x.m, 0)], k ? 15 : 19, "#ffe9b0") + '</g>';
+  else if (lapozhat(x) || x.t !== 0 || x.lap) s += '<g pointer-events="none">' + KZ.tabla(Q.ev[0], Q.ev[1], k ? 112 : 158, k ? 26 : 36, [evNev(x.t)], k ? 15 : 19, "#ffe9b0") + '</g>';
   if (!x.kesz) {
     if (!V) s += gomb(Q.seg, "seg", "Segíts!");
-    if (!V || !S.l) s += gomb(Q.kesz, "kesz", V && S.vege ? "Tovább ▶" : "Kész ✓", 1);
+    if (!V || !S.l) s += gomb(Q.kesz, "kesz", V && S.vege ? "Tovább ▶" : V && S.keres ? "Itt van ✓" : "Kész ✓", 1);
   }
   s += negyzet(Q.neg, x, k) + '<g pointer-events="none">' + KZ.tabla(Q.szal[0], Q.szal[1], Q.szal[2], Q.szal[3], Q.sor, Q.fs, "#fffaf0");
-  if (x.uzen) {
-    var U = Q.uzen, us = KZ.tor(x.uzen, U[2] - 24, U[3]), uw = Math.min(U[2], Math.max.apply(null, us.map(function (t) { return t.length; })) * U[3] * .54 + 36), uh = us.length * U[3] * 1.18 + 16;
-    s += KZ.tabla(U[0], k ? (lapozhat(x) ? Math.min(U[1], Q.y0 + 297 - uh / 2) : Math.max(U[1], Q.y0 + 236 + uh / 2)) : Math.max(Q.szal[1] + Q.szal[3] / 2 + 10 + uh / 2, 306 - uh / 2), uw, uh, us, U[3], "#fff3c8");
-  }
+  if (x.uzen) s += KZ.tabla(Q.uzen[0], Q.uzen[1], Q.uw, Q.uh, Q.us, k ? 16 : 20, "#fff3c8");
   x.uj = false;
   return s + '</g>' + ZT_RAJZ.defs() + B.defs();
 }
@@ -42904,7 +43174,7 @@ function szol(x, t) { x.uzen = t; jlRajz(); mondd(t); }
 function lapoz(L, d) {
   var x = L.f.torta, H = hatarok(x), t = x.t + d; if (!lapozhat(x) || t < H[0] || t > H[1]) return;
   x.t = t; x.uj = d > 0; x.kep = true; hangGomb();
-  if (x.vez && t === x.m.cel) { lep(L); return; }   /* megérkezett a kérdezett évbe */
+  if (x.vez && lepes(x).l && t === celja(x)) { lep(L); return; }   /* megérkezett a kérdezett évbe */
   jlRajz();
 }
 function nyom(L, t) {
@@ -42919,31 +43189,50 @@ function nyom(L, t) {
 function kesz(L) {
   var x = L.f.torta, v = parseInt(x.be, 10); hangGomb();
   if (x.be === "") { szol(x, "Írd be a választ a négyzetbe!"); return; }
+  if (x.nyitva) { par(L, v); return; }
   if (v === x.m.e) { igaz(L); return; }
   x.be = ""; jlRossz(String(v), L.f.naplo);
   if (++x.tev > 1) { vezet(L); return; }
-  x.lap = true; x.kep = true; szol(x, ELETKOR.sug(x.m, v));
+  x.kep = true;
+  if (!x.m.oszt) x.lap = true;
+  else if (!EE.masik(x.m, v)) {   /* ④: a saját tippje kerül a tortákra; ha az nem rakható ki, az egyforma korok */
+    x.proba = x.lap = true; x.par = null;
+    x.t = (EE.tippJo(x.m, v) ? EE.tippKis(x.m, v) : Math.floor(EE.ossz(x.m, 0) / x.m.ki.length)) - x.m.most[0]; x.tf = Math.max(x.t, 0) + 4;
+  }
+  szol(x, ELETKOR.sug(x.m, v));
+}
+/* ④ legelső feladata: „Hány éves lehet?” Két lehetséges pár után derül ki a különbség */
+function par(L, v) {
+  var x = L.f.torta, m = x.m, S = EE.ossz(m, 0), kor = function (i, n) { return ELETKOR.nev(m.ki[i]) + (n ? " " + n + " éves" : " most született"); }; x.be = "";
+  if (v > S) { szol(x, "Együtt csak " + S + " évesek! Írj kisebbet!"); return; }
+  if (x.parok.indexOf(v) >= 0) { szol(x, "Ezt már írtad. Írj egy másikat!"); return; }
+  x.parok.push(v); x.par = [v, S - v]; hangCsilla();
+  if (x.parok.length < 2) { szol(x, "Lehet: " + kor(0, v) + ", " + kor(1, S - v) + ". Írj egy másikat is!"); return; }
+  x.nyitva = false; x.uzen = "Ez is lehet: " + kor(0, v) + ", " + kor(1, S - v) + ". Sok jó pár van!"; jlRajz(); mondd(x.uzen + " " + m.sorok.join(" "));
 }
 /* ── végigvezetés: a lépések az eletkor.js-ben ── */
 function vezet(L) {
-  var x = L.f.torta; x.vez = { L: ELETKOR.lepesek(x.m), i: -1, hiba: 0, kulTud: false, reszek: false };
+  var x = L.f.torta; x.vez = { L: ELETKOR.lepesek(x.m), i: -1, hiba: 0, kulTud: false, reszek: false, oszt: 0 }; x.proba = x.nyitva = false; x.par = null;
   L.f.vezet = true; J.allomasHibatlan = false;   /* „Segíts!” után sem számít elsőre jónak (csillámpor, „Hibátlan állomás” jelvény) */
   x.kep = true; x.lap = false; x.be = ""; x.t = x.m.t0; lep(L);
 }
 function lep(L) {
   var x = L.f.torta, V = x.vez, S; V.i++; V.hiba = 0; x.be = ""; S = lepes(x);
-  if (S.l && x.t === x.m.cel) { lep(L); return; }
+  if (S.l && x.t === celja(x)) { lep(L); return; }
+  if (S.oszt != null) V.oszt = S.oszt;
   if (S.kul || S.l) V.kulTud = false;   /* lapozás közben és utána a gyerek veszi észre, hogy ugyanannyi; a szám csak a válasza után látszik */
   szol(x, S.sz);
 }
 function vezKesz(L) {
   var x = L.f.torta, V = x.vez, S = lepes(x), v = parseInt(x.be, 10), sz = x.m.szalag; hangGomb();
   if (S.l) return;
+  if (S.keres) { if (x.t === x.m.cel) { hangCsilla(); lep(L); } else szol(x, EE.megNem(x.m, x.t)); return; }
   if (S.vege) { igaz(L); return; }
   if (x.be === "") { szol(x, "Írd be a számot a négyzetbe!"); return; }
   if (v === S.e) { if (S.kul) V.kulTud = true; hangCsilla(); lep(L); return; }
   x.be = ""; V.hiba++;
   if (S.kul) { szol(x, sz ? "Számold meg a piros rész rovátkáit! A hosszú rovátka tíz." : "Számold meg a piros gyertyákat!"); return; }
+  if (S.hint) { if (V.hiba > 1) { if (S.mutat != null) V.oszt = S.mutat; if (S.resz) V.reszek = true; } szol(x, S.hint); return; }
   if (x.m.lep > 1 && !x.m.kie) { szol(x, "Számold meg a sárga gyertyákat!"); return; }   /* a fiatalabb tortáján csak sárga van */
   if (V.hiba > 1) V.reszek = true;   /* a részek számmal is látszanak; összeadni neki kell */
   szol(x, x.m.lep === 1 ? "Számold meg a gyertyákat!" : "A sárga és a piros " + (sz ? "rész" : "gyertya") + " együtt mennyi?");
@@ -42954,18 +43243,22 @@ function igaz(L) {
   vtKonyvel(t, { lep: x.m.lep, kicsi: x.m.kicsi, elsore: !x.tev, vezetett: vezetett }, ELETKOR.lepMax());
   if (vezetett) t.testver = { lep: x.m.lep, m: ELETKOR.testver(x.m.lep, x.m.m) }; else delete t.testver;   /* a következő feladat */
   ment();
-  x.kesz = true; x.kep = true; x.t = x.m.cel; if (!vezetett) x.uzen = "Igaz!";
+  x.kesz = true; x.kep = true; x.proba = false; x.t = x.m.cel; if (!vezetett) x.uzen = "Igaz!";
   hangCsilla(); if (!vezetett) mondd("Igaz!");
   var allVege = taModE() && taAllomasVege();   /* a jó válasz pillanatában kell eldönteni (az értékelés lépteti a számlálót) */
   jlJo("Igaz!", null, function (tovabb) {
-    var veg = allVege ? function () { L.allKesz = true; if (taUtolso()) bhVege(L, tovabb); else bhAllomas(L, tovabb); } : tovabb;
+    var veg = allVege ? function () { sfFelre(); L.allKesz = true; if (taUtolso()) bhVege(L, tovabb); else bhAllomas(L, tovabb); } : tovabb;
     KZ.varj(f, vezetett ? 200 : 1500, veg);
   });
 }
 JELENETEK.kepcsarnok = {
   kep: function (L) { var Q = hely(L), N = Q.neg; return { vb: "0 0 " + Q.w + " " + pcF(Q.h), tabla: null, uni: Q.uni, mezo: irhat(L.f.torta) ? [N[0], N[1], N[2], N[3], "numeric"] : null }; },
   jegyek: function () { return 3; },
-  indit: function (L) { return bhBelep(L, PALYA); },
+  indit: function (L) {
+    var kezd = function () { if (JL !== L) return; jlRajz(); mondd(L.f.felolvas); sfBejon(L.f.torta.m.lep > 2); jlFokusz(); };
+    if (!bhBelep(L, PALYA, kezd)) setTimeout(kezd, 0);
+    return true;
+  },
   beir: function (L, be, ir) {   /* 📱 a telefon billentyűzete */
     var x = L.f.torta; if (!irhat(x)) { be.value = ""; return; }
     x.be = be.value.replace(/[^0-9]/g, "").slice(0, 3); hangGomb(); L.tortaIr = ir; jlRajz(); L.tortaIr = false;
@@ -42979,9 +43272,11 @@ JELENETEK.kepcsarnok = {
   bill: function (L, d) { if (L.f.torta.kesz) return false; nyom(L, d === "Backspace" ? "torol" : d === "Enter" ? "kesz" : d); return true; },
   gepi: function (L) {
     var x = L.f.torta, V = x.vez, g = function (t) { return '#jl-svg .ka-gomb[data-t="' + t + '"]'; }, r = [], i; if (x.kesz) return { katt: [] };
+    if (x.nyitva) return { gepel: x.parok.length + 1, sor: "Backspace Backspace Backspace " + (x.parok.length + 1) };
     if (V) {
       var S = lepes(x);
-      if (S.l) { for (i = Math.abs(x.m.cel - x.t); i > 0; i--) r.push(g(x.m.cel > x.t ? "elore" : "vissza")); return { katt: r }; }
+      if (S.keres) { for (i = Math.abs(x.m.cel - x.t); i > 0; i--) r.push(g(x.m.cel > x.t ? "elore" : "vissza")); return { katt: r.concat(g("kesz")) }; }
+      if (S.l) { for (i = Math.abs(celja(x) - x.t); i > 0; i--) r.push(g(celja(x) > x.t ? "elore" : "vissza")); return { katt: r }; }
       if (S.vege) return { katt: [g("kesz")] };
     }
     var e = V ? lepes(x).e : x.m.e; return { gepel: e, sor: "Backspace Backspace Backspace " + String(e).split("").join(" ") };
@@ -59512,7 +59807,7 @@ var JELVENYEK = [
     teljesul: function (p) { return mkLepcsok(p, function (l) { return l.napok.length >= 1; }, "balterem", MV_LEP_OSSZ); } },
   { id: "mk-bal-nagy", csalad: "E", palya: "balterem", ikon: "legyezo", nev: "A Bálterem őre", felt: "Sok napon át biztosan ment.", szin: "#f3bf45", meret: 1.08, arany: true,
     teljesul: function (p) { return mkLepcsok(p, function (l, t, i) { return vtAllapot(t, i) === "stabil"; }, "balterem", MV_LEP_OSSZ); } },
-  /* 🖼️ Képcsarnok: a közepeshez és a nagyhoz mind a 7 lépcső kell (ELETKOR.OSSZ); ma 2 van kész, így ezek még nem szerezhetők meg */
+  /* 🖼️ Képcsarnok: a közepeshez és a nagyhoz mind a 7 lépcső kell (ELETKOR.OSSZ); ma 5 van kész, így ezek még nem szerezhetők meg */
   { id: "mk-kep-kicsi", csalad: "E", palya: "kepcsarnok", ikon: "tortagyertya", nev: "Évlapozó", felt: "Segítség nélkül kiszámoltad, ki hány éves.", szin: "#f3bf45", meret: 0.72,
     teljesul: function (p) { return !!((p.visszater || {}).kepcsarnok || {}).elso; } },
   { id: "mk-kep-kozepes", csalad: "E", palya: "kepcsarnok", ikon: "tortagyertya", nev: "Udvari krónikás", felt: "Mindenféle életkoros feladatot megoldottál.", szin: "#f3bf45", meret: 0.88,

@@ -16,6 +16,8 @@
    mindig az aktív GAZDA-képernyőbe kerül (SF.host: #kepernyo-jatek .jatekter vagy #kepernyo-fejtoro .ft-ter) — fejtoro.js: sfHegyFeladat.
    Senki nem szól róla: a pálya első feladatánál a tárgy egyszer megbillen; az első kinyitáskor (gyerekenként egyszer) egy felirat;
    2 rossz válasz után egy írásbeli méretű feladaton még egyszer megbillen (nem nyílik ki magától).
+   🖼️ A KÉP IS HÍVHATJA (Képcsarnok, 2026-12-27): sfBejon(kell) = a füzet magától bejön, ha ez a feladat kéri, vagy ha a gyerek vette elő; amit a gyerek
+   elrakott, abban a játékban nem jön vissza magától (J.sfElrakta). sfFelre() = csendben félrecsúszik, amíg a kép mást mutat (a terem, „Tedd a helyére!”).
    Mérés (láthatatlan): megfFuzet (megf-naplo.js) — feladatonként kínálva / elővette / hány jegyet írt. */
 
 var BILL_GAZDA = "palya";
@@ -137,6 +139,7 @@ function sfNyit(magatol) {
   if (!SF.f || !SF.host || !sfKell(SF.f) || SF.nyitva) return;
   if (!magatol) { hangGomb(); ceruzaSerceg(.15); }
   sfMeretek();
+  if (!magatol && J) J.sfElrakta = false;
   SF.nyitva = true; SF.magatol = !!magatol; if (!magatol) SF.elovette = true;   /* a magától nyitott füzet nem „elővétel”: a mérés az első beírt jegyet nézi */
   var kj = SF.host, jt = kj.querySelector(SF.ter);
   kj.classList.add("sf-be"); if (jt) jt.classList.add("fuzet-nyitva");
@@ -150,7 +153,7 @@ function sfNyit(magatol) {
 }
 function sfZar(csendben) {
   if (!SF.nyitva) return;
-  if (!csendben) { hangGomb(); ceruzaSerceg(.12); }
+  if (!csendben) { hangGomb(); ceruzaSerceg(.12); if (J) J.sfElrakta = true; }
   SF.nyitva = false;
   var kj = SF.host, jt = kj && kj.querySelector(SF.ter);
   if (kj) kj.classList.remove("sf-be", "sf-keskeny"); if (jt) jt.classList.remove("fuzet-nyitva");
@@ -159,6 +162,9 @@ function sfZar(csendben) {
   sfGazda("palya");
   sfPalyaUjra();
 }
+function sfBejon(kell) { if (J && !SF.nyitva && SF.kinal && J.sfElrakta !== true && (kell || J.sfElrakta === false)) sfNyit(true); }
+function sfFelre() { if (SF.nyitva) sfZar(true); }
+function sfAlul() { return !!(SF.nyitva && SF.host && SF.host.classList.contains("sf-keskeny")); }   /* 📱 a képernyő alsó felében áll-e */
 /* a pálya képe a szélességéből dönti el az elrendezését (jlRajz: JL.keskeny) — nyitáskor / záráskor újra */
 function sfPalyaUjra() {
   try { if (typeof JL !== "undefined" && JL && jlAktiv()) jlRajz(); } catch (e) { elnyelt("fuzet:rajz", e); }

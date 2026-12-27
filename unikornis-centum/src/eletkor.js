@@ -1,13 +1,15 @@
-/* ============ 3i5) 🎂 ÉLETKOR — a Képcsarnok feladatai (csak számol, képet nem rajzol; 1. kód-kör, 2026-12-27) ============
+/* ============ 3i5) 🎂 ÉLETKOR — a Képcsarnok feladatai (csak számol, képet nem rajzol; 1–2. kód-kör, 2026-12-27) ============
    Tervlap: terv/kastely-kepcsarnok-tervlap.html 4–7. pont (✅ mind A). Zárt névtér, kifelé: ELETKOR.
    Egy minta: [fajta, [kik], [hány évesek MOST], adat]. A királyi családban a korkülönbség mindig ugyanaz (KOR); a vendégek hoznak másikat.
      ① mulva / eve: n év múlva, n éve · lesz / volt: a jövőbeli vagy a régi korából a mostani (a képen is onnan indul)
      ② amikor: [kié ismert, mennyi] · szul: amikor a kisebb született · utol: „n év múlva utolérlek!”
+     ③ egyutt, egyuttmost · ④ parok, oszt · ⑤ dupla, tobbszor, kora: a szövegük és a végigvezetésük az eletkor-egyutt.js-ben (2. kód-kör)
    Egy feladat: { lep, kicsi, fajta, m, ki, most, t0: melyik évben áll a kép, cel: melyik évet kérdezi, kie: kinek a kora, e, sorok }. Idő: 0 = most, 3 = 3 év múlva, −3 = 3 éve.
    Párban állnak: [feladat, testvére]; a testvér a végigvezetés után jön, más számokkal, kép nélkül. */
 var ELETKOR = (function () {
 var KOR = { roza: 0, vince: 2, hanna: 6, kiralyno: 30, kiraly: 36 };
 var NEV = { roza: "Róza", vince: "Vince", hanna: "Hanna", kiralyno: "a királynő", kiraly: "a király", aron: "Áron", luca: "Luca", szomszed: "a szomszéd király" };
+var HAROM = ["roza", "vince", "hanna"];
 var LEPCSO = [null,
   { kicsi: [[["mulva", ["roza"], [5], 3], ["mulva", ["roza"], [4], 5]]],
     rendes: [
@@ -21,7 +23,32 @@ var LEPCSO = [null,
       [["szul", ["roza", "kiralyno"], [10, 40]], ["szul", ["aron", "szomszed"], [9, 37]]],
       [["utol", ["vince", "hanna"], [8, 12], 4], ["utol", ["luca", "aron"], [7, 10], 3]],
       [["amikor", ["vince", "hanna"], [9, 13], [0, 3]], ["amikor", ["luca", "vince"], [8, 11], [0, 5]]],
-      [["szul", ["roza", "hanna"], [5, 11]], ["szul", ["luca", "aron"], [6, 9]]]] }
+      [["szul", ["roza", "hanna"], [5, 11]], ["szul", ["luca", "aron"], [6, 9]]]] },
+  /* ③ együtt hány évesek */
+  { kicsi: [[["egyutt", ["roza", "vince"], [3, 5], 1], ["egyutt", ["luca", "aron"], [3, 6], 1]]],
+    rendes: [
+      [["egyutt", HAROM, [4, 6, 10], 3], ["egyutt", HAROM, [5, 7, 11], 4]],
+      [["egyutt", HAROM, [6, 8, 12], -2], ["egyutt", HAROM, [8, 10, 14], -3]],
+      [["egyutt", ["vince", "hanna"], [7, 11], 5], ["egyutt", ["luca", "aron"], [8, 11], 4]],
+      [["egyuttmost", HAROM, [5, 7, 11], 2], ["egyuttmost", HAROM, [7, 9, 13], 3]],
+      [["egyutt", ["kiralyno", "kiraly"], [32, 38], 5], ["egyutt", ["kiralyno", "kiraly"], [35, 41], 6]],
+      [["egyuttmost", ["luca", "aron"], [8, 11], -3], ["egyuttmost", ["vince", "hanna"], [9, 13], -4]]] },
+  /* ④ együtt ennyi, ennyivel idősebb */
+  { kicsi: [[["parok", ["roza", "vince"], [4, 6], 0], ["parok", ["luca", "aron"], [4, 7], 0]]],
+    rendes: [
+      [["oszt", ["vince", "hanna"], [10, 14], 0], ["oszt", ["luca", "aron"], [8, 11], 0]],
+      [["oszt", ["roza", "hanna"], [5, 11], 1], ["oszt", ["luca", "aron"], [9, 12], 1]],
+      [["oszt", HAROM, [10, 12, 16], 0], ["oszt", HAROM, [7, 9, 13], 0]],
+      [["oszt", ["kiralyno", "kiraly"], [35, 41], 0], ["oszt", ["aron", "szomszed"], [9, 37], 0]],
+      [["oszt", HAROM, [4, 6, 10], 2], ["oszt", HAROM, [6, 8, 12], 1]]] },
+  /* ⑤ kétszer annyi idős */
+  { kicsi: [[["dupla", ["roza"], [4], 2], ["dupla", ["vince"], [6], 2]]],
+    rendes: [
+      [["tobbszor", ["roza", "hanna"], [3, 9], 2], ["tobbszor", ["vince", "hanna"], [2, 6], 2]],
+      [["tobbszor", ["roza", "kiralyno"], [10, 40], 3], ["tobbszor", ["aron", "szomszed"], [10, 38], 3]],
+      [["tobbszor", ["vince", "hanna"], [9, 13], 2], ["tobbszor", ["luca", "aron"], [7, 10], 2]],
+      [["kora", ["roza", "hanna"], [2, 8], 2], ["kora", ["vince", "hanna"], [1, 5], 2]],
+      [["tobbszor", ["hanna", "kiraly"], [7, 37], 4], ["tobbszor", ["vince", "kiralyno"], [5, 33], 5]]] }
 ];
 var OSSZ = 7;                      /* ennyi lépcső lesz a teremben (a közepes és a nagy jelvényhez mind kell) */
 function lepMax() { return LEPCSO.length - 1; }
@@ -29,6 +56,10 @@ function nagy(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function nev(k, elol) { return elol ? nagy(NEV[k]) : NEV[k]; }
 function feladat(lep, kicsi, m) {
   var f = { lep: lep, kicsi: !!kicsi, fajta: m[0], m: m, ki: m[1], most: m[2], t0: 0, cel: 0, kie: 0 }, a = m[3], A = m[1][0], B = m[1][1], k0 = m[2][0], k1 = m[2][1];
+  if (lep > 2) {   /* ③–⑤: eletkor-egyutt.js */
+    f.kul = f.ki.length > 1 ? k1 - k0 : 0; f.szalag = Math.max.apply(null, f.most) > 20;
+    ELETKOR_EGYUTT.feladat(f, a); return f;
+  }
   if (f.fajta === "mulva") { f.cel = a; f.sorok = [nev(A, 1) + " " + k0 + " éves.", "Hány éves lesz " + a + " év múlva?"]; }
   else if (f.fajta === "eve") { f.cel = -a; f.sorok = [nev(A, 1) + " " + k0 + " éves.", "Hány éves volt " + a + " évvel ezelőtt?"]; }
   else if (f.fajta === "lesz") { f.t0 = a; f.sorok = [nev(A, 1) + " " + a + " év múlva " + (k0 + a) + " éves lesz.", "Hány éves most?"]; }
@@ -61,6 +92,7 @@ function oka(f, v) {
   return "mas";
 }
 function sug(f, v) {
+  if (f.lep > 2) return ELETKOR_EGYUTT.sug(f, v);
   var o = oka(f, v), K = nev(f.ki[f.kie]), KN = nev(f.ki[f.kie], 1), elore = f.cel > f.t0, n = Math.abs(f.cel - f.t0), akkor = f.cel === 0 ? "van most" : elore ? "lesz akkor" : "volt akkor";
   if (o === "irany") return f.cel === 0 ? (elore ? "Azóta idősebb lett, vagy fiatalabb?" : "Most idősebb, vagy fiatalabb, mint akkor lesz?") : elore ? "Akkor idősebb lesz, vagy fiatalabb?" : "Akkor idősebb volt, vagy fiatalabb?";
   if (o === "evek") return "Ennyi év telik el. De hány éves " + (f.cel === 0 ? "most" : elore ? "lesz akkor" : "volt akkor") + " " + K + "?";
@@ -76,6 +108,7 @@ function sug(f, v) {
 
 /* ═════ végigvezetés: egy kép és néhány rövid kérdés; a számot mindig a gyerek írja be. l: lapozni kell · e: ezt a számot várja · vege: a gondolat egy mondatban ═════ */
 function lepesek(f) {
+  if (f.lep > 2) return ELETKOR_EGYUTT.lepesek(f);
   var elore = f.cel > f.t0, n = Math.abs(f.cel - f.t0), K = nev(f.ki[f.kie]), I = f.ki.length > 1 ? 1 - f.kie : 0, ismert = nev(f.ki[I]), L = [];
   if (f.lep === 1) {
     L.push({ l: 1, sz: f.cel === 0 ? "Lapozz " + n + " évet " + (elore ? "előre" : "vissza") + ", a mostani évhez!" : "Lapozz " + n + " évet " + (elore ? "előre!" : "vissza!") });

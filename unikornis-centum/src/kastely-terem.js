@@ -10,7 +10,7 @@ function ztLakott() { return taLakas(C.palya).lakott; }
 /* az épülő tárgy; ha mind kész, minden állomásnál másikhoz megy a kép */
 function ztTargy() { var l = ztLakott(); return l < ZT_MAX ? l % ZT_DB : Math.max(0, (J ? J.allomasIdx : 1) - 1) % Math.min(ZT_DB, ZT_MAX); }   /* a részen belül, 0–7 */
 /* melyik rész látszik (0, 1), hány kész tárgy van benne, és hol vannak a tárgyai */
-function ztResz(L) { return ztLakott() >= ZT_DB && !(L && L.ztMasik) ? 1 : 0; }
+function ztResz(L) { return ZT_MAX > ZT_DB && ztLakott() >= ZT_DB && !(L && L.ztMasik) ? 1 : 0; }   /* amíg a teremnek csak egy része van kész, mindig az látszik */
 function ztKesz(L) { return Math.min(ZT_DB, ztLakott() - ZT_DB * ztResz(L)); }
 function ztHelye(L) { return C.helye(ztResz(L)); }
 function ztElr(L) {
@@ -76,7 +76,7 @@ function ztNyilak(L) {
   return (L.ztEgesz ? [] : [-1, 1]).map(function (ir) {
     if (ztKovKam(L, ir) == null) return "";
     return '<g class="zt-lapoz" data-ir="' + ir + '" transform="translate(' + (ir < 0 ? 46 : E.w - 46) + ' ' + E.h * .5 + ') scale(' + ir + ' 1)"><circle r="40" fill="transparent"/><circle r="29" fill="#fffaf0" stroke="#c9a24f" stroke-width="4"/><path d="M-6 -13 L9 0 L-6 13" fill="none" stroke="#5a3f66" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>';
-  }).join("") + (ztVanKesz() ? ztNagyito(L, E) : "") + (ztLakott() >= ZT_DB ? ztMasikGomb(L, E) : "");
+  }).join("") + (ztVanKesz() ? ztNagyito(L, E) : "") + (ZT_MAX > ZT_DB && ztLakott() >= ZT_DB ? ztMasikGomb(L, E) : "");
 }
 function ztNagyito(L, E) {   /* nagyító jellel és szóval: „Egész terem” ⇄ „Közelebb” */
   var w = L.ztEgesz ? 158 : 188;
@@ -122,6 +122,6 @@ return {
     var h = ztHova(L), E = ztElr(L), w = L.bhKesk ? 300 : 660;
     return [Math.max(0, Math.min(E.w - w, h[0] - w / 2)), (L.bhKesk ? 66 : 76) + E.dy, w, L.bhKesk ? 480 : 390];
   },
-  hova: ztHova, lebeg: { get teljes() { return ztLebeg("teljes"); }, get keskeny() { return ztLebeg("keskeny"); } }, lebegX: 1.15, varKopp: true, nezelod: ztNezelod, haza: ztHaza,
+  hova: ztHova, lebeg: { get teljes() { return ztLebeg("teljes"); }, get keskeny() { return ztLebeg("keskeny"); } }, lebegX: C.lebegX || 1.15, varKopp: true, nezelod: ztNezelod, haza: ztHaza,
   nev: C.nevek, nyit: C.nyit, kulcs: function (L) { return !!(L.zfAll || L.allKesz) + "|" + !!L.ztMasik; }, fejFlip: false };
 }
