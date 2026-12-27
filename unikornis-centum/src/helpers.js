@@ -2,6 +2,18 @@
 function $(id) { return document.getElementById(id); }
 function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function veletlen(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+/* 📱 a ténylegesen látható magasság régi böngészőn is (2026-12-27): ahol nincs dvh, ott a style.css --mag változója innen kapja px-ben.
+   Gépelés közben nem mér: a feljövő billentyűzet ne nyomja össze a játékot. */
+function magIgazit() {
+  var a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+  document.documentElement.style.setProperty("--mag", window.innerHeight + "px");
+}
+if (!(window.CSS && CSS.supports && CSS.supports("height", "100dvh"))) {
+  magIgazit();
+  window.addEventListener("resize", magIgazit);
+  document.addEventListener("focusout", function () { setTimeout(magIgazit, 300); });
+}
 /* mozgáskímélő mód (a gép beállítása): ilyenkor a mozdulatok azonnal a végállapotba ugranak */
 function nyugiMod() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
 /* szöveg-védő: felhasználói/adatbázis-szöveg HTML-be írás előtt */

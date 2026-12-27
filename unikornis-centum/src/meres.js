@@ -1177,6 +1177,7 @@ function mKoppPanel() {
 function mKoppRejt() {
   var p = $("valasz-kartyak"); if (p) { p.hidden = true; p.innerHTML = ""; }
   var ve = $("valasz-egyenkent"); if (ve) ve.classList.remove("koppint");
+  var vt = $("valaszter"); if (vt) vt.style.maxHeight = "";
 }
 function mTkTargy(liga, ci) {
   var c = MR.LIGA[liga].szinek[ci % 6];
@@ -1225,7 +1226,15 @@ function mKoppMutat(f) {
       '<path d="M6 118 Q180 196 354 118 Q340 150 180 160 Q20 150 6 118Z" fill="#b98652"/>' + fonat + '<g class="valtsor"></g></svg></div>';
   }
   p.innerHTML = h; p.hidden = false;
+  mKoppIgazit();
 }
+/* 📱 a kártyák a kérdés alatti TELJES helyet megkapják (2026-12-27): a válaszsáv 44%-os határa a sorba rendezés polcát levágta */
+function mKoppIgazit() {
+  var bb = $("bagoly-buborek"), vt = $("valaszter"), jt = vt && vt.parentNode, p = $("valasz-kartyak");
+  if (!J || !J.kopp || !J.feladat || J.feladat.ek || !p || p.hidden || !bb || bb.hidden || !jt || !jt.clientHeight) return;
+  vt.style.maxHeight = Math.max(Math.round(jt.clientHeight * .44), jt.clientHeight - bb.offsetTop - bb.offsetHeight - 4) + "px";
+}
+window.addEventListener("resize", mKoppIgazit);
 /* rossz koppintás: a motor könyvelése (mint az ertekel rossz ága), de hallgatás nélkül */
 function mKoppRossz(f, cimke, html, kimond) {
   rosszValaszKonyvel(f, cimke);

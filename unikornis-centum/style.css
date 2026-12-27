@@ -7,6 +7,11 @@
   --felho:#fdfdfd; --uveg:#e9ddf3; --hatter:#ece0f3;
   --szoveg:#4a3b7a; --halvany:#8f7ab8;
 }
+/* 📱 --mag = a TÉNYLEGESEN látható magasság (2026-12-27, a producer: „tableten a képernyő alja nem látszik”). A 100vh tableten és telefonon
+   a böngésző felső sávja nélkül számol, ezért a játék alja (a koppintós válaszok) kilógott. Teljes magassághoz MINDIG ezt használd, ne a 100vh-t.
+   Régi böngészőn (nincs dvh) a helpers.js magIgazit() írja bele a látható magasságot. */
+:root{ --mag:100vh; }
+@supports (height:100dvh){ :root{ --mag:100dvh; } }
 *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
 [hidden]{ display:none !important; }
 html,body{ height:100%; }
@@ -15,7 +20,7 @@ body{
   background:var(--hatter); color:var(--szoveg);
   overflow:hidden; user-select:none; -webkit-user-select:none;
 }
-#app{ position:relative; width:100vw; height:100vh; }
+#app{ position:relative; width:100vw; height:var(--mag); }
 
 .kepernyo{
   position:absolute; inset:0; display:none;
@@ -308,7 +313,7 @@ body.harmat-rejtett .csilla-szamlalo.harmat, body.harmat-rejtett .harmat-jel{ di
 
 .bagoly-buborek{
   position:absolute; left:50%; top:8px; transform:translateX(-50%);
-  width:min(90vw,400px); max-height:56vh; overflow-y:auto; text-align:center;
+  width:min(90vw,400px); max-height:calc(var(--mag) * .56); overflow-y:auto; text-align:center;
   background:#fdf4d8; border:3px solid #d9b8e0; border-radius:20px;
   padding:10px 18px 8px; box-shadow:0 10px 24px rgba(74,59,122,.18); z-index:5;
 }
@@ -338,7 +343,7 @@ body.harmat-rejtett .csilla-szamlalo.harmat, body.harmat-rejtett .harmat-jel{ di
   position:absolute; left:0; right:0; bottom:0;
   background:rgba(253,247,225,.72); border-top:2px solid #e6d3a8;
   padding:8px 14px 10px; display:flex; flex-direction:column; align-items:center; gap:6px;
-  max-height:44vh; overflow-y:auto;
+  max-height:calc(var(--mag) * .44); overflow-y:auto;
 }
 .valasz-panel{ display:flex; flex-direction:column; align-items:center; gap:7px; width:100%; max-width:640px; }
 .valasz-gombsor{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:center; }
@@ -1813,6 +1818,11 @@ body.harmat-rejtett .csilla-szamlalo.harmat, body.harmat-rejtett .harmat-jel{ di
   #valasz-kartyak .ketgomb{ min-width:130px; font-size:17px; padding:10px 12px; }
 }
 
+@media (max-height:600px) and (min-width:521px){   /* alacsony (kis fekvő) tablet: a sorba rendezés két sora is kiférjen */
+  #valasz-kartyak .szort{ min-height:104px; } #valasz-kartyak .szort .tk svg{ width:58px; height:52px; }
+  #valasz-kartyak .hely{ min-height:90px; } #valasz-kartyak .polc-sor{ min-height:94px; } #valasz-kartyak .hely .tk svg{ width:46px; height:40px; }
+}
+
 /* ── MÉRÉS 3. szakasz: szöveges végigvezetés (a történet marad, alatta a lépés) ── */
 .meres-tortenet{ opacity:.8; font-size:clamp(15px,3.4vw,18px)!important; }
 .meres-lepes{ margin-top:8px; padding:7px 12px; border-radius:14px; background:#fff4e6; border:2px dashed #f7c59f;
@@ -2811,7 +2821,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 @media (prefers-reduced-motion:reduce){ .bkt-hold,.bkt-cs,.bkt-lap,.bkt-kapu-uni{ animation:none; } }
 /* 📚 közös végképernyő (bktVege) — legfeljebb 3 sor + jutalom + 2 gomb, 768 px magasságon is elfér */
 #kepernyo-vege.bkt-vege{ background:linear-gradient(#f8ecd9,#efe6fb); }
-.bkt-vege .vege-kartya{ max-width:580px; padding:20px 24px 22px; border:3px solid #e2c9a0; background:#fffaf0; max-height:calc(100vh - 24px); overflow:auto; }
+.bkt-vege .vege-kartya{ max-width:580px; padding:20px 24px 22px; border:3px solid #e2c9a0; background:#fffaf0; max-height:calc(var(--mag) - 24px); overflow:auto; }
 .bkt-vege .vege-kartya h2{ font-size:26px; color:#6a4a3a; margin:0; }
 .bkt-vege .szilank-nagy, .bkt-vege #vege-kovetkezo{ display:none !important; }
 .bkt-vege .vege-szoveg{ display:flex; flex-direction:column; align-items:center; gap:6px; margin:12px 0 18px; line-height:1.35; }
@@ -3096,7 +3106,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .kuld-ruha svg{ width:72%; height:auto; }
 .kuld-ruha span{ font-size:clamp(13px,2.8vw,16px); font-weight:800; color:#4a3b7a; }
 /* 🧰 a láda soronként: ruhák, ágyak, kisházak (12-13) — sok holminál görgethető */
-.kuld-tabla-lap.kuld-oltozo{ max-height:calc(100vh - 24px); overflow-y:auto; }
+.kuld-tabla-lap.kuld-oltozo{ max-height:calc(var(--mag) - 24px); overflow-y:auto; }
 .kuld-oltozo .kuld-oltozo-kep{ max-height:28vh!important; }
 .kuld-lada-sor{ display:flex; align-items:center; gap:8px; margin-top:8px; padding-top:8px; border-top:2px dashed #ecdcc4; }
 .kuld-lada-sor:first-of-type{ border-top:none; }
@@ -3120,7 +3130,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 
 /* ═══ 🚪 NYITÓKÉP + AZ ELSŐ PERC (Újonc-bevezetés 2. kör; rajzok: terv/ujonc-bevezetes-rajzterv.html, src/nyitokep.js) ═══ */
 #kepernyo-nyito, #kepernyo-elsoperc{ justify-content:center; background:linear-gradient(#bfe0f7 0%, #d9eefb 48%, #b9e2ae 52%, #a6d89a 100%); }
-.ny-szin{ position:relative; width:min(100vw, calc(100vh * 800 / 460)); aspect-ratio:800/460; font-family:"Fredoka","Segoe UI",system-ui,sans-serif; }
+.ny-szin{ position:relative; width:min(100vw, calc(var(--mag) * 800 / 460)); aspect-ratio:800/460; font-family:"Fredoka","Segoe UI",system-ui,sans-serif; }
 .ny-szin > svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 .ny-bub{ position:absolute; z-index:5; transform:translate(-50%,-100%) scale(.6); transform-origin:50% 100%; opacity:0; pointer-events:none;
   background:#fff; color:#2a2140; border:2px solid #e3d4f5; border-radius:16px; padding:7px 14px; font-weight:600; font-size:clamp(13px,2.2vw,20px);
@@ -3163,7 +3173,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 }
 
 /* ═══ 🦄 BELÉPŐ LEGELŐ (1. kör; rajzok: terv/belepo-legelo-rajzterv.html, src/legelo.js) ═══ */
-.ny-szin.allo{ width:min(100vw, calc(100vh * 400 / 760)); aspect-ratio:400/760; }   /* telefon állva: a legelő álló elrendezése */
+.ny-szin.allo{ width:min(100vw, calc(var(--mag) * 400 / 760)); aspect-ratio:400/760; }   /* telefon állva: a legelő álló elrendezése */
 .lg-uni{ cursor:pointer; }
 .lg-uni.halvany{ opacity:.45; transition:opacity .8s; }
 .lg-tabla-g{ cursor:pointer; }
@@ -3238,7 +3248,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 #kepernyo-jatek.bk-be .buborek-feladat{ font-size:clamp(16px,2.4vw,22px); margin-bottom:4px; }
 #kepernyo-jatek.bk-be #halld-ujra{ margin-top:4px; padding:5px 13px; }
 .bk-kerdes{ font-weight:800; }
-.bk-panel svg{ width:100%; height:auto; max-height:calc(100vh - 300px); display:block; border-radius:12px; background:#f8ecd9; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+.bk-panel svg{ width:100%; height:auto; max-height:calc(var(--mag) - 300px); display:block; border-radius:12px; background:#f8ecd9; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
 .bk-panel .bk-erme, .bk-panel .bk-pecset{ cursor:pointer; }
 .bk-panel .bk-erme.all{ cursor:default; }
 .bk-gombok{ display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; min-height:48px; margin-top:6px; }
@@ -3268,7 +3278,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 @media (prefers-reduced-motion:reduce){ .jl-panel .rl-hiv{ animation:none; } }
 /* 🎬 jelenet-motor (jelenet.js; 🏡 Számcsalád): a kép a bolt paneljében; a tábla fölött átlátszó beíró mező (a helyét a kép adja).
    A kép mindig a teljes szélességet kapja (--jl-arany: a viewBox aránya), így a mező pontosan a táblán ül. 📱 telefonon magas elrendezés. */
-.jl-kep{ position:relative; width:min(100%, max(600px, calc((100vh - 300px) * var(--jl-arany, 1.86)))); margin:0 auto; }   /* alacsony ablakban (nagyított böngésző) se legyen apró: inkább görgessen egy kicsit */
+.jl-kep{ position:relative; width:min(100%, max(600px, calc((var(--mag) - 300px) * var(--jl-arany, 1.86)))); margin:0 auto; }   /* alacsony ablakban (nagyított böngésző) se legyen apró: inkább görgessen egy kicsit */
 @media (max-width:600px){ .jl-kep{ width:100%; } }
 .jl-panel .jl-kep svg{ max-height:none; }
 .jl-beiras{ position:absolute; opacity:0; border:0; padding:0; margin:0; font-size:16px; background:transparent; color:transparent; caret-color:transparent; cursor:text; }
@@ -3519,7 +3529,7 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
     grid-template-areas:"lap oldal" "lap jegyzet" "lap felirat" "lap talca" "lap alul"; column-gap:14px; row-gap:8px; align-items:start; }
   .fz-oldalt .fz-asztal{ display:contents; }
   .fz-oldalt .fz-lapdoboz{ grid-area:lap; }
-  .fz-oldalt .fz-lap{ height:var(--fz-mag, calc(100vh - 150px)); width:auto; max-width:min(56vw, 640px); max-height:none; }
+  .fz-oldalt .fz-lap{ height:var(--fz-mag, calc(var(--mag) - 150px)); width:auto; max-width:min(56vw, 640px); max-height:none; }
   .fz-oldalt .fz-oldal{ grid-area:oldal; }
   .fz-oldalt .fz-jegyzet{ grid-area:jegyzet; }
   .fz-oldalt .fz-felirat{ grid-area:felirat; min-height:0; font-size:16px; }
@@ -3784,13 +3794,13 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 #kepernyo-jatek.ta-kastely .buborek-feladat, #kepernyo-jatek.ta-kastely #visszajelzes{ display:none; }
 #kepernyo-jatek.ta-kastely .valaszter{ z-index:6; }   /* a „hosszú út” gomb a fal képe fölött */
 #kepernyo-jatek.ta-kastely #halld-ujra{ position:relative; z-index:1; }
-#kepernyo-jatek.ta-kastely .jl-kep{ width:min(100%, calc((100vh - 190px) * var(--jl-arany, 1.73))); }
+#kepernyo-jatek.ta-kastely .jl-kep{ width:min(100%, calc((var(--mag) - 190px) * var(--jl-arany, 1.73))); }
 /* 🖼️ Képcsarnok, nyitott füzet mellett: a kép alacsonyabb a képernyőnél, ezért lejjebb áll (fölötte a selyemfal folytatódik) */
-#kepernyo-jatek.ta-kepcsarnok:not(.sf-keskeny) .jatekter.fuzet-nyitva .bagoly-buborek{ top:clamp(4px, calc((100vh - 560px) * .4), 110px); }
+#kepernyo-jatek.ta-kepcsarnok:not(.sf-keskeny) .jatekter.fuzet-nyitva .bagoly-buborek{ top:clamp(4px, calc((var(--mag) - 560px) * .4), 110px); }
 /* 🖼️ 📱 Képcsarnok, nyitott füzettel: a torták, a négyzet és a gombok mind a füzet fölött látszanak (tortaasztal.js Q.fz) */
 #kepernyo-jatek.ta-kepcsarnok.sf-keskeny .jatekter.fuzet-nyitva .bagoly-buborek{ top:0; left:0; width:100%; max-width:none; margin:0; transform:none; padding:2px 6px 0; max-height:none; overflow:visible; }
 #kepernyo-jatek.ta-kepcsarnok.sf-keskeny .jatekter.fuzet-nyitva #halld-ujra{ display:none; }
-#kepernyo-jatek.ta-kepcsarnok.sf-keskeny .jatekter.fuzet-nyitva .jl-kep{ width:min(100%, calc((100vh - var(--sf-fej, 78px) - var(--sf-alj, 50vh) - 8px) * var(--jl-arany, 1))); }
+#kepernyo-jatek.ta-kepcsarnok.sf-keskeny .jatekter.fuzet-nyitva .jl-kep{ width:min(100%, calc((var(--mag) - var(--sf-fej, 78px) - var(--sf-alj, 50vh) - 8px) * var(--jl-arany, 1))); }
 .zf-vaszon, .zf-nincs, .zf-most, .zf-kesz, .zf-szam, .zt-lapoz{ cursor:pointer; } .zf-vaszon:hover, .zf-nincs:hover, .zf-kesz:hover, .zf-szam:hover, .zt-lapoz:hover{ filter:brightness(1.06); }
 #bh-vilag.bh-varkopp{ cursor:pointer; }
 .zt-terem, .zt-uni{ transition:transform .7s ease-in-out; } .zt-nagyito, .zt-masik{ cursor:pointer; } .zt-nagyito:hover, .zt-masik:hover{ filter:brightness(1.06); }   /* lapozás a kész tárgyak között */
