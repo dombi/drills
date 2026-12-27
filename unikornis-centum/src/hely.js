@@ -616,7 +616,7 @@ function helyRajzol(host, o) {
     '</svg>' +
     '<div class="hely-nevtabla" aria-live="polite"></div>' +
     '<div class="hely-sarok hely-bal"></div>' +
-    '<div class="hely-sarok hely-jobb"><button class="hely-gomb hely-erszeny" aria-label="Erszény"><span>✨ <b class="hely-csilla"></b></span><span class="harmat-jel"> 💧 <b class="hely-harmat"></b></span></button>' +
+    '<div class="hely-sarok hely-jobb"><button class="hely-gomb hely-erszeny" aria-label="Erszény"><span>✨ <b class="hely-csilla"></b></span><span class="harmat-jel"> 💧 <b class="hely-harmat"></b></span><span class="hely-tegla-jel" hidden>🧱 <b class="hely-tegla"></b></span></button>' +
       '<button class="hely-gomb hely-hang" aria-label="Hang ki/be"></button></div>';
   M.svg = host.querySelector(".hely-svg");
   M.uni = M.svg.querySelector(".terkep-uni"); M.el = M.svg.querySelector(".terkep-uni-irany");
@@ -674,10 +674,13 @@ function helySzabadSeta(M, p) {
 function helyPortre() {   /* a saját, öltöztetett unikornis feje kerek keretben */
   return '<svg class="hely-portre-svg" viewBox="-8 -130 76 76" xmlns="http://www.w3.org/2000/svg">' + unikornisSVG("hl-portre", LENYEK[mentes.leny], 1, P().oltozet) + '</svg>';
 }
+function helyTeglaLatszik() { return ppNyitva() && (ppTar().teglaOssz || 0) > 0; }
 function helySarokFrissit(M) {
   var c = M.host.querySelector(".hely-csilla"), hm = M.host.querySelector(".hely-harmat"), hg = M.host.querySelector(".hely-hang");
   if (c) c.textContent = P().csillampor || 0;
   if (hm) hm.textContent = P().tunderharmat || 0;
+  var tj = M.host.querySelector(".hely-tegla-jel");   /* 🧱 az első tégla után látszik (tegla.js) */
+  if (tj) { tj.hidden = !helyTeglaLatszik(); tj.querySelector(".hely-tegla").textContent = teglaVan(ppTar()); }
   if (hg) { hg.textContent = mentes.hang ? "🔊" : "🔇"; hg.classList.toggle("ki", !mentes.hang); }
 }
 function helySarokGombok(M, o) {
@@ -697,7 +700,11 @@ function helySarokGombok(M, o) {
   M.host.querySelector(".hely-erszeny").addEventListener("click", function () {
     hangGomb();
     var h = P().tunderharmat || 0, cs = P().csillampor || 0;
-    mondd(cs + " csillámpor" + (nyitasHarmatRejtett() ? "." : ", és " + h + " tündérharmat."));
+    var van = [cs + " csillámpor"];
+    if (!nyitasHarmatRejtett()) van.push(h + " tündérharmat");
+    if (helyTeglaLatszik()) van.push(teglaVan(ppTar()) + " tégla");
+    var utolso = van.pop();
+    mondd((van.length ? van.join(", ") + " és " : "") + utolso + ".");
   });
   M.host.querySelector(".hely-hang").addEventListener("click", function () {
     mentes.hang = !mentes.hang; ment();

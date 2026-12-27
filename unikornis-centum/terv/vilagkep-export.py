@@ -51,6 +51,17 @@ DEFS["viz-clip"] = '<clipPath id="viz-clip"><use href="#viz"/></clipPath>'
 DEFS["szurke"] = '<filter id="szurke"><feColorMatrix type="saturate" values=".3"/></filter>'
 
 
+def felv_hely(t):
+    """2026-12-27 (a producer kérése): a Felvételi-csúcs lejjebb került, (1470,48) → (1470,145), 0,85-szörös, hogy a felső sáv ne takarja.
+    A gerinc, az árnyéka, a hava és a szerpentin vége; a házak képe változatlan, azt a helyek.js doboza teszi arrébb."""
+    def pont(m):
+        x, y = float(m.group(1)), float(m.group(2))
+        return m.group(0) if y >= 460 else "%g,%g" % (round(1470 + (x - 1470) * .85, 1), round(145 + (y - 48) * .85, 1))
+    def ut(m):
+        d = re.sub(r"(-?[\d.]+),(-?[\d.]+)", pont, m.group(0))
+        return re.sub(r"(L2065,335\.4) L2170,4", r"\1 L2170,345 L2170,4", d)
+    t = re.sub(r'd="(?=M1290,320 L1360,210|M1470,48 L1505,94|M1432,112 L1470,48)[^"]*"', ut, t)
+    return t.replace("Q1384,200 1392,198 Q1430,186 1456,180", "Q1380,222 1400,240 Q1416,252 1438,250")
 def svg(nev, vb, defs, tartalom, elotag=""):
     d = "".join(DEFS[k] for k in defs)
     if elotag:   # a mozgó réteg a játék DOM-jába kerül: az id-k ne ütközzenek
@@ -58,6 +69,7 @@ def svg(nev, vb, defs, tartalom, elotag=""):
             t = re.sub(r'id="([\w-]+)"', lambda m: 'id="%s%s"' % (elotag, m.group(1)), t)
             return re.sub(r'url\(#([\w-]+)\)|href="#([\w-]+)"', lambda m: ('url(#%s%s)' % (elotag, m.group(1))) if m.group(1) else 'href="#%s%s"' % (elotag, m.group(2)), t)
         d, tartalom = pre(d), pre(tartalom)
+    if nev in ("tavoli", "mozgo"): d, tartalom = felv_hely(d), felv_hely(tartalom)
     x, y, w, h = vb
     s = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%g %g %g %g" width="%g" height="%g">\n'
          '<!-- Thinking horses · %s · a rajzterv (2026-11-23) exportja; koordináták a 1600×900-as táj rendszerében -->\n'

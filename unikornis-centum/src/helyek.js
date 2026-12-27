@@ -21,7 +21,7 @@ var HELY_HATAR = { taj: 16, kozelkep: 8, targy: 4 };   /* több hely a táblába
 var HELYEK = {};
 HELYEK.vilag = {
   nev: VILAG_NEV,
-  kep: { w: 1600, h: 900, zona: [0.05, 0.05, 0.90, 0.90], hatter: "vilag", mappa: "kepek/vilag/", v: "20261218-1",
+  kep: { w: 1600, h: 900, zona: [0.05, 0.05, 0.90, 0.90], hatter: "vilag", mappa: "kepek/vilag/", v: "20261227-1",
          kifestve: [-560, -160, 2720, 1220] },   /* a rajz vektoros: 1600×900 is éles nagyításkor · kifestve: a rétegek a széleken túl is rajzolnak
             (px, [x, y, w, h]; 21:9-től 4:3-ig fed) — a nézet ezen belül marad, így nincs üres sáv (2026-11-24) */
   retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",   /* alulról felfelé: rétegek · mozgó (alsó) · díszlet · helyek · mozgó (felső) · unikornis · előtér */
@@ -46,7 +46,7 @@ HELYEK.vilag = {
       palyak: ["vasar-4", "irasbeli-szorzas", "irasbeli-osztas", "josda-eloszoba", "josda-1em"] },
     { id: "konyvtar",      x: 0.63, y: 0.40, w: 0.06, h: 0.17, all: [0.67, 0.415], jel: [0.63, 0.22], kep: "konyvtar", doboz: [0.5938, 0.2111, 0.0725, 0.2022], cel: { regio: "konyvtar" } },
     { id: "fejtoro",       x: 0.78, y: 0.26, w: 0.12, h: 0.18, all: [0.72, 0.275], jel: [0.735, 0.17], kep: "fejtoro", doboz: [0.74125, 0.03333, 0.07, 0.26667], cel: { kozelkep: "fejtoro-volgy", atmenet: "hasadek" } },   /* 🏔️ 12-18: hasadék a hegyen, mögötte a völgy (volgy.js; terv/kastely-export.py) */
-    { id: "felveteli",     x: 0.91, y: 0.20, w: 0.08, h: 0.14, all: [0.86, 0.215], jel: [0.91, 0.08], kep: "felveteli", doboz: [0.8063, 0.0222, 0.2562, 0.2444],   cel: { kod: true } },
+    { id: "felveteli",     x: 0.911, y: 0.286, w: 0.068, h: 0.12, all: [0.8775, 0.27], jel: [0.911, 0.18], kep: "felveteli", doboz: [0.8231, 0.1347, 0.2178, 0.2078], cel: { kod: true } },   /* 12-27: lejjebb és 0,85-szörös, a felső sáv ne takarja (a gerince: tavoli.svg, mozgo.svg; terv/vilagkep-export.py felv_hely) */
     /* 🔮 Visszhang-barlang (Barlangvilág, 1. kód-kör 12-14; terv: terv/barlangvilag-tervlap.html, rajzterv ✅ 1–3 A): a mai barlang-ígéret helyén.
        kapu: amíg zárva (HELY_KAPU.barlang, barlang.js: a barlang egy pályája sem látszik a pulton — B3), a hely NINCS (h.nincs, helyKapuk),
        és a mai díszlet látszik (kapuZar). Nyitva: derengő száj, út a Dallam-tér felől; koppintásra a közös átmenet-horog („lemenet”,
@@ -63,7 +63,7 @@ HELYEK.vilag = {
     ["hid", "utca", [[0.36, 0.84]]], ["utca", "ter", [[0.47, 0.83]]], ["utca", "kezmuvesek", [[0.37, 0.70]]],
     ["ter", "kut", [[0.55, 0.72]]], ["kut", "osszeado-utca", [[0.62, 0.70]]], ["osszeado-utca", "dallam-ter", [[0.77, 0.75]]],
     ["kut", "domboldal", [[0.44, 0.58], [0.47, 0.52]]], ["domboldal", "konyvtar", [[0.52, 0.47], [0.60, 0.44]]],
-    ["konyvtar", "fejtoro", [[0.69, 0.36], [0.70, 0.30]]], ["fejtoro", "felveteli", [[0.80, 0.24], [0.84, 0.22]]],
+    ["konyvtar", "fejtoro", [[0.69, 0.36], [0.70, 0.30]]], ["fejtoro", "felveteli", [[0.80, 0.25], [0.84, 0.245]]],
     ["kezmuvesek", "paripantisz", [[0.335, 0.60], [0.30, 0.54], [0.25, 0.48], [0.215, 0.42]]],   /* 🏛️ a patak jobb partján fel a forráshoz (csak nyitva) */
     ["dallam-ter", "barlang", [[0.87, 0.79], [0.9375, 0.76], [0.959, 0.70], [0.965, 0.629], [0.949, 0.561]]]   /* 🔮 csak nyitott barlangnál (a zárt hely nem csomópont: helyHalo) */
   ],

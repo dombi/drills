@@ -15,7 +15,7 @@ var SDK_FAJLOK = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase
 var BETU = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 var ATMEGY = ["admin/", "helyreallitas.html", "sw.js"];
 /* 🐴 a világkép (Thinking horses) rajzfájljai — a helyek.js kep.v-jével együtt emeld a VILAG_V-t, új fájlnévnél bővítsd a listát */
-var VILAG_V = "20261218-1", VILAG_KEPEK = ["eg", "tavoli", "kozep", "hid", "eloter", "mozgo", "felveteli-kod",
+var VILAG_V = "20261227-1", VILAG_KEPEK = ["eg", "tavoli", "kozep", "hid", "eloter", "mozgo", "felveteli-kod",
                                     "steg", "steg-csonak", "steg-kacsa", "barlang", "barlang-kristaly", "barlang-hang"];   /* 7. kör: az ígéret-kapuk */
 ["odu", "kert", "postafa", "erdoszel", "utca", "ter", "osszeado-utca", "dallam-ter", "kezmuvesek", "domboldal", "konyvtar", "fejtoro", "felveteli", "barlang"].forEach(function (h) { ["epul", "kesz", "viragos"].forEach(function (a) { VILAG_KEPEK.push(h + "-" + a); }); });
 /* 🌳☀️ a közelképek rajzfájljai (3. kör: Nagyfa tér, Domboldal; 4. kör: Kézművesek; 5. kör: Erdőszél, Összeadó utca; 6. kör: Dallam-tér; 7. kör: Postafa) — a helyek.js kep.v-jével együtt emeld a KOZEL_V-t; exportáló: terv/kozelkep-export.py */
