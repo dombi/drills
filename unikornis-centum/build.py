@@ -119,6 +119,7 @@ MODULES = [
     "hely-tolas.js",      # 6j0b2) 📱 oldalra nézés álló telefonon: nyilak + húzás, a kép az unikornissal megy (minden táj és közelkép)
     "volgy.js",           # 6j0c) 🏔️ Fejtörő-völgy: a hasadék-átmenet (HELY_ATMENET.hasadek) + a kastély zárása (probara, ?kastelyproba)
     "palyahely.js",       # 6j3) 🛖 pálya-hely: palyaJelek (a pálya jelei EGY helyen) + a hely-készlet (cégér, bódé…) — a liget csak megnevezi (LIGET_HELY)
+    "szol.js",            # 6j3b) 🦄 az unikornis szól: újdonság + ajánlás a térképen, buborékban (mondatok, osztály-tábla, választás; P().szol)
     "irasbeli-gen.js",    # 6j4b) ✍️ írásbeli műveletek: a mondóka-gyártó (irGyart → a füzetlap: kiosztás, célok, tankönyvi lépések + tálca-mozdulatok)
     "fuzet.js",           # 6j4c) 📓 a közös füzet-modul: kockás lap, ceruza (jegy · pont · vessző · vonal), radír, ellenőrzés, gép ír, ?fuzetproba
     "sajat-fuzet.js",     # 6j4c2) 📓 a saját füzet: mindenhol elővehető szabad firkalap (fzLap o.szabad), BILL_GAZDA, mérés-jel — sosem válaszhely

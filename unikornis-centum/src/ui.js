@@ -7,6 +7,7 @@ function mutat(id) {
   if (id === "kepernyo-jatek" || id === "kepernyo-fejtoro") idomeroInd(); else idomeroAll();
   if (id === "kepernyo-vege") vegeGombok();
   if (id === "kepernyo-jatek") $("jatek-haza").textContent = "← " + (visszaCelNev() || "Vissza");   /* 🐴 8. hullám: a hely neve, ahová visszamegy */
+  szolKepernyo(id);   /* 🦄 az unikornis szól: a térképről elment (szol.js) */
   megfKepernyo(id);   /* 🔍 pálya után hová ment (megf-naplo.js, láthatatlan) */
   if (FELHO.offline && HATIZSAK_BIZTOS[id]) felhoCsendesBelep();   /* 📴 net nélkül belépve: a térképen / profilválasztón próbál visszalépni a felhőbe */
 }
@@ -75,10 +76,10 @@ function visszaUgrik(hely) {
   else terkepNyit(hely === "liget" ? FOMENU_LIGET : hely);
 }
 /* ── EGYSZERI BEMUTATÁS (Térkép mint központ, 4. kör): az unikornis egyszer elmondja, mi változott, közben a
-   szóban forgó hely felragyog. Gyerekenként mentve (P().bemutatva). Új bemutatás: egy sor ide + egy bemutat(kulcs) hívás. */
+   szóban forgó hely felragyog. Gyerekenként mentve (P().bemutatva). Új bemutatás: egy sor ide + egy bemutat(kulcs) hívás.
+   A térképen az újdonságokról és az ajánlásokról a szol.js beszél (buborékban) — ide csak a helyek saját első mondata kerül.
+   A bemutat() igaz, ha most szólni fog (akkor a szol.js hallgat). */
 var BEMUTATAS = {
-  terkep:   { kepernyo: "kepernyo-fomenu", ragyog: ['.terkep-hely[data-id="kert"] .hb', '.terkep-hely[data-id="utca"] .hb'],
-              mondat: "Nézd, a kertünk mostantól itt van, a házunk mellett! A boltot az utcán találod." },
   szekreny: { kepernyo: "kepernyo-odu", ragyog: ["#odu-szekreny"],
               mondat: "Itt vannak a holmijaid. Vásárolni az utcai boltban lehet!" },
   /* 🚪 újonc (tervlap 4.③): az első végigjátszott pálya után az utca felragyog, az utcán a Bolt — a ✨ így kap értelmet */
@@ -88,11 +89,7 @@ var BEMUTATAS = {
                    mondat: "Itt a Szabóság! Itt fel is próbálhatod a holmikat. Koppints rá!" },
   /* 🏷️ 2026-12-27: aki már játszik, egyszer megtudja; az újonc az első percben ad nevet, neki nem szól */
   nevtabla: { kepernyo: "kepernyo-odu", ragyog: ["#odu-t-nev"], feltetel: function () { return !nyitasMenet() && !ufAjandekKell() && $("odu-lap").hidden; },
-              mondat: "Ez itt a névtáblám. Koppints rá, ha új nevet adnál nekem!" },
-  /* 🧺 2026-10-24: a Tündérvásár a Piactérre költözött (piac.js) — annak szól, aki eddig a térképen látta (újoncnak nem) */
-  vasarKoltozott: { kepernyo: "kepernyo-fomenu", ragyog: ['.terkep-hely[data-id="ter"] .hb'],
-                    feltetel: function () { return !nyitasMenet() && !!fomenuLigetek().regiok.vasar; },
-                    mondat: "Nézd! A Tündérvásár beköltözött a Nagyfa térre. Ott találod a sátrát!" }
+              mondat: "Ez itt a névtáblám. Koppints rá, ha új nevet adnál nekem!" }
 };
 /* az újonc már végigvitt egy pályát, és van ✨-je (nyitas.js) */
 function ujoncElsoBolt() {
@@ -102,11 +99,10 @@ function ujoncElsoBolt() {
 }
 function bemutat(kulcs) {
   var b = BEMUTATAS[kulcs], leny = mentes.leny;
-  if (!b || P().bemutatva[kulcs] || (b.feltetel && !b.feltetel())) return;
+  if (!b || P().bemutatva[kulcs] || (b.feltetel && !b.feltetel())) return false;
   setTimeout(function () {   /* előbb rendeződjön be a kép (és elhallgasson a belépő mondat) */
     if (!$(b.kepernyo).classList.contains("aktiv") || mentes.leny !== leny || P().bemutatva[kulcs]) return;
     if (b.feltetel && !b.feltetel()) return;
-    if (kulcs === "terkep" && FOMENU_LIGET) return;   /* a liget belsejében nem — majd a térképen */
     P().bemutatva[kulcs] = 1; ment();
     b.ragyog.forEach(function (sel) {
       Array.prototype.forEach.call(document.querySelectorAll(sel), function (e) {
@@ -115,6 +111,7 @@ function bemutat(kulcs) {
     });
     mondd(typeof b.mondat === "function" ? b.mondat(P()) : b.mondat);
   }, 900);
+  return true;
 }
 /* 🚪 újonc-menet: ha ezen a képernyőn ma kinyílt valami, az unikornis egyszer elmondja, és a hely felragyog (nyitas.js NYITAS_BEMUTAT).
    hol: "terkep" | "odu" | "utca". Igaz, ha szólt (akkor más bemutatás ne szóljon egyszerre). */

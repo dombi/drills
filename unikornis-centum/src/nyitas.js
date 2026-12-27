@@ -212,7 +212,6 @@ function nyitasRekordUj(p, o, po) {
   nyitasVersek(po || o).forEach(function (v) {   /* a már esedékes vers az első naptól ott van (nem foglal napot, nincs ébredés) */
     if (nyitasLigetAllapot(p.uj, NYITAS_OSZTALY[po || o], v.liget, false) === "alszik") { p.uj.nyilt["vers:" + v.liget] = 0; p.uj.lat["vers:" + v.liget] = 1; }
   });
-  p.bemutatva.terkep = 1;   /* a régi „a kertünk mostantól itt van…” mondat a régi játékosoknak szólt */
   ment();
 }
 /* az első perc vége (nyitokep.js): a lufi osztályával indul a menet (ha a pult is adott osztályt, az erősebb) */

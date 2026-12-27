@@ -76,5 +76,5 @@ function helyTolKovetkezo(M) {
   if (!M.tol) return;
   var v = M.H.helyek.filter(function (h) { return !h.nincs && (M.jel[h.id] || {}).ny === "vil"; })[0]; if (!v) return;
   var x = v.x * M.H.kep.w, f = v.w * M.H.kep.w / 2; if (x - f > M.nezet[0] && x + f < M.nezet[0] + M.nezet[2]) return;
-  setTimeout(function () { if (VILAG_M === M && M.svg.isConnected && !M.fut && !M.huz) helyTolOda(M, x); }, 900);
+  setTimeout(function () { if (VILAG_M === M && M.svg.isConnected && !M.fut && !M.huz && !M.szolVar) helyTolOda(M, x); }, 900);   /* szolVar: az unikornis épp mond valamit, a kép nála marad (szol.js) */
 }

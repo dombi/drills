@@ -2,7 +2,8 @@
    BUBORÉK: képregény-buborék egy pont fölött, farokkal a pont felé (A1). Koppintásig marad (a felolvasás nem lépteti tovább),
    néma módban is olvasható; a mondatot hanggal ki is mondja. Egy gazdában egyszerre egy buborék.
      buborek(host, { pont: [clientX, clientY] | elem: DOM/SVG-elem (a teteje fölé),
-                     szoveg, kep: SVG-belső (a tárgy rajza a buborékban), kepVb: a rajz viewBox-a,
+                     szoveg, kep: SVG-belső (a tárgy rajza a buborékban), kepVb: a rajz viewBox-a, kepSrc: kép fájlból a rajz helyett,
+                     indul: true (▶ jel: a koppintásra azonnal indul valami, pl. a pálya — szol.js),
                      helyek: [{ nev, src, fn }] (koppintható helyek kis képpel → fn), koppint: fn (a buborékra koppintva, utána bezár),
                      nema: true (nem mondja ki), osztaly })
      buborekZar(host) — a gazda buborékja eltűnik (pl. a színtérre koppintáskor).
@@ -33,14 +34,17 @@ function buborek(host, o) {
   b.className = "kbub" + (o.osztaly ? " " + o.osztaly : "");
   b.setAttribute("role", "status");
   var s = '<div class="kbub-belso">';
-  if (o.kep) s += '<svg class="kbub-kep" viewBox="' + (o.kepVb || "-20 -26 40 32") + '" aria-hidden="true">' + o.kep + '</svg>';
-  s += '<span class="kbub-szoveg">' + bubVed(o.szoveg) + '</span></div>';
+  if (o.kepSrc) s += '<img class="kbub-kep" src="' + bubVed(o.kepSrc) + '" alt="">';
+  else if (o.kep) s += '<svg class="kbub-kep" viewBox="' + (o.kepVb || "-20 -26 40 32") + '" aria-hidden="true">' + o.kep + '</svg>';
+  s += '<span class="kbub-szoveg">' + bubVed(o.szoveg) + '</span>' +
+    (o.indul ? '<svg class="kbub-indul" viewBox="-20 -20 40 40" role="img" aria-label="Indulás"><circle r="19" fill="#7a5cc9"/><path d="M-6 -9L10 0L-6 9Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>' : '') + '</div>';
   if (o.helyek && o.helyek.length) {
     s += '<div class="kbub-helyek">';
     o.helyek.forEach(function (h, i) { s += '<button type="button" class="kbub-hely" data-i="' + i + '">' + (h.src ? '<img src="' + bubVed(h.src) + '" alt="">' : '') + '<span>' + bubVed(h.nev) + '</span></button>'; });
     s += '</div>';
   }
   b.innerHTML = s;
+  var img = o.kepSrc && b.querySelector("img.kbub-kep"); if (img) img.addEventListener("error", function () { img.remove(); });   /* nincs net és nincs a gépen: marad a mondat */
   host.appendChild(b);
   /* hely: a pont fölé; ha fent nincs elég hely, alá (a farok felfelé mutat) */
   var hr = host.getBoundingClientRect(), W = host.clientWidth, bw = b.offsetWidth, bh = b.offsetHeight;

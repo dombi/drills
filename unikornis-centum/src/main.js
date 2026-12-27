@@ -104,6 +104,7 @@ window.UC = {
   uniPorog: uniPorog, uniFordul: uniFordul, uniNezoAdat: uniNezoAdat, UNI_FORDUL: UNI_FORDUL, forgatoSzinek: forgatoSzinek, unikornisNezetArt: unikornisNezetArt, UNI_SZIN: UNI_SZIN,
   kertAgyKoppint: kertAgyKoppint,
   dz: { DOLGOZATOK: DOLGOZATOK, hol: dzHol, steg: dzStegKioszt, kor: dzLakatKor, utan: dzPostaKertUtan, kozel: renderKozelkep, L: fomenuLigetek, HELYEK: HELYEK, kikoto: function () { return DZ_KIKOTO; } },   /* 🛶 Posta-kert (dolgozatok.js) — próbához */
+  szol: { SZOL: SZOL, UJ: SZOL_UJ, PALYA: SZOL_PALYA, HELY: SZOL_HELY, GYUJT: SZOL_GYUJT, OSZTALY: SZOL_OSZTALY, KIHAGY: SZOL_KIHAGY, tar: szolTar, osztaly: szolOsztaly, valaszt: szolValaszt, haz: szolHaz, hazPalya: szolHazPalya, kell: szolPalyaKell, ujE: szolUjE, napi: szolNapi, vege: szolPalyaVege, mutat: szolMutat, erkezik: szolErkezik, konyvtar: szolKonyvtar },   /* 🦄 az unikornis szól (szol.js) */
   VISSZA: VISSZA, visszaUgrik: visszaUgrik, terkepNyit: terkepNyit, terkepHol: function () { return TERKEP_HOL; }, terkepAll: function () { return LIGET_M && LIGET_M.all; }, vilagM: function () { return VILAG_M; }, helySetalPont: helySetalPont, helyUtvonal: helyUtvonal, vilagKoppint: vilagKoppint, BEMUTATAS: BEMUTATAS, bemutat: bemutat,   /* TÉRKÉP MINT KÖZPONT */
   renderSzekreny: renderSzekreny, utcaBoltNyit: utcaBoltNyit, renderUtca: renderUtca,   /* 3. kör: Szekrény + Bolt az utcán */
   szabosagNyit: szabosagNyit, KAR_SZETT: KAR_SZETT, karKoppint: karKoppint, egiSzett: egiSzett, NEZET_DISZ: NEZET_DISZ, EGI_RUHA: EGI_RUHA, szalonSVG: szalonSVG,           /* 🧵 SZABÓSÁG */

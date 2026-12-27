@@ -930,8 +930,7 @@ function renderVilag(racs, L) {
   M.setal = helySetal;
   if (VILAG_KIZOOM) { var kz = vilagHelyId(VILAG_KIZOOM); VILAG_KIZOOM = null; if (kz) helyKinagyit(M, kz); }
   if (odaviszFolytat(M)) return;   /* 🐾 „koppintásra odavisz” (buborek.js): egyenesen a kért helyre sétál; a bemutatások máskor jönnek */
-  bemutat("terkep");
-  if (P().bemutatva.terkep && !NYITO.seta) bemutat("vasarKoltozott");
+  var mas = true;   /* más szólt-e itt: ha igen, a szol.js hallgat */
   if (NYITO.seta) nyitoSeta(M);
   else if (hEbred) {
     nyitasHelyLatta(hEbred);
@@ -939,7 +938,7 @@ function renderVilag(racs, L) {
     jel[hEbred] = {};
     setTimeout(function () { if (VILAG_M === M && M.svg.isConnected) helyEbreszt(M, hEbred, NYITAS_BEMUTAT[hEbred].mondat); }, 700);
   }
-  else if (!ebred.length && !nyitasJelenet("terkep", "kepernyo-fomenu")) bemutat("ujoncBolt");
+  else if (!ebred.length && !nyitasJelenet("terkep", "kepernyo-fomenu")) mas = bemutat("ujoncBolt");
   if (ebred.length) {
     var id = ebred[0], lako = ebredR.filter(function (r) { return helyRegiobol(r) === id && TERKEP_GAZDA[r]; })[0];
     ebredR.forEach(nyitasLatta);
@@ -947,6 +946,7 @@ function renderVilag(racs, L) {
     var ebNev = helyNevOf(id), ebMondat = lako ? "Nézd, felébredt " + nevelo(ebNev) + " " + ebNev + "!" : null;   /* 8. hullám: a hely neve (nem a régi „Tündérvásár”) */
     setTimeout(function () { if (VILAG_M === M && M.svg.isConnected) helyEbreszt(M, id, ebMondat); }, 700);
   }
+  szolErkezik(M, mas);   /* 🦄 újdonság vagy ajánlás (szol.js) */
 }
 /* a hely felébred: a köd felszáll, kigyúl a fény, az unikornis odasétál és szól (a régi ltNyEbreszt) */
 function helyEbreszt(M, id, mondat) {
@@ -1030,7 +1030,7 @@ function renderKozelkep(host, L, tabla, hol, kifele, csendes, o) {
   if (atm && atm.utana) atm.utana(M);   /* 🔮 a kész közelképen (kigyúlnak a kristályok) — az áttűnés helyett */
   else if (!kifele) { M.svg.style.opacity = "0"; requestAnimationFrame(function () { M.svg.style.transition = "opacity .35s"; M.svg.style.opacity = "1"; }); }
   else { VILAG_KIZOOM = null; if (hol && !csendes) helyKinagyit(M, hol); }
-  if (csendes) return;
+  if (csendes) { szolErkezik(M); return; }
   helyTolKovetkezo(M);
   var nev = HELYEK[tabla].nev; helyNevTabla(M, nev); if (!kifele) mondd(nev + "!");
   var hiv = nyitasVersHivas(tabla);   /* 🌰🎵 8. hullám: elakadás után a vers hív — a tölgy / harangláb megmozdul (nyitas.js) */
@@ -1038,6 +1038,8 @@ function renderKozelkep(host, L, tabla, hol, kifele, csendes, o) {
     if (VILAG_M !== M || !M.svg.isConnected || !$("kepernyo-fomenu").classList.contains("aktiv")) return;
     hiv.latta(); helyVersMozdul(M, hiv.hely); mondd(hiv.mondat);
   }, kifele ? 900 : 1600);
+  if (kifele || hiv) szolErkezik(M, !!hiv);   /* 🦄 pálya után itt szól (szol.js); befelé menet nem: most ő választ */
+  else szolFeny(M);
 }
 /* a vers háza megmozdul (lendül) és felragyog — nyugalmas módban csak ragyog */
 function helyVersMozdul(M, id) {

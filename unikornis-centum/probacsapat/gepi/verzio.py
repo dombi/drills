@@ -7,6 +7,8 @@
 """
 import importlib.util, os, re, subprocess
 
+import szol
+
 OR = "verzió"
 
 
@@ -67,3 +69,6 @@ def futtat(uc, jelentes):
             for n in set(nevek): hol.setdefault(n, []).append("%s:%d" % (f, i))
     for n, L in sorted(hol.items()):
         if len(L) > 1: jelentes.hiba(OR, "piros", "verzio:nev:" + n, "Két helyen van ugyanaz a külső név, az egyik felülírja a másikat — " + n, " · ".join(L))
+
+    # 5) 🦄 az unikornis szól: új pálya, ház vagy hely ne maradhasson mondat nélkül (gepi/szol.py)
+    szol.futtat(uc, jelentes)

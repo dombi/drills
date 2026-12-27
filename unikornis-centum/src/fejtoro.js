@@ -462,6 +462,7 @@ function ftVege() {
   tkNapPalya();
   gyakPalyaVege();   /* 🌱 a Fejtörő-hegy ösvénye is gyakorlós nap (gondozas.js) */
   teglaPalyaVege(pid);   /* 🧱 Paripantisz (tegla.js) */
+  szolPalyaVege(pid);    /* 🦄 az unikornis szól (szol.js) */
   var kertV = visszaHir();   /* 🌱 közös hír-sor (gondozas.js): „… új virág nyílt a kertedben!” */
   ment();
   esemeny("palya_end", { palyaId: pid, fejtoro: true, feladat: FTJ.osszes, elsore: FTJ.elsore,

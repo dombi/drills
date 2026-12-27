@@ -89,6 +89,7 @@ function palyaInditas(id) {
   opMod(!!pa.szerszam || !!pa.polc);               /* 🧰 szerszám-létra + 📚 olvasó-polc: olvasópult-mód (szerszam-palya.js) */
   taMod(pa);                                         /* 🪟 tetőablakos házak: nincs ösvény, a pálya végig a ház képén (tetoablak.js) */
   esemeny("palya_start", { palyaId: id });
+  szolPalyaIndul(id);                              /* 🦄 új pályán járt: már nem újdonság (szol.js) */
   $("jatek-palyanev").textContent = pa.nev;
   $("jatek-csillampor").textContent = P().csillampor;
   $("szinpad").innerHTML = jelenetSVG(pa, mentes.leny);
@@ -838,6 +839,7 @@ function palyaVege() {
   gyakPalyaVege();   /* 🌱 gyakorlós nap (gondozas.js): a nap első végigjátszott pályája után kinyílnak a bimbók */
   if (!J.rovid) tudasPalyaVege(id, teljes);   /* 📒 tudás-napló: tiszta (kerülő nélküli) nap — láthatatlan (tudas.js) */
   fotoPalyaVege();              /* 🎞️ film-küldetés: 3 végigjárt pálya → 6 kocka (foto.js) */
+  szolPalyaVege(id, J.atugrott);    /* 🦄 az unikornis szól: hány pálya van a következő ajánlásig (szol.js) */
   teglaPalyaVege(id, J.atugrott);   /* 🧱 Paripantisz: egy végigvitt pálya = egy tégla (tegla.js); a hír a visszaHir-ben */
   kuldPalyaVege(id);            /* 🐉 sárkány-küldetés: a kért pálya hoz egy darabot (kuldetes.js); a hír a visszaHir-ben */
   var kertV = visszaHir({ hajt: J.tvHajt || 0 });   /* 🌱 közös hír-sor (gondozas.js): „🌸 Két új virág nyílt a kertedben!”, később tojás, felhő, levél */
