@@ -108,9 +108,25 @@ function csodaLattam(ossz) {
 }
 /* 🩹 a 2026-12-27 előtti gyors bezárás elvihette a betett tégla mentését, miközben a csapathoz már eljutott: a gyerek a zsebében újra látta,
    de hiába tette be, a közös szám nem nőtt. A saját szám utoléri, amit a csapat már tud róla; a zsebében lévő tégla megmarad, és számít. */
-function csodaUtoler(p) {
-  var x = PP_PROBA ? null : csodaTar().epitok[csodaId(mentes.leny)], d = x ? x.db - (+p.teglaKozos || 0) : 0;
+function csodaUtoler(p, k) {
+  var x = PP_PROBA ? null : csodaTar().epitok[csodaId(k || mentes.leny)], d = x ? x.db - (+p.teglaKozos || 0) : 0;
   if (d > 0) { p.teglaKozos += d; p.teglaOssz += d; }
+}
+/* 🩹 a 2026-12-28 előtti hiba (sync.js felhoKuld: egy régen nem használt gép nullára írta a téglákat) pótlása: unikornisonként egyszer, a napi
+   naplóból (tegla.js teglaNaplobol). Csak akkor fut, ha a szerver a mentést is, a csapat állását is megerősítette, különben a közös téglát
+   kétszer számolná. Kivehető 2027. március után: addigra a napló is túllép ezeken a napokon (MEGF.napok). */
+function teglaPotol() {
+  if (PP_PROBA || !FELHO.kesz || !FELHO.szerver || !CSODA.szerver || CSODA.uid !== FELHO.uid) return;
+  var irni = false, kapott = false;
+  LENY_SORREND.forEach(function (k) {
+    var p = mentes.profilok[k]; if (!p || p.paripantisz.potolt) return;
+    csodaUtoler(p, k);
+    var n = teglaNaplobol(p, teglaHatar());
+    if (n > p.teglaOssz) { p.teglaOssz = n; kapott = true; }
+    p.paripantisz.potolt = 1; irni = true;
+  });
+  if (irni) ment();
+  if (kapott) felhoKepernyoFrissit();
 }
 /* egy tégla a közös csodába: előbb a mentés, aztán a csapat; igaz, ha sikerült */
 function csodaBetesz() {
@@ -143,7 +159,7 @@ function csodaFigyel(gid) {
     jott = csodaMind(jott);
     CSODA.szerver = !snap.metadata.fromCache;
     CSODA.epitok = CSODA.szerver ? jott : Object.assign({}, CSODA.epitok, jott);   /* net nélkül a hiányos tárból sem fogy el semmi */
-    if (CSODA.szerver) csodaKozol();
+    if (CSODA.szerver) { teglaPotol(); csodaKozol(); }
     if (felhoKanon(CSODA.epitok) !== elott) { csodaElrak(); ppCsodaValtozott(); }
   }, function (e) { CSODA.leir = null; CSODA.szerver = false; elnyeltFelho("paripantisz:csapat", e); });
 }

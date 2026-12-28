@@ -4397,6 +4397,17 @@ function teglaSzerez(p, palyaId, nap, hatar) {
   return { uj: true, hatar: hatar };
 }
 
+/* ennyi téglának kell lennie a napi napló (megf-naplo.js: P().mf[nap].v[pálya].n) szerint, 2026-12-27-től. A 26-i nap kimarad: aznap este
+   nyílt meg a város, és a napló nem tudja, mi volt előtte. A Mesterpróba („mester-…”) nem pálya, nem ad téglát. */
+function teglaNaplobol(p, hatar) {
+  var mf = p.mf || {}, s = 0;
+  Object.keys(mf).forEach(function (nap) {
+    var v = nap >= "2026-12-27" && mf[nap] && mf[nap].v || {};
+    Object.keys(v).forEach(function (id) { if (id.indexOf("mester-") !== 0) s += Math.min(Math.max(0, +(v[id] || {}).n || 0), hatar); });
+  });
+  return s;
+}
+
 /* ── a játék hívja: pálya vége → tégla, és egy sor a közös hír-sorba (gondozas.js VISSZA_HIR) ── */
 var _teglaHir = null;
 function teglaPalyaVege(palyaId) {
@@ -4518,9 +4529,25 @@ function csodaLattam(ossz) {
 }
 /* 🩹 a 2026-12-27 előtti gyors bezárás elvihette a betett tégla mentését, miközben a csapathoz már eljutott: a gyerek a zsebében újra látta,
    de hiába tette be, a közös szám nem nőtt. A saját szám utoléri, amit a csapat már tud róla; a zsebében lévő tégla megmarad, és számít. */
-function csodaUtoler(p) {
-  var x = PP_PROBA ? null : csodaTar().epitok[csodaId(mentes.leny)], d = x ? x.db - (+p.teglaKozos || 0) : 0;
+function csodaUtoler(p, k) {
+  var x = PP_PROBA ? null : csodaTar().epitok[csodaId(k || mentes.leny)], d = x ? x.db - (+p.teglaKozos || 0) : 0;
   if (d > 0) { p.teglaKozos += d; p.teglaOssz += d; }
+}
+/* 🩹 a 2026-12-28 előtti hiba (sync.js felhoKuld: egy régen nem használt gép nullára írta a téglákat) pótlása: unikornisonként egyszer, a napi
+   naplóból (tegla.js teglaNaplobol). Csak akkor fut, ha a szerver a mentést is, a csapat állását is megerősítette, különben a közös téglát
+   kétszer számolná. Kivehető 2027. március után: addigra a napló is túllép ezeken a napokon (MEGF.napok). */
+function teglaPotol() {
+  if (PP_PROBA || !FELHO.kesz || !FELHO.szerver || !CSODA.szerver || CSODA.uid !== FELHO.uid) return;
+  var irni = false, kapott = false;
+  LENY_SORREND.forEach(function (k) {
+    var p = mentes.profilok[k]; if (!p || p.paripantisz.potolt) return;
+    csodaUtoler(p, k);
+    var n = teglaNaplobol(p, teglaHatar());
+    if (n > p.teglaOssz) { p.teglaOssz = n; kapott = true; }
+    p.paripantisz.potolt = 1; irni = true;
+  });
+  if (irni) ment();
+  if (kapott) felhoKepernyoFrissit();
 }
 /* egy tégla a közös csodába: előbb a mentés, aztán a csapat; igaz, ha sikerült */
 function csodaBetesz() {
@@ -4553,7 +4580,7 @@ function csodaFigyel(gid) {
     jott = csodaMind(jott);
     CSODA.szerver = !snap.metadata.fromCache;
     CSODA.epitok = CSODA.szerver ? jott : Object.assign({}, CSODA.epitok, jott);   /* net nélkül a hiányos tárból sem fogy el semmi */
-    if (CSODA.szerver) csodaKozol();
+    if (CSODA.szerver) { teglaPotol(); csodaKozol(); }
     if (felhoKanon(CSODA.epitok) !== elott) { csodaElrak(); ppCsodaValtozott(); }
   }, function (e) { CSODA.leir = null; CSODA.szerver = false; elnyeltFelho("paripantisz:csapat", e); });
 }
@@ -61389,7 +61416,8 @@ var ESEMENY_SOR_MAX = 500;
 
 var FELHO = {
   aktiv: false,       /* be van lépve + fut a szinkron */
-  kesz: false,        /* megjött az első felhő-állapot (előtte nem küldünk) */
+  kesz: false,        /* megjött az első felhő-állapot (a gép tárából is jöhet, és az lehet napokkal régebbi) */
+  szerver: false,     /* a szerver is megerősítette ezt az állapotot: küldeni csak ezután szabad (felhoKuld) */
   uid: null, kod: null,
   auth: null, db: null,
   alap: {},           /* profilonként az utolsó ismert felhő-állapot (a 3-utas összefésülés alapja) */
@@ -61502,7 +61530,7 @@ function felhoKilepMost() {
   var uid = FELHO.aktiv ? FELHO.uid : FELHO.offline ? FELHO.offline.uid : felhoGazda(), online = FELHO.aktiv || !!(FELHO.auth && FELHO.auth.currentUser);   /* (🔒 a lakat Mégse-je a felhő előtt is jöhet) */
   gepJatekosJegyez();
   clearTimeout(FELHO.idozito); FELHO.idozito = null;   /* ami a várás közben változott, az „küldetlen” jelzővel megy a hátizsákba */
-  FELHO.aktiv = false; FELHO.kesz = false;
+  FELHO.aktiv = false; FELHO.kesz = false; FELHO.szerver = false;
   if (FELHO.leiratkozas) FELHO.leiratkozas();
   if (FELHO.userLeir) { FELHO.userLeir(); FELHO.userLeir = null; }
   LAKAT.nyitva = null; LAKAT.tudjuk = null; LAKAT.pultLe = null;
@@ -61575,9 +61603,17 @@ function felhoBelepve(u) {
   FELHO.uid = u.uid;
   FELHO.kod = (u.email || "").split("@")[0].toUpperCase();
   FELHO.aktiv = true;
-  FELHO.leiratkozas = felhoUserRef().collection("unicorns").onSnapshot({ includeMetadataChanges: false }, function (snap) {
+  FELHO.szerver = false;
+  /* az első pillanatkép a gép tárából jön (net mellett is), a szerveré csak utána; a kettő közti váltást a metaadat jelzi */
+  FELHO.leiratkozas = felhoUserRef().collection("unicorns").onSnapshot({ includeMetadataChanges: true }, function (snap) {
+    var most = !FELHO.szerver && !snap.metadata.fromCache;
+    if (most) FELHO.szerver = true;
     if (!FELHO.kesz) felhoElsoAllapot(snap);
-    else felhoTavoliValtozas(snap);
+    else {
+      if (snap.docChanges().length) felhoTavoliValtozas(snap);
+      if (most) felhoKuld();                 /* ami a szerver válaszáig gyűlt (és az új mezők alapértékei) */
+    }
+    if (most) teglaPotol();                  /* 🧱 az elveszett téglák (csoda.js) */
   }, function (e) { elnyeltFelho("felho:figyeles", e, { piros: 1 }); });
   LAKAT.tudjuk = null;
   if (FELHO.userLeir) FELHO.userLeir();
@@ -61739,6 +61775,10 @@ function felhoMentJelez() {
 function felhoKuld() {   /* igaz, ha most indult el valami a felhőbe */
   if (!FELHO.kesz || !FELHO.db) return false;
   clearTimeout(FELHO.idozito); FELHO.idozito = null;
+  /* amíg csak a gép tárából ismerjük a felhőt, nem küldünk: ott egy új mező még hiányozhat, és az alapértéke (0, üres) felülírná,
+     amit a gyerek egy másik gépen már gyűjtött (2026-12-28: így lett 2 téglából 0, majd 1). A „küldetlen” jelző megmarad;
+     ha megjön a szerver (db.js), minden felmegy; ha előbb bezárják a lapot, a következő indulás vezeti rá. */
+  if (!FELHO.szerver) return false;
   var FV = firebase.firestore.FieldValue, kuldott = false;
   if (FELHO.memoriaTar && FELHO.nyugtazott === FELHO.kuldSzam) felhoAlapRogzit(FELHO.alap);   /* minden korábbi írás megérkezett → ez a biztos alap */
   Object.keys(mentes.profilok).forEach(function (k) {
@@ -61848,7 +61888,7 @@ function felhoKulonbseg(alap, uj, ki, felso) {
     volt = true;
     if (felhoTerkep(a) && felhoTerkep(u)) { ki[k] = {}; felhoKulonbseg(a, u, ki[k], false); }   /* kanonikusan eltér → a mélyben is lesz levél */
     else if (u === undefined) ki[k] = FV.delete();
-    else if (felso && FELHO_SZAMLALOK[k] && typeof a === "number" && typeof u === "number") ki[k] = FV.increment(u - a);
+    else if (felso && FELHO_SZAMLALOK[k] && (typeof a === "number" || a === undefined) && typeof u === "number") ki[k] = FV.increment(u - (a || 0));   /* számlálót sosem írunk felül, a legelső küldésnél sem */
     else ki[k] = u;
   }
   return volt;
@@ -61864,8 +61904,8 @@ function felhoOsszefesul(helyi, alap, tavoli, felso) {
     if (felhoEgyenlo(a, t)) continue;            /* a felhőben ez nem változott → a helyi marad */
     if (felhoTerkep(a) && felhoTerkep(t) && felhoTerkep(helyi[k])) {
       if (felhoOsszefesul(helyi[k], a, t, false)) volt = true;
-    } else if (felso && FELHO_SZAMLALOK[k] && typeof a === "number" && typeof t === "number" && typeof helyi[k] === "number") {
-      helyi[k] += (t - a); volt = true;
+    } else if (felso && FELHO_SZAMLALOK[k] && (typeof a === "number" || a === undefined) && typeof t === "number" && typeof helyi[k] === "number") {
+      helyi[k] += (t - (a || 0)); volt = true;
       /* 💰 a pénz sosem negatív: ha két helyen (két fül, két gép, net nélkül) ugyanazt költötte el, a különbségek összege mínuszba vinné
          (Fanni: ✨ −71, 2026-11-07). A hiányt elengedjük; a következő mentés a felhőt is 0-ra húzza (increment a különbséggel). */
       if (FELHO_PENZ[k] && helyi[k] < 0) helyi[k] = 0;

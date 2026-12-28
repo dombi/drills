@@ -88,7 +88,7 @@ function felhoKilepMost() {
   var uid = FELHO.aktiv ? FELHO.uid : FELHO.offline ? FELHO.offline.uid : felhoGazda(), online = FELHO.aktiv || !!(FELHO.auth && FELHO.auth.currentUser);   /* (🔒 a lakat Mégse-je a felhő előtt is jöhet) */
   gepJatekosJegyez();
   clearTimeout(FELHO.idozito); FELHO.idozito = null;   /* ami a várás közben változott, az „küldetlen” jelzővel megy a hátizsákba */
-  FELHO.aktiv = false; FELHO.kesz = false;
+  FELHO.aktiv = false; FELHO.kesz = false; FELHO.szerver = false;
   if (FELHO.leiratkozas) FELHO.leiratkozas();
   if (FELHO.userLeir) { FELHO.userLeir(); FELHO.userLeir = null; }
   LAKAT.nyitva = null; LAKAT.tudjuk = null; LAKAT.pultLe = null;

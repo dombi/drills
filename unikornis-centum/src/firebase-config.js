@@ -28,7 +28,8 @@ var ESEMENY_SOR_MAX = 500;
 
 var FELHO = {
   aktiv: false,       /* be van lépve + fut a szinkron */
-  kesz: false,        /* megjött az első felhő-állapot (előtte nem küldünk) */
+  kesz: false,        /* megjött az első felhő-állapot (a gép tárából is jöhet, és az lehet napokkal régebbi) */
+  szerver: false,     /* a szerver is megerősítette ezt az állapotot: küldeni csak ezután szabad (felhoKuld) */
   uid: null, kod: null,
   auth: null, db: null,
   alap: {},           /* profilonként az utolsó ismert felhő-állapot (a 3-utas összefésülés alapja) */

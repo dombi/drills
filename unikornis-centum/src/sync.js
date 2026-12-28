@@ -16,6 +16,10 @@ function felhoMentJelez() {
 function felhoKuld() {   /* igaz, ha most indult el valami a felhőbe */
   if (!FELHO.kesz || !FELHO.db) return false;
   clearTimeout(FELHO.idozito); FELHO.idozito = null;
+  /* amíg csak a gép tárából ismerjük a felhőt, nem küldünk: ott egy új mező még hiányozhat, és az alapértéke (0, üres) felülírná,
+     amit a gyerek egy másik gépen már gyűjtött (2026-12-28: így lett 2 téglából 0, majd 1). A „küldetlen” jelző megmarad;
+     ha megjön a szerver (db.js), minden felmegy; ha előbb bezárják a lapot, a következő indulás vezeti rá. */
+  if (!FELHO.szerver) return false;
   var FV = firebase.firestore.FieldValue, kuldott = false;
   if (FELHO.memoriaTar && FELHO.nyugtazott === FELHO.kuldSzam) felhoAlapRogzit(FELHO.alap);   /* minden korábbi írás megérkezett → ez a biztos alap */
   Object.keys(mentes.profilok).forEach(function (k) {
@@ -125,7 +129,7 @@ function felhoKulonbseg(alap, uj, ki, felso) {
     volt = true;
     if (felhoTerkep(a) && felhoTerkep(u)) { ki[k] = {}; felhoKulonbseg(a, u, ki[k], false); }   /* kanonikusan eltér → a mélyben is lesz levél */
     else if (u === undefined) ki[k] = FV.delete();
-    else if (felso && FELHO_SZAMLALOK[k] && typeof a === "number" && typeof u === "number") ki[k] = FV.increment(u - a);
+    else if (felso && FELHO_SZAMLALOK[k] && (typeof a === "number" || a === undefined) && typeof u === "number") ki[k] = FV.increment(u - (a || 0));   /* számlálót sosem írunk felül, a legelső küldésnél sem */
     else ki[k] = u;
   }
   return volt;
@@ -141,8 +145,8 @@ function felhoOsszefesul(helyi, alap, tavoli, felso) {
     if (felhoEgyenlo(a, t)) continue;            /* a felhőben ez nem változott → a helyi marad */
     if (felhoTerkep(a) && felhoTerkep(t) && felhoTerkep(helyi[k])) {
       if (felhoOsszefesul(helyi[k], a, t, false)) volt = true;
-    } else if (felso && FELHO_SZAMLALOK[k] && typeof a === "number" && typeof t === "number" && typeof helyi[k] === "number") {
-      helyi[k] += (t - a); volt = true;
+    } else if (felso && FELHO_SZAMLALOK[k] && (typeof a === "number" || a === undefined) && typeof t === "number" && typeof helyi[k] === "number") {
+      helyi[k] += (t - (a || 0)); volt = true;
       /* 💰 a pénz sosem negatív: ha két helyen (két fül, két gép, net nélkül) ugyanazt költötte el, a különbségek összege mínuszba vinné
          (Fanni: ✨ −71, 2026-11-07). A hiányt elengedjük; a következő mentés a felhőt is 0-ra húzza (increment a különbséggel). */
       if (FELHO_PENZ[k] && helyi[k] < 0) helyi[k] = 0;

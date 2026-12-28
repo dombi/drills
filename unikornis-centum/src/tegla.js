@@ -88,6 +88,17 @@ function teglaSzerez(p, palyaId, nap, hatar) {
   return { uj: true, hatar: hatar };
 }
 
+/* ennyi téglának kell lennie a napi napló (megf-naplo.js: P().mf[nap].v[pálya].n) szerint, 2026-12-27-től. A 26-i nap kimarad: aznap este
+   nyílt meg a város, és a napló nem tudja, mi volt előtte. A Mesterpróba („mester-…”) nem pálya, nem ad téglát. */
+function teglaNaplobol(p, hatar) {
+  var mf = p.mf || {}, s = 0;
+  Object.keys(mf).forEach(function (nap) {
+    var v = nap >= "2026-12-27" && mf[nap] && mf[nap].v || {};
+    Object.keys(v).forEach(function (id) { if (id.indexOf("mester-") !== 0) s += Math.min(Math.max(0, +(v[id] || {}).n || 0), hatar); });
+  });
+  return s;
+}
+
 /* ── a játék hívja: pálya vége → tégla, és egy sor a közös hír-sorba (gondozas.js VISSZA_HIR) ── */
 var _teglaHir = null;
 function teglaPalyaVege(palyaId) {

@@ -11,9 +11,17 @@ function felhoBelepve(u) {
   FELHO.uid = u.uid;
   FELHO.kod = (u.email || "").split("@")[0].toUpperCase();
   FELHO.aktiv = true;
-  FELHO.leiratkozas = felhoUserRef().collection("unicorns").onSnapshot({ includeMetadataChanges: false }, function (snap) {
+  FELHO.szerver = false;
+  /* az első pillanatkép a gép tárából jön (net mellett is), a szerveré csak utána; a kettő közti váltást a metaadat jelzi */
+  FELHO.leiratkozas = felhoUserRef().collection("unicorns").onSnapshot({ includeMetadataChanges: true }, function (snap) {
+    var most = !FELHO.szerver && !snap.metadata.fromCache;
+    if (most) FELHO.szerver = true;
     if (!FELHO.kesz) felhoElsoAllapot(snap);
-    else felhoTavoliValtozas(snap);
+    else {
+      if (snap.docChanges().length) felhoTavoliValtozas(snap);
+      if (most) felhoKuld();                 /* ami a szerver válaszáig gyűlt (és az új mezők alapértékei) */
+    }
+    if (most) teglaPotol();                  /* 🧱 az elveszett téglák (csoda.js) */
   }, function (e) { elnyeltFelho("felho:figyeles", e, { piros: 1 }); });
   LAKAT.tudjuk = null;
   if (FELHO.userLeir) FELHO.userLeir();
