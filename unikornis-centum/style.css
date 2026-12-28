@@ -3775,8 +3775,12 @@ img.kbub-kep{ object-fit:contain; }
 .kpc-billen{ transform-origin:-10px -230px; animation:kpc-billen 4.5s ease-in-out infinite; } @keyframes kpc-billen{ 0%,100%{ transform:rotate(0); } 50%{ transform:rotate(-4deg); } }
 #kepernyo-jatek.ta-kepcsarnok .bh-uj{ animation-name:kpc-uj; } @keyframes kpc-uj{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.05); } }   /* az új darab csak nő-csökken, nem halványul: a nyitott aranyajtón ne látsszon át a fal */
 .kpc-lebeg{ animation:kpc-lebeg 3.2s ease-in-out infinite; } @keyframes kpc-lebeg{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+/* 🌙 az esti díszterem: a körhinta lovai és a bábok föl-le járnak, a tűzijáték kinyílik */
+.kpc-porog{ animation:kpc-porog 2.8s ease-in-out infinite; } @keyframes kpc-porog{ 0%,100%{ transform:translateY(7px); } 50%{ transform:translateY(-9px); } }
+.kpc-bab1{ animation-duration:2.2s; } .kpc-bab2{ animation-duration:2.2s; animation-delay:-1.1s; }
+.kpc-tuz{ animation:kpc-tuz 3.4s ease-out infinite; } @keyframes kpc-tuz{ 0%{ transform:scale(.1); opacity:0; } 25%{ opacity:1; } 60%{ transform:scale(1); opacity:1; } 100%{ transform:scale(1.12); opacity:0; } }
 .kpc-ko *{ animation:none !important; }   /* a márványszobor nem lélegzik, nem pislog */
-@media (prefers-reduced-motion:reduce){ .kpc-hintal, .kpc-vonat, .kpc-billen, .kpc-lebeg, .kpc-lelegz, .kpc-pislog, .kpc-int, .kpc-copf, .kpc-ringat, .kpc-esik, .kpc-lukt2, .kpc-lukt3, .kpc-inga, .kpc-kormut, .kpc-kormut2, .kpc-kandikal, .kpc-gorog, .kpc-repul, .kpc-szarny{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .kpc-porog, .kpc-tuz, .kpc-hintal, .kpc-vonat, .kpc-billen, .kpc-lebeg, .kpc-lelegz, .kpc-pislog, .kpc-int, .kpc-copf, .kpc-ringat, .kpc-esik, .kpc-lukt2, .kpc-lukt3, .kpc-inga, .kpc-kormut, .kpc-kormut2, .kpc-kandikal, .kpc-gorog, .kpc-repul, .kpc-szarny{ animation:none; } }
 .ka-gomb{ cursor:pointer; } .ka-gomb:hover{ filter:brightness(1.05); }
 .vz-elo{ cursor:pointer; } .vz-elo:hover{ filter:brightness(1.06); } .vz-uj{ animation:vz-uj .35s ease-out; } @keyframes vz-uj{ from{ opacity:0; } }   /* 🪜 végigvezetés: a fölső sor koppintható, az új kártya beúszik */
 @media (max-width:600px){   /* 📱 a tábla a teljes szélességet kapja, inkább görgetünk; az alsó sáv ne takarja a „Kész” gombot (kis telefonon elnyelte a koppintást) */

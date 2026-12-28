@@ -1,7 +1,7 @@
 /* ============ 6j5a3) 🏰 KASTÉLYTEREM — a Matekász-kastély termeinek KÖZÖS váza (2026-12-19, a zaszloterem.js-ből kiemelve) ============
    Egy terem = kastelyTerem(C), a visszakapott leíró a BH_HAZ[C.haz] (babhaz.js). A terem 2400 × 720-as, a kép egy ablakot mutat belőle, és az
    épülő tárgyhoz megy (ztCam). Körülnézés (ztLapoz): nyilak a kész tárgyak között, „Egész terem” ⇄ „Közelebb”, „Az első terem” ⇄ „Az új terem”.
-   C: { haz, palya, max: hány tárgy épül (16 = két rész), nevek, nyit, elr / uni / lebeg: elrendezések (a 2. rész a tükörképük; ahol az nem jó: lebeg2), szinek: a 2. rész saját színtáblája (ha nincs: a Zászlóteremé), masik: [„Az első terem”, „Az új terem”] felirat, egeszTol: hány kész tárgytól mutatja az egész termet, helye(resz): { 1..8: [x, y, méret] },
+   C: { haz, palya, max: hány tárgy épül (16 = két rész), nevek, nyit, elr / uni / lebeg: elrendezések (a 2. rész a tükörképük; ahol az nem jó: lebeg2, uni2: ezek nincsenek tükrözve, a 0 az alap), szinek: a 2. rész saját színtáblája (ha nincs: a Zászlóteremé), masik: [„Az első terem”, „Az új terem”] felirat, egeszTol: hány kész tárgytól mutatja az egész termet, helye(resz): { 1..8: [x, y, méret] },
      terem(resz): { hatul, elol }, targy(i, db: ennyi darabja van meg, resz, lent: az 5. darab is a helyén van-e): { d: [5 darab], z: rajzolási sorrend, elol, reteg?: [[darab 1–5, rajz], …] ha egy darab több rétegben áll }, rak(targy, TR, { lak, d, hely, H, resz }): a tárgyak hátulról
      előre, szel(resz): 📱 fent és lent a folytatás, defs: saját színátmenetek } */
 function kastelyTerem(C) {
@@ -14,11 +14,12 @@ function ztResz(L) { return ZT_MAX > ZT_DB && ztLakott() >= ZT_DB && !(L && L.zt
 function ztKesz(L) { return Math.min(ZT_DB, ztLakott() - ZT_DB * ztResz(L)); }
 function ztHelye(L) { return C.helye(ztResz(L)); }
 function ztElr(L) {
-  var E = C.elr[L && L.bhKesk ? "keskeny" : "teljes"], U = L && !L.bhKesk && C.uni[ztTargy() + 1]; if (!U) return E;
+  var E = C.elr[L && L.bhKesk ? "keskeny" : "teljes"], U = L && !L.bhKesk && (C.uni[ztTargy() + 1] || (C.uni2 && ztResz(L))); if (!U) return E;
+  if (ztResz(L) && C.uni2) { U = C.uni2[ztTargy() + 1] || C.uni2[0]; return { w: E.w, h: E.h, dy: E.dy, uni: [U[0][0], U[0][1], E.uni[2]], fekszik: U[1] }; }
   return ztResz(L) ? { w: E.w, h: E.h, dy: E.dy, uni: [E.w - U[0][0], U[0][1], E.uni[2]], fekszik: [E.w - U[1][0], U[1][1]] } :   /* a 2. rész tükrözött */
     { w: E.w, h: E.h, dy: E.dy, uni: [U[0][0], U[0][1], E.uni[2]], fekszik: U[1] };
 }
-function ztLebeg(m) { var q = C.lebeg2 && ztResz() && C.lebeg2[m][ztTargy() + 1]; if (q) return q;   /* a 2. rész saját helye */
+function ztLebeg(m) { var q = C.lebeg2 && ztResz() && (C.lebeg2[m][ztTargy() + 1] || C.lebeg2[m][0]); if (q) return q;   /* a 2. rész saját helye */
   var p = C.lebeg[m][ztTargy() + 1] || C.lebeg[m][0]; return m === "teljes" && ztResz() ? [1200 - p[0], p[1], p[2]] : p; }
 function ztKam(i, w, L) { return Math.max(0, Math.min(2400 - w, ztHelye(L)[i + 1][0] - w / 2)); }   /* hol a kép bal széle, ha az i. tárgyat nézzük */
 function ztCam(L) { return ztKam(ztTargy(), ztElr(L).w, L); }

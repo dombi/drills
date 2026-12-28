@@ -121,7 +121,7 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - Telefonon a bálteremi végigvezetés doboza 6vw-vel jobbra csúszott, és levágta a kép szélét (`left:0` hiányzott, `style.css`).
 
 ## 11. Képcsarnok (1. kód-kör, 2026-12-27; tervlap, stílusminta, rajzterv: `terv/kastely-kepcsarnok-*.html`, ✅)
-- **Mi látszik a gyereknek**: a terem NYITVA van 2026-12-27 óta (a producer kérése). Ha a pulton elrejtik, az előcsarnokban az ajtaja helyén ablak áll (`helyek.js` `zarva: "ablak"`), és a neve sem íródik ki (`hely.js` `helyRejtve`). `?kastelyproba=1` … `=5`: a feladatok arról a lépcsőről jönnek.
+- **Mi látszik a gyereknek**: a terem NYITVA van 2026-12-27 óta (a producer kérése). Ha a pulton elrejtik, az előcsarnokban az ajtaja helyén ablak áll (`helyek.js` `zarva: "ablak"`), és a neve sem íródik ki (`hely.js` `helyRejtve`). `?kastelyproba=1` … `=9`: a feladatok arról a lépcsőről jönnek.
 - **Modulok**: `eletkor.js` (`ELETKOR`: csak számol; feladatok, hiba-ok, végigvezetés lépései) · `tortaasztal.js` (a feladat képe és menete, `GEN` / `JELENETEK.kepcsarnok`) · `kepcsarnok-rajz.js` (`KPC_RAJZ`: család, torta, gyertya, szalag, asztal) · `kepcsarnok-targyak.js` (`KPC_TARGYAK`: a fal és a tárgyak) · `kepcsarnok.js` (a terem, a közös `kastelyTerem` vázon) · `kastely-diszek.js` (`KASTELY_DISZ`: díszek; `KASTELY_KOZOS`: ami a többi teremből kell, egy helyen kiadva).
 - **Előtag**: `kpc` / `KPC_` / `ta-kpc-` (a `kc` a Kétarcú kristályé).
 - **① lépcső**: egy torta (n év múlva, n éve, és visszafelé: most hány éves). **② lépcső**: két torta. **Fő gondolat (a producer, 2026-12-27): nem az, hogy ki hány éves, hanem hogy MINDIG ugyanannyival idősebb vagy fiatalabb.** A különbség piros-fehér csíkos gyertya, széles fehér szegéllyel, fehér emeleten (a korábbi lila elveszett a ruha és a haj előtt); nagy számoknál gyertya helyett szalag, a különbség ott is piros. Amikor a különbségről van szó, a piros rész lüktet. Új feladat = egy sor a `LEPCSO`-ban, mindig párban (feladat + testvére).
@@ -137,7 +137,7 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **④ és ⑤**: a segítségük a javító körben (lent) megújult.
 - **Füzet**: a ③-tól az első ilyen feladatnál magától bejön (`sfBejon`), a teremben félreáll (`sfFelre`). Nyitott füzet mellett a kép telefonon is kicsi elrendezésre vált (`Q.fz`), a torták a füzet fölött maradnak. A füzet sosem válaszhely.
 - **Tárgyak**: bársonykanapé · hintaló + játékpolc · unikornisszobor · aranyajtó, `max: 8`. Az 5. darab indítja el a tárgyat, ezért az `r(kesz)` tudja, hogy lent van-e már: a **felhúzókulcstól** indul a hintaló és a vonat, az **aranykulcstól** nyílik ki az ajtó (**eltérés a rajztervtől**). A `kezben` rajz: így látszik az 5. darab, amíg a gyereknél van.
-- **8 tárgy után** új nem épül, a feladatok jönnek tovább. A nyitott ajtón át látszik az esti díszterem, bemenni a 3. kód-körtől lehet.
+- **8 tárgy után** a nyitott ajtón át az esti díszteremben folytatódik az építés (3. kód-kör, lent).
 - **A közös váz**: a „2. rész” (`ztResz`, `ztMasikGomb`) csak ott számít, ahol `max` nagyobb 8-nál.
 - **Az új darab** ebben a teremben csak nő-csökken, nem halványul (`kpc-uj`): a nyitott ajtón átlátszana a fal.
 
@@ -151,3 +151,16 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **Ami kikerült innen, és a 3. kód-körben külön lépcső lesz**: ⑥ nagy számok (királyi pár 35, 41 · Áron és a szomszéd király 9, 37 · a három testvér 10, 12, 16 / 7, 9, 13), a rövid úttal: a többletet leveszem, a maradékot egyformán elosztom; más mesével is. ⑦ háromszor, négyszer, ötször annyi (10, 40 ×3 · 10, 38 ×3 · 7, 37 ×4 · 5, 33 ×5). A korábbi ⑥–⑦ a ⑧–⑨ lesz, ezért `ELETKOR.OSSZ` = 9.
 - **Régi mentés**: ha egy félbehagyott testvérfeladat már nincs a lépcsőn, a játék elengedi, és rendes feladatot ad.
 - **Új figura**: Luca anyukája (`CSAL.anyu`), a királynő váza gallér és korona nélkül, Luca hajszínével, szalagjával és rózsájával.
+
+### 3. kód-kör (2026-12-28): 6–9. lépcső és az esti díszterem
+- **Modulok**: `eletkor-nagy.js` (`ELETKOR_NAGY`: a ⑥ és a ⑧ szövege, hibái, végigvezetése) · `kepcsarnok-nagy.js` (`KPC_NAGY`: „együtt N” szalag, számgyertya, a mesék tárgyai, a táblázat fölötti szalagok) · `kepcsarnok-este.js` (`KPC_ESTE`: a díszterem tárgyai és fala). Az `eletkor.js` `GON` táblája mondja meg, melyik feladatfajta melyik gondolathoz tartozik (`f.gon`); a ⑨ ebből keveri a régieket.
+- **⑥ nagy számok: EGY utat tanít, a különbség levételét** (a producer döntése). A segítség kis számokkal kezd (Luca 4, Áron 7; csak az első alkalommal, `visszater.kepcsarnok.kicsiben`), utána a feladat számaival: a többlet → marad → egyformán → hány éves. A táblázat fölötti szalagokról látszik, hogy a piros többlet levétele után egyforma részek maradnak. A tévedés után itt is lehet próbálkozni a táblázatban, mint a ④-en. A testvérek hárman is lehetnek; négy feladat más mesével szól (almásládák, szalagok, diós zsákok, perselyek).
+  - A tervlap könyvespolca és gesztenyéje helyett zsák és persely áll: azokon a képről leszámolható lett volna a válasz.
+- **⑦ háromszor, négyszer, ötször annyi**: a piros szalagba hányszor fér bele a sárga (eggyel kevesebbszer) → egy rész → hány év múlva. Van „mint most” és múlt idejű változata is.
+- **⑧ hány év múlva együtt ennyi**: most együtt → hiányzik → egy év ennyit hoz → hány év. A második fajta az **utolérés**: a három gyerek együtt évente 3-mal nő, a felnőtt 1-gyel, tehát 2-t hoznak be.
+- **⑨ vegyesen**: az első feladat után ugyanazokkal a számokkal jön a másik kérdés (`J.taEllen`): mennyivel lesz idősebb (nem változik) ↔ hány évesek lesznek együtt (nő). Utána minden korábbi gondolatból egy-egy.
+- **Esti díszterem** (`max: 16`): emeletes torta · ajándékhegy · lampionsor · cukrászkocsi · körhinta · lufikapu · bábszínház · erkély. A formák a rajztervéi. **Eltérés**: ott az 5. elem fény vagy mozgás volt; itt kézbe fogható darab, és attól éled meg a tárgy (cukorkorona · masni, kipattan a doboz · aranycsillag, kigyúlnak a lampionok · kakaóskanna, kigyúl a füzér · fényfüzér, elindul a körhinta · csillaglufi · két báb, fölmegy a függöny · rakéta, indul a tűzijáték).
+- **A közös váz új kapcsolói**: `uni2`, `lebeg2` (0 = alaphely): a 2. rész saját, nem tükrözött helyei. A gombok felirata: „A képcsarnok” / „A díszterem”.
+- **A fal képpé alakítása** közös (`KPC_TARGYAK.eszkoz.falKep`): mindkét terem fala egyszer rajzolódik ki, utána kép; a csillagos ég él, előtte áll a fal képe. A díszterem 16 tárggyal kb. 2700 rajzelem, a Bálterem kertje kb. 5000.
+- **A halvány hely** („Tedd a helyére!”) a tárgy ELŐTT látszik mindkét teremben: korábban a bábszínház függönye és az aranyajtó eltakarta.
+- **Matek-őr** (`matek.js`): az összes új mondatot a szövegéből számolja újra; a 114 mintán lefuttatva 0 hiba, és mind a 114-nél szól, ha a válasz eggyel eltér.

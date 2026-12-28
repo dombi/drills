@@ -322,8 +322,8 @@ RECEPT({
 
 /* ══ 🖼️ KÉPCSARNOK — a Matekász-kastély 3. terme: életkorok, „Lapozd az éveket!” (kép + menet: tortaasztal.js · számolás: eletkor.js · terem: kepcsarnok.js ·
    terv: terv/kastely-kepcsarnok-tervlap.html, ✅) ══
-   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja; ma az 1–5. lépcső van kész. NYITVA a gyerekeknek 2026-12-27 óta (a producer kérése).
-   Megnézéshez: ?kastelyproba=1 … =5 → a feladatok arról a lépcsőről jönnek. */
+   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja; mind a 9 lépcső kész. NYITVA a gyerekeknek 2026-12-27 óta (a producer kérése).
+   Megnézéshez: ?kastelyproba=1 … =9 → a feladatok arról a lépcsőről jönnek. */
 RECEPT({
   id: "kepcsarnok", nev: "Képcsarnok", ikon: "🖼️", regio: "matekasz",
   palcim: "lapozd az éveket",

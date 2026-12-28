@@ -196,7 +196,7 @@
       else if ((ks = /„(.+?) év múlva utolérlek!” – mondja (.+?)\. Hány éves lesz akkor (.+?)\?/.exec(kt))) { kv = kLep(kn[kNev(ks[3])], kSzam[ks[1].toLowerCase()]); if (kLep(kn[kNev(ks[2])], kSzam[ks[1].toLowerCase()]) !== kn[kNev(ks[3])]) kv = "Vince nem éri el a másik mostani korát"; }
       /* ⑤ az élő példa: „Luca anyukája 29 éves volt, amikor Luca született. Hány éves lesz, amikor Luca is 29 éves?” */
       if (kv === null && (ks = /^(.+?) (\d+) éves volt, amikor (.+?) született\. Hány éves lesz, amikor (.+?) is (\d+) éves\?$/.exec(kt))) { kv = ks[3] === ks[4] ? kLep(+ks[2], +ks[5]) : "nem ugyanarról szól"; kn = {}; kn[kNev(ks[3])] = 0; kn[kNev(ks[1])] = +ks[2]; }
-      /* ③–⑤: együtt · ennyivel idősebb · kétszer … ötször annyi. Évenként lépkedve, illetve minden kort végigpróbálva keresi a választ */
+      /* ③–⑦: együtt · ennyivel idősebb · kétszer … ötször annyi. Évenként lépkedve, illetve minden kort végigpróbálva keresi a választ */
       if (kv === null) {
         if (/Írj egy lehetőséget!$/.test(kt)) kt = km.sorok[0].indexOf(kt.split(". ")[0] + ".") === 0 ? km.sorok.join(" ") : "a nyitott kérdés más összegről szól";   /* előbb több lehetséges pár, aztán ez a kérdés jön */
         var kP = /^(A három testvér|(.+?) és (.+?))(?: \d+ (?:év múlva|évvel ezelőtt))? együtt (\d+) éves(?:ek)?[ .]/.exec(kt), kDb = kP && !kP[2] ? 3 : 2, kEgy = function (S, d) { while (d) { S += d > 0 ? kDb : -kDb; d += d > 0 ? -1 : 1; } return S; };
@@ -209,10 +209,28 @@
         else if ((ks = new RegExp("Hány (év múlva lesz|évvel ezelőtt volt) (.+?) " + kSz + ", mint (.+?)\\?$").exec(kt))) { kIr = /múlva/.test(ks[1]) ? 1 : -1; for (ki = 1; ki < 100; ki++) if (kn[kNev(ks[4])] + kIr * ki > 0 && kn[kNev(ks[2])] + kIr * ki === (kn[kNev(ks[4])] + kIr * ki) * kHany[ks[3]]) kv = ki; }
         else if ((ks = new RegExp("Hány éves lesz (.+?), amikor (.+?) " + kSz + " lesz, mint ő\\?$").exec(kt))) { for (ki = 1; ki < 100; ki++) if (kn[kNev(ks[2])] + ki === (kn[kNev(ks[1])] + ki) * kHany[ks[3]]) kv = kn[kNev(ks[1])] + ki; }
         if (kKul) { var kKik = Object.keys(kKul); for (ki = 0; ki < 100; ki++) if (kKik.reduce(function (s, k) { return s + ki + kKul[k]; }, 0) === +kP[4]) kv = kKul[kNev(ks[3])] === undefined ? "ismeretlen szereplő" : ki + kKul[kNev(ks[3])]; if (kKik.length !== kDb) kv = "nem ugyanazokról szól"; kn = kKul; }
+        /* ⑥ a mesék (ládák, szalagok, zsákok, perselyek): minden elosztást kipróbál. kM = [összesen, ennyivel több, a többről kérdez-e] */
+        var kM = null, kSzer = { "Rózáéban": "Róza", "Vincéében": "Vince" };
+        if ((ks = /^Két láda alma együtt (\d+) kg\. Az egyik (\d+) kg-mal nehezebb, mint a másik\. Hány kg a (könnyebb|nehezebb) láda\?$/.exec(kt))) kM = [+ks[1], +ks[2], ks[3] === "nehezebb"];
+        else if ((ks = /^Egy (?:piros és egy kék|kék és egy piros) szalag együtt (\d+) cm\. A (piros|kék) (\d+) cm-rel hosszabb, mint a (piros|kék)\. Hány cm a (piros|kék) szalag\?$/.exec(kt)) && ks[2] !== ks[4]) kM = [+ks[1], +ks[3], ks[5] === ks[2]];
+        else if ((ks = /^Két zsákban összesen (\d+) dió van\. A (piros|kék)ban (\d+)-\S+ több, mint a (piros|kék)ben\. Hány dió van a (piros|kék) zsákban\?$/.exec(kt)) && ks[2] !== ks[4]) kM = [+ks[1], +ks[3], ks[5] === ks[2]];
+        else if ((ks = /^(.+?) és (.+?) perselyében összesen (\d+) arany van\. (\S+) (\d+)-\S+ több, mint (\S+)\. Hány arany van (.+?) perselyében\?$/.exec(kt)) && kSzer[ks[4]] && kSzer[ks[6]] && ks[4] !== ks[6]) kM = [+ks[3], +ks[5], kSzer[ks[4]] === ks[7]];
+        if (kM) for (ki = 1; ki < 100; ki++) if (ki + ki + kM[1] === kM[0]) kv = kM[2] ? ki + kM[1] : ki;
+        /* ⑧ hány év múlva (hány évvel ezelőtt) együtt ennyi: évenként lépked, amíg ki nem jön */
+        var kMa = kP ? +kP[4] : Object.keys(kn).reduce(function (s, k) { return s + kn[k]; }, 0);
+        if ((ks = /Hány (év múlva lesznek|évvel ezelőtt voltak) együtt (\d+) évesek\?$/.exec(kt))) { kIr = /múlva/.test(ks[1]) ? 1 : -1; for (ki = 1; ki < 40; ki++) if (kEgy(kMa, kIr * ki) === +ks[2]) kv = ki; }
+        /* ⑧ utolérés: a három gyerek együtt és a felnőtt, évről évre */
+        else if ((ks = /^(.+?) (\d+), (.+?) (\d+), (.+?) (\d+), (.+?) (\d+) éves\. Hány év múlva lesz a három gyerek együtt annyi idős, mint (.+?)\?$/.exec(kt))) {
+          kn = {}; [1, 3, 5, 7].forEach(function (i) { kn[kNev(ks[i])] = +ks[i + 1]; });
+          for (ki = 1; ki < 40; ki++) if (+ks[2] + +ks[4] + +ks[6] + 3 * ki === +ks[8] + ki) kv = kNev(ks[7]) === kNev(ks[9]) ? ki : "nem arról kérdez, akiről szólt";
+        }
+        /* ⑨ ugyanazok a számok, két kérdés: a különbség marad, az összeg nő */
+        else if (!kP && (ks = /\. (\d+) év múlva mennyivel lesz idősebb (.+?), mint (.+?)\?$/.exec(kt))) kv = kLep(kn[kNev(ks[2])], +ks[1]) - kLep(kn[kNev(ks[3])], +ks[1]);
+        else if (!kP && (ks = /\. Hány évesek lesznek együtt (\d+) év múlva\?$/.exec(kt))) kv = kEgy(kMa, +ks[1]);
       }
       /* a királyi családban a korkülönbség állandó (Rózához képest) */
       var kKor = { "róza": 0, vince: 2, hanna: 6, "a királynő": 30, "a király": 36 }, kk = Object.keys(kn);
-      if (kk.length === 2 && kKor[kk[0]] !== undefined && kKor[kk[1]] !== undefined && kn[kk[1]] - kn[kk[0]] !== kKor[kk[1]] - kKor[kk[0]]) kv = "más a korkülönbség a családban";
+      if (kk.length > 1 && kk.some(function (k) { return kKor[kk[0]] !== undefined && kKor[k] !== undefined && kn[k] - kn[kk[0]] !== kKor[k] - kKor[kk[0]]; })) kv = "más a korkülönbség a családban";
       if (kv !== h || km.e !== h || !(h > 0) || /undefined|NaN/.test(kt))
         hiba("piros", "matek:kepcsarnok:" + pid, "Rossz életkoros feladat — " + pid, pelda + " → várt: " + kv + " · a játéké: " + h);
       return f;

@@ -143,8 +143,11 @@ MODULES = [
     "balterem.js",        # 6j5c2) 💃 Bálterem: a mini világ (BH_HAZ.balterem, két rész × 8 tárgy)
     "kastely-diszek.js",  # 6j5a7) 🏵️ a kastély termeinek közös díszei (KASTELY_DISZ) és képernyő-apróságai (KASTELY_KOZOS)
     "kepcsarnok-rajz.js", # 6j5a8) 🖼️ Képcsarnok-rajzkészlet (KPC_RAJZ): a királyi család, torták, gyertyák, szalag, selyemfal
+    "kepcsarnok-nagy.js", # 6j5a8b) 🖼️ Képcsarnok ⑥ és ⑧ rajzai: „együtt” szalag, számgyertya, a mesék tárgyai, a táblázat fölötti szalagok (KPC_NAGY)
     "kepcsarnok-targyak.js", # 6j5a9) 🖼️ a Képcsarnok tárgyai és fala (KPC_TARGYAK; a fal egyszer rajzolódik, utána kép)
+    "kepcsarnok-este.js", # 6j5a10) 🌙 a Képcsarnok 2. része: az esti születésnapi díszterem tárgyai és fala (KPC_ESTE)
     "kepcsarnok.js",      # 6j5c3) 🖼️ Képcsarnok: a mini világ (BH_HAZ.kepcsarnok)
+    "eletkor-nagy.js",    # 3i7) 🎂 életkor ⑥ és ⑧: nagy számok (a többlet levétele), más mesével is; hány év múlva (ELETKOR_NAGY; csak számol)
     "eletkor-egyutt.js",  # 3i6) 🎂 életkor ③–⑤: együtt, a különbség levétele, kétszer annyi (ELETKOR_EGYUTT; csak számol)
     "eletkor.js",         # 3i5) 🎂 életkoros feladatok: minták, hibák oka, végigvezetés lépései (ELETKOR; csak számol)
     "muvelet.js",         # 3i3) ✍️ számolós feladatok: tényezők, elbírálás, testvérfeladat (csak számol)

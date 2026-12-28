@@ -28,7 +28,7 @@ function kaKer() { return kaErint() ? "Koppints a lapra, és írd fel, milyen m�
 GEN.balterem = function () {
   var t = vtTar("balterem"), terv = J.kaTerv || (J.kaTerv = kaParban(t, vtTerv(t, 5, +palyaFelulir("balterem").regi || 0))), regi = terv[Math.max(0, (J.allomasIdx || 1) - 1)] || 0;
   var T = t.testver && t.testver.m && MV_LEPCSO[t.testver.lep] ? t.testver : null;
-  var lep = T ? T.lep : regi && regi < t.lep ? regi : Math.min(t.lep, mvLepMax()), pr = T ? 0 : mvProbaLep(); if (pr) { lep = pr; regi = 0; }
+  var lep = T ? T.lep : regi && regi < t.lep ? regi : Math.min(t.lep, mvLepMax()), pr = T ? 0 : Math.min(mvProbaLep(), MV_LEP_KESZ); if (pr) { lep = pr; regi = 0; }
   var kicsi = T ? MV_LEPCSO[lep].kicsi.some(function (q) { return q.join() === T.m.join(); }) : (pr || lep === t.lep) && !vtLep(t, lep).ut;   /* új gondolat első feladata: kicsi */
   var m = mvFeladat(lep, kicsi, T ? T.m : kaMinta(lep, kicsi, t)), sz = m.sorok.join(" ");
   return { csalad: "jelenet", jelenet: "balterem", ka: { m: m, a: [], e: null, tev: 0, hogy: 0, szam: 0, vez: null, kesz: false, uzen: (T ? "Most egy ilyen egyedül! " : "") + kaKer() },

@@ -1,8 +1,8 @@
-/* ============ 6j5a9) 🖼️ A KÉPCSARNOK TÁRGYAI ÉS FALA (1–2. kód-kör, 2026-12-27) ============
+/* ============ 6j5a9) 🖼️ A KÉPCSARNOK TÁRGYAI ÉS FALA (1–3. kód-kör, 2026-12-28) ============
    Forrás: terv/utca-rajzok/kastely-kep-targyak.js (rajzterv ✅), VÁLTOZATLAN formákkal, zárt névtérben. Egy tárgy: { d: [5 darab], z, elol, reteg: [[melyik darab, rajz], …] }
    (egy darab több rétegben is állhat: a festmény kerete a család előtt és a háttér mögötte ugyanaz a darab). r(kesz): kesz = az 5. darab is a helyén van (a hintaló és a
-   vonat ekkor indul el, az ajtó ekkor nyílik ki). { kezben: rajz } a sor végén: így látszik az 5. darab, amíg a gyerek a helyére nem teszi. Az esti díszterem 8 tárgya a 3. kód-körben jön.
-   A FAL egyszer rajzolódik ki, utána kép (fal()): ha minden mozdulatnál a selymet és a parkettát is újra kellene rajzolni, a széles terem akadozna. */
+   vonat ekkor indul el, az ajtó ekkor nyílik ki). { kezben: rajz } a sor végén: így látszik az 5. darab, amíg a gyerek a helyére nem teszi. Az esti díszterem tárgyai: kepcsarnok-este.js.
+   A FAL egyszer rajzolódik ki, utána kép (falKep): ha minden mozdulatnál a selymet és a parkettát is újra kellene rajzolni, a széles terem akadozna. */
 var KPC_TARGYAK = (function (E, D, C) {
 var G = E.G, K = E.K, P = E.P, L = E.L, F = E.F, T = E.T, El = E.El, Sz = E.Sz, Fo = E.Fo, R = E.R, vel = E.vel, mix = E.mix, ARANY = E.ARANY, FA = E.FA;
 var szalag = D.szalag, damaszt = D.damaszt, felho = D.felho, pilaszter = D.pilaszter, iv = D.iv, bezP = D.bezP, lampion = D.lampion, fuzer = D.fuzer, rozsa = D.rozsa, tincs = E.tincs,
@@ -105,12 +105,16 @@ var KT = [null,
 ];
 /* helyük a 2400 × 720-as teremben: [x, y, méret] */
 var HELYE = { 1: [1200, 326, 1], 2: [686, 652, .94], 3: [918, 612, .94], 4: [1700, 652, .98], 5: [1200, 676, .9], 6: [232, 664, .98], 7: [1490, 640, .84], 8: [2180, 604, 1] };
-function targy(k, kesz) {
-  var r = KT[k].r(kesz), d = ['', '', '', '', ''], kezben = r[r.length - 1].kezben;
-  if (kezben) r = r.slice(0, -1);
-  r.forEach(function (q) { d[q[0] - 1] += q[1]; });
-  if (kezben) d[4] = kezben;
-  return { d: d, z: [0, 1, 2, 3, 4], elol: '', reteg: r };
+/* egy terem tárgyai a táblájukból: targy(sorszám 1–8, kesz: az 5. darab is a helyén van-e). Amíg nincs a helyén, a halvány helye a tárgy ELÉ kerül, hogy látszódjon */
+function targyak(tabla) {
+  return function (k, kesz) {
+    var r = tabla[k].r(kesz), d = ['', '', '', '', ''], kezben = r[r.length - 1].kezben;
+    if (kezben) r = r.slice(0, -1);
+    r.forEach(function (q) { d[q[0] - 1] += q[1]; });
+    if (kezben) d[4] = kezben;
+    if (!kesz) r = r.filter(function (q) { return q[0] !== 5; }).concat([[5, d[4]]]);
+    return { d: d, z: [0, 1, 2, 3, 4], elol: '', reteg: r };
+  };
 }
 
 /* ═════ a fal ═════ */
@@ -133,26 +137,32 @@ function falRajz() {
   [14, 442, 820, 1580, 1960, 2386].forEach(function (x) { s += pilaszter(x, pk + 30, al, 22); });
   return s;
 }
-var KEP = '', keszul = false;   /* KEP: a fal képként (data:), ha már elkészült */
-function kepul(rajz) {
-  if (keszul) return; keszul = true;
-  try {
-    var u = URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="' + (MELY + 6) + '" viewBox="0 -6 2400 ' + (MELY + 6) + '">' + ZT_RAJZ.defs() + KPC_RAJZ.defs() + rajz + '</svg>'], { type: 'image/svg+xml' })), k = new Image();
-    k.onload = function () {
-      try { var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 2400 + 2 * SZEL; c.height = MELY + 6;
-        g.setTransform(-1, 0, 0, 1, SZEL, 0); g.drawImage(k, 0, 0); g.setTransform(-1, 0, 0, 1, SZEL + 4800, 0); g.drawImage(k, 0, 0); g.setTransform(1, 0, 0, 1, SZEL, 0); g.drawImage(k, 0, 0); KEP = c.toDataURL('image/webp', .92); csere(); }
-      catch (e) { elnyelt('kastely:fal', e); }   /* marad a rajzolt fal: szép, csak lassabb */
-      URL.revokeObjectURL(u);
-    };
-    k.onerror = function () { URL.revokeObjectURL(u); elnyelt('kastely:fal', new Error('a képcsarnok fala nem lett kép')); };
-    k.src = u;
-  } catch (e) { elnyelt('kastely:fal', e); }
+/* egy terem fala: egyszer rajzolódik ki, utána kép (data:). oszt: a fal rétegének osztálya · rajzol: a fal rajza · defs: a terem saját színátmenetei */
+function falKep(oszt, rajzol, defs) {
+  var KEP = '', keszul = false;
+  function kepul(rajz) {
+    if (keszul) return; keszul = true;
+    try {
+      var u = URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="' + (MELY + 6) + '" viewBox="0 -6 2400 ' + (MELY + 6) + '">' + ZT_RAJZ.defs() + KPC_RAJZ.defs() + (defs || '') + rajz + '</svg>'], { type: 'image/svg+xml' })), k = new Image();
+      k.onload = function () {
+        try { var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 2400 + 2 * SZEL; c.height = MELY + 6;
+          g.setTransform(-1, 0, 0, 1, SZEL, 0); g.drawImage(k, 0, 0); g.setTransform(-1, 0, 0, 1, SZEL + 4800, 0); g.drawImage(k, 0, 0); g.setTransform(1, 0, 0, 1, SZEL, 0); g.drawImage(k, 0, 0); KEP = c.toDataURL('image/webp', .92); csere(); }
+        catch (e) { elnyelt('kastely:fal', e); }   /* marad a rajzolt fal: szép, csak lassabb */
+        URL.revokeObjectURL(u);
+      };
+      k.onerror = function () { URL.revokeObjectURL(u); elnyelt('kastely:fal', new Error('a képcsarnok fala nem lett kép: ' + oszt)); };
+      k.src = u;
+    } catch (e) { elnyelt('kastely:fal', e); }
+  }
+  function image() { return '<image x="' + -SZEL + '" y="-6" width="' + (2400 + 2 * SZEL) + '" height="' + (MELY + 6) + '" href="' + KEP + '"/>'; }
+  function csere() { [].forEach.call(document.querySelectorAll('.' + oszt), function (g) { g.innerHTML = image(); }); }   /* a már kint lévő terem fala is képre vált */
+  return function () { if (KEP) return '<g class="' + oszt + '">' + image() + '</g>'; var r = rajzol(); setTimeout(function () { kepul(r); }, 0); return '<g class="' + oszt + '">' + r + '</g>'; };
 }
-function image() { return '<image x="' + -SZEL + '" y="-6" width="' + (2400 + 2 * SZEL) + '" height="' + (MELY + 6) + '" href="' + KEP + '"/>'; }
-function csere() { [].forEach.call(document.querySelectorAll('.kpc-fal'), function (g) { g.innerHTML = image(); }); }   /* a már kint lévő terem fala is képre vált */
-function fal() { if (KEP) return '<g class="kpc-fal">' + image() + '</g>'; var r = falRajz(); setTimeout(function () { kepul(r); }, 0); return '<g class="kpc-fal">' + r + '</g>'; }
+var fal = falKep('kpc-fal', falRajz);
 /* a terem a képen túl is folytatódik (egész terem nézet, széles képernyő, álló telefon): a fal képe két oldalt tükörben, lent a parkettával tart 1000-ig; azon túl sima színek */
-var KIFUT = [[-3000, 122, '#9fd0f2'], [120, 512, '#d3e6d6'], [500, 594, '#d9a878'], [592, 4000, '#cfa27a']].map(function (q) { return '<rect x="-1500" y="' + q[0] + '" width="5400" height="' + (q[1] - q[0]) + '" fill="' + q[2] + '"/>'; }).join('');
+function kifut(savok) { return savok.map(function (q) { return '<rect x="-1500" y="' + q[0] + '" width="5400" height="' + (q[1] - q[0]) + '" fill="' + q[2] + '"/>'; }).join(''); }
+var KIFUT = kifut([[-3000, 122, '#9fd0f2'], [120, 512, '#d3e6d6'], [500, 594, '#d9a878'], [592, 4000, '#cfa27a']]);
 function terem() { return { hatul: KIFUT + eg() + fal(), elol: '<g transform="translate(460,300)"><g class="kpc-repul">' + lepke(0, 0, 1, '#ffd27a') + '</g></g>' }; }
-return { targy: targy, terem: terem, HELYE: HELYE };
+return { targy: targyak(KT), terem: terem, HELYE: HELYE,
+  eszkoz: { FA2: FA2, MELY: MELY, rr: rr, arny: arny, gomb: gomb, csillag: csillag, lo: lo, hang: hang, vago: vago, targyak: targyak, falKep: falKep, kifut: kifut } };   /* a díszteremnek (kepcsarnok-este.js) */
 })(ZT_RAJZ.eszkoz, KASTELY_DISZ, KPC_RAJZ.eszkoz);

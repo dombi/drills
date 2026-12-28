@@ -237,7 +237,7 @@ function torta(kis, kul, c, o) {
     for (i = 0; i < kul; i++) s += tobblet((i - (kul - 1) / 2) * ks, tf - h2 + r2 * .5, o.gs * 1.2, o.fig, i);
   }
   var alap = o.alap == null ? kis : o.alap, tele = Math.max(kis, alap);   /* alap: ennyi volt a lapozás előtt; ami azóta jött: zöld, ami eltűnt: halvány */
-  for (i = 0; i < tele; i++) { r = Math.floor(i / o.sor); var q = i % o.sor; x = (q - (o.sor - 1) / 2) * o.koz + (o.sor > 5 ? (q > 4 ? 5 : -5) : 0) + (r % 2 ? o.koz * .5 : 0) - (tele > o.sor ? o.koz * .25 : 0); s += i < kis ? gyertya(x, ry * (.24 + r * o.lep), o.gs, o.uj && i >= kis - 1, i + 3, i >= alap ? KK.uj : '') : eltunt(x, ry * (.24 + r * o.lep), o.gs); }
+  for (i = 0; i < tele; i++) { r = Math.floor(i / o.sor); var q = i % o.sor; x = (q - (o.sor - 1) / 2) * o.koz + (o.sor > 5 ? (q > 4 ? 5 : -5) : 0) + (r % 2 ? o.koz * .5 : 0) - (tele > o.sor ? o.koz * .25 : 0); var gy = ry * ((o.y0 == null ? .24 : o.y0) + r * o.lep); s += i < kis ? gyertya(x, gy, o.gs, o.uj && i >= kis - 1, i + 3, i >= alap ? KK.uj : '') : eltunt(x, gy, o.gs); }
   return s;
 }
 function tabla(x, y, t, s) { var w = t.length * 5.6 + 20; return Fo(x, y, 0, s || 1, P('M' + -w + ' 0 C' + (-w + 4) + ' -6 ' + (-w + 4) + ' -12 ' + (-w + 8) + ' -15 H' + (w - 8) + ' C' + (w - 4) + ' -12 ' + (w - 4) + ' -6 ' + w + ' 0 C' + (w - 4) + ' 6 ' + (w - 4) + ' 12 ' + (w - 8) + ' 15 H' + (-w + 8) + ' C' + (-w + 4) + ' 12 ' + (-w + 4) + ' 6 ' + -w + ' 0Z', ARANY, 1.9) + P('M' + (-w + 10) + ' 0 V-10 H' + (w - 10) + ' V10 H' + (-w + 10) + 'Z', '#fffaf0', 1.1, '#b98a34') + '<text x="0" y="6.5" text-anchor="middle" font-size="19" font-weight="700" font-family="Fredoka,Segoe UI,sans-serif" fill="#4a3a6e">' + t + '</text>'); }
@@ -265,5 +265,5 @@ function szalagdb(x, y, h, reszek, e) {                        /* reszek = [[hos
 function erem(k, x, y, r) { var id = 'ta-kpc-kkE' + k + Math.round(r); return '<clipPath id="' + id + '"><path d="' + El(x, y, r, r) + '"/></clipPath>' + P(El(x, y, r + 5, r + 5), ARANY, 2) + '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + mix(SZIN[k], '#ffffff', .62) + '"/><g clip-path="url(#' + id + ')">' + alak(k, x, y + r * .24, r / 62, 1) + '</g>' + '<path d="' + El(x, y, r, r) + '" fill="none" stroke="' + K(ARANY) + '" stroke-width="1.8"/>'; }
 function defs() { var s = '<defs>' + DEFS, k; for (k in GR) s += GR[k]; return s + '</defs>'; }
 return { defs: defs, ARANY: ARANY, NEV: NEV, SZIN: SZIN, KK: KK, alak: alak, bolcso: bolcso, termet: termet, torta: torta, gyertya: gyertya, gyertyasin: gyertyasin, tabla: tabla, asztal: asztal, selyemfal: selyemfal, szalagdb: szalagdb, erem: erem,
-  eszkoz: { GR: GR, KK: KK, ket: ket, Bo: Bo, masni: masni, korona: korona, alak: alak, torta: torta, ablak: ablak, lambi: lambi, parketta: parketta, selyemfal: selyemfal } };
+  eszkoz: { GR: GR, KK: KK, ket: ket, Bo: Bo, masni: masni, korona: korona, alak: alak, torta: torta, emelet: emelet, ablak: ablak, lambi: lambi, parketta: parketta, selyemfal: selyemfal } };
 })(ZT_RAJZ.eszkoz, KASTELY_DISZ);
