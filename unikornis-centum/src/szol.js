@@ -19,15 +19,19 @@
 var SZOL_UJ_NAP = 28, SZOL_ISMET_NAP = 7, SZOL_KOZ = [2, 4];
 
 /* ── ÚJDONSÁGOK (gyerekenként egyszer; négy hétig új, addig a hely halványan fénylik, amíg a gyerek be nem megy) ──
-   nap: a kitétel napja · palya | hely: mi az új · kell: ennek a gyereknek szól-e (pályánál magától: látszik, indítható, neki való, még nem járt ott) */
+   nap: a kitétel napja · palya | hely | resz (új rész egy régi pályán): mi az új · kell: ennek a gyereknek szól-e (pályánál magától: látszik, indítható, neki való, még nem járt ott;
+   résznél: aki már eljutott odáig, de még nem kezdte el) */
 var SZOL_UJ = [
   { id: "U1", nap: "2026-12-26", hely: "paripantisz", sajatFeny: 1, kell: function () { return ppNyitva() && !szolPpJart(); }, nyit: function () { szolOda("paripantisz", ppNyit); },
     szoveg: "A patak forrásánál felbukkant egy régi város, Paripantisz. Építsük fel együtt a tégláidból!" },
   { id: "U2", nap: "2026-12-27", palya: "kepcsarnok",
     szoveg: "A kastélyban kinyílt a Képcsarnok. Találjuk ki, ki hány éves a királyi családban!" },
   { id: "U3", nap: "2026-12-27", hely: "odu", kell: function () { return !nyitasMenet() && !szolBarmelyik(function (p) { return !!(p.bemutatva || {}).nevtabla; }); }, nyit: szolOdu,
-    szoveg: "Van már névtáblám az odúban. Koppints rá, ha új nevet adnál nekem!" }
+    szoveg: "Van már névtáblám az odúban. Koppints rá, ha új nevet adnál nekem!" },
+  { id: "U4", nap: "2026-12-28", resz: "kepcsarnok", kell: function () { return szolLakott(P()) === 8 && !szolBarmelyik(function (p) { return szolLakott(p) > 8; }); },
+    szoveg: "A Képcsarnok aranyajtaja mögött megnyílt az esti díszterem. Rendezzük be a születésnapra!" }
 ];
+function szolLakott(p) { return ((p.lakas || {})[TA_HAZ.kepcsarnok] || {}).lakott || 0; }   /* hány tárgyat épített már a Képcsarnokban */
 
 /* ── PÁLYÁK: ház → mondat (a ház pályái a helyek.js-ből jönnek, itt nincs belőlük másolat) ── */
 var SZOL_PALYA = [
@@ -250,7 +254,7 @@ function szolLap() {
 function szolPalyaVege(id) { szolLap(); SZOL.ma[id] = tenyNap(); SZOL.hatra--; SZOL.erkezett = true; }
 /* új hely, ahol már járt: nem szólunk róla, és a fénye kialszik */
 function szolJart(mi) { var r = szolTar(true); if (r && !r.j[mi]) { r.j[mi] = tenyNap(); ment(); } }
-function szolPalyaIndul(id) { if (SZOL_UJ.some(function (u) { return u.palya === id; })) szolJart(id); }
+function szolPalyaIndul(id) { SZOL_UJ.forEach(function (u) { if (u.palya === id) szolJart(id); else if (u.resz === id && u.kell()) szolJart(u.id); }); }
 /* a mutat() hívja: a térképről elment → a buborék ügye lezárult */
 function szolKepernyo(id) { if (id !== "kepernyo-fomenu") SZOL.most = null; if (id === "kepernyo-paripantisz" && !PP_PROBA) szolJart("paripantisz"); }
 
@@ -260,15 +264,15 @@ function szolNapja(datum) { var d = datum.split("-"); return tenyNap(new Date(+d
 function szolUjE(u) {
   var kor = tenyNap() - szolNapja(u.nap), r = szolTar(); if (kor < 0 || kor >= SZOL_UJ_NAP) return false;
   if (r && r.j[u.palya || u.id]) return false;
-  if (!u.palya) return !!u.kell();
-  var pa = palyaKeres(u.palya);
-  return !!pa && !palyaRejtve(pa) && !palyaZarva(pa) && !nyitasPalyaVolt(pa.id) && szolNekiValo(SZOL_OSZTALY[pa.id]);
+  if (!u.palya && !u.resz) return !!u.kell();
+  var pa = palyaKeres(u.palya || u.resz); if (!pa || palyaRejtve(pa) || palyaZarva(pa)) return false;
+  return u.resz ? !!u.kell() : !nyitasPalyaVolt(pa.id) && szolNekiValo(SZOL_OSZTALY[pa.id]);
 }
 function szolUjdonsag() {
-  var r = szolTar(), u = SZOL_UJ.filter(function (u) { return !(r && r.h[u.id]) && szolUjE(u) && !(u.palya && palyaNemIndulMondat(palyaKeres(u.palya), palyaJelek(palyaKeres(u.palya)))); })[0];
+  var r = szolTar(), u = SZOL_UJ.filter(function (u) { var pa = palyaKeres(u.palya || u.resz); return !(r && r.h[u.id]) && szolUjE(u) && !(pa && palyaNemIndulMondat(pa, palyaJelek(pa))); })[0];
   if (!u) return null;
-  var hol = u.palya ? (helyPalyaHol(u.palya) || {}).hely : u.hely;
-  return { id: u.id, fajta: "u", szoveg: u.szoveg, haz: hol, indul: !!u.palya, nyit: u.palya ? function () { szolIndit(u.palya); } : u.nyit };
+  var pid = u.palya || u.resz, hol = pid ? (helyPalyaHol(pid) || {}).hely : u.hely;
+  return { id: u.id, fajta: "u", szoveg: u.szoveg, haz: hol, indul: !!pid, nyit: pid ? function () { szolIndit(pid); } : u.nyit };
 }
 function szolFriss(id) { var r = szolTar(); return !!r && typeof r.m[id] === "number" && tenyNap() - r.m[id] < SZOL_ISMET_NAP; }   /* egy héten belül már mondta */
 function szolPalyaAjanl(itt) {
@@ -353,7 +357,7 @@ window.addEventListener("resize", function () {   /* a kép átméreteződött: 
 
 /* ── az új hely halvány fénye: a térképen a világ-házán, a közelképen a házán (az út minden szintjén), amíg be nem megy ── */
 function szolFenyHol(u, tabla) {
-  var c = u.palya ? helyPalyaHol(u.palya) : { tabla: null, hely: u.hely };
+  var c = u.palya || u.resz ? helyPalyaHol(u.palya || u.resz) : { tabla: null, hely: u.hely };
   while (c) { if ((c.tabla || "vilag") === tabla) return c.hely; c = c.tabla ? helyGazda(c.tabla) : null; if (c && c.tabla === "vilag") c = { tabla: null, hely: c.hely }; }
   return null;
 }
