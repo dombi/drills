@@ -8,11 +8,12 @@
         osszeg (⑨): a mostani korokból a jövőbeli összeg
      ⑤ szulo: [kik, [0, hány éves volt, amikor a kisebb született]], az élő példa · dupla: kétszer annyi, „mint most” · tobbszor: [kik, korok, 2] hány év múlva / hány éve · kora: hány éves lesz akkor a kisebb
         Fő gondolat: akkor kétszer annyi, amikor a kisebb annyi éves, amennyi a nagyobb volt a születésekor. A „korkülönbség” szó nem hangzik el.
-     ⑦ ugyanez háromszor, négyszer, ötször annyival: a nagyobb többlete két, három, négy egyforma rész, és egy rész a kisebb akkori kora (lepSzor)
+     ⑧ ugyanez háromszor, négyszer, ötször annyival (doboz): a keresett évből indul. A kisebb kora egy doboz, a nagyobbé három ugyanilyen; a többi doboz együtt a két kor különbsége (lepDoboz)
+     szamos: itt a feladat képe két torta a mostani koruk számgyertyájával (a szalagon a mostani arány látszott, és félrevitt; a producer, 12-28)
    Egy lépés a végigvezetésben: { l: lapozni kell (cel: meddig) · e: ezt a számot várja · kul: a piros gyertyákat számolja ·
-     egys: a négyzet alatti szó · hint: ha téved · vege }; az ⑤ táblázatában t: melyik évet mutatja a szalag · elozo: a már ismert sor · sor: [felirat, a kisebb, a nagyobb]; „?”: ide ír (egy szám: a két oszlop közepén) · oszt: a piros rész egyforma darabokra osztva · meri: a sárga vége a piros mellett is látszik · szam: a szalag részein a szám is látszik */
+     egys: a négyzet alatti szó · hint: ha téved · vege }; az ⑤ táblázatában t: melyik évet mutatja a szalag · elozo: a már ismert sor · sor: [felirat, a kisebb, a nagyobb]; „?”: ide ír (egy szám: a két oszlop közepén) · szam: a szalag részein a szám is látszik · dob: a ⑧ dobozai: [mi áll bennük, honnan tart a kapocs (1: a pirosak, 0: mind), a felirata, lüktet-e a piros] */
 var ELETKOR_EGYUTT = (function () {
-var SZOR = ["", "egyszer", "kétszer", "háromszor", "négyszer", "ötször"], RESZ = ["", "egy", "két", "három", "négy"], NEK = { roza: "Rózának", vince: "Vincének", hanna: "Hannának", luca: "Lucának", aron: "Áronnak" };
+var SZOR = ["", "egyszer", "kétszer", "háromszor", "négyszer", "ötször"], RESZ = ["", "egy", "két", "három", "négy", "öt"], NEK = { roza: "Rózának", vince: "Vincének", hanna: "Hannának", luca: "Lucának", aron: "Áronnak" };
 function nev(k, elol) { return ELETKOR.nev(k, elol); }
 function nagy(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function ossz(f, t) { return f.most.reduce(function (a, b) { return a + b; }, 0) + f.ki.length * t; }
@@ -40,6 +41,7 @@ function feladat(f, a) {
     f.sorok = [nev(f.ki[0], 1) + " " + k0 + " éves.", "Hány év múlva lesz " + SZOR[a] + " annyi idős, mint most?"];
   } else {
     f.cel = (k1 - k0) / (a - 1) - k0; f.szor = a; n = Math.abs(f.cel);
+    f.doboz = a > 2; f.szamos = f.doboz && f.szalag; if (f.szamos) f.szalag = false;
     var ket = nev(f.ki[0], 1) + " " + k0 + ", " + nev(f.ki[1]) + " " + k1 + " éves.", B = nev(f.ki[1]), A = nev(f.ki[0]);
     if (f.fajta === "kora") { f.kie = 0; f.e = k0 + f.cel; f.sorok = [ket, "Hány éves lesz " + A + ", amikor " + B + " " + SZOR[a] + " annyi idős lesz, mint ő?"]; }
     else { f.kie = -1; f.e = n; f.egyseg = f.cel > 0 ? "év múlva" : "évvel ezelőtt"; f.sorok = [ket, (f.cel > 0 ? "Hány év múlva lesz " : "Hány évvel ezelőtt volt ") + B + " " + SZOR[a] + " annyi idős, mint " + A + "?"]; }
@@ -91,7 +93,7 @@ function tippEv(f, v) {
 }
 
 /* ═════ végigvezetés ═════ */
-function lepesek(f) { return f.egyutt ? lepEgyutt(f) : lepSzor(f); }   /* a ④ nem kérdésekkel vezet végig, hanem a táblázattal (tortaasztal.js) */
+function lepesek(f) { return f.egyutt ? lepEgyutt(f) : f.doboz ? lepDoboz(f) : lepSzor(f); }   /* a ④ nem kérdésekkel vezet végig, hanem a táblázattal (tortaasztal.js) */
 function lepEgyutt(f) {
   var N = f.ki.length, d = f.cel - f.t0, n = Math.abs(d), elore = d > 0, S0 = ossz(f, f.t0), mi = f.szalag ? "rovátka" : "gyertya", hol = (f.szalag ? "szalag" : "tort") + (elore ? (f.szalag ? "on" : "án") : f.szalag ? "ról" : "áról"), L = [];
   if (f.fajta === "osszeg") L.push({ e: S0, egys: "évesek", sz: "Hány évesek most együtt?", hint: f.most.join(" meg ") + " mennyi?" });
@@ -111,7 +113,7 @@ function lepSzor(f) {
   if (f.fajta === "dupla") {
     L.push({ t: 0, elozo: ["most", k], sor: [sz + " annyi", "?"], e: a * k, sz: AN + " most " + k + " éves. " + nagy(sz) + " " + k + " az mennyi?", hint: k + (a > 2 ? " meg " + k : "") + " meg még " + k + " mennyi?" });
     L.push({ t: f.cel, sor: ["hány év múlva?", "?"], e: f.e, sz: AN + " most " + k + " éves. Hány év múlva lesz " + a * k + "?", hint: "Most " + k + ", akkor " + a * k + ". Hány év telik el közben?" });
-    L.push({ vege: 1, szam: 1, t: f.cel, sz: "Igaz! Ha most 10 éves vagy, " + 10 * (a - 1) + " év múlva leszel " + sz + " ennyi idős." });
+    L.push({ vege: 1, szam: 1, t: f.cel, sz: a > 2 ? "Igaz! " + f.e + " év múlva " + A + " " + a * k + " éves lesz. " + ekA(a * k, 1) + " " + sz + " annyi, mint " + ekA(k) + "." : "Igaz! Ha most 10 éves vagy, 10 év múlva leszel kétszer ennyi idős." });
     return L;
   }
   var B = nev(f.ki[1]), BN = nev(f.ki[1], 1), szul = "amikor " + A + " született", akkor = "amikor " + A + " " + d + " éves", ketszer = d + " és " + 2 * d + ": ez kétszer annyi!";
@@ -122,21 +124,21 @@ function lepSzor(f) {
     return L;
   }
   L.push({ t: -k, elozo: ["most", k, f.most[1]], sor: [szul, 0, "?"], e: d, sz: "Hány éves volt " + B + ", amikor " + A + " született?", hint: AN + " most " + k + " éves. " + k + " évvel ezelőtt " + B + " is " + k + " évvel volt fiatalabb." });
-  if (a > 2) return lepTobb(f, L);
   L.push({ t: f.cel, sor: [akkor, d, "?"], e: 2 * d, sz: elore ? "Amikor " + A + " lesz " + d + " éves, hány éves lesz " + B + "?" : "Amikor " + A + " " + d + " éves volt, hány éves volt " + B + "?", hint: BN + " " + d + " éves volt, amikor " + A + " született. Azóta ő is " + d + " évvel lett idősebb." });
   L.push(f.fajta === "kora" ? { t: f.cel, szam: 1, sor: ["hány éves " + A + "?", "?"], e: f.e, sz: ketszer + " Hány éves ekkor " + A + "?", hint: "Nézd az utolsó sort! " + A + " a fiatalabb." }
     : { t: f.cel, szam: 1, sor: [elore ? "hány év múlva?" : "hány éve?", "?"], e: f.e, sz: ketszer + " " + AN + " most " + k + " éves. " + (elore ? "Hány év múlva lesz " + d + "?" : "Hány évvel ezelőtt volt " + d + "?"), hint: elore ? "Most " + k + ", akkor " + d + ". Hány év telik el közben?" : "Akkor " + d + ", most " + k + ". Hány év telt el közben?" });
   L.push({ vege: 1, szam: 1, t: f.cel, sz: "Igaz! " + BN + " akkor " + (elore ? "" : "volt ") + "kétszer annyi idős, amikor " + A + " is annyi éves" + (elore ? "" : " volt") + ", amennyi " + B + " volt a születésekor." });
   return L;
 }
-/* ⑦: a többlet (B kora A születésekor) mindig ugyanannyi; háromszor annyinál két, négyszer annyinál három olyan rész, mint a kisebb kora */
-function lepTobb(f, L) {
-  var A = nev(f.ki[0]), k = f.most[0], d = f.kul, a = f.szor, r = d / (a - 1), elore = f.cel > 0, kora = f.fajta === "kora", sz = SZOR[a], lesz = elore ? " lesz" : " volt";
-  L.push({ t: f.cel, meri: 1, jo: 0, sor: ["a piros hány rész?", "?"], e: a - 1, sz: nagy(sz) + " annyi: a sárga rész " + sz + " fér bele. Egyszer sárgán. És pirosan hányszor?", hint: "Nézd a szalagot! A sárga hányszor fér rá a pirosra?" });
-  L.push({ t: f.cel, oszt: 1, jo: kora ? 1 : 0, sor: ["egy rész", "?"], e: r, sz: "A piros mindig " + d + " év. Most " + RESZ[a - 1] + " egyforma rész. Hány év egy rész?" + (kora ? " Ennyi éves lesz akkor " + A + "." : ""), hint: "Oszd el " + ekA(d) + "-" + ekRagVeg(d, "t") + " " + (a - 1) + " egyenlő részre!" });
-  if (!kora) L.push({ t: f.cel, oszt: 1, szam: 1, jo: 1, sor: [elore ? "hány év múlva?" : "hány éve?", "?"], e: f.e, sz: "A sárga is ekkora: " + A + " akkor " + r + " éves" + lesz + ". Most " + k + ". " + (elore ? "Hány év múlva lesz " + r + "?" : "Hány évvel ezelőtt volt " + r + "?"), hint: elore ? "Most " + k + ", akkor " + r + ". Hány év telik el közben?" : "Akkor " + r + ", most " + k + ". Hány év telt el közben?" });
-  var m = a === 3 ? 4 : 3;
-  L.push({ vege: 1, oszt: 1, szam: 1, t: f.cel, sz: "Igaz! " + nagy(sz) + " annyinál " + RESZ[a - 1] + " részre osztod, amennyivel idősebb, " + SZOR[m] + " annyinál " + RESZ[m - 1] + " részre." });
+/* ⑧: a kép a KERESETT évet rajzolja, a mostani korok csak a táblázatban állnak. A végén kimondja, miért pont annyi év múlva */
+function lepDoboz(f) {
+  var A = nev(f.ki[0]), AN = nev(f.ki[0], 1), B = nev(f.ki[1]), k = f.most[0], k1 = f.most[1], d = f.kul, a = f.szor, r = d / (a - 1), n = Math.abs(f.cel), elore = f.cel > 0, kora = f.fajta === "kora", sz = SZOR[a], T = RESZ[a - 1], lesz = elore ? "lesz" : "volt", L = [];
+  var mikor = n + (elore ? " év múlva" : " évvel ezelőtt");
+  L.push({ elozo: ["most", k, k1], sor: ["hány dobozzal több?", "?"], e: a - 1, dob: ["?"], sz: "Amikor " + sz + " annyi idős" + (elore ? "" : " volt") + ", " + B + " " + RESZ[a] + " doboz, " + A + " egy ugyanekkora. Hány dobozzal több " + B + "?", hint: "Számold meg a piros dobozokat!" });
+  L.push({ sor: ["hány évvel idősebb?", "?"], e: d, dob: ["?", 1, "? év", 1], sz: "Most " + k + " és " + k1 + " évesek. Hány évvel idősebb " + B + "?", hint: k1 + " mínusz " + k + " mennyi?" });
+  L.push({ sor: ["egy doboz hány év?", "?"], e: r, jo: kora ? 1 : 0, dob: ["?", 1, d + " év", 1], sz: "Ez mindig ennyi marad. A " + T + " piros doboz együtt " + d + " év. Hány év egy doboz?" + (kora ? " Ennyi éves lesz akkor " + A + "." : ""), hint: "Oszd el " + ekA(d) + "-" + ekRagVeg(d, "t") + " " + T + " egyenlő részre!" });
+  if (!kora) L.push({ sor: [elore ? "hány év múlva?" : "hány éve?", "?"], tele: [mikor, r, a * r], e: f.e, jo: 1, dob: [String(r), 1, d + " év"], sz: AN + " egy doboz: ekkor " + r + " éves " + lesz + ". Most " + k + ". " + (elore ? "Hány év múlva lesz " + r + "?" : "Hány évvel ezelőtt volt " + r + "?"), hint: elore ? "Most " + k + ", akkor " + r + ". Hány év telik el közben?" : "Akkor " + r + ", most " + k + ". Hány év telt el közben?" });
+  L.push({ vege: 1, dob: [String(r), 0, a * r + " éves"], sz: "Igaz! " + nagy(mikor) + " " + A + " " + r + ", " + B + " " + a * r + " éves " + lesz + ". " + ekA(a * r, 1) + " " + sz + " annyi, mint " + ekA(r) + "." });
   return L;
 }
 return { feladat: feladat, sug: sug, sugOszt: sugOszt, lepesek: lepesek, ossz: ossz, sorKul: sorKul, tippEv: tippEv };

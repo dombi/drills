@@ -41532,10 +41532,11 @@ function defs() { var s = '<defs>' + DEFS, k; for (k in GR) s += GR[k]; return s
 return { defs: defs, ARANY: ARANY, NEV: NEV, SZIN: SZIN, KK: KK, alak: alak, bolcso: bolcso, termet: termet, torta: torta, gyertya: gyertya, gyertyasin: gyertyasin, tabla: tabla, asztal: asztal, selyemfal: selyemfal, szalagdb: szalagdb, erem: erem,
   eszkoz: { GR: GR, KK: KK, ket: ket, Bo: Bo, masni: masni, korona: korona, alak: alak, torta: torta, emelet: emelet, ablak: ablak, lambi: lambi, parketta: parketta, selyemfal: selyemfal } };
 })(ZT_RAJZ.eszkoz, KASTELY_DISZ);
-/* ============ 6j5a8b) 🖼️ KÉPCSARNOK, A 6. ÉS 8. LÉPCSŐ RAJZAI (KPC_NAGY; csak rajz, 3. kód-kör, 2026-12-28) ============
-   A képkészlet a kepcsarnok-rajz.js-é (KPC_RAJZ); itt: az „együtt” szalag, a számgyertya, a négy mese tárgyai, és a táblázat fölötti két rajz:
-     szetSav: ⑥ a sárga rész mindenkinél egyforma, a piros a többlet; leválik, majd visszajön (a hossz nem számolható meg, a számot a gyerek írja)
-     hianySav: ⑧ mennyi van most, mennyi hiányzik, egy év mennyit hoz · osszeKep: ⑧ a három gyerek együtt és a felnőtt, évről évre
+/* ============ 6j5a8b) 🖼️ KÉPCSARNOK, A 6–8. LÉPCSŐ RAJZAI (KPC_NAGY; csak rajz, 3. kód-kör, 2026-12-28) ============
+   A képkészlet a kepcsarnok-rajz.js-é (KPC_RAJZ); itt: az „együtt” szalag, a számgyertya, a négy mese tárgyai, és a táblázat fölötti három rajz:
+     szetSav: ⑥ a sárga rész mindenkinél egyforma, a piros az, amennyivel idősebb; leválik, majd visszajön (a hossz nem számolható meg, a számot a gyerek írja)
+     hianySav: ⑦ mennyi van most, mennyi hiányzik, egy év mennyit hoz · osszeKep: ⑦ a három gyerek együtt és a felnőtt, évről évre
+     dobozSav: ⑧ a keresett év: a kisebb kora egy doboz, a nagyobbé három (négy, öt) ugyanakkora
    x a tortaasztal állapota, T a táblázat helye (T.sv: a rajz teteje), k: telefon. */
 var KPC_NAGY = (function (B, E) {
 var P = E.P, T = E.T, F = E.F, L = E.L, El = E.El, Fo = E.Fo, R = E.R, mix = E.mix, FA = E.FA;
@@ -41627,7 +41628,9 @@ function szetSav(x, S, T0, k) {
   return s;
 }
 
-/* ── ⑧ a táblázat fölött ── S.sav: 1 mennyi most · 2 mennyi hiányzik · 3 egy év mennyit hoz · 4 hány év · 5 kész */
+/* mérce egy szalag vagy dobozsor alatt (fel: fölött), a közepén felirat */
+function mercefel(x1, x2, yy, fel, t, k) { var d = (k ? 4 : 7) * (fel ? 1 : -1); return '<path d="M' + R(x1 + 1) + " " + (yy + d) + " V" + yy + " H" + R(x2 - 1) + " V" + (yy + d) + '" fill="none" stroke="#6a5a8a" stroke-width="' + (k ? 1.8 : 2.4) + '"/>' + '<rect x="' + R((x1 + x2) / 2 - t.length * (k ? 3.7 : 5.2) - 4) + '" y="' + (yy - 5) + '" width="' + R(t.length * (k ? 7.4 : 10.4) + 8) + '" height="10" fill="#f4efe2"/>' + betu((x1 + x2) / 2, yy, t, k ? 13 : 18, "#4a3a6e", 700); }
+/* ── ⑦ a táblázat fölött ── S.sav: 1 mennyi most · 2 mennyi hiányzik · 3 egy év mennyit hoz · 4 hány év · 5 kész */
 function hianyMagas(k, u) { return u ? (k ? 69 : 124) : k ? 67 : 106; }
 function hianySav(x, S, T0, k) {
   var m = x.m, u = m.fajta === "utoler", a = S.sav, elore = m.cel > 0, X = k ? 62 : 156, W = k ? 298 : 474, h = k ? 21 : 36, kis = Math.min(m.ossz, m.kell), nagy = Math.max(m.ossz, m.kell), kesz = u && a > 4, max = kesz ? m.kell + m.cel : nagy, e = W / (u ? m.kell + m.cel : nagy), y = T0.sv + (u ? 0 : k ? 17 : 27), s = "", i, p = X, n = u ? 3 : m.ki.length, r = k ? 9 : 17;
@@ -41646,13 +41649,13 @@ function hianySav(x, S, T0, k) {
     else s += '<path d="M' + R(X + m.kell * e) + " " + (y - 4) + " V" + (y2 + h + 4) + '" stroke="#8a6a4a" stroke-width="2" stroke-dasharray="5 6" opacity=".7"/>';
     return s;
   }
-  function merce(x1, x2, yy, fel, t) { var d = (k ? 4 : 7) * (fel ? 1 : -1); return '<path d="M' + R(x1 + 1) + " " + (yy + d) + " V" + yy + " H" + R(x2 - 1) + " V" + (yy + d) + '" fill="none" stroke="#6a5a8a" stroke-width="' + (k ? 1.8 : 2.4) + '"/>' + '<rect x="' + R((x1 + x2) / 2 - t.length * (k ? 3.7 : 5.2) - 4) + '" y="' + (yy - 5) + '" width="' + R(t.length * (k ? 7.4 : 10.4) + 8) + '" height="10" fill="#f4efe2"/>' + betu((x1 + x2) / 2, yy, t, k ? 13 : 18, "#4a3a6e", 700); }
+  function merce(x1, x2, yy, fel, t) { return mercefel(x1, x2, yy, fel, t, k); }
   s += merce(X, X + nagy * e, y + h + (k ? 13 : 20), false, elore ? m.kell + " kell" : a > 1 ? "most " + m.ossz : "most");
   if (!elore) s += merce(X, X + kis * e, y - (k ? 8 : 13), true, "akkor " + m.kell);
   if (a > 2) s += merce(X + kis * e, X + nagy * e, y - (k ? 8 : 13), true, a > 4 ? m.e + " év" : String(m.hiany));
   return s;
 }
-/* ── ⑧ utolérés, nagy kép ── fent a három gyerek kora egymás után, lent a felnőtté; egy rovátka egy év */
+/* ── ⑦ utolérés, nagy kép ── fent a három gyerek kora egymás után, lent a felnőtté; egy rovátka egy év */
 function osszeKep(x, k, fz, hatar) {
   var m = x.m, X = k ? 84 : 136, max = Math.max(m.kell + hatar, m.gyerek + 3 * m.cel), e = (k ? 276 : 520) / max, h = k ? 27 : 44, y = fz ? [74, 162] : k ? [58, 156] : [122, 276], r = k ? 27 : 48, ex = X - r - (k ? 12 : 22), s = "", i, p = X;
   s += '<path d="M' + X + " " + (y[0] - (k ? 16 : 26)) + " V" + (y[1] + h + (k ? 12 : 18)) + '" stroke="#8a6a4a" stroke-width="2" opacity=".6"/>';
@@ -41665,8 +41668,25 @@ function osszeKep(x, k, fz, hatar) {
   s += B.erem(m.ki[3], ex, y[1] + h / 2 - (k ? 6 : 8), r) + B.tabla(Math.max(ex, k ? 39 : 68), y[1] + h / 2 + r + (k ? 4 : 8), B.NEV[m.ki[3]], k ? .58 : .9);
   return s;
 }
+/* ── ⑧ a táblázat fölött ── a KERESETT év: fent a kisebb, egy doboz, lent a nagyobb, annyi ugyanakkora doboz, ahányszor annyi idős.
+   S.dob = [mi áll a dobozokban, honnan tart a mérce (1: a piros dobozok, 0: mind), a mérce felirata, lüktetnek-e a pirosak] */
+function dobozMagas(k) { return k ? 86 : 144; }
+function doboz(x, y, w, h, szin, t, fel) {
+  var f = R(h * .24), s = fel ? '<rect class="kpc-lukt3" x="' + R(x) + '" y="' + (y - 1) + '" width="' + R(w) + '" height="' + (h + 2) + '" rx="4" fill="none" stroke="#ffffff" stroke-width="6"/>' : "";
+  s += P("M" + R(x + 4) + " " + (y + f) + " H" + R(x + w - 4) + " V" + (y + h) + " H" + R(x + 4) + "Z", szin, 2) + T("M" + R(x + w - 4 - w * .16) + " " + (y + f) + " H" + R(x + w - 4) + " V" + (y + h) + " H" + R(x + w - 4 - w * .16) + "Z", "#4a2f5a", .1);
+  s += P("M" + R(x + 1) + " " + y + " H" + R(x + w - 1) + " V" + (y + f) + " H" + R(x + 1) + "Z", mix(szin, "#ffffff", .32), 2);
+  return s + betu(x + w / 2, y + f + (h - f) / 2 + 1, t, h * .56, "#33224a", 700);
+}
+function dobozSav(x, S, T0, k) {
+  var m = x.m, D = S.dob, X = k ? 62 : 156, h = k ? 24 : 42, koz = k ? 29 : 52, w = Math.min(k ? 84 : 128, (k ? 300 : 478) / m.szor), r = k ? 11 : 20, s = "", i, j, y;
+  for (i = 0; i < 2; i++) {
+    y = T0.sv + i * koz; s += B.erem(m.ki[i], X - r - (k ? 16 : 32), y + h / 2, r);
+    for (j = 0; j < (i ? m.szor : 1); j++) s += doboz(X + j * w, y, w, h, j ? PIROS : SARGA, D[0], j && D[3]);
+  }
+  return s + (D[2] ? mercefel(X + D[1] * w + 3, X + m.szor * w - 3, T0.sv + koz + h + (k ? 13 : 21), false, D[2], k) : "");
+}
 var SZIN = { alma: ["#f0b04a", "#e8574f"], szalag: ["#ee6a78", "#6fa3e8"], dio: ["#86aee6", "#e57f76"], persely: ["#f190ae", "#74a7e6"] };
-return { SZIN: SZIN, egyutt: egyutt, szamgyertya: szamgyertya, ikon: ikon, meseKep: meseKep, szetSav: szetSav, szetMagas: szetMagas, hianySav: hianySav, hianyMagas: hianyMagas, osszeKep: osszeKep };
+return { SZIN: SZIN, egyutt: egyutt, szamgyertya: szamgyertya, ikon: ikon, meseKep: meseKep, szetSav: szetSav, szetMagas: szetMagas, hianySav: hianySav, hianyMagas: hianyMagas, osszeKep: osszeKep, dobozSav: dobozSav, dobozMagas: dobozMagas };
 })(KPC_RAJZ, ZT_RAJZ.eszkoz);
 /* ============ 6j5a9) 🖼️ A KÉPCSARNOK TÁRGYAI ÉS FALA (1–3. kód-kör, 2026-12-28) ============
    Forrás: terv/utca-rajzok/kastely-kep-targyak.js (rajzterv ✅), VÁLTOZATLAN formákkal, zárt névtérben. Egy tárgy: { d: [5 darab], z, elol, reteg: [[melyik darab, rajz], …] }
@@ -41997,11 +42017,12 @@ BH_HAZ.kepcsarnok = kastelyTerem({
   get defs() { return KPC_RAJZ.defs() + KPC_ESTE.defs; }   /* a színátmenetek rajzolás közben gyűlnek */
 });
 })();
-/* ============ 3i7) 🎂 ÉLETKOR, 6. ÉS 8. LÉPCSŐ — nagy számok (a többlet levétele) és „hány év múlva?” (csak számol; 3. kód-kör, 2026-12-28) ============
+/* ============ 3i7) 🎂 ÉLETKOR, 6. ÉS 7. LÉPCSŐ — nagy számok (a különbség levonása) és „hány év múlva?” (csak számol; 3. kód-kör, 2026-12-28) ============
    Tervlap: terv/kastely-kepcsarnok-segitseg-tervlap.html 2., 4–5. pont és terv/kastely-kepcsarnok-tervlap.html 5. pont (✅). A minták az eletkor.js LEPCSO-jában állnak. Kifelé: ELETKOR_NAGY.
      ⑥ nagy: [két szereplő, korok, kié a kérdés] · harom: a három testvér · mese: ["alma"], [a kisebb, a nagyobb], melyik a kérdés (nem életkor: kg, cm, dió, arany)
-        Fő gondolat, EGY út (a producer döntése, 12-28): leveszem a többletet, a maradékot egyformán elosztom, a többletet visszaadom.
-     ⑧ mikor: [kik, korok, n] hány év múlva (−n: hány éve) lesznek együtt ennyi évesek · utoler: a három gyerek együtt mikor annyi idős, mint a felnőtt
+        Fő gondolat, EGY út (a producer döntése, 12-28): levonom, amennyivel az egyik idősebb, a maradékot egyformán elosztom, és onnan számolok tovább.
+        A mondatokban „vond le” áll (nem „vedd le”, „visszakapja”: évet nem lehet visszaadni), a végén a MOSTANI feladat lényege, nem hétköznapi példa (a producer, 12-28).
+     ⑦ mikor: [kik, korok, n] hány év múlva (−n: hány éve) lesznek együtt ennyi évesek · utoler: a három gyerek együtt mikor annyi idős, mint a felnőtt
         Fő gondolat: megnézem, mennyi hiányzik, és egy év mennyit hoz.
    Egy lépés a végigvezetésben (mint az eletkor-egyutt.js-ben): { elozo, sor, e, sz, hint | tov: csak tovább | vege } + jo: zöld lesz a sora · f: szakasz (a kicsi példa sorai eltűnnek) ·
      ki, most: a kicsi példa szereplői · sav: mit mutat a rajz a táblázat fölött (kepcsarnok-nagy.js) */
@@ -42017,22 +42038,22 @@ var MESE = {
     sorok: function (S, d, i) { return ["Két láda alma együtt " + S + " kg. Az egyik " + d + " kg-mal nehezebb, mint a másik.", "Hány kg a " + ["könnyebb", "nehezebb"][i] + " láda?"]; },
     sok: function (S) { return "A két láda együtt csak " + S + " kg. Írj kisebbet!"; }, tobb: ["Ennyivel nehezebb az egyik. De hány kg a könnyebb láda?", "Ennyivel nehezebb. De hány kg a nehezebb láda?"],
     fordit: "Így a könnyebb láda lenne a nehezebb!", egyenlo: function (d) { return "Így egyforma nehezek lennének. De az egyik " + d + " kg-mal nehezebb!"; }, igy: function (k) { return "Így csak " + k + " kg-mal lenne nehezebb."; }, igySok: function (k) { return "Így " + k + " kg-mal lenne nehezebb."; },
-    vedd: function (d) { return "Az egyik láda " + d + " kg-mal nehezebb. Vedd ki előbb ezt a " + d + " kg-ot!"; }, oszd: ["Most egyforma nehezek lennének.", "Hány kg jut egy ládába?"], vissza: function (d) { return "A nehezebb láda visszakapja a " + d + " kg-ot. Hány kg?"; } },
+    sor: "ennyivel nehezebb", vedd: function (d) { return "Az egyik láda " + d + " kg-mal nehezebb."; }, oszd: ["Így egyforma nehezek lennének.", "Hány kg jut egy ládába?"], masik: function (k, d) { return "A könnyebb láda " + k + " kg. A másik " + d + " kg-mal nehezebb. Hány kg a másik láda?"; }, le: "amennyivel az egyik láda nehezebb" },
   szalag: { fej: ["Piros szalag", "Kék szalag"], rovid: ["Piros", "Kék"], egys: "cm", mennyi: "hány cm?", mennyivel: "hosszabb?",
     sorok: function (S, d, i) { return ["Egy piros és egy kék szalag együtt " + S + " cm. A kék " + d + " cm-rel hosszabb, mint a piros.", "Hány cm a " + ["piros", "kék"][i] + " szalag?"]; },
     sok: function (S) { return "A két szalag együtt csak " + S + " cm. Írj kisebbet!"; }, tobb: ["Ennyivel hosszabb a kék. De hány cm a piros?", "Ennyivel hosszabb. De hány cm a kék szalag?"],
     fordit: "Így a piros lenne a hosszabb. De a kék a hosszabb!", egyenlo: function (d) { return "Így egyforma hosszúak lennének. De a kék " + d + " cm-rel hosszabb!"; }, igy: function (k) { return "Így a kék csak " + k + " cm-rel lenne hosszabb."; }, igySok: function (k) { return "Így a kék " + k + " cm-rel lenne hosszabb."; },
-    vedd: function (d) { return "A kék " + d + " cm-rel hosszabb. Vágd le előbb ezt a " + d + " cm-t!"; }, oszd: ["Most egyforma hosszúak lennének.", "Hány cm egy szalag?"], vissza: function (d) { return "A kék szalag visszakapja a " + d + " cm-t. Hány cm?"; } },
+    sor: "ennyivel hosszabb", vedd: function (d) { return "A kék " + d + " cm-rel hosszabb."; }, oszd: ["Így egyforma hosszúak lennének.", "Hány cm egy szalag?"], masik: function (k, d) { return "A piros szalag " + k + " cm. A kék " + d + " cm-rel hosszabb. Hány cm a kék szalag?"; }, le: "amennyivel a kék hosszabb" },
   dio: { fej: ["Kék zsák", "Piros zsák"], rovid: ["Kék", "Piros"], egys: "dió", mennyi: "hány dió?", mennyivel: "több?",
     sorok: function (S, d, i) { return ["Két zsákban összesen " + S + " dió van. A pirosban " + ekRag(d, "val") + " több, mint a kékben.", "Hány dió van a " + ["kék", "piros"][i] + " zsákban?"]; },
     sok: function (S) { return "A két zsákban csak " + S + " dió van. Írj kisebbet!"; }, tobb: ["Ennyivel több van a pirosban. De mennyi van a kékben?", "Ennyivel van több benne. De mennyi van a piros zsákban?"],
     fordit: "Így a kékben lenne több. De a pirosban van több!", egyenlo: function (d) { return "Így ugyanannyi lenne bennük. De a pirosban " + ekRag(d, "val") + " több van!"; }, igy: function (k) { return "Így a pirosban csak " + ekRag(k, "val") + " lenne több."; }, igySok: function (k) { return "Így a pirosban " + ekRag(k, "val") + " lenne több."; },
-    vedd: function (d) { return "A piros zsákban " + ekRag(d, "val") + " több van. Vedd ki előbb ezt a " + d + " diót!"; }, oszd: ["Most ugyanannyi lenne a két zsákban.", "Hány dió jut egy zsákba?"], vissza: function (d) { return "A piros zsákba visszateszed a " + d + " diót. Hány dió van benne?"; } },
+    sor: "ennyivel több", vedd: function (d) { return "A piros zsákban " + ekRag(d, "val") + " több van."; }, oszd: ["Így ugyanannyi lenne a két zsákban.", "Hány dió jut egy zsákba?"], masik: function (k, d) { return "A kék zsákban " + k + " dió van. A pirosban " + ekRag(d, "val") + " több. Hány dió van a piros zsákban?"; }, le: "amennyivel a pirosban több van" },
   persely: { fej: ["Róza perselye", "Vince perselye"], rovid: ["Róza", "Vince"], egys: "arany", mennyi: "hány arany?", mennyivel: "több?", kik: ["roza", "vince"],
     sorok: function (S, d, i) { return ["Róza és Vince perselyében összesen " + S + " arany van. Vincéében " + ekRag(d, "val") + " több, mint Rózáéban.", "Hány arany van " + ["Róza", "Vince"][i] + " perselyében?"]; },
     sok: function (S) { return "A két perselyben csak " + S + " arany van. Írj kisebbet!"; }, tobb: ["Ennyivel több van Vincéében. De mennyi van Rózáéban?", "Ennyivel van több benne. De mennyi van Vince perselyében?"],
     fordit: "Így Rózának lenne több. De Vincének van több!", egyenlo: function (d) { return "Így ugyanannyi aranyuk lenne. De Vincének " + ekRag(d, "val") + " több van!"; }, igy: function (k) { return "Így Vincének csak " + ekRag(k, "val") + " lenne több."; }, igySok: function (k) { return "Így Vincének " + ekRag(k, "val") + " lenne több."; },
-    vedd: function (d) { return "Vince perselyében " + ekRag(d, "val") + " több van. Vedd ki előbb ezt a " + d + " aranyat!"; }, oszd: ["Most ugyanannyi lenne a két perselyben.", "Hány arany jut egy perselybe?"], vissza: function (d) { return "Vince visszakapja a " + d + " aranyat. Hány aranya van?"; } }
+    sor: "ennyivel több", vedd: function (d) { return "Vince perselyében " + ekRag(d, "val") + " több van."; }, oszd: ["Így ugyanannyi lenne a két perselyben.", "Hány arany jut egy perselybe?"], masik: function (k, d) { return "Rózának " + k + " aranya van. Vincének " + ekRag(d, "val") + " több. Hány aranya van Vincének?"; }, le: "amennyivel Vincének több van" }
 };
 
 function feladat(f, a) {
@@ -42057,13 +42078,13 @@ function feladat(f, a) {
 
 /* ═════ 1. tévedés: egy kérdés vagy egy tény a gyerek saját számáról (feltételesen: „Így … lenne”) ═════ */
 function sug(f, v) { return f.nagy ? sugNagy(f, v) : sugHany(f, v); }
-/* a táblázat sorába való-e a szám (a többlet és a „még együtt” nem próba, hanem félúton megállt gondolat) */
+/* a táblázat sorába való-e a szám (a különbség és a „még együtt” nem próba, hanem félúton megállt gondolat) */
 function sorba(f, v) { return v <= f.ossz && v !== felut(f) && v !== f.kul && (f.fajta !== "harom" || v >= f.most[f.kie] - f.most[0]); }
 function felut(f) { return f.ossz - osszeg(f.most.map(function (k) { return k - f.most[0]; })); }
 function sugNagy(f, v) {
   var M = f.mese, S = f.ossz, d = f.kul, i = f.kie, A, B, k = (S - 2 * v) * (i ? -1 : 1);
   if (v > S) return M ? M.sok(S) : "Együtt csak " + S + " évesek. Írj kisebbet!";
-  if (v === felut(f)) return "Ennyi marad a többlet nélkül. De ez még " + (M ? "a kettő" : f.ki.length > 2 ? "hármuk kora" : "kettejük kora") + " együtt!";
+  if (v === felut(f)) return "Ennyi marad a levonás után. De ez még " + (M ? "a kettő" : f.ki.length > 2 ? "hármuk kora" : "kettejük kora") + " együtt!";
   if (f.fajta === "harom") {
     if (v < f.most[i] - f.most[0]) return "Így Róza még meg sem született volna. Írj nagyobb számot!";
     var egy = 3 * (v - f.most[i] + f.most[0]) + S - felut(f);
@@ -42084,25 +42105,25 @@ function sugHany(f, v) {
   if (v === f.hiany) return elore ? "Ennyi hiányzik összesen. De egy év alatt " + (N > 2 ? "mind a hárman" : "mindketten") + " öregszenek!" : "Ennyivel volt kevesebb összesen. De egy évvel korábban " + (N > 2 ? "mind a hárman" : "mindketten") + " fiatalabbak voltak!";
   return v + (elore ? " év múlva" : " évvel ezelőtt") + " együtt " + (f.ossz + (elore ? 1 : -1) * N * v) + " évesek " + (elore ? "lesznek" : "voltak") + ". " + f.kell + " kell.";
 }
-/* ⑧: a gyerek válasza melyik évet jelenti (a kép odaáll); null: a kérdés másról szól */
+/* ⑦: a gyerek válasza melyik évet jelenti (a kép odaáll); null: a kérdés másról szól */
 function tippEv(f, v) { return f.nagy || v === f.hiany || f.cel < 0 && v > f.most[0] ? null : f.cel > 0 ? v : -v; }
 
 /* ═════ végigvezetés ═════  kicsiben: látta-e már a kis számos előzményt */
 function lepesek(f, latta) { return f.nagy ? lepNagy(f, latta) : lepHany(f); }
 function lepNagy(f, latta) {
   var M = f.mese, S = f.ossz, h = f.ki.length > 2, kis = f.most[0], d = f.kul, R = felut(f), N = f.ki.length, L = [], utolso = h ? 2 : 1, tobbi = h ? ["", d, f.most[2] - kis] : ["", d], B = f.ki[utolso], dB = f.most[utolso] - kis;
-  /* kicsiben, egyszer: a próbálgatással megtalálható jó sorból látja, hogy a többlet nélkül egyformák */
+  /* kicsiben, egyszer: a próbálgatással megtalálható jó sorból látja, hogy a levonás után egyformák */
   if (!latta) {
     var K = { ki: ["luca", "aron"], most: [4, 7], f: 1 };
-    L.push({ f: 1, ki: K.ki, most: K.most, elozo: ["most", 4, 7], sor: ["3 év nélkül", 4, "?"], jo: 1, e: 4, sav: ["4", 2, "együtt|11"], sz: "Nézzük kicsiben! Luca 4, Áron 7 éves, együtt 11. Vedd le Áronról a 3 évet! Mennyi marad neki?", hint: "7-ből 3 le. Mennyi marad?" });
+    L.push({ f: 1, ki: K.ki, most: K.most, elozo: ["most", 4, 7], sor: ["3 év nélkül", 4, "?"], jo: 1, e: 4, sav: ["4", 2, "együtt|11"], sz: "Nézzük kicsiben! Luca 4, Áron 7 éves, együtt 11. Áron 3 évvel idősebb. Vond le ezt a 3-at a 7-ből! Mennyi marad?", hint: "7 mínusz 3 mennyi?" });
     L.push({ f: 1, ki: K.ki, most: K.most, tov: 1, sav: ["4", 0, "együtt|8"], sz: "4 és 4: egyformák lettek! A nagy számokkal is így kezdünk." });
   }
-  L.push({ elozo: ["a többlet"].concat(tobbi), sor: ["marad", "?"], e: R, sav: ["?", 2, "együtt|" + S], hint: h ? "Vedd le előbb a " + ekRag(d, "t") + ", aztán a " + ekRag(dB, "t") + "!" : bol(S) + " " + d + " le. Mennyi marad?",
-    sz: (M ? M.vedd(d) : h ? "Vedd le előbb mind a két többletet, a " + ekRag(d, "t") + " és a " + ekRag(dB, "t") + "!" : nev(B, 1) + " " + d + " évvel idősebb. Vedd le előbb ezt a " + d + " évet!") + " Mennyi marad " + ekA(S) + "-" + bol(S).split("-")[1] + "?" });
+  L.push({ elozo: [M ? M.sor : "ennyivel idősebb"].concat(tobbi), sor: ["marad", "?"], e: R, sav: ["?", 2, "együtt|" + S], hint: h ? "Vond le előbb " + ekA(d) + "-" + ekRagVeg(d, "t") + ", aztán " + ekA(dB) + "-" + ekRagVeg(dB, "t") + "!" : S + " mínusz " + d + " mennyi?",
+    sz: (M ? M.vedd(d) : h ? nev(f.ki[1], 1) + " " + d + ", " + nev(B) + " " + dB + " évvel idősebb Rózánál." : nev(B, 1) + " " + d + " évvel idősebb.") + " Vond le " + (h ? "mind a kettőt " : "ezt " + ekA(d) + "-" + ekRagVeg(d, "t") + " ") + ekA(S) + "-" + bol(S).split("-")[1] + "! Mennyi marad?" });
   L.push({ sor: h ? ["egyformán", "?", "", ""] : ["egyformán", "?", ""], tele: h ? ["egyformán", kis, kis, kis] : ["egyformán", kis, kis], e: kis, sav: ["?", 0, (M ? "marad|" : "együtt|") + R], hint: ekA(R, 1) + " " + (h ? "harmada" : "fele") + " mennyi?",
-    sz: (M ? M.oszd[0] : "Most " + (h ? "mind a hárman " : "") + "egyidősek lennének.") + " Oszd el " + ekA(R) + "-" + ekRagVeg(R, "t") + " egyformán" + (h ? " három részre" : "") + "! " + (M ? M.oszd[1] : "Mennyi jut egynek?") });
-  L.push({ sor: h ? ["hány éves?", kis, f.most[1], "?"] : [M ? M.mennyi : "hány éves?", kis, "?"], jo: 1, e: f.most[utolso], sav: [String(kis), 2, ""], hint: kis + " meg " + dB + " mennyi?", sz: M ? M.vissza(d) : nev(B, 1) + " visszakapja a " + dB + " évet. Hány éves?" });
-  L.push({ vege: 1, sav: [String(kis), 1, "együtt|" + S], sz: "Igaz! Cukorkát is így oszthattok el: aki többet kap, előbb megkapja a többletet, a többin egyformán osztoztok." });
+    sz: (M ? M.oszd[0] : "Így " + (h ? "mind a hárman " : "") + "egyidősek lennének.") + " Oszd el " + ekA(R) + "-" + ekRagVeg(R, "t") + " egyformán" + (h ? " három részre" : "") + "! " + (M ? M.oszd[1] : "Mennyi jut egynek?") });
+  L.push({ sor: h ? ["hány éves?", kis, f.most[1], "?"] : [M ? M.mennyi : "hány éves?", kis, "?"], jo: 1, e: f.most[utolso], sav: [String(kis), 2, ""], hint: kis + " meg " + dB + " mennyi?", sz: M ? M.masik(kis, d) : nev(f.ki[0], 1) + " " + kis + " éves. " + nev(B, 1) + " " + dB + " évvel idősebb. Hány éves " + nev(B) + "?" });
+  L.push({ vege: 1, sav: [String(kis), 1, "együtt|" + S], sz: "Igaz! Előbb levontad" + (M ? ", " + M.le : " azoknak az éveknek a számát, amennyivel " + (h ? nev(f.ki[1]) + " és " : "") + nev(B) + " idősebb") + ", így " + (h ? "három" : "két") + " egyforma rész maradt. " + f.most.join(" meg ") + " tényleg " + S + "." });
   return L;
 }
 function lepHany(f) {
@@ -42131,11 +42152,12 @@ return { hang: hang, MESE: MESE, feladat: feladat, sug: sug, sorba: sorba, tippE
         osszeg (⑨): a mostani korokból a jövőbeli összeg
      ⑤ szulo: [kik, [0, hány éves volt, amikor a kisebb született]], az élő példa · dupla: kétszer annyi, „mint most” · tobbszor: [kik, korok, 2] hány év múlva / hány éve · kora: hány éves lesz akkor a kisebb
         Fő gondolat: akkor kétszer annyi, amikor a kisebb annyi éves, amennyi a nagyobb volt a születésekor. A „korkülönbség” szó nem hangzik el.
-     ⑦ ugyanez háromszor, négyszer, ötször annyival: a nagyobb többlete két, három, négy egyforma rész, és egy rész a kisebb akkori kora (lepSzor)
+     ⑧ ugyanez háromszor, négyszer, ötször annyival (doboz): a keresett évből indul. A kisebb kora egy doboz, a nagyobbé három ugyanilyen; a többi doboz együtt a két kor különbsége (lepDoboz)
+     szamos: itt a feladat képe két torta a mostani koruk számgyertyájával (a szalagon a mostani arány látszott, és félrevitt; a producer, 12-28)
    Egy lépés a végigvezetésben: { l: lapozni kell (cel: meddig) · e: ezt a számot várja · kul: a piros gyertyákat számolja ·
-     egys: a négyzet alatti szó · hint: ha téved · vege }; az ⑤ táblázatában t: melyik évet mutatja a szalag · elozo: a már ismert sor · sor: [felirat, a kisebb, a nagyobb]; „?”: ide ír (egy szám: a két oszlop közepén) · oszt: a piros rész egyforma darabokra osztva · meri: a sárga vége a piros mellett is látszik · szam: a szalag részein a szám is látszik */
+     egys: a négyzet alatti szó · hint: ha téved · vege }; az ⑤ táblázatában t: melyik évet mutatja a szalag · elozo: a már ismert sor · sor: [felirat, a kisebb, a nagyobb]; „?”: ide ír (egy szám: a két oszlop közepén) · szam: a szalag részein a szám is látszik · dob: a ⑧ dobozai: [mi áll bennük, honnan tart a kapocs (1: a pirosak, 0: mind), a felirata, lüktet-e a piros] */
 var ELETKOR_EGYUTT = (function () {
-var SZOR = ["", "egyszer", "kétszer", "háromszor", "négyszer", "ötször"], RESZ = ["", "egy", "két", "három", "négy"], NEK = { roza: "Rózának", vince: "Vincének", hanna: "Hannának", luca: "Lucának", aron: "Áronnak" };
+var SZOR = ["", "egyszer", "kétszer", "háromszor", "négyszer", "ötször"], RESZ = ["", "egy", "két", "három", "négy", "öt"], NEK = { roza: "Rózának", vince: "Vincének", hanna: "Hannának", luca: "Lucának", aron: "Áronnak" };
 function nev(k, elol) { return ELETKOR.nev(k, elol); }
 function nagy(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function ossz(f, t) { return f.most.reduce(function (a, b) { return a + b; }, 0) + f.ki.length * t; }
@@ -42163,6 +42185,7 @@ function feladat(f, a) {
     f.sorok = [nev(f.ki[0], 1) + " " + k0 + " éves.", "Hány év múlva lesz " + SZOR[a] + " annyi idős, mint most?"];
   } else {
     f.cel = (k1 - k0) / (a - 1) - k0; f.szor = a; n = Math.abs(f.cel);
+    f.doboz = a > 2; f.szamos = f.doboz && f.szalag; if (f.szamos) f.szalag = false;
     var ket = nev(f.ki[0], 1) + " " + k0 + ", " + nev(f.ki[1]) + " " + k1 + " éves.", B = nev(f.ki[1]), A = nev(f.ki[0]);
     if (f.fajta === "kora") { f.kie = 0; f.e = k0 + f.cel; f.sorok = [ket, "Hány éves lesz " + A + ", amikor " + B + " " + SZOR[a] + " annyi idős lesz, mint ő?"]; }
     else { f.kie = -1; f.e = n; f.egyseg = f.cel > 0 ? "év múlva" : "évvel ezelőtt"; f.sorok = [ket, (f.cel > 0 ? "Hány év múlva lesz " : "Hány évvel ezelőtt volt ") + B + " " + SZOR[a] + " annyi idős, mint " + A + "?"]; }
@@ -42214,7 +42237,7 @@ function tippEv(f, v) {
 }
 
 /* ═════ végigvezetés ═════ */
-function lepesek(f) { return f.egyutt ? lepEgyutt(f) : lepSzor(f); }   /* a ④ nem kérdésekkel vezet végig, hanem a táblázattal (tortaasztal.js) */
+function lepesek(f) { return f.egyutt ? lepEgyutt(f) : f.doboz ? lepDoboz(f) : lepSzor(f); }   /* a ④ nem kérdésekkel vezet végig, hanem a táblázattal (tortaasztal.js) */
 function lepEgyutt(f) {
   var N = f.ki.length, d = f.cel - f.t0, n = Math.abs(d), elore = d > 0, S0 = ossz(f, f.t0), mi = f.szalag ? "rovátka" : "gyertya", hol = (f.szalag ? "szalag" : "tort") + (elore ? (f.szalag ? "on" : "án") : f.szalag ? "ról" : "áról"), L = [];
   if (f.fajta === "osszeg") L.push({ e: S0, egys: "évesek", sz: "Hány évesek most együtt?", hint: f.most.join(" meg ") + " mennyi?" });
@@ -42234,7 +42257,7 @@ function lepSzor(f) {
   if (f.fajta === "dupla") {
     L.push({ t: 0, elozo: ["most", k], sor: [sz + " annyi", "?"], e: a * k, sz: AN + " most " + k + " éves. " + nagy(sz) + " " + k + " az mennyi?", hint: k + (a > 2 ? " meg " + k : "") + " meg még " + k + " mennyi?" });
     L.push({ t: f.cel, sor: ["hány év múlva?", "?"], e: f.e, sz: AN + " most " + k + " éves. Hány év múlva lesz " + a * k + "?", hint: "Most " + k + ", akkor " + a * k + ". Hány év telik el közben?" });
-    L.push({ vege: 1, szam: 1, t: f.cel, sz: "Igaz! Ha most 10 éves vagy, " + 10 * (a - 1) + " év múlva leszel " + sz + " ennyi idős." });
+    L.push({ vege: 1, szam: 1, t: f.cel, sz: a > 2 ? "Igaz! " + f.e + " év múlva " + A + " " + a * k + " éves lesz. " + ekA(a * k, 1) + " " + sz + " annyi, mint " + ekA(k) + "." : "Igaz! Ha most 10 éves vagy, 10 év múlva leszel kétszer ennyi idős." });
     return L;
   }
   var B = nev(f.ki[1]), BN = nev(f.ki[1], 1), szul = "amikor " + A + " született", akkor = "amikor " + A + " " + d + " éves", ketszer = d + " és " + 2 * d + ": ez kétszer annyi!";
@@ -42245,21 +42268,21 @@ function lepSzor(f) {
     return L;
   }
   L.push({ t: -k, elozo: ["most", k, f.most[1]], sor: [szul, 0, "?"], e: d, sz: "Hány éves volt " + B + ", amikor " + A + " született?", hint: AN + " most " + k + " éves. " + k + " évvel ezelőtt " + B + " is " + k + " évvel volt fiatalabb." });
-  if (a > 2) return lepTobb(f, L);
   L.push({ t: f.cel, sor: [akkor, d, "?"], e: 2 * d, sz: elore ? "Amikor " + A + " lesz " + d + " éves, hány éves lesz " + B + "?" : "Amikor " + A + " " + d + " éves volt, hány éves volt " + B + "?", hint: BN + " " + d + " éves volt, amikor " + A + " született. Azóta ő is " + d + " évvel lett idősebb." });
   L.push(f.fajta === "kora" ? { t: f.cel, szam: 1, sor: ["hány éves " + A + "?", "?"], e: f.e, sz: ketszer + " Hány éves ekkor " + A + "?", hint: "Nézd az utolsó sort! " + A + " a fiatalabb." }
     : { t: f.cel, szam: 1, sor: [elore ? "hány év múlva?" : "hány éve?", "?"], e: f.e, sz: ketszer + " " + AN + " most " + k + " éves. " + (elore ? "Hány év múlva lesz " + d + "?" : "Hány évvel ezelőtt volt " + d + "?"), hint: elore ? "Most " + k + ", akkor " + d + ". Hány év telik el közben?" : "Akkor " + d + ", most " + k + ". Hány év telt el közben?" });
   L.push({ vege: 1, szam: 1, t: f.cel, sz: "Igaz! " + BN + " akkor " + (elore ? "" : "volt ") + "kétszer annyi idős, amikor " + A + " is annyi éves" + (elore ? "" : " volt") + ", amennyi " + B + " volt a születésekor." });
   return L;
 }
-/* ⑦: a többlet (B kora A születésekor) mindig ugyanannyi; háromszor annyinál két, négyszer annyinál három olyan rész, mint a kisebb kora */
-function lepTobb(f, L) {
-  var A = nev(f.ki[0]), k = f.most[0], d = f.kul, a = f.szor, r = d / (a - 1), elore = f.cel > 0, kora = f.fajta === "kora", sz = SZOR[a], lesz = elore ? " lesz" : " volt";
-  L.push({ t: f.cel, meri: 1, jo: 0, sor: ["a piros hány rész?", "?"], e: a - 1, sz: nagy(sz) + " annyi: a sárga rész " + sz + " fér bele. Egyszer sárgán. És pirosan hányszor?", hint: "Nézd a szalagot! A sárga hányszor fér rá a pirosra?" });
-  L.push({ t: f.cel, oszt: 1, jo: kora ? 1 : 0, sor: ["egy rész", "?"], e: r, sz: "A piros mindig " + d + " év. Most " + RESZ[a - 1] + " egyforma rész. Hány év egy rész?" + (kora ? " Ennyi éves lesz akkor " + A + "." : ""), hint: "Oszd el " + ekA(d) + "-" + ekRagVeg(d, "t") + " " + (a - 1) + " egyenlő részre!" });
-  if (!kora) L.push({ t: f.cel, oszt: 1, szam: 1, jo: 1, sor: [elore ? "hány év múlva?" : "hány éve?", "?"], e: f.e, sz: "A sárga is ekkora: " + A + " akkor " + r + " éves" + lesz + ". Most " + k + ". " + (elore ? "Hány év múlva lesz " + r + "?" : "Hány évvel ezelőtt volt " + r + "?"), hint: elore ? "Most " + k + ", akkor " + r + ". Hány év telik el közben?" : "Akkor " + r + ", most " + k + ". Hány év telt el közben?" });
-  var m = a === 3 ? 4 : 3;
-  L.push({ vege: 1, oszt: 1, szam: 1, t: f.cel, sz: "Igaz! " + nagy(sz) + " annyinál " + RESZ[a - 1] + " részre osztod, amennyivel idősebb, " + SZOR[m] + " annyinál " + RESZ[m - 1] + " részre." });
+/* ⑧: a kép a KERESETT évet rajzolja, a mostani korok csak a táblázatban állnak. A végén kimondja, miért pont annyi év múlva */
+function lepDoboz(f) {
+  var A = nev(f.ki[0]), AN = nev(f.ki[0], 1), B = nev(f.ki[1]), k = f.most[0], k1 = f.most[1], d = f.kul, a = f.szor, r = d / (a - 1), n = Math.abs(f.cel), elore = f.cel > 0, kora = f.fajta === "kora", sz = SZOR[a], T = RESZ[a - 1], lesz = elore ? "lesz" : "volt", L = [];
+  var mikor = n + (elore ? " év múlva" : " évvel ezelőtt");
+  L.push({ elozo: ["most", k, k1], sor: ["hány dobozzal több?", "?"], e: a - 1, dob: ["?"], sz: "Amikor " + sz + " annyi idős" + (elore ? "" : " volt") + ", " + B + " " + RESZ[a] + " doboz, " + A + " egy ugyanekkora. Hány dobozzal több " + B + "?", hint: "Számold meg a piros dobozokat!" });
+  L.push({ sor: ["hány évvel idősebb?", "?"], e: d, dob: ["?", 1, "? év", 1], sz: "Most " + k + " és " + k1 + " évesek. Hány évvel idősebb " + B + "?", hint: k1 + " mínusz " + k + " mennyi?" });
+  L.push({ sor: ["egy doboz hány év?", "?"], e: r, jo: kora ? 1 : 0, dob: ["?", 1, d + " év", 1], sz: "Ez mindig ennyi marad. A " + T + " piros doboz együtt " + d + " év. Hány év egy doboz?" + (kora ? " Ennyi éves lesz akkor " + A + "." : ""), hint: "Oszd el " + ekA(d) + "-" + ekRagVeg(d, "t") + " " + T + " egyenlő részre!" });
+  if (!kora) L.push({ sor: [elore ? "hány év múlva?" : "hány éve?", "?"], tele: [mikor, r, a * r], e: f.e, jo: 1, dob: [String(r), 1, d + " év"], sz: AN + " egy doboz: ekkor " + r + " éves " + lesz + ". Most " + k + ". " + (elore ? "Hány év múlva lesz " + r + "?" : "Hány évvel ezelőtt volt " + r + "?"), hint: elore ? "Most " + k + ", akkor " + r + ". Hány év telik el közben?" : "Akkor " + r + ", most " + k + ". Hány év telt el közben?" });
+  L.push({ vege: 1, dob: [String(r), 0, a * r + " éves"], sz: "Igaz! " + nagy(mikor) + " " + A + " " + r + ", " + B + " " + a * r + " éves " + lesz + ". " + ekA(a * r, 1) + " " + sz + " annyi, mint " + ekA(r) + "." });
   return L;
 }
 return { feladat: feladat, sug: sug, sugOszt: sugOszt, lepesek: lepesek, ossz: ossz, sorKul: sorKul, tippEv: tippEv };
@@ -42270,7 +42293,7 @@ return { feladat: feladat, sug: sug, sugOszt: sugOszt, lepesek: lepesek, ossz: o
      ① mulva / eve: n év múlva, n éve · lesz / volt: a jövőbeli vagy a régi korából a mostani (a képen is onnan indul)
      ② amikor: [kié ismert, mennyi] · szul: amikor a kisebb született · utol: „n év múlva utolérlek!”
      ③ egyutt, egyuttmost · ④ parok, oszt · ⑤ szulo, dupla, tobbszor, kora: a szövegük és a végigvezetésük az eletkor-egyutt.js-ben
-     ⑥ nagy, harom, mese · ⑧ mikor, utoler: eletkor-nagy.js · ⑦ tobbszor, kora, dupla háromszor–ötször: eletkor-egyutt.js
+     ⑥ nagy, harom, mese · ⑦ mikor, utoler: eletkor-nagy.js · ⑧ tobbszor, kora, dupla háromszor–ötször: eletkor-egyutt.js (a ⑦ és a ⑧ sorrendje a producer döntése, 12-28)
      ⑨ vegyesen: kulonb („mennyivel lesz idősebb?”) és osszeg („hány évesek lesznek együtt?”) ugyanazokkal a számokkal, egymás után (ellen); mellettük a korábbi gondolatok
    GON: melyik gondolat (lépcső) feladata; a szöveg, a segítség és a kép ezt nézi, a lep csak azt mondja meg, melyik lépcsőn jött (a ⑨ kever).
    Egy feladat: { lep, kicsi, fajta, m, ki, most, t0: melyik évben áll a kép, cel: melyik évet kérdezi, kie: kinek a kora, e, sorok }. Idő: 0 = most, 3 = 3 év múlva, −3 = 3 éve.
@@ -42279,7 +42302,7 @@ var ELETKOR = (function () {
 var KOR = { roza: 0, vince: 2, hanna: 6, kiralyno: 30, kiraly: 36 };
 var NEV = { roza: "Róza", vince: "Vince", hanna: "Hanna", kiralyno: "a királynő", kiraly: "a király", aron: "Áron", luca: "Luca", szomszed: "a szomszéd király", anyu: "az anyukája" };
 var HAROM = ["roza", "vince", "hanna"], NEGY = HAROM.concat("kiralyno"), NEGYK = HAROM.concat("kiraly");
-var GON = { mulva: 1, eve: 1, lesz: 1, volt: 1, amikor: 2, szul: 2, utol: 2, kulonb: 2, egyutt: 3, egyuttmost: 3, osszeg: 3, parok: 4, oszt: 4, szulo: 5, dupla: 5, tobbszor: 5, kora: 5, nagy: 6, harom: 6, mese: 6, mikor: 8, utoler: 8 };
+var GON = { mulva: 1, eve: 1, lesz: 1, volt: 1, amikor: 2, szul: 2, utol: 2, kulonb: 2, egyutt: 3, egyuttmost: 3, osszeg: 3, parok: 4, oszt: 4, szulo: 5, dupla: 5, tobbszor: 5, kora: 5, nagy: 6, harom: 6, mese: 6, mikor: 7, utoler: 7 };
 var LEPCSO = [null,
   { kicsi: [[["mulva", ["roza"], [5], 3], ["mulva", ["roza"], [4], 5]]],
     rendes: [
@@ -42311,7 +42334,7 @@ var LEPCSO = [null,
       [["oszt", ["roza", "hanna"], [3, 9], 0], ["oszt", ["luca", "hanna"], [4, 11], 0]],
       [["oszt", ["aron", "hanna"], [5, 9], 1], ["oszt", ["roza", "vince"], [9, 11], 1]],
       [["oszt", ["roza", "vince"], [7, 9], 0], ["oszt", ["vince", "hanna"], [7, 11], 0]]] },
-  /* ⑤ kétszer annyi idős. Az első az élő példa (elso: mindig Lucával kezd). A háromszor, négyszer annyi a ⑦ lépcsőn van */
+  /* ⑤ kétszer annyi idős. Az első az élő példa (elso: mindig Lucával kezd). A háromszor, négyszer annyi a ⑧ lépcsőn van */
   { elso: true, kicsi: [[["szulo", ["luca", "anyu"], [0, 29]], ["szulo", ["roza", "kiralyno"], [0, 30]]]],
     rendes: [
       [["tobbszor", ["roza", "hanna"], [3, 9], 2], ["tobbszor", ["vince", "hanna"], [2, 6], 2]],
@@ -42319,7 +42342,7 @@ var LEPCSO = [null,
       [["kora", ["roza", "hanna"], [2, 8], 2], ["kora", ["vince", "hanna"], [1, 5], 2]],
       [["dupla", ["roza"], [4], 2], ["dupla", ["vince"], [6], 2]],
       [["tobbszor", ["roza", "kiralyno"], [10, 40], 2], ["tobbszor", ["aron", "szomszed"], [9, 37], 2]]] },
-  /* ⑥ nagy számok: leveszem a többletet, a maradékot egyformán elosztom, a többletet visszaadom (egy út); más mesével is */
+  /* ⑥ nagy számok: levonom a különbséget, a maradékot egyformán elosztom (egy út); más mesével is */
   { kicsi: [[["nagy", ["kiralyno", "kiraly"], [35, 41], 0], ["nagy", ["aron", "szomszed"], [9, 37], 0]]],
     rendes: [
       [["nagy", ["kiraly", "szomszed"], [45, 52], 1], ["nagy", ["luca", "anyu"], [9, 38], 1]],
@@ -42327,15 +42350,7 @@ var LEPCSO = [null,
       [["harom", HAROM, [10, 12, 16], 0], ["harom", HAROM, [7, 9, 13], 0]],
       [["mese", ["dio"], [23, 35], 1], ["mese", ["persely"], [28, 36], 1]],
       [["harom", HAROM, [9, 11, 15], 2], ["harom", HAROM, [12, 14, 18], 2]]] },
-  /* ⑦ háromszor, négyszer, ötször annyi: a többlet két, három, négy egyforma rész */
-  { kicsi: [[["tobbszor", ["roza", "kiralyno"], [10, 40], 3], ["tobbszor", ["aron", "szomszed"], [10, 38], 3]]],
-    rendes: [
-      [["tobbszor", ["roza", "kiraly"], [9, 45], 4], ["tobbszor", ["roza", "kiralyno"], [7, 37], 4]],
-      [["dupla", ["luca"], [5], 3], ["dupla", ["aron"], [6], 3]],
-      [["tobbszor", ["hanna", "kiralyno"], [15, 39], 3], ["tobbszor", ["roza", "kiraly"], [14, 50], 4]],
-      [["kora", ["roza", "kiralyno"], [8, 38], 3], ["kora", ["vince", "kiralyno"], [6, 34], 3]],
-      [["tobbszor", ["aron", "szomszed"], [5, 33], 5], ["tobbszor", ["hanna", "kiralyno"], [4, 28], 5]]] },
-  /* ⑧ hány év múlva (hány éve) lesznek együtt ennyi évesek; mikor érik utol együtt a felnőttet */
+  /* ⑦ hány év múlva (hány éve) lesznek együtt ennyi évesek; mikor érik utol együtt a felnőttet */
   { kicsi: [[["mikor", ["roza", "vince"], [5, 7], 4], ["mikor", ["luca", "aron"], [4, 7], 3]]],
     rendes: [
       [["mikor", HAROM, [4, 6, 10], 10], ["mikor", HAROM, [6, 8, 12], 8]],
@@ -42343,6 +42358,14 @@ var LEPCSO = [null,
       [["mikor", HAROM, [9, 11, 15], -4], ["mikor", HAROM, [8, 10, 14], -3]],
       [["utoler", NEGY, [4, 6, 10, 34], 7], ["utoler", NEGY, [6, 8, 12, 36], 5]],
       [["utoler", NEGYK, [9, 11, 15, 45], 5], ["utoler", NEGYK, [8, 10, 14, 44], 6]]] },
+  /* ⑧ háromszor, négyszer, ötször annyi: dobozokkal (a kisebb kora egy doboz). Az első feladat mostani számai közt ne legyen többszörös: a 40 és a 10 félrevitt (a producer, 12-28) */
+  { kicsi: [[["tobbszor", ["roza", "kiralyno"], [9, 39], 3], ["tobbszor", ["aron", "szomszed"], [10, 38], 3]]],
+    rendes: [
+      [["tobbszor", ["roza", "kiraly"], [9, 45], 4], ["tobbszor", ["roza", "kiralyno"], [7, 37], 4]],
+      [["dupla", ["luca"], [5], 3], ["dupla", ["aron"], [6], 3]],
+      [["tobbszor", ["hanna", "kiralyno"], [15, 39], 3], ["tobbszor", ["roza", "kiraly"], [14, 50], 4]],
+      [["kora", ["roza", "kiralyno"], [8, 38], 3], ["kora", ["vince", "kiralyno"], [6, 34], 3]],
+      [["tobbszor", ["aron", "szomszed"], [5, 33], 5], ["tobbszor", ["hanna", "kiralyno"], [4, 28], 5]]] },
   /* ⑨ vegyesen: neki kell eldöntenie, mi változik és mi marad */
   { kicsi: [[["kulonb", ["roza", "vince"], [6, 8], 5], ["kulonb", ["luca", "hanna"], [5, 12], 4]]],
     rendes: [
@@ -42383,7 +42406,7 @@ function feladat(lep, kicsi, m) {
   f.szalag = Math.max.apply(null, f.most) > 20;   /* sok gyertya helyett szalag */
   return f;
 }
-function mas(f) { return f.gon === 6 || f.gon === 8 ? ELETKOR_NAGY : ELETKOR_EGYUTT; }   /* melyik fájl ismeri ezt a gondolatot */
+function mas(f) { return f.gon === 6 || f.gon === 7 ? ELETKOR_NAGY : ELETKOR_EGYUTT; }   /* melyik fájl ismeri ezt a gondolatot */
 /* ⑨ ugyanazok a számok, másik kérdés: az egyikben a különbség marad, a másikban az összeg nő */
 function ellen(m) { return m[0] === "kulonb" || m[0] === "osszeg" ? [m[0] === "kulonb" ? "osszeg" : "kulonb"].concat(m.slice(1)) : null; }
 function szamnev(n) { return ["nulla", "egy", "két", "három", "négy", "öt", "hat", "hét", "nyolc", "kilenc", "tíz"][n] || String(n); }
@@ -44024,8 +44047,8 @@ JELENETEK.balterem = {
    próbálgat: a kérdezett oszlopba ír, a másik kor és a különbség magától kijön, minden próbája ott marad. A táblázatban a nem talált szám próba, nem tévedés (a naplóba sem kerül).
    ⑤ kétszer annyi: 1. tévedés után a kép arra az évre áll, amit a gyerek mondott; a végigvezetés két szalag és egy táblázat, a kisebbik születésétől indulva.
    ⑥ nagy számok: a szereplők (vagy a mese tárgyai) fölött az „együtt” szalag; 1. tévedés → a táblázat az ő számával, 2. vagy „Segíts!” → a rövid út három kérdése (egyszer előbb kicsiben).
-   ⑦ mint az ⑤, a piros rész egyforma darabokra oszlik · ⑧ 1. tévedés után a mondott évre áll a kép; a végigvezetés: mennyi hiányzik, egy év mennyit hoz · ⑨ kever, és ugyanazokkal a számokkal kérdez kétfélét (taEllen).
-   Melyik gondolat: x.m.gon (nem a lépcső!). A ⑥ és a ⑧ külön rajzai: kepcsarnok-nagy.js.
+   ⑦ 1. tévedés után a mondott évre áll a kép; a végigvezetés: mennyi hiányzik, egy év mennyit hoz · ⑧ a képen a tortákon számgyertya (szamos), a végigvezetés a keresett évet rajzolja dobozokkal · ⑨ kever, és ugyanazokkal a számokkal kérdez kétfélét (taEllen).
+   Melyik gondolat: x.m.gon (nem a lépcső!). A ⑥–⑧ külön rajzai: kepcsarnok-nagy.js.
    A ③-tól a 📓 füzet magától bejön (sfBejon); telefonon az alsó felébe, olyankor a kép tömörebb (Q.fz). A teremben félrecsúszik (sfFelre).
    Lapozással, táblázattal kijött válasz: az épülő darab jár, de lépcsőbe, jelvénybe nem számít (visszater.js: elsore = hamis). Zárt névtér. */
 (function () {
@@ -44071,7 +44094,7 @@ function celja(x) { var S = x.vez && lepes(x); return S && S.cel != null ? S.cel
 function figyel(x) { return !!(x.vez && !x.kesz && x.m.kul && !x.m.egyutt && !x.m.oszt && (lepes(x).kul || lepes(x).l)); }   /* a különbségről van szó: a piros gyertyák lüktetnek */
 function hatarok(x) {   /* a legkisebb megszületéséig, előre néhány évvel túl is; a tortára 20 gyertya fér */
   var m = x.m, k = Math.min.apply(null, m.most), f = Math.max(m.cel, m.t0, 0) + 4;
-  return [k > 20 ? Math.min(m.cel, m.t0, 0) - 4 : -k, m.szalag ? f : Math.min(20 - k, f)];
+  return [k > 20 ? Math.min(m.cel, m.t0, 0) - 4 : -k, m.szalag || m.szamos ? f : Math.min(20 - k, f)];
 }
 function evNev(x) { var t = x.t; if (x.m.fajta === "szulo") return ELETKOR.nev(x.m.ki[0]) + (t ? " " + t + " éves" : " született"); return t === 0 ? "most" : t > 0 ? t + " év múlva" : -t + " évvel ezelőtt"; }
 function sorok(x) { return x.nyitva ? x.m.nyitott : x.m.sorok; }
@@ -44116,7 +44139,7 @@ function tablaHely(x, Q, k) {
   } else {   /* ⑤–⑧: fent a szalagok, alatta a kérdések sorai */
     var V = x.vez, St = lepes(x), db = szerep(x).n, ossz = 0; T.sor = [];
     T.osz = m.nagy && db > 2 ? (k ? [[60, 108], [157, 82], [242, 82], [327, 80]] : [[146, 170], [300, 128], [434, 128], [568, 128]]) : k ? [[72, 134], [198, 118], [312, 110]] : [[172, 224], [376, 184], [553, 170]];
-    T.x = k ? 5 : 60; T.w = k ? 362 : 578; T.sv = fel + (k ? 2 : 12); T.y = T.sv + (m.nagy ? NR.szetMagas(k, db) : m.hany ? NR.hianyMagas(k, m.fajta === "utoler") : k ? (db > 1 ? 69 : 38) : db > 1 ? 124 : 76);
+    T.x = k ? 5 : 60; T.w = k ? 362 : 578; T.sv = fel + (k ? 2 : 12); T.y = T.sv + (m.nagy ? NR.szetMagas(k, db) : m.hany ? NR.hianyMagas(k, m.fajta === "utoler") : m.doboz ? NR.dobozMagas(k) : k ? (db > 1 ? 69 : 38) : db > 1 ? 124 : 76);
     T.fej = T.y + (m.hany ? (k ? 2 : 4) : k ? 24 : 34);
     V.L.forEach(function (S, j) {
       if (!S.sor || (S.f || 0) !== (St.f || 0)) return;   /* a kicsi példa sorai külön táblázat */
@@ -44164,20 +44187,18 @@ function tablaRajz(L, Q) {
   }
   return S;
 }
-/* ⑤, ⑦ a táblázat fölött: két szalag közös kezdővonallal, egy rovátka egy év; a kisebb kora sárga, a többlet piros (⑦: egyforma darabokban) */
+/* ⑤ a táblázat fölött: két szalag közös kezdővonallal, egy rovátka egy év; a kisebb kora sárga, a többlet piros (⑥–⑧: kepcsarnok-nagy.js) */
 function vezSzalag(L, Q) {
   if (L.f.torta.m.nagy) return NR.szetSav(L.f.torta, lepes(L.f.torta), Q.tb, Q.tb.k);
   if (L.f.torta.m.hany) return NR.hianySav(L.f.torta, lepes(L.f.torta), Q.tb, Q.tb.k);
+  if (L.f.torta.m.doboz) return NR.dobozSav(L.f.torta, lepes(L.f.torta), Q.tb, Q.tb.k);
   var x = L.f.torta, m = x.m, T = Q.tb, k = T.k, St = lepes(x), X = k ? 62 : 156, h = k ? 21 : 36, W = k ? 303 : 478, kis = m.most[0] + x.t, i, s = "";
   var max = m.most[m.ki.length - 1] + Math.max(0, m.cel), e = W / max, koz = k ? 36 : 62, dupla = m.ki.length < 2;
   for (i = 0; i < m.ki.length; i++) {
     var y = T.sv + i * koz, kor = m.most[i] + x.t, r = k ? 13 : 23, sz = St.szam && kis;
-    var piros = [[i ? m.kul : 0, PIROS, sz ? String(m.kul) : ""]], db = m.szor - 1;
-    if (i && St.oszt) for (piros = []; piros.length < db;) piros.push([m.kul / db, piros.length % 2 ? "#f59a90" : PIROS, sz ? String(m.kul / db) : ""]);
-    s += B.szalagdb(X, y, h, dupla ? [[m.most[0], SARGA, sz ? String(m.most[0]) : ""], [x.t, ZOLD, sz ? String(x.t) : ""]] : [[kis, SARGA, sz ? String(kis) : ""]].concat(piros), e);
+    s += B.szalagdb(X, y, h, dupla ? [[m.most[0], SARGA, sz ? String(m.most[0]) : ""], [x.t, ZOLD, sz ? String(x.t) : ""]] : [[kis, SARGA, sz ? String(kis) : ""]].concat([[i ? m.kul : 0, PIROS, sz ? String(m.kul) : ""]]), e);
     s += kor ? B.erem(m.ki[i], X - r - (k ? 14 : 30), y + h / 2, r) : B.bolcso(X - r - (k ? 14 : 30), y + h / 2 - (k ? 0 : 1), k ? .17 : .31);
   }
-  if (St.meri) s += '<path d="M' + pcF(X + kis * e) + ' ' + (T.sv - (k ? 3 : 6)) + ' V' + (T.sv + koz + h + (k ? 3 : 6)) + '" stroke="#5a3a2a" stroke-width="2.4" stroke-dasharray="5 5"/>';
   return s;
 }
 var HATTER = {};
@@ -44192,17 +44213,17 @@ function cimke(x, y, t, m, c) {   /* egy szám a torta emelete mellett: a már k
 }
 /* tortás kép: a szereplők az asztal mögött, előttük a tortájuk */
 function tortaKep(L, Q) {
-  var x = L.f.torta, m = x.m, n = m.ki.length, k = L.keskeny, al = Q.al, kis = m.most[0] + x.t, s = "", e = "", V = x.vez, fig = figyel(x), all = x.m.oszt && !x.kesz || x.m.nagy, sin = all && x.kep;   /* all: ④, a gyertyák még a sínen állnak · ⑥: gyertya helyett az „együtt” szalag, a végén számgyertya */
+  var x = L.f.torta, m = x.m, n = m.ki.length, k = L.keskeny, al = Q.al, kis = m.most[0] + x.t, s = "", e = "", V = x.vez, fig = figyel(x), all = x.m.oszt && !x.kesz || x.m.nagy || x.m.szamos, sin = all && x.kep && !x.m.szamos;   /* all: ④, a gyertyák még a sínen állnak · ⑥: gyertya helyett az „együtt” szalag, a végén számgyertya · ⑧: számgyertya, amennyi idősek abban az évben */
   var o = k ? (n > 2 ? { R: 50, ry: 23, h: 24, h2: 22, sor: 5, koz: 16, gs: .66, lep: .56 } : { R: 76, ry: 29, h: 25, h2: 22, sor: 10, koz: 12.6, gs: .7, lep: .56 }) : n > 2 ? { R: 82, ry: 29, h: 38, h2: 36, sor: 10, koz: 13.8, gs: .86, lep: .55 } : { R: 112, ry: 36, h: 44, h2: 44, sor: 10, koz: 18.6, gs: 1.06, lep: .52 };
   o.uj = x.uj; o.fig = fig; o.alap = zoldTol(x); if (m.fajta === "dupla") { o.sor = m.most[0]; o.lep = m.szor > 2 ? .5 : .66; if (m.szor > 2) o.y0 = -.36; }   /* a zöld sor a sárga alá kerül: látszik, mikor ugyanannyi */
   if (k && n > 2 && kis > 15) { o.sor = 7; o.koz = 12; }
   m.ki.forEach(function (q, i) {
-    var cx = Q.cx[i], kul = m.most[i] - m.most[0], kor = all ? 8 + Math.min(6, kul) : m.most[i] + x.t, b = all ? 0 : kis, m3 = n > 2 ? .88 : 1;   /* a sínnél a termet sem árulja el a kort */
+    var cx = Q.cx[i], kul = m.most[i] - m.most[0], kor = m.szamos && !(m.most[i] + x.t) ? 0 : all ? 8 + Math.min(6, kul) : m.most[i] + x.t, b = all ? 0 : kis, m3 = n > 2 ? .88 : 1;   /* a sínnél a termet sem árulja el a kort */
     if (!kor) s += B.bolcso(cx, al - (k ? 34 : 104 * m3), (k ? .62 : 1.2) * m3);
-    else s += B.alak(q, cx, al - (sin && k ? (m.nagy ? 68 : 50) : k ? (62 + kor * 2.3) * (n > 2 ? .96 : 1) : (112 + kor * 3.4) * m3), (k ? (sin ? .5 : .56) : sin ? .97 : 1.06) * m3 * B.termet(kor), i * 1.3);
+    else s += B.alak(q, cx, al - (sin && k ? (m.nagy ? 68 : 50) : k ? (62 + kor * 2.3) * (n > 2 ? .96 : 1) : (112 + kor * 3.4 - (m.szamos ? 10 : 0)) * m3), (k ? (sin ? .5 : .56) : sin ? .97 : 1.06) * m3 * B.termet(kor), i * 1.3);
     if (x.kep) {
       e += '<g transform="translate(' + cx + ',' + (al + (k ? 10 : 20)) + ')">' + B.torta(b, all ? 0 : kul, B.SZIN[q], o) + '</g>';
-      if (m.nagy && x.kesz) e += '<g transform="translate(' + cx + ',' + (al + (k ? 8 : 10)) + ')">' + NR.szamgyertya(m.most[i], k ? .8 : n > 2 ? 1.25 : 1.5) + '</g>';
+      if (m.nagy && x.kesz || m.szamos && kor) e += '<g transform="translate(' + cx + ',' + (al + (k ? 8 : 10)) + ')">' + NR.szamgyertya(m.most[i] + x.t, k ? .8 : n > 2 ? 1.25 : 1.5) + '</g>';
       if (V && V.kulTud && i && kul) e += cimke(cx + (k ? 64 : 96), al - (k ? 26 : 44), kul, k ? 13 : 19, "#ffc9c4");
       if (V && V.reszek) e += cimke(cx - o.R * 1.05, al + (k ? 22 : 42), kis, k ? 13 : 19, "#ffe38f");
     }

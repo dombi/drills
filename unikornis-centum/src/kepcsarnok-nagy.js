@@ -1,7 +1,8 @@
-/* ============ 6j5a8b) 🖼️ KÉPCSARNOK, A 6. ÉS 8. LÉPCSŐ RAJZAI (KPC_NAGY; csak rajz, 3. kód-kör, 2026-12-28) ============
-   A képkészlet a kepcsarnok-rajz.js-é (KPC_RAJZ); itt: az „együtt” szalag, a számgyertya, a négy mese tárgyai, és a táblázat fölötti két rajz:
-     szetSav: ⑥ a sárga rész mindenkinél egyforma, a piros a többlet; leválik, majd visszajön (a hossz nem számolható meg, a számot a gyerek írja)
-     hianySav: ⑧ mennyi van most, mennyi hiányzik, egy év mennyit hoz · osszeKep: ⑧ a három gyerek együtt és a felnőtt, évről évre
+/* ============ 6j5a8b) 🖼️ KÉPCSARNOK, A 6–8. LÉPCSŐ RAJZAI (KPC_NAGY; csak rajz, 3. kód-kör, 2026-12-28) ============
+   A képkészlet a kepcsarnok-rajz.js-é (KPC_RAJZ); itt: az „együtt” szalag, a számgyertya, a négy mese tárgyai, és a táblázat fölötti három rajz:
+     szetSav: ⑥ a sárga rész mindenkinél egyforma, a piros az, amennyivel idősebb; leválik, majd visszajön (a hossz nem számolható meg, a számot a gyerek írja)
+     hianySav: ⑦ mennyi van most, mennyi hiányzik, egy év mennyit hoz · osszeKep: ⑦ a három gyerek együtt és a felnőtt, évről évre
+     dobozSav: ⑧ a keresett év: a kisebb kora egy doboz, a nagyobbé három (négy, öt) ugyanakkora
    x a tortaasztal állapota, T a táblázat helye (T.sv: a rajz teteje), k: telefon. */
 var KPC_NAGY = (function (B, E) {
 var P = E.P, T = E.T, F = E.F, L = E.L, El = E.El, Fo = E.Fo, R = E.R, mix = E.mix, FA = E.FA;
@@ -93,7 +94,9 @@ function szetSav(x, S, T0, k) {
   return s;
 }
 
-/* ── ⑧ a táblázat fölött ── S.sav: 1 mennyi most · 2 mennyi hiányzik · 3 egy év mennyit hoz · 4 hány év · 5 kész */
+/* mérce egy szalag vagy dobozsor alatt (fel: fölött), a közepén felirat */
+function mercefel(x1, x2, yy, fel, t, k) { var d = (k ? 4 : 7) * (fel ? 1 : -1); return '<path d="M' + R(x1 + 1) + " " + (yy + d) + " V" + yy + " H" + R(x2 - 1) + " V" + (yy + d) + '" fill="none" stroke="#6a5a8a" stroke-width="' + (k ? 1.8 : 2.4) + '"/>' + '<rect x="' + R((x1 + x2) / 2 - t.length * (k ? 3.7 : 5.2) - 4) + '" y="' + (yy - 5) + '" width="' + R(t.length * (k ? 7.4 : 10.4) + 8) + '" height="10" fill="#f4efe2"/>' + betu((x1 + x2) / 2, yy, t, k ? 13 : 18, "#4a3a6e", 700); }
+/* ── ⑦ a táblázat fölött ── S.sav: 1 mennyi most · 2 mennyi hiányzik · 3 egy év mennyit hoz · 4 hány év · 5 kész */
 function hianyMagas(k, u) { return u ? (k ? 69 : 124) : k ? 67 : 106; }
 function hianySav(x, S, T0, k) {
   var m = x.m, u = m.fajta === "utoler", a = S.sav, elore = m.cel > 0, X = k ? 62 : 156, W = k ? 298 : 474, h = k ? 21 : 36, kis = Math.min(m.ossz, m.kell), nagy = Math.max(m.ossz, m.kell), kesz = u && a > 4, max = kesz ? m.kell + m.cel : nagy, e = W / (u ? m.kell + m.cel : nagy), y = T0.sv + (u ? 0 : k ? 17 : 27), s = "", i, p = X, n = u ? 3 : m.ki.length, r = k ? 9 : 17;
@@ -112,13 +115,13 @@ function hianySav(x, S, T0, k) {
     else s += '<path d="M' + R(X + m.kell * e) + " " + (y - 4) + " V" + (y2 + h + 4) + '" stroke="#8a6a4a" stroke-width="2" stroke-dasharray="5 6" opacity=".7"/>';
     return s;
   }
-  function merce(x1, x2, yy, fel, t) { var d = (k ? 4 : 7) * (fel ? 1 : -1); return '<path d="M' + R(x1 + 1) + " " + (yy + d) + " V" + yy + " H" + R(x2 - 1) + " V" + (yy + d) + '" fill="none" stroke="#6a5a8a" stroke-width="' + (k ? 1.8 : 2.4) + '"/>' + '<rect x="' + R((x1 + x2) / 2 - t.length * (k ? 3.7 : 5.2) - 4) + '" y="' + (yy - 5) + '" width="' + R(t.length * (k ? 7.4 : 10.4) + 8) + '" height="10" fill="#f4efe2"/>' + betu((x1 + x2) / 2, yy, t, k ? 13 : 18, "#4a3a6e", 700); }
+  function merce(x1, x2, yy, fel, t) { return mercefel(x1, x2, yy, fel, t, k); }
   s += merce(X, X + nagy * e, y + h + (k ? 13 : 20), false, elore ? m.kell + " kell" : a > 1 ? "most " + m.ossz : "most");
   if (!elore) s += merce(X, X + kis * e, y - (k ? 8 : 13), true, "akkor " + m.kell);
   if (a > 2) s += merce(X + kis * e, X + nagy * e, y - (k ? 8 : 13), true, a > 4 ? m.e + " év" : String(m.hiany));
   return s;
 }
-/* ── ⑧ utolérés, nagy kép ── fent a három gyerek kora egymás után, lent a felnőtté; egy rovátka egy év */
+/* ── ⑦ utolérés, nagy kép ── fent a három gyerek kora egymás után, lent a felnőtté; egy rovátka egy év */
 function osszeKep(x, k, fz, hatar) {
   var m = x.m, X = k ? 84 : 136, max = Math.max(m.kell + hatar, m.gyerek + 3 * m.cel), e = (k ? 276 : 520) / max, h = k ? 27 : 44, y = fz ? [74, 162] : k ? [58, 156] : [122, 276], r = k ? 27 : 48, ex = X - r - (k ? 12 : 22), s = "", i, p = X;
   s += '<path d="M' + X + " " + (y[0] - (k ? 16 : 26)) + " V" + (y[1] + h + (k ? 12 : 18)) + '" stroke="#8a6a4a" stroke-width="2" opacity=".6"/>';
@@ -131,6 +134,23 @@ function osszeKep(x, k, fz, hatar) {
   s += B.erem(m.ki[3], ex, y[1] + h / 2 - (k ? 6 : 8), r) + B.tabla(Math.max(ex, k ? 39 : 68), y[1] + h / 2 + r + (k ? 4 : 8), B.NEV[m.ki[3]], k ? .58 : .9);
   return s;
 }
+/* ── ⑧ a táblázat fölött ── a KERESETT év: fent a kisebb, egy doboz, lent a nagyobb, annyi ugyanakkora doboz, ahányszor annyi idős.
+   S.dob = [mi áll a dobozokban, honnan tart a mérce (1: a piros dobozok, 0: mind), a mérce felirata, lüktetnek-e a pirosak] */
+function dobozMagas(k) { return k ? 86 : 144; }
+function doboz(x, y, w, h, szin, t, fel) {
+  var f = R(h * .24), s = fel ? '<rect class="kpc-lukt3" x="' + R(x) + '" y="' + (y - 1) + '" width="' + R(w) + '" height="' + (h + 2) + '" rx="4" fill="none" stroke="#ffffff" stroke-width="6"/>' : "";
+  s += P("M" + R(x + 4) + " " + (y + f) + " H" + R(x + w - 4) + " V" + (y + h) + " H" + R(x + 4) + "Z", szin, 2) + T("M" + R(x + w - 4 - w * .16) + " " + (y + f) + " H" + R(x + w - 4) + " V" + (y + h) + " H" + R(x + w - 4 - w * .16) + "Z", "#4a2f5a", .1);
+  s += P("M" + R(x + 1) + " " + y + " H" + R(x + w - 1) + " V" + (y + f) + " H" + R(x + 1) + "Z", mix(szin, "#ffffff", .32), 2);
+  return s + betu(x + w / 2, y + f + (h - f) / 2 + 1, t, h * .56, "#33224a", 700);
+}
+function dobozSav(x, S, T0, k) {
+  var m = x.m, D = S.dob, X = k ? 62 : 156, h = k ? 24 : 42, koz = k ? 29 : 52, w = Math.min(k ? 84 : 128, (k ? 300 : 478) / m.szor), r = k ? 11 : 20, s = "", i, j, y;
+  for (i = 0; i < 2; i++) {
+    y = T0.sv + i * koz; s += B.erem(m.ki[i], X - r - (k ? 16 : 32), y + h / 2, r);
+    for (j = 0; j < (i ? m.szor : 1); j++) s += doboz(X + j * w, y, w, h, j ? PIROS : SARGA, D[0], j && D[3]);
+  }
+  return s + (D[2] ? mercefel(X + D[1] * w + 3, X + m.szor * w - 3, T0.sv + koz + h + (k ? 13 : 21), false, D[2], k) : "");
+}
 var SZIN = { alma: ["#f0b04a", "#e8574f"], szalag: ["#ee6a78", "#6fa3e8"], dio: ["#86aee6", "#e57f76"], persely: ["#f190ae", "#74a7e6"] };
-return { SZIN: SZIN, egyutt: egyutt, szamgyertya: szamgyertya, ikon: ikon, meseKep: meseKep, szetSav: szetSav, szetMagas: szetMagas, hianySav: hianySav, hianyMagas: hianyMagas, osszeKep: osszeKep };
+return { SZIN: SZIN, egyutt: egyutt, szamgyertya: szamgyertya, ikon: ikon, meseKep: meseKep, szetSav: szetSav, szetMagas: szetMagas, hianySav: hianySav, hianyMagas: hianyMagas, osszeKep: osszeKep, dobozSav: dobozSav, dobozMagas: dobozMagas };
 })(KPC_RAJZ, ZT_RAJZ.eszkoz);

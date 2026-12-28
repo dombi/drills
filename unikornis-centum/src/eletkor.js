@@ -4,7 +4,7 @@
      ① mulva / eve: n év múlva, n éve · lesz / volt: a jövőbeli vagy a régi korából a mostani (a képen is onnan indul)
      ② amikor: [kié ismert, mennyi] · szul: amikor a kisebb született · utol: „n év múlva utolérlek!”
      ③ egyutt, egyuttmost · ④ parok, oszt · ⑤ szulo, dupla, tobbszor, kora: a szövegük és a végigvezetésük az eletkor-egyutt.js-ben
-     ⑥ nagy, harom, mese · ⑧ mikor, utoler: eletkor-nagy.js · ⑦ tobbszor, kora, dupla háromszor–ötször: eletkor-egyutt.js
+     ⑥ nagy, harom, mese · ⑦ mikor, utoler: eletkor-nagy.js · ⑧ tobbszor, kora, dupla háromszor–ötször: eletkor-egyutt.js (a ⑦ és a ⑧ sorrendje a producer döntése, 12-28)
      ⑨ vegyesen: kulonb („mennyivel lesz idősebb?”) és osszeg („hány évesek lesznek együtt?”) ugyanazokkal a számokkal, egymás után (ellen); mellettük a korábbi gondolatok
    GON: melyik gondolat (lépcső) feladata; a szöveg, a segítség és a kép ezt nézi, a lep csak azt mondja meg, melyik lépcsőn jött (a ⑨ kever).
    Egy feladat: { lep, kicsi, fajta, m, ki, most, t0: melyik évben áll a kép, cel: melyik évet kérdezi, kie: kinek a kora, e, sorok }. Idő: 0 = most, 3 = 3 év múlva, −3 = 3 éve.
@@ -13,7 +13,7 @@ var ELETKOR = (function () {
 var KOR = { roza: 0, vince: 2, hanna: 6, kiralyno: 30, kiraly: 36 };
 var NEV = { roza: "Róza", vince: "Vince", hanna: "Hanna", kiralyno: "a királynő", kiraly: "a király", aron: "Áron", luca: "Luca", szomszed: "a szomszéd király", anyu: "az anyukája" };
 var HAROM = ["roza", "vince", "hanna"], NEGY = HAROM.concat("kiralyno"), NEGYK = HAROM.concat("kiraly");
-var GON = { mulva: 1, eve: 1, lesz: 1, volt: 1, amikor: 2, szul: 2, utol: 2, kulonb: 2, egyutt: 3, egyuttmost: 3, osszeg: 3, parok: 4, oszt: 4, szulo: 5, dupla: 5, tobbszor: 5, kora: 5, nagy: 6, harom: 6, mese: 6, mikor: 8, utoler: 8 };
+var GON = { mulva: 1, eve: 1, lesz: 1, volt: 1, amikor: 2, szul: 2, utol: 2, kulonb: 2, egyutt: 3, egyuttmost: 3, osszeg: 3, parok: 4, oszt: 4, szulo: 5, dupla: 5, tobbszor: 5, kora: 5, nagy: 6, harom: 6, mese: 6, mikor: 7, utoler: 7 };
 var LEPCSO = [null,
   { kicsi: [[["mulva", ["roza"], [5], 3], ["mulva", ["roza"], [4], 5]]],
     rendes: [
@@ -45,7 +45,7 @@ var LEPCSO = [null,
       [["oszt", ["roza", "hanna"], [3, 9], 0], ["oszt", ["luca", "hanna"], [4, 11], 0]],
       [["oszt", ["aron", "hanna"], [5, 9], 1], ["oszt", ["roza", "vince"], [9, 11], 1]],
       [["oszt", ["roza", "vince"], [7, 9], 0], ["oszt", ["vince", "hanna"], [7, 11], 0]]] },
-  /* ⑤ kétszer annyi idős. Az első az élő példa (elso: mindig Lucával kezd). A háromszor, négyszer annyi a ⑦ lépcsőn van */
+  /* ⑤ kétszer annyi idős. Az első az élő példa (elso: mindig Lucával kezd). A háromszor, négyszer annyi a ⑧ lépcsőn van */
   { elso: true, kicsi: [[["szulo", ["luca", "anyu"], [0, 29]], ["szulo", ["roza", "kiralyno"], [0, 30]]]],
     rendes: [
       [["tobbszor", ["roza", "hanna"], [3, 9], 2], ["tobbszor", ["vince", "hanna"], [2, 6], 2]],
@@ -53,7 +53,7 @@ var LEPCSO = [null,
       [["kora", ["roza", "hanna"], [2, 8], 2], ["kora", ["vince", "hanna"], [1, 5], 2]],
       [["dupla", ["roza"], [4], 2], ["dupla", ["vince"], [6], 2]],
       [["tobbszor", ["roza", "kiralyno"], [10, 40], 2], ["tobbszor", ["aron", "szomszed"], [9, 37], 2]]] },
-  /* ⑥ nagy számok: leveszem a többletet, a maradékot egyformán elosztom, a többletet visszaadom (egy út); más mesével is */
+  /* ⑥ nagy számok: levonom a különbséget, a maradékot egyformán elosztom (egy út); más mesével is */
   { kicsi: [[["nagy", ["kiralyno", "kiraly"], [35, 41], 0], ["nagy", ["aron", "szomszed"], [9, 37], 0]]],
     rendes: [
       [["nagy", ["kiraly", "szomszed"], [45, 52], 1], ["nagy", ["luca", "anyu"], [9, 38], 1]],
@@ -61,15 +61,7 @@ var LEPCSO = [null,
       [["harom", HAROM, [10, 12, 16], 0], ["harom", HAROM, [7, 9, 13], 0]],
       [["mese", ["dio"], [23, 35], 1], ["mese", ["persely"], [28, 36], 1]],
       [["harom", HAROM, [9, 11, 15], 2], ["harom", HAROM, [12, 14, 18], 2]]] },
-  /* ⑦ háromszor, négyszer, ötször annyi: a többlet két, három, négy egyforma rész */
-  { kicsi: [[["tobbszor", ["roza", "kiralyno"], [10, 40], 3], ["tobbszor", ["aron", "szomszed"], [10, 38], 3]]],
-    rendes: [
-      [["tobbszor", ["roza", "kiraly"], [9, 45], 4], ["tobbszor", ["roza", "kiralyno"], [7, 37], 4]],
-      [["dupla", ["luca"], [5], 3], ["dupla", ["aron"], [6], 3]],
-      [["tobbszor", ["hanna", "kiralyno"], [15, 39], 3], ["tobbszor", ["roza", "kiraly"], [14, 50], 4]],
-      [["kora", ["roza", "kiralyno"], [8, 38], 3], ["kora", ["vince", "kiralyno"], [6, 34], 3]],
-      [["tobbszor", ["aron", "szomszed"], [5, 33], 5], ["tobbszor", ["hanna", "kiralyno"], [4, 28], 5]]] },
-  /* ⑧ hány év múlva (hány éve) lesznek együtt ennyi évesek; mikor érik utol együtt a felnőttet */
+  /* ⑦ hány év múlva (hány éve) lesznek együtt ennyi évesek; mikor érik utol együtt a felnőttet */
   { kicsi: [[["mikor", ["roza", "vince"], [5, 7], 4], ["mikor", ["luca", "aron"], [4, 7], 3]]],
     rendes: [
       [["mikor", HAROM, [4, 6, 10], 10], ["mikor", HAROM, [6, 8, 12], 8]],
@@ -77,6 +69,14 @@ var LEPCSO = [null,
       [["mikor", HAROM, [9, 11, 15], -4], ["mikor", HAROM, [8, 10, 14], -3]],
       [["utoler", NEGY, [4, 6, 10, 34], 7], ["utoler", NEGY, [6, 8, 12, 36], 5]],
       [["utoler", NEGYK, [9, 11, 15, 45], 5], ["utoler", NEGYK, [8, 10, 14, 44], 6]]] },
+  /* ⑧ háromszor, négyszer, ötször annyi: dobozokkal (a kisebb kora egy doboz). Az első feladat mostani számai közt ne legyen többszörös: a 40 és a 10 félrevitt (a producer, 12-28) */
+  { kicsi: [[["tobbszor", ["roza", "kiralyno"], [9, 39], 3], ["tobbszor", ["aron", "szomszed"], [10, 38], 3]]],
+    rendes: [
+      [["tobbszor", ["roza", "kiraly"], [9, 45], 4], ["tobbszor", ["roza", "kiralyno"], [7, 37], 4]],
+      [["dupla", ["luca"], [5], 3], ["dupla", ["aron"], [6], 3]],
+      [["tobbszor", ["hanna", "kiralyno"], [15, 39], 3], ["tobbszor", ["roza", "kiraly"], [14, 50], 4]],
+      [["kora", ["roza", "kiralyno"], [8, 38], 3], ["kora", ["vince", "kiralyno"], [6, 34], 3]],
+      [["tobbszor", ["aron", "szomszed"], [5, 33], 5], ["tobbszor", ["hanna", "kiralyno"], [4, 28], 5]]] },
   /* ⑨ vegyesen: neki kell eldöntenie, mi változik és mi marad */
   { kicsi: [[["kulonb", ["roza", "vince"], [6, 8], 5], ["kulonb", ["luca", "hanna"], [5, 12], 4]]],
     rendes: [
@@ -117,7 +117,7 @@ function feladat(lep, kicsi, m) {
   f.szalag = Math.max.apply(null, f.most) > 20;   /* sok gyertya helyett szalag */
   return f;
 }
-function mas(f) { return f.gon === 6 || f.gon === 8 ? ELETKOR_NAGY : ELETKOR_EGYUTT; }   /* melyik fájl ismeri ezt a gondolatot */
+function mas(f) { return f.gon === 6 || f.gon === 7 ? ELETKOR_NAGY : ELETKOR_EGYUTT; }   /* melyik fájl ismeri ezt a gondolatot */
 /* ⑨ ugyanazok a számok, másik kérdés: az egyikben a különbség marad, a másikban az összeg nő */
 function ellen(m) { return m[0] === "kulonb" || m[0] === "osszeg" ? [m[0] === "kulonb" ? "osszeg" : "kulonb"].concat(m.slice(1)) : null; }
 function szamnev(n) { return ["nulla", "egy", "két", "három", "négy", "öt", "hat", "hét", "nyolc", "kilenc", "tíz"][n] || String(n); }
