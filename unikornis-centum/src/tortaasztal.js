@@ -10,7 +10,7 @@
    próbálgat: a kérdezett oszlopba ír, a másik kor és a különbség magától kijön, minden próbája ott marad. A táblázatban a nem talált szám próba, nem tévedés (a naplóba sem kerül).
    ⑤ kétszer annyi: 1. tévedés után a kép arra az évre áll, amit a gyerek mondott; a végigvezetés két szalag és egy táblázat, a kisebbik születésétől indulva.
    ⑥ nagy számok: a szereplők (vagy a mese tárgyai) fölött az „együtt” szalag; 1. tévedés → a táblázat az ő számával, 2. vagy „Segíts!” → a rövid út három kérdése (egyszer előbb kicsiben).
-   ⑦ 1. tévedés után a mondott évre áll a kép; a végigvezetés: mennyi hiányzik, egy év mennyit hoz · ⑧ a képen a tortákon számgyertya (szamos), a végigvezetés a keresett évet rajzolja dobozokkal · ⑨ kever, és ugyanazokkal a számokkal kérdez kétfélét (taEllen).
+   ⑦ 1. tévedés után a mondott évre áll a kép; a végigvezetés: mennyi hiányzik, egy év mennyit hoz · ⑤, ⑧ felnőttnél a képen a tortákon számgyertya (szamos); a ⑧ végigvezetése a keresett évet rajzolja dobozokkal · ⑨ kever, és ugyanazokkal a számokkal kérdez kétfélét (taEllen).
    Melyik gondolat: x.m.gon (nem a lépcső!). A ⑥–⑧ külön rajzai: kepcsarnok-nagy.js.
    A ③-tól a 📓 füzet magától bejön (sfBejon); telefonon az alsó felébe, olyankor a kép tömörebb (Q.fz). A teremben félrecsúszik (sfFelre).
    Lapozással, táblázattal kijött válasz: az épülő darab jár, de lépcsőbe, jelvénybe nem számít (visszater.js: elsore = hamis). Zárt névtér. */

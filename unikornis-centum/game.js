@@ -42215,7 +42215,7 @@ return { hang: hang, MESE: MESE, feladat: feladat, sug: sug, sorba: sorba, tippE
      ⑤ szulo: [kik, [0, hány éves volt, amikor a kisebb született]], az élő példa · dupla: kétszer annyi, „mint most” · tobbszor: [kik, korok, 2] hány év múlva / hány éve · kora: hány éves lesz akkor a kisebb
         Fő gondolat: akkor kétszer annyi, amikor a kisebb annyi éves, amennyi a nagyobb volt a születésekor. A „korkülönbség” szó nem hangzik el.
      ⑧ ugyanez háromszor, négyszer, ötször annyival (doboz): a keresett évből indul. A kisebb kora egy doboz, a nagyobbé három ugyanilyen; a többi doboz együtt a két kor különbsége (lepDoboz)
-     szamos: itt a feladat képe két torta a mostani koruk számgyertyájával (a szalagon a mostani arány látszott, és félrevitt; a producer, 12-28)
+     szamos: ahol felnőtt is van (a kétszer annyinál is), a feladat képe két torta a mostani koruk számgyertyájával (a szalagon a mostani arány látszott, és félrevitt; a producer, 12-28)
    Egy lépés a végigvezetésben: { l: lapozni kell (cel: meddig) · e: ezt a számot várja · kul: a piros gyertyákat számolja ·
      egys: a négyzet alatti szó · hint: ha téved · vege }; az ⑤ táblázatában t: melyik évet mutatja a szalag · elozo: a már ismert sor · sor: [felirat, a kisebb, a nagyobb]; „?”: ide ír (egy szám: a két oszlop közepén) · szam: a szalag részein a szám is látszik · dob: a ⑧ dobozai: [mi áll bennük, honnan tart a kapocs (1: a pirosak, 0: mind), a felirata, lüktet-e a piros] */
 var ELETKOR_EGYUTT = (function () {
@@ -42247,7 +42247,7 @@ function feladat(f, a) {
     f.sorok = [nev(f.ki[0], 1) + " " + k0 + " éves.", "Hány év múlva lesz " + SZOR[a] + " annyi idős, mint most?"];
   } else {
     f.cel = (k1 - k0) / (a - 1) - k0; f.szor = a; n = Math.abs(f.cel);
-    f.doboz = a > 2; f.szamos = f.doboz && f.szalag; if (f.szamos) f.szalag = false;
+    f.doboz = a > 2; f.szamos = f.szalag; f.szalag = false;
     var ket = nev(f.ki[0], 1) + " " + k0 + ", " + nev(f.ki[1]) + " " + k1 + " éves.", B = nev(f.ki[1]), A = nev(f.ki[0]);
     if (f.fajta === "kora") { f.kie = 0; f.e = k0 + f.cel; f.sorok = [ket, "Hány éves lesz " + A + ", amikor " + B + " " + SZOR[a] + " annyi idős lesz, mint ő?"]; }
     else { f.kie = -1; f.e = n; f.egyseg = f.cel > 0 ? "év múlva" : "évvel ezelőtt"; f.sorok = [ket, (f.cel > 0 ? "Hány év múlva lesz " : "Hány évvel ezelőtt volt ") + B + " " + SZOR[a] + " annyi idős, mint " + A + "?"]; }
@@ -44109,7 +44109,7 @@ JELENETEK.balterem = {
    próbálgat: a kérdezett oszlopba ír, a másik kor és a különbség magától kijön, minden próbája ott marad. A táblázatban a nem talált szám próba, nem tévedés (a naplóba sem kerül).
    ⑤ kétszer annyi: 1. tévedés után a kép arra az évre áll, amit a gyerek mondott; a végigvezetés két szalag és egy táblázat, a kisebbik születésétől indulva.
    ⑥ nagy számok: a szereplők (vagy a mese tárgyai) fölött az „együtt” szalag; 1. tévedés → a táblázat az ő számával, 2. vagy „Segíts!” → a rövid út három kérdése (egyszer előbb kicsiben).
-   ⑦ 1. tévedés után a mondott évre áll a kép; a végigvezetés: mennyi hiányzik, egy év mennyit hoz · ⑧ a képen a tortákon számgyertya (szamos), a végigvezetés a keresett évet rajzolja dobozokkal · ⑨ kever, és ugyanazokkal a számokkal kérdez kétfélét (taEllen).
+   ⑦ 1. tévedés után a mondott évre áll a kép; a végigvezetés: mennyi hiányzik, egy év mennyit hoz · ⑤, ⑧ felnőttnél a képen a tortákon számgyertya (szamos); a ⑧ végigvezetése a keresett évet rajzolja dobozokkal · ⑨ kever, és ugyanazokkal a számokkal kérdez kétfélét (taEllen).
    Melyik gondolat: x.m.gon (nem a lépcső!). A ⑥–⑧ külön rajzai: kepcsarnok-nagy.js.
    A ③-tól a 📓 füzet magától bejön (sfBejon); telefonon az alsó felébe, olyankor a kép tömörebb (Q.fz). A teremben félrecsúszik (sfFelre).
    Lapozással, táblázattal kijött válasz: az épülő darab jár, de lépcsőbe, jelvénybe nem számít (visszater.js: elsore = hamis). Zárt névtér. */
