@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kissárkány az új stílusban — rajzterv</title>
+<style>
+  body { margin: 0; background: #fbf5ec; color: #3a2f2a; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.2; }
+  h2 { margin: 40px 0 6px; font-size: 21px; border-bottom: 2px solid #ead9c4; padding-bottom: 4px; }
+  p { max-width: 68ch; }
+  .al { color: #6d5d51; margin: 0 0 14px; }
+  .sor { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .sor.ket { grid-template-columns: 1fr 1fr; }
+  .sor.negy { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  @media (max-width: 720px) { .sor.ket { grid-template-columns: 1fr; } }
+  .lap { background: #fffdf9; border: 2px solid #ead9c4; border-radius: 14px; padding: 10px 10px 12px; text-align: center; }
+  .lap svg { width: 100%; height: auto; display: block; background: linear-gradient(#eef4fb 0 86%, #dfe8cf 86%); border-radius: 10px; }
+  .ln-buborek, .ln-szikra { display: none; }
+  .lap b { display: block; margin-top: 8px; font-size: 17px; }
+  .lap small { color: #6d5d51; font-size: 14px; }
+  .szinek { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .szin { background: #fffdf9; border: 3px solid #ead9c4; border-radius: 14px; padding: 6px 6px 8px; cursor: pointer; font: inherit; font-weight: 600; color: inherit; }
+  .szin svg { width: 100%; height: auto; display: block; }
+  .szin.be { border-color: #8a5fd0; background: #f5edff; }
+  .gombok { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .gomb { padding: 8px 16px; min-height: 44px; border-radius: 22px; border: 2px solid #b79be0; background: #fff; cursor: pointer; font: inherit; color: inherit; }
+  .gomb.be { background: #7a4fc4; border-color: #7a4fc4; color: #fff; }
+  .gomb.fo { background: #ffd86b; border-color: #c99a3a; font-weight: 700; }
+  .gomb:focus-visible, .szin:focus-visible { outline: 3px solid #2f6fd0; outline-offset: 2px; }
+  #epitszoveg { min-height: 1.5em; font-weight: 600; margin: 10px 0 0; }
+  .epit { max-width: 620px; }
+  .dontes { padding-left: 22px; max-width: 72ch; }
+  .dontes > li { margin: 14px 0; }
+  .dontes ul { margin: 4px 0 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kissárkány az új unikornis stílusában</h1>
+  <p class="al">Rajzterv, 2026. december 28. Az új rajz még nincs a játékban.</p>
+
+  <h2>1. A mostani és az új</h2>
+  <p class="al">A gyerek kérése: „olyan legyen, mint a mostani smaragd, csak szebb”. Megmaradt a kerek feje, a pocakja, a testtartása és a szíves farka. Új a nagy, színes szem, a hártyás szárny, a gyűrűs szarv, a karmos mancs és az árnyékolás.</p>
+  <div class="sor ket" id="regi-uj"></div>
+
+  <h2>2. A hat alapszín</h2>
+  <p class="al">Koppints egy színre: a lap többi részén is az a sárkány látszik.</p>
+  <div class="lap"><div id="nagy"></div><b id="nagynev"></b></div>
+  <div class="szinek" id="szinek"></div>
+
+  <h2>3. A hat saját tárgy</h2>
+  <p class="al">Minden helyre egy: fej, nyak, hát, mancs, farok, szárny. Közös anyaguk az arany és az izzó parázskő.</p>
+  <div class="sor" id="targyak"></div>
+
+  <h2>4. Így épül fel a küldetésben</h2>
+  <p class="al">Minden tárgy tíz darabból áll, mint a mostani küldetéseknél. Válassz egyet, és rakd fel a darabjait.</p>
+  <div class="gombok" id="epitvalaszt"></div>
+  <div class="lap epit"><div id="epitkep"></div><p id="epitszoveg" aria-live="polite"></p>
+    <div class="gombok" style="justify-content:center;margin:10px 0 0"><button class="gomb fo" id="felrak">Felrakok egy darabot</button><button class="gomb" id="elolrol">Elölről</button></div></div>
+
+  <h2>5. Mind a hat tárgy egyszerre</h2>
+  <div class="gombok" id="kapcsolok"></div>
+  <div class="lap epit" id="mind"></div>
+
+  <h2>6. A régi ruhái is jók rá</h2>
+  <p class="al">Az új rajz arányai a régiek, ezért a már megszerzett ruhák ráillenek. A játékba kerüléskor még igazítok rajtuk.</p>
+  <div class="sor negy" id="regiruha"></div>
+
+  <h2>7. Kérdések</h2>
+  <ol class="dontes">
+    <li><b>Jó-e így a sárkány?</b> Kérdezd meg a gyereket is.</li>
+    <li><b>Lecserélje-e a mostanit?</b>
+      <ul><li><b>A (javasolt):</b> igen, mindenkinél az új rajz lép a régi helyére. A megszerzett ruha, ágy és kisház mind megmarad.</li>
+      <li><b>B:</b> a kettő között a varázstükörnél lehessen váltani, mint a lónál.</li></ul></li>
+    <li><b>Mikor választ színt a gyerek?</b>
+      <ul><li><b>A (javasolt):</b> az első találkozáskor, ingyen; új gyerek a névadáskor. Később tündérharmatért kérhet másikat. Amíg nem választ, a mostani színéhez leghasonlóbbat kapja.</li>
+      <li><b>B:</b> bármikor, ingyen válthat.</li></ul></li>
+    <li><b>Jó-e a hat tárgy és a nevük?</b> Parázskő-korona, Kincsőrző-nyaklánc, Csillagpikkely-mellény, Mancsperecek, Csengős farokmasni, Csillagfény-szárnyékszer.</li>
+  </ol>
+  <p>Ha a rajz jó, a következő kör: szemből és hátulról, alva és repülve. Utána jöhet a játékba.</p>
+</main>
+<script>/*__JATEK__*/</script>
+<script>/*__SARKANY__*/</script>
+<script>
+var SZIN = "smaragd", VB = "14 18 270 220", VAL = SV_HOLMI.map(function (h) { return h.id; }), EPIT = "sv-fej", DB = 0;
+function el(i) { return document.getElementById(i); }
+function svg(vb, b, cim) { return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (cim || "") + '">' + b + "</svg>"; }
+var ARNY = '<ellipse cx="142" cy="231" rx="76" ry="6" fill="#3a2f2a" opacity=".14"/>';
+function kep(szin, lista, opt) { return ARNY + svSarkany(szin, svHolmiReszek(lista), opt); }
+function lap(k, c, a) { return '<div class="lap">' + k + "<b>" + c + "</b>" + (a ? "<small>" + a + "</small>" : "") + "</div>"; }
+function rajzol() {
+  var p = SV_SZIN[SZIN];
+  /* 1. régi–új azonos méretben; mellette az unikornissal a játék arányában (kölyök = 0,67 × unikornis) */
+  var regi = lenyRajz("fioka", lenyRegiPal), uj = kep(SZIN);
+  el("regi-uj").innerHTML =
+    lap(svg("-72 -110 256 122", '<g>' + regi + '</g><g transform="translate(124 0) scale(.5) translate(-150 -230)">' + uj + "</g>", "A régi és az új kissárkány"), "Balra a mostani, jobbra az új", "ugyanakkora méretben") +
+    lap(svg("0 0 420 214", '<g transform="translate(128 196) scale(1.28)">' + ufUnikornisSVG("rt-uni", "rozsa", 1, null, null) + '</g><g transform="translate(318 200) scale(-.86 .86) scale(.5) translate(-150 -230)">' + uj + "</g>", "Az unikornis és a kissárkány"), "Az unikornis mellett", "a játékbeli méretarányban");
+  el("nagy").innerHTML = svg("-40 14 380 226", kep(SZIN), p.nev); el("nagynev").textContent = p.nev;
+  el("targyak").innerHTML = SV_HOLMI.map(function (h) { return lap(svg(VB, kep(SZIN, [h.id]), h.nev), h.nev, h.leir); }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".szin"), function (b) { var be = b.getAttribute("data-sz") === SZIN; b.classList.toggle("be", be); b.setAttribute("aria-pressed", be); });
+  el("regiruha").innerHTML = ["sal", "sapka", "csizma", "kopeny", "kockamedal", "lampazsak", "revesz", "bekacsizma"].map(function (id) { return lap(svg("10 0 278 238", kep(SZIN, null, { sima: 1, regi: regiRuha(id), sapka: SH_HOLMI_BY[id].hely === "fej" }), SH_HOLMI_BY[id].nev), SH_HOLMI_BY[id].nev); }).join("");
+  epitRajzol(); mindRajzol();
+}
+/* a régi ruha a VALÓDI játékrajz (src/sarkany-holmi.js); a sapkánál a szarvakat az új sárkányé váltja */
+function regiRuha(id) { var R = shReszek(SH_HOLMI_BY[id], 10, null, { d: SV_K, szarv: SV_SZIN[SZIN].sz2 }); R.f = R.f.replace(/<g transform="translate\(0 -[56]\)">[\s\S]*?<\/g>/, ""); return R; }
+function epitRajzol() {
+  var h = SV_HOLMI_BY[EPIT];
+  el("epitvalaszt").innerHTML = SV_HOLMI.map(function (x) { return '<button class="gomb' + (x.id === EPIT ? " be" : "") + '" aria-pressed="' + (x.id === EPIT) + '" data-id="' + x.id + '">' + x.nev + "</button>"; }).join("");
+  el("epitkep").innerHTML = svg(VB, kep(SZIN, [{ id: EPIT, db: DB }]), h.nev);
+  el("epitszoveg").textContent = DB === 0 ? "Még egy darab sincs fent." : DB === 10 ? "Kész: " + h.nev + "!" : "Hoztál " + h.r[h.sor[DB - 1]][2] + ".";
+  el("felrak").disabled = DB === 10; el("felrak").style.opacity = DB === 10 ? .5 : 1;
+}
+function mindRajzol() {
+  el("kapcsolok").innerHTML = SV_HOLMI.map(function (h) { var be = VAL.indexOf(h.id) >= 0; return '<button class="gomb' + (be ? " be" : "") + '" aria-pressed="' + be + '" data-id="' + h.id + '">' + h.nev + "</button>"; }).join("");
+  el("mind").innerHTML = svg(VB, kep(SZIN, VAL), "Mind a hat tárgy");
+}
+var lenyRegiPal = LENY_PAL.menta;
+el("szinek").innerHTML = SV_SOR.map(function (k) { return '<button class="szin" data-sz="' + k + '">' + svg(VB, kep(k, null, { sima: 1 }), SV_SZIN[k].nev) + SV_SZIN[k].nev + "</button>"; }).join("");
+el("szinek").addEventListener("click", function (e) { var b = e.target.closest(".szin"); if (b) { SZIN = b.getAttribute("data-sz"); rajzol(); } });
+el("epitvalaszt").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { EPIT = b.getAttribute("data-id"); DB = 0; epitRajzol(); } });
+el("felrak").addEventListener("click", function () { if (DB < 10) { DB++; epitRajzol(); } });
+el("elolrol").addEventListener("click", function () { DB = 0; epitRajzol(); });
+el("kapcsolok").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var id = b.getAttribute("data-id"), i = VAL.indexOf(id); if (i >= 0) VAL.splice(i, 1); else VAL.push(id); mindRajzol(); });
+rajzol();
+</script>
+</body>
+</html>
