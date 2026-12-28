@@ -2,7 +2,7 @@
    Tervlap: terv/ketarcu-kristaly-tervlap.html (✅ D1–D6) · rajzterv: terv/ketarcu-kristaly-rajzterv.html · szavak: szavak-ketarcu.js ·
    a terem és a tárgyak: ketarcu-terem.js (ott a kz-rajzkészlet is).
    Egy szó = kétarcú kristály. Három forma, mind EGY koppintás a három kristálylap egyikére:
-     F1 arc   — nagy lap: az egyik arc egyik mondata; „Melyikben mást jelent?” (a két csali ugyanaz az arc, más mondattal)
+     F1 arc   — nagy lap: az egyik arc egyik mondata; „Melyikben jelent mást?” (a két csali ugyanaz az arc, más mondattal)
      F2 szo   — két jelentés (az elején segítő mondattal), köztük a „?” kristály; „Melyik szó jelenti ezt is, azt is?”
      F3 hiany — két mondat közös hiánnyal; „Melyik szó illik mindkét helyre?” (a rag ki van írva)
    Jó válasz: „Igaz!”, a nagy kristály megfordul (nincs magyarázat). 1. hiba: a választott lap megfordul, és megmondja, mi a baj, a jó
@@ -16,7 +16,7 @@ VS_SZIN.ketarcu2 = { teto: "#cfe6f2", csik: "#fff", sotet: "#5687c2", cimer: "�
 VS_SZIN.ketarcu3 = { teto: "#f6c4d2", csik: "#fff", sotet: "#c46b9b", cimer: "💎" };
 VS_SZIN.ketarcu4 = { teto: "#cdeee8", csik: "#fff", sotet: "#4a9f96", cimer: "💎" };
 
-var KC_KERDES = { arc: "Melyikben mást jelent?", szo: "Melyik szó jelenti ezt is, azt is?", hiany: "Melyik szó illik mindkét helyre?" };
+var KC_KERDES = { arc: "Melyikben jelent mást?", szo: "Melyik szó jelenti ezt is, azt is?", hiany: "Melyik szó illik mindkét helyre?" };
 var KC_FOK_MAX = 2;   /* a 3–4. fok a 2. kód-körben jön */
 var KC_IKON = { "fül": "ful", "egér": "eger", "nyelv": "nyelv", "toll": "toll", "levél": "level", "körte": "korte", "korona": "korona", "vár": "var", "ég": "eg", "szem": "szem" };
 

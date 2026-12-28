@@ -293,7 +293,7 @@ $("s-fuggo").innerHTML=`<rect x="-200" y="-260" width="400" height="500" fill="u
  fenyfolt(4,-80,80,"rozsa")+`<path d="M4 -162 V-132" stroke="${OL}" stroke-width="1.4"/>`+fuggo(4,-132,104,44,"lila","rozsa","forog",0)+`<path d="M-58 -158 V-118" stroke="${OL}" stroke-width="1.2"/>`+fuggo(-58,-118,56,22,"kek","turkiz","forog",1.5)+`<path d="M66 -158 V-112" stroke="${OL}" stroke-width="1.2"/>`+fuggo(66,-112,50,20,"arany","kek","forog",3)+csillan(-80,-60,5,.4)+csillan(90,-50,5,2);
 
 /* ---------- 2. A FELADAT A TEREMBEN ---------- */
-const F1={kerdes:"Melyikben mást jelent?",fo:`A ${kiem("fül")}em fázik.`,v:[`A nyuszi ${kiem("füle","kek")} hosszú.`,`A bögre ${kiem("füle","kek")} letört.`,`Befogta a ${kiem("fülé","kek")}t.`],jo:1};
+const F1={kerdes:"Melyikben jelent mást?",fo:`A ${kiem("fül")}em fázik.`,v:[`A nyuszi ${kiem("füle","kek")} hosszú.`,`A bögre ${kiem("füle","kek")} letört.`,`Befogta a ${kiem("fülé","kek")}t.`],jo:1};
 function foLap(x,y,w,h,fs,F){return lap(x,y,w,h,"lila",szoveg(F.kerdes,fs*.62,-h*.22,"#7a6a92")+szoveg(F.fo,fs,h*.14));}
 let S=terem(800,480)+csillarAt(400,48,1,3)+foLap(400,262,360,92,30,F1);
 F1.v.forEach((t,i)=>S+=`<g class="lebeg" style="animation-delay:${i*.5}s">`+lap(160+i*240,378,220,60,"kek",szoveg(t,17,1))+`</g>`);

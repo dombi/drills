@@ -39501,7 +39501,7 @@ var KZ_NEV = ["a kristálycsillár", "a kristályforrás", "a kristályfa", "a k
    keret: ide kerül a feladat-kép (a csillár alatt) · lebeg: „Tedd a helyére!” [x, y, legnagyobb méret] */
 var KZ_ELR = {
   teljes: { w: 800, h: 480, uni: [64, 462, .34], fekszik: [300, 466], keret: [121, 192, 557, 227],
-            resz: [[400, 44, .94], [172, 446, 1], [600, 402, 1], [400, 352, 1], [584, 440, 1], [140, 330, .9], [400, 364, 1], [716, 354, 1]] },
+            resz: [[400, 38, .81], [172, 446, 1], [600, 402, 1], [400, 352, 1], [584, 440, 1], [140, 330, .9], [400, 364, 1], [716, 354, 1]] },
   keskeny: { w: 360, h: 680, uni: [112, 666, .3], fekszik: [196, 668], keret: [16, 199, 328, 408],
              resz: [[180, 62, .72], [70, 610, .72], [280, 560, .8], [180, 500, .74], [250, 630, .62], [72, 470, .6], [180, 510, .74], [306, 470, .62]] } };
 var KZ_LEBEG = { teljes: [214, 200, 130], keskeny: [84, 230, 110] };
@@ -39514,6 +39514,7 @@ var KZ_DEFS = (function () {
     var v = KZ_SZIN[n][0], k = KZ_SZIN[n][1], s = KZ_SZIN[n][2];
     d += `<linearGradient id="ta-kz-k-${n}" x1="0" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="${v}"/><stop offset=".5" stop-color="${k}"/><stop offset="1" stop-color="${s}"/></linearGradient>` +
       `<linearGradient id="ta-kz-l-${n}" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="${v}"/><stop offset="1" stop-color="${k}"/></linearGradient>` +
+      `<linearGradient id="ta-kz-m-${n}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${v}"/><stop offset=".4" stop-color="${k}"/><stop offset="1" stop-color="${k}"/></linearGradient>` +
       `<radialGradient id="ta-kz-g-${n}"><stop offset="0" stop-color="${k}" stop-opacity=".85"/><stop offset=".55" stop-color="${k}" stop-opacity=".3"/><stop offset="1" stop-color="${k}" stop-opacity="0"/></radialGradient>`;
   }
   return "<defs>" + d + `<linearGradient id="ta-kz-ko" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#f6f0fb"/><stop offset=".5" stop-color="#ddd0ea"/><stop offset="1" stop-color="#b6a3cc"/></linearGradient>
@@ -39527,6 +39528,7 @@ var KZ_DEFS = (function () {
  <linearGradient id="ta-kz-tocsa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf6ff"/><stop offset="1" stop-color="#9ccbef"/></linearGradient>
  <linearGradient id="ta-kz-test" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3eef9"/><stop offset="1" stop-color="#d6cbe6"/></linearGradient>
  <linearGradient id="ta-kz-arany" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".5" stop-color="#f0cf7a"/><stop offset="1" stop-color="#c29640"/></linearGradient>
+ <linearGradient id="ta-kz-gomb" x1="0" y1=".1" x2="1" y2=".3"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="${KZ_OL}" stop-opacity="0"/><stop offset="1" stop-color="${KZ_OL}" stop-opacity=".38"/></linearGradient>
  <radialGradient id="ta-kz-csfeny"><stop offset="0" stop-color="#fffbe9" stop-opacity=".95"/><stop offset=".4" stop-color="#f6eaff" stop-opacity=".6"/><stop offset="1" stop-color="#f6eaff" stop-opacity="0"/></radialGradient>
  <linearGradient id="ta-kz-bor" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#fff4ec"/><stop offset="1" stop-color="#f3cdb5"/></linearGradient>
  <linearGradient id="ta-kz-falbal" gradientUnits="userSpaceOnUse" x1="-260" y1="0" x2="40" y2="0"><stop offset="0" stop-color="#b39fcb"/><stop offset="1" stop-color="#ddd0ea"/></linearGradient>
@@ -39567,14 +39569,36 @@ function kzKetarcuTest(h,w,A,B){var t=-h,s=-h*.7,a=w/2,sw=Math.min(2.6,Math.max(
 function kzKetarcu(x,y,h,w,A,B,fordul=false){
  if(!fordul) return `<g transform="translate(${x} ${y})">${kzKetarcuTest(h,w,A,B)}</g>`;
  return `<g transform="translate(${x} ${y})"><g class="kz-fordit"><g class="kz-arcA">${kzKetarcuTest(h,w,A,B)}</g><g class="kz-arcB">${kzKetarcuTest(h,w,B,A)}</g></g></g>`;}
-function kzFuggo(x,y,h,w,A,B,cls="kz-forog",kes=0){var m=h*.36,a=w/2,sw=Math.min(2.2,Math.max(1,w*.09));
- var kont=`M0 0 Q${a*.75} ${m*.45} ${a} ${m} Q${a*.6} ${h*.72} 0 ${h} Q${-a*.6} ${h*.72} ${-a} ${m} Q${-a*.75} ${m*.45} 0 0Z`;
- return `<g transform="translate(${x} ${y})"><g class="${cls}" style="animation-delay:${kes}s">
- <path d="${kont}" fill="url(#ta-kz-k-${A})" stroke="${KZ_OL}" stroke-width="${sw}" stroke-linejoin="round"/>
- <path d="M0 0 Q${a*.75} ${m*.45} ${a} ${m} Q${a*.6} ${h*.72} 0 ${h} L${a*.3} ${m}Z" fill="url(#ta-kz-k-${B})" stroke="${KZ_OL}" stroke-width="${sw*.55}" stroke-linejoin="round"/>
- <path d="M${-a} ${m} L${a} ${m}" stroke="#fff" stroke-opacity=".6" stroke-width="${Math.max(.7,w*.05)}"/>
- <path d="M${-a*.62} ${m*.95} Q${-a*.55} ${m*.45} ${-a*.08} ${h*.06}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${Math.max(.9,w*.09)}" stroke-linecap="round"/>
- <path d="M${-a*.5} ${m*1.2} Q${-a*.3} ${h*.65} ${-a*.05} ${h*.86}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="${Math.max(.7,w*.06)}" stroke-linecap="round"/></g></g>`;}
+/* függő, csiszolt kristály valódi testtel (a producer, 12-28: „testetlen”; előtte lapos rajz volt, amely forgáskor papírként csíkká lapult).
+   A körvonal áll, a LAPOK fordulnak körbe rajta: n lap (fele az A, fele a B arc), az élek hosszúsági körök (szög: 0 = szemben, ±90 = a széle),
+   a derékvonal elöl lejjebb ível (d), alatta árnyék. forog: SMIL-mozgás (Safariban is megy; a CSS-ben nincs animálható `d`);
+   csökkentett mozgásnál egy szép állásban áll. kes: hány mp-cel jár előrébb. */
+var KZ_FORDUL = 14;   /* egy teljes fordulat, mp */
+function kzFuggo(x, y, h, w, A, B, forog, kes, n) {
+  n = n || 4;
+  var m = h * .36, a = w / 2, d = h * .075, lep = 360 / n, sw = Math.min(2.2, Math.max(1, w * .08)), F = function (v) { return Math.round(v * 100) / 100; };
+  var pt = function (al) { al = Math.max(-90, Math.min(90, al)) * Math.PI / 180; var s = Math.sin(al) * a; return { s: s, y: m + d * Math.cos(al) }; };
+  var le = function (p) { return "Q" + F(p.s * .75) + " " + F(m * .45) + " " + F(p.s) + " " + F(p.y) + "Q" + F(p.s * .6) + " " + F(h * .72) + " 0 " + F(h); };
+  var fel = function (p) { return "Q" + F(p.s * .6) + " " + F(h * .72) + " " + F(p.s) + " " + F(p.y) + "Q" + F(p.s * .75) + " " + F(m * .45) + " 0 0"; };
+  var lap = function (k, t) { var e = (k * lep + t + 90) % 360 - 180; return "M0 0" + le(pt(e)) + fel(pt(e + lep)) + "Z"; };
+  var elek = function (t) { for (var j = 0, E = []; j < n / 2; j++) E.push(pt(-90 + j * lep + t % lep)); return E; };
+  var derek = function (t) { return "M" + F(-a) + " " + F(m) + elek(t).map(function (p) { return "L" + F(p.s) + " " + F(p.y); }).join("") + "L" + F(a) + " " + F(m); };
+  var el = function (t) { return elek(t).map(function (p) { return "M0 0" + le(p); }).join("") + derek(t); };
+  var also = function (t) { return derek(t) + "Q" + F(a * .6) + " " + F(h * .72) + " 0 " + F(h) + "Q" + F(-a * .6) + " " + F(h * .72) + " " + F(-a) + " " + F(m) + "Z"; };
+  var mozog = forog && !lkCsokkent(), ut = function (f, attr, meddig) {   /* meddig: ennyi fok után ismétlődik */
+    var V = []; if (mozog) for (var t = 0; t <= meddig; t += 30) V.push(f(t % 360));
+    if (mozog && meddig < 360) V[V.length - 1] = f(meddig - .01);
+    return '<path d="' + f(mozog ? 0 : 28) + '" ' + attr + (mozog ? '><animate attributeName="d" values="' + V.join(";") + '" dur="' + F(KZ_FORDUL * meddig / 360) + 's" begin="-' + F(kes || 0) + 's" repeatCount="indefinite"/></path>' : "/>");
+  };
+  var kont = "M0 0" + le({ s: a, y: m }) + fel({ s: -a, y: m }) + "Z", s = '<path d="' + kont + '" fill="url(#ta-kz-k-' + A + ')"/>';
+  for (var k = 0; k < n; k++) s += ut(lap.bind(null, k), 'fill="url(#ta-kz-' + ((k % (n / 2)) % 2 ? "m" : "k") + "-" + (k < n / 2 ? A : B) + ')"', 360);
+  s += ut(also, 'fill="' + KZ_OL + '" opacity=".2"', lep) + ut(el, 'fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="' + F(Math.max(.6, w * .035)) + '" stroke-linejoin="round"', lep);
+  return '<g transform="translate(' + F(x) + " " + F(y) + ')">' + s +
+    '<path d="' + kont + '" fill="url(#ta-kz-gomb)" stroke="' + KZ_OL + '" stroke-width="' + F(sw) + '" stroke-linejoin="round"/>' +
+    '<path d="M' + F(-a * .66) + " " + F(m * .95) + "Q" + F(-a * .55) + " " + F(m * .5) + " " + F(-a * .12) + " " + F(h * .07) + '" fill="none" stroke="#fff" stroke-opacity=".95" stroke-width="' + F(Math.max(.9, w * .085)) + '" stroke-linecap="round"/>' +
+    '<path d="M' + F(a * .62) + " " + F(m * 1.35) + "Q" + F(a * .42) + " " + F(h * .68) + " " + F(a * .1) + " " + F(h * .88) + '" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="' + F(Math.max(.6, w * .05)) + '" stroke-linecap="round"/>' +
+    '<circle r="' + F(Math.max(1.5, w * .1)) + '" fill="url(#ta-kz-arany)" stroke="' + KZ_OL + '" stroke-width="' + F(sw * .7) + '"/></g>';
+}
 function kzLapAlak(w,h){var a=w/2,b=h/2,c=Math.min(h*.38,26);
  return `M${-a} 0 Q${-a+2} ${-b*.4} ${-a+c} ${-b} L${a-c} ${-b} Q${a-2} ${-b*.4} ${a} 0 Q${a-2} ${b*.4} ${a-c} ${b} L${-a+c} ${b} Q${-a+2} ${b*.4} ${-a} 0Z`;}
 function kzLapTest(w,h,sz){var a=w/2,b=h/2,c=Math.min(h*.38,26);
@@ -39588,19 +39612,19 @@ function kzGyuru(y,R,r=.24){return `<ellipse cx="0" cy="${y}" rx="${R}" ry="${R*
  <path d="M${-R*.8} ${y+R*r*.62} Q0 ${y+R*r*1.12} ${R*.8} ${y+R*r*.62}" fill="none" stroke="#fffbe6" stroke-width="1.6" stroke-linecap="round"/>`;}
 function kzKoszoru(y,R,n,h,w,r=.24,eltol=0){var hatul="",elol="";
  for(var i=0;i<n;i++){var t=(i/n)*Math.PI*2+eltol,x=R*Math.cos(t),yy=y+R*r*Math.sin(t),p=KZ_PAR[i%KZ_PAR.length];
-  var k=kzFuggo(x,yy+2,h*(Math.sin(t)>0?1:.85),w*(Math.sin(t)>0?1:.85),p[0],p[1],"kz-forog",(i*.7)%5);
+  var k=kzFuggo(x,yy+2,h*(Math.sin(t)>0?1:.85),w*(Math.sin(t)>0?1:.85),p[0],p[1],Math.sin(t)>0,i*2.3);   /* a hátsók állnak: félig takarva vannak, és így tableten is könnyű */
   var fog=`<path d="M${x} ${yy-1} L${x} ${yy+3}" stroke="${KZ_OL}" stroke-width="1.2"/>`;
   if(Math.sin(t)>0) elol+=fog+k; else hatul+=`<g opacity=".78">${fog+k}</g>`;}
  return {hatul,elol};}
 function kzCsElem(n){/* n = 1..5 egy elem rajza */
  if(n===1) return kzLanc()+kzGyuru(58,62);
- if(n===2){var k=kzKoszoru(58,62,8,30,12);return k.hatul+kzGyuru(58,62)+k.elol;}
- if(n===3){var k=kzKoszoru(122,100,10,36,13,.22,.3);
+ if(n===2){var k=kzKoszoru(58,62,8,30,13);return k.hatul+kzGyuru(58,62)+k.elol;}
+ if(n===3){var k=kzKoszoru(122,100,10,36,15,.22,.3);
   return `<path d="M0 72 L0 112" stroke="${KZ_OL}" stroke-width="5"/><path d="M0 72 L0 112" stroke="url(#ta-kz-arany)" stroke-width="3"/>
   <path d="M0 92 C-30 88 -70 92 -96 118 M0 92 C30 88 70 92 96 118 M0 98 C-18 104 -36 118 -40 140 M0 98 C18 104 36 118 40 140" fill="none" stroke="${KZ_OL}" stroke-width="5" stroke-linecap="round"/>
   <path d="M0 92 C-30 88 -70 92 -96 118 M0 92 C30 88 70 92 96 118 M0 98 C-18 104 -36 118 -40 140 M0 98 C18 104 36 118 40 140" fill="none" stroke="url(#ta-kz-arany)" stroke-width="3" stroke-linecap="round"/>`+
   k.hatul+kzGyuru(122,100,.22)+k.elol;}
- if(n===4) return `<circle cx="0" cy="112" r="7" fill="url(#ta-kz-k-lila)" stroke="${KZ_OL}" stroke-width="1.4"/><circle cx="-2" cy="110" r="2" fill="#fff" opacity=".9"/>`+kzFuggo(0,116,70,30,"lila","rozsa","kz-forog",0);
+ if(n===4) return `<circle cx="0" cy="112" r="7" fill="url(#ta-kz-k-lila)" stroke="${KZ_OL}" stroke-width="1.4"/><circle cx="-2" cy="110" r="2" fill="#fff" opacity=".9"/>`+kzFuggo(0,116,70,34,"lila","rozsa",true,0,6);
  if(n===5) return "";}
 function kzIK(n){var S=`stroke="${KZ_OL}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`,F=`fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"`;
  var D={
@@ -39670,7 +39694,7 @@ function kzDarabok(i, nyit) {
     kzKristaly(-52, 4, 26, 11, "lila", -14) + kzKristaly(56, 4, 24, 10, "rozsa", 14) + `<path d="M66 -62 q8 -10 0 -20 M76 -58 q13 -14 0 -28" fill="none" stroke="${KZ_SZIN.lila[1]}" stroke-width="3" stroke-linecap="round" class="kz-lukt"/>`];
   if (i === 6) return [   /* ⑦ tükörtó: meder és víz · tükörkép · bal part · jobb part · kristályrózsa */
     `<ellipse rx="190" ry="34" fill="url(#ta-kz-tocsa)" stroke="${KZ_OL}" stroke-width="1.6"/><path d="M-140 -8 Q-60 -18 20 -14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>`,
-    `<g opacity=".5" class="kz-lukt"><g transform="translate(0 -14) scale(1 -1)">${[-40, -20, 0, 20, 40].map(function (x, n) { return kzFuggo(x, -(34 - Math.abs(x) * .3), 26, 11, KZ_PAR[n][0], KZ_PAR[n][1], ""); }).join("")}</g><ellipse cy="4" rx="70" ry="14" fill="url(#ta-kz-csfeny)"/></g>`,
+    `<g opacity=".5" class="kz-lukt"><g transform="translate(0 -14) scale(1 -1)">${[-40, -20, 0, 20, 40].map(function (x, n) { return kzFuggo(x, -(34 - Math.abs(x) * .3), 26, 11, KZ_PAR[n][0], KZ_PAR[n][1]); }).join("")}</g><ellipse cy="4" rx="70" ry="14" fill="url(#ta-kz-csfeny)"/></g>`,
     [[-180, 10], [-150, 22], [-112, 30], [-166, -8]].map(function (q, n) { return kzKristaly(q[0], q[1], 26 - n * 2, 11, KZ_PAR[n][0], (n - 2) * 8); }).join(""),
     [[180, 10], [150, 22], [112, 30], [166, -8]].map(function (q, n) { return kzKristaly(q[0], q[1], 26 - n * 2, 11, KZ_PAR[4 - n][0], (2 - n) * 8); }).join(""),
     kzFenyfolt(62, 8, 26, "rozsa") + [[-34, 12], [34, 12], [-18, 18], [18, 18], [0, 22]].map(function (q) { return kzKristaly(62, 16, q[1], 9, "rozsa", q[0] * 1.8); }).join("")];
@@ -39734,7 +39758,7 @@ document.addEventListener("click", kzVillan);
    Tervlap: terv/ketarcu-kristaly-tervlap.html (✅ D1–D6) · rajzterv: terv/ketarcu-kristaly-rajzterv.html · szavak: szavak-ketarcu.js ·
    a terem és a tárgyak: ketarcu-terem.js (ott a kz-rajzkészlet is).
    Egy szó = kétarcú kristály. Három forma, mind EGY koppintás a három kristálylap egyikére:
-     F1 arc   — nagy lap: az egyik arc egyik mondata; „Melyikben mást jelent?” (a két csali ugyanaz az arc, más mondattal)
+     F1 arc   — nagy lap: az egyik arc egyik mondata; „Melyikben jelent mást?” (a két csali ugyanaz az arc, más mondattal)
      F2 szo   — két jelentés (az elején segítő mondattal), köztük a „?” kristály; „Melyik szó jelenti ezt is, azt is?”
      F3 hiany — két mondat közös hiánnyal; „Melyik szó illik mindkét helyre?” (a rag ki van írva)
    Jó válasz: „Igaz!”, a nagy kristály megfordul (nincs magyarázat). 1. hiba: a választott lap megfordul, és megmondja, mi a baj, a jó
@@ -39748,7 +39772,7 @@ VS_SZIN.ketarcu2 = { teto: "#cfe6f2", csik: "#fff", sotet: "#5687c2", cimer: "�
 VS_SZIN.ketarcu3 = { teto: "#f6c4d2", csik: "#fff", sotet: "#c46b9b", cimer: "💎" };
 VS_SZIN.ketarcu4 = { teto: "#cdeee8", csik: "#fff", sotet: "#4a9f96", cimer: "💎" };
 
-var KC_KERDES = { arc: "Melyikben mást jelent?", szo: "Melyik szó jelenti ezt is, azt is?", hiany: "Melyik szó illik mindkét helyre?" };
+var KC_KERDES = { arc: "Melyikben jelent mást?", szo: "Melyik szó jelenti ezt is, azt is?", hiany: "Melyik szó illik mindkét helyre?" };
 var KC_FOK_MAX = 2;   /* a 3–4. fok a 2. kód-körben jön */
 var KC_IKON = { "fül": "ful", "egér": "eger", "nyelv": "nyelv", "toll": "toll", "levél": "level", "körte": "korte", "korona": "korona", "vár": "var", "ég": "eg", "szem": "szem" };
 
