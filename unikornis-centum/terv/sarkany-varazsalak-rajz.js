@@ -1,332 +1,130 @@
-/* ═══ 🐉 KISSÁRKÁNY VARÁZSALAKBAN — PROTOTÍPUS, 2. változat (rajzterv, 2026-12-28; a kódkörben kerül a src/-be) ═══
-   A gyerek kérése: „legyen olyan, mint a mostani smaragd, csak szebb”, kölyökszerűbben; a farka vége szív marad.
-   Alap: a mostani kölyök (leny.js LENY_RAJZ.fioka) testtartása és arányai: kerek nagy fej, kis pocak, két láb, kar.
-   Stílus: a fantasy unikornis (src/fantasy.js): fekete, egybefüggő körvonal, felül fény, alul árnyék, nagy színes szem.
-   Keret: 300 × 240, talaj y = 230, közép x = 150. A játékban scale(.5) translate(-150 -230) → a régi egység. A fej, a
-   nyak, a hát, a láb és a farok horgonypontja a régi helyén van (LENY_HORGONY.oldal), ezért a régi ruhák is ráillenek.
-   Ízületek (a régi osztálynevek): sz-farok, sz-lab, sz-test, sz-kar, sz-szarny, sz-fej, sz-szem. */
-var SV_K = "#222";
-/* a hat alapszín: b test · s árnyék · v fény · has, csik · h1, h2 szárnyhártya (tő, szél) · t, t2 tüskék · sz1, sz2 szarv · szem */
-var SV_SZIN = {
-  smaragd: { nev: "Smaragd",     b: "#94dfb9", s: "#52b189", v: "#d3f7e4", has: "#fff3cf", csik: "#e2bd72", h1: "#ffd0e2", h2: "#f58fb8", t: "#f79ac0", t2: "#ffd9e8", sz1: "#fff6d6", sz2: "#f1bf55", szem: "#2f9d6e" },
-  kvarc:   { nev: "Rózsakvarc",  b: "#ffb3cf", s: "#e07ba6", v: "#ffe4ee", has: "#fff4e2", csik: "#ecc08a", h1: "#e3d6ff", h2: "#b08cec", t: "#b793f0", t2: "#e8dcff", sz1: "#fffaf0", sz2: "#f3c873", szem: "#b0459a" },
-  opal:    { nev: "Tűzopál",     b: "#ff9d6b", s: "#d9613a", v: "#ffd9b8", has: "#fff0bf", csik: "#efb350", h1: "#ffe07a", h2: "#ff7a4a", t: "#ffc23d", t2: "#fff0b0", sz1: "#fff3d0", sz2: "#c9784a", szem: "#c9471f" },
-  zafir:   { nev: "Zafír",       b: "#7fbdf5", s: "#4483cc", v: "#cfe8ff", has: "#fdf6dc", csik: "#dcc27c", h1: "#c9fbf4", h2: "#4fcfca", t: "#5fd6d0", t2: "#d6fbf7", sz1: "#ffffff", sz2: "#b9c9e6", szem: "#1f66b8" },
-  ametiszt:{ nev: "Ametiszt",    b: "#c3a2f0", s: "#8d66cc", v: "#eadcff", has: "#fff0d6", csik: "#e3bb80", h1: "#cdeaff", h2: "#7db8f2", t: "#8cc4f6", t2: "#dcf0ff", sz1: "#fff6d6", sz2: "#f1bf55", szem: "#6f3fc0" },
-  onix:    { nev: "Ónix",        b: "#56608f", s: "#333b66", v: "#98a4d6", has: "#dfe4f7", csik: "#a3add6", h1: "#b9a4ff", h2: "#5f49c4", t: "#8f7bf0", t2: "#d3c9ff", sz1: "#ffffff", sz2: "#aab6d8", szem: "#f2b632" }
-};
-var SV_SOR = ["smaragd", "kvarc", "opal", "zafir", "ametiszt", "onix"];
-var _svId = 0;
-function svN(n) { return +(+n).toFixed(1); }
-
-/* ── rajz-segédek ── */
-function svBez(P, t) { var u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; return [a * P[0][0] + b * P[1][0] + c * P[2][0] + d * P[3][0], a * P[0][1] + b * P[1][1] + c * P[2][1] + d * P[3][1]]; }
-/* elvékonyodó, kitöltött végtag egy köbös ív mentén; ki = kitevő (1 = egyenletes, < 1 = sokáig vastag) */
-function svCso(P, w0, w1, ki, n) {
-  n = n || 30; ki = ki || 1; var pts = [];
-  for (var i = 0; i <= n; i++) {
-    var t = i / n, a = svBez(P, Math.max(0, t - .01)), b = svBez(P, Math.min(1, t + .01)), q = svBez(P, t), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
-    pts.push({ x: q[0], y: q[1], tx: dx / L, ty: dy / L, nx: -dy / L, ny: dx / L, w: (w1 + (w0 - w1) * Math.pow(1 - t, ki)) / 2 });
-  }
-  var A = pts.map(function (q) { return svN(q.x + q.nx * q.w) + " " + svN(q.y + q.ny * q.w); });
-  var B = pts.map(function (q) { return svN(q.x - q.nx * q.w) + " " + svN(q.y - q.ny * q.w); });
-  var q0 = pts[0], kr = svN(q0.w);
-  return { d: "M" + A.join("L") + "L" + B.slice().reverse().join("L") + "Z",
-    kerek: "M" + A.join("L") + "L" + B.slice().reverse().join("L") + "A" + kr + " " + kr + " 0 0 0 " + A[0] + "Z", nyitott: "M" + A.join("L") + "M" + B.join("L"), pts: pts };
+/* ═══ 🐉 KISSÁRKÁNY — CSAK AZ ALAK (3. rajzkör, 2026-12-28) ═══
+   A producer: „legyen ugyanúgy menő, mint az unikornis”; amíg az alak nem végleges, nincs tárgy és nincs több szín.
+   Képregényes fiatal sárkány: két lábon, kihúzott mellkassal, mint a mostani smaragd, de izmos, éles vonalú.
+   Keret: x −70…520, y 0…515, talaj y = 500, jobbra néz. */
+var SA_SZIN = { k: "#1f1b24", b: "#5fcf9b", v: "#c0f7db", s: "#2f9d78", m: "#1c6f5c", has: "#ffedc2", hass: "#e9bd78", h1: "#ff9cc2", h2: "#d9487f", h3: "#8f2560",
+  t: "#ff6f9f", t2: "#ffc9dc", ts: "#c93a72", sz1: "#fff6dc", sz2: "#e2a83f", szem1: "#ffd84a", szem2: "#ff8a1f" };
+var _saId = 0;
+function saN(x) { return Math.round(x * 10) / 10; }
+/* cső több Bézier-ívből, tetszőleges vastagsággal: { d, pts } */
+function saCso(ivek, w, n) {
+  var pts = []; n = n || 18;
+  ivek.forEach(function (P, k) { for (var i = k ? 1 : 0; i <= n; i++) { var t = i / n, u = 1 - t;
+    var x = u * u * u * P[0][0] + 3 * u * u * t * P[1][0] + 3 * u * t * t * P[2][0] + t * t * t * P[3][0], y = u * u * u * P[0][1] + 3 * u * u * t * P[1][1] + 3 * u * t * t * P[2][1] + t * t * t * P[3][1];
+    var tx = 3 * u * u * (P[1][0] - P[0][0]) + 6 * u * t * (P[2][0] - P[1][0]) + 3 * t * t * (P[3][0] - P[2][0]), ty = 3 * u * u * (P[1][1] - P[0][1]) + 6 * u * t * (P[2][1] - P[1][1]) + 3 * t * t * (P[3][1] - P[2][1]), l = Math.sqrt(tx * tx + ty * ty) || 1;
+    pts.push({ x: x, y: y, tx: tx / l, ty: ty / l, nx: -ty / l, ny: tx / l }); } });
+  var m = pts.length - 1; pts.forEach(function (p, i) { p.t = i / m; p.w = w(i / m) / 2; });
+  function el(j, a) { return a.map(function (p) { return saN(p.x + j * p.nx * p.w) + " " + saN(p.y + j * p.ny * p.w); }).join("L"); }
+  return { pts: pts, d: "M" + el(1, pts) + "L" + el(-1, pts.slice().reverse()) + "Z", egy: "M" + el(1, pts), ketto: "M" + el(-1, pts) };
 }
-/* láng-ívű tüske: a tőtől hátrafelé hajló, kihegyezett levél + egy világos szál (az unikornis tincsének kistestvére) */
-function svTuske(x, y, fok, h, w, p) {
-  return '<g transform="translate(' + svN(x) + " " + svN(y) + ") rotate(" + svN(fok) + ')">' +
-    '<path d="M' + svN(-w / 2) + " 4C" + svN(-w * .62) + " " + svN(-h * .38) + " " + svN(-w * .5) + " " + svN(-h * .72) + " " + svN(-w * .72) + " " + svN(-h) + "C" + svN(w * .02) + " " + svN(-h * .82) + " " + svN(w * .5) + " " + svN(-h * .42) + " " + svN(w / 2) + ' 4Z" fill="' + p.t + '" stroke="' + SV_K + '" stroke-width="2.8"/>' +
-    '<path d="M' + svN(-w * .02) + " 1C" + svN(-w * .08) + " " + svN(-h * .35) + " " + svN(-w * .2) + " " + svN(-h * .6) + " " + svN(-w * .46) + " " + svN(-h * .82) + '" fill="none" stroke="' + p.t2 + '" stroke-width="2.4" opacity=".95"/></g>';
+function saW(a, b) { return function (t) { return a + (b - a) * t; }; }
+/* ecsetvonás: középen vastag, két végén elvékonyodik (a képregényes belső vonal) */
+function saEcset(P, w, szin, op) { return '<path d="' + saCso([P], function (t) { return w * Math.pow(Math.sin(Math.PI * Math.min(1, .06 + t * .94)), .8) + .3; }, 14).d + '" fill="' + (szin || SA_SZIN.k) + '"' + (op ? ' opacity="' + op + '"' : "") + "/>"; }
+/* testrész éles képregény-árnyékkal: alul árnyékszín, felül ugyanaz az alak elcsúsztatva, világosan */
+function saResz(d, g, id, o) {
+  o = o || {}; var p = SA_SZIN;
+  return '<clipPath id="' + g + id + '"><path d="' + d + '"/></clipPath><g clip-path="url(#' + g + id + ')"><path d="' + d + '" fill="' + (o.arny || p.s) + '"/><path d="' + d + '" fill="' + (o.szin || "url(#" + g + "test)") + '" transform="translate(' + (o.dx === undefined ? 7 : o.dx) + " " + (o.dy === undefined ? -9 : o.dy) + ')"/>' + (o.benn || "") + "</g>" +
+    (o.vonal === false ? "" : '<path d="' + (o.vonal || d) + '" fill="none" stroke="' + p.k + '" stroke-width="' + (o.w || 6) + '"/>');
 }
-function svCsill(x, y, r, c) { return csillagSVG(x, y, r, c); }
-
-/* ── a test részei ── */
-var SV_TEST = "M109 186 C103 158 118 134 146 130 C178 127 200 146 201.5 176 C202 198 198 212 186 220 C166 226 134 226 120 218 C112 210 110.6 198 109 186 Z";
-var SV_TEST_V = "M110 193 C109.4 190 109.2 188 109 186 C103 158 118 134 146 130 C178 127 200 146 201.5 176 C201.8 183 201.4 189 200.4 194 M148 224.4 C154 225 160 224.8 165 224";
-var SV_FEJ = "M140 110 C139 73 168 56 197 60 C222 63 236 80 239 101 C255 105 261 127 247 142 C235 155 207 157 188 157 C160 156 141 139 140 110 Z";
-
-/* rövid, puha láb: a közelinek kerek combja van. A talp a régi láb helyén (cx = 132 és 176) */
-function svLab(cx, comb, p, g) {
-  var d, v, o = '<g class="sz-lab">';
-  if (comb) {
-    d = "M" + (cx - 21) + " 190 C" + (cx - 22) + " 202 " + (cx - 18) + " 211 " + (cx - 12) + " 214.6 C" + (cx - 16) + " 220 " + (cx - 16) + " 229.6 " + (cx - 9) + " 229.6 L" + (cx + 14) + " 229.6 C" + (cx + 22) + " 229.6 " + (cx + 22) + " 219 " + (cx + 14) + " 214.6 C" + (cx + 23) + " 208 " + (cx + 26) + " 196 " + (cx + 20) + " 185 C" + (cx + 11) + " 172 " + (cx - 16) + " 173 " + (cx - 21) + " 190 Z";
-    v = "M" + (cx - 21) + " 196 C" + (cx - 20.6) + " 204 " + (cx - 17) + " 211 " + (cx - 12) + " 214.6 C" + (cx - 16) + " 220 " + (cx - 16) + " 229.6 " + (cx - 9) + " 229.6 L" + (cx + 14) + " 229.6 C" + (cx + 22) + " 229.6 " + (cx + 22) + " 219 " + (cx + 14) + " 214.6 C" + (cx + 21) + " 209 " + (cx + 24.4) + " 201 " + (cx + 23) + " 193";
-  } else {
-    d = "M" + (cx - 13) + " 206 C" + (cx - 12.6) + " 210 " + (cx - 12) + " 212.6 " + (cx - 11) + " 214.6 C" + (cx - 15) + " 220 " + (cx - 15) + " 229.6 " + (cx - 8) + " 229.6 L" + (cx + 14) + " 229.6 C" + (cx + 22) + " 229.6 " + (cx + 22) + " 219 " + (cx + 14) + " 214.6 C" + (cx + 20) + " 208 " + (cx + 24) + " 200 " + (cx + 24.4) + " 190 C" + (cx + 12) + " 188 " + (cx - 10) + " 192 " + (cx - 13) + " 206 Z";
-    v = "M" + (cx - 13) + " 206 C" + (cx - 12.6) + " 210 " + (cx - 12) + " 212.6 " + (cx - 11) + " 214.6 C" + (cx - 15) + " 220 " + (cx - 15) + " 229.6 " + (cx - 8) + " 229.6 L" + (cx + 14) + " 229.6 C" + (cx + 22) + " 229.6 " + (cx + 22) + " 219 " + (cx + 14) + " 214.6 C" + (cx + 20) + " 208 " + (cx + 23.6) + " 201 " + (cx + 24.4) + " 192";
-  }
-  o += '<path d="' + d + '" fill="' + p.b + '"/><path d="' + d + '" fill="url(#' + g + 'feny)"/>';
-  if (comb) o += '<ellipse cx="' + (cx - 1) + '" cy="190" rx="13" ry="9" fill="' + p.v + '" opacity=".75" filter="url(#' + g + 'lagy)"/>';
-  o += '<path d="' + v + '" fill="none" stroke="' + SV_K + '" stroke-width="3.6"/>';
-  if (comb) o += '<path d="M' + (cx + 22.6) + " 191 C" + (cx + 19) + " 180 " + (cx + 8) + " 175.6 " + (cx - 3) + " 177 C" + (cx - 12) + " 178.4 " + (cx - 18) + " 184 " + (cx - 20.4) + ' 191" fill="none" stroke="' + SV_K + '" stroke-width="2.6" opacity=".3"/>';
-  else o += '<path d="M' + (cx - 12.6) + " 203 C" + (cx - 9) + " 194 " + (cx + 6) + " 190 " + (cx + 21) + ' 191" fill="none" stroke="' + SV_K + '" stroke-width="2.4" opacity=".26"/>';
-  o += '<path d="M' + (cx + 2.4) + " 228 C" + (cx + 1) + " 224.6 " + (cx + 1.6) + " 221.6 " + (cx + 3.4) + " 220 M" + (cx + 10) + " 228 C" + (cx + 9.2) + " 224.6 " + (cx + 9.6) + " 222 " + (cx + 11) + ' 220.6" fill="none" stroke="' + SV_K + '" stroke-width="2.1" opacity=".7"/>';
-  o += [-4, 4, 12].map(function (k) { return '<path d="M' + (cx + k) + " 227 Q" + (cx + k + 5.8) + " 226.4 " + (cx + k + 6.8) + " 231 Q" + (cx + k + 2.4) + " 232 " + (cx + k) + ' 230.4 Z" fill="' + p.sz1 + '" stroke="' + SV_K + '" stroke-width="1.6"/>'; }).join("");
-  return o + "</g>";
+/* penge-tüske: a tőtől hátrafelé ívelő, két tónusú */
+function saPenge(x, y, fok, h, w) {
+  var p = SA_SZIN;
+  return '<g transform="translate(' + saN(x) + " " + saN(y) + ") rotate(" + saN(fok) + ')"><path d="M' + -w / 2 + " 5 C" + -w * .5 + " " + -h * .4 + " " + -w * .1 + " " + -h * .8 + " " + w * .55 + " " + -h + " C" + w * .3 + " " + -h * .55 + " " + w * .5 + " " + -h * .2 + " " + w * .62 + ' 5 Z" fill="' + p.t + '" stroke="' + p.k + '" stroke-width="5"/>' +
+    '<path d="M' + -w * .22 + " 2 C" + -w * .22 + " " + -h * .36 + " " + w * .02 + " " + -h * .62 + " " + w * .34 + " " + -h * .82 + " C" + w * .06 + " " + -h * .5 + " " + w * .02 + " " + -h * .2 + " " + w * .04 + ' 2 Z" fill="' + p.t2 + '"/></g>';
 }
-/* pufók kar kis mancsujjakkal; a közeli a vállból nő ki (fent nincs vonal) */
-function svKar(P, w0, w1, p, g, tavol) {
-  var c = svCso(P, w0, w1, 1, 20), v = c.pts[20], r = w1 * .66, i0 = 0, o = '<g class="sz-kar">';
-  function el(j) { return "M" + c.pts.slice(i0).map(function (q) { return svN(q.x + j * q.nx * q.w) + " " + svN(q.y + j * q.ny * q.w); }).join("L"); }
-  var ujj = [-1, 0, 1].map(function (k) { var a = Math.atan2(v.ty, v.tx) + k * .72, x = v.x + Math.cos(a) * r * .95, y = v.y + Math.sin(a) * r * .95; return '<g transform="translate(' + svN(x) + " " + svN(y) + ") rotate(" + svN(a * 180 / Math.PI) + ')"><path d="M-1 -2.6 Q6.4 -1.6 7 0 Q6.4 1.6 -1 2.6 Z" fill="' + p.sz1 + '" stroke="' + SV_K + '" stroke-width="1.5"/></g>'; }).join("");
-  o += ujj + '<circle cx="' + svN(v.x) + '" cy="' + svN(v.y) + '" r="' + svN(r) + '" fill="' + p.b + '" stroke="' + SV_K + '" stroke-width="3.4"/><path d="' + el(1) + " " + el(-1).replace("M", "M") + '" fill="none" stroke="' + SV_K + '" stroke-width="3.4"/>';
-  o += '<path d="' + c.kerek + '" fill="' + p.b + '"/><circle cx="' + svN(v.x) + '" cy="' + svN(v.y) + '" r="' + svN(r - 1.6) + '" fill="' + p.b + '"/>';
-  if (tavol) o += '<g opacity=".5"><path d="' + c.kerek + '" fill="' + p.s + '"/><circle cx="' + svN(v.x) + '" cy="' + svN(v.y) + '" r="' + svN(r - 1.6) + '" fill="' + p.s + '"/></g>';
-  else o += '<path d="' + "M" + c.pts.slice(3, 17).map(function (q) { return svN(q.x + q.nx * -q.w * .4) + " " + svN(q.y + q.ny * -q.w * .4); }).join("L") + '" fill="none" stroke="' + p.v + '" stroke-width="3.4" opacity=".8"/>';
-  return o + "</g>";
+/* karom */
+function saKarom(x, y, fok, h, w) {
+  var p = SA_SZIN;
+  return '<g transform="translate(' + x + " " + y + ") rotate(" + fok + ')"><path d="M-3 ' + -w / 2 + " C" + h * .5 + " " + -w * .62 + " " + h * .9 + " " + -w * .1 + " " + h + " " + w * .5 + " C" + h * .7 + " " + w * .3 + " " + h * .3 + " " + w * .5 + " -3 " + w / 2 + ' Z" fill="' + p.sz1 + '" stroke="' + p.k + '" stroke-width="3.6"/></g>';
 }
-var SV_KAR_K = [[155, 152], [141, 176], [147, 195], [163, 194]], SV_KAR_T = [[192, 168], [207, 170], [214, 181], [210, 192]];
-
-/* szárny: kar a válltól a csuklóig, onnan három ujj; köztük íves szélű, átmenetes hártya */
-var SV_U = [[[102, 112], [88, 100], [72, 91], [50, 85]], [[102, 112], [84, 109], [66, 109], [42, 117]], [[102, 112], [89, 120], [77, 131], [68, 148]]];
-function svSzarnyRajz(p, tavol, g) {
-  var hd = "M140 170 C136 146 122 126 102 112 C88 100 72 90 50 85 C59 96 58 107 42 117 C60 117 71 127 68 148 C83 139 98 144 108 160 C118 155 130 160 140 170 Z";
-  var K = [[141, 171], [137, 149], [122, 128], [101, 111]];
-  var o = '<path d="' + hd + '" fill="url(#' + g + 'hart)" stroke="' + SV_K + '" stroke-width="3.4"/>';
-  o += '<path d="M118 142 C104 136 90 134 78 136 M108 122 C92 116 76 112 62 112" fill="none" stroke="#fff" stroke-width="6" opacity=".34" filter="url(#' + g + 'lagy)"/>';
-  SV_U.slice().reverse().forEach(function (u) { var c = svCso(u, 6.6, .3, .9, 18); o += '<path d="' + c.d + '" fill="' + p.b + '" stroke="' + SV_K + '" stroke-width="2.3"/>'; });
-  var kar = svCso(K, 13.6, 8.2, .7, 20);
-  o += '<path d="' + kar.kerek + '" fill="' + p.b + '"/><path d="' + kar.kerek + '" fill="url(#' + g + 'feny)"/><path d="' + kar.kerek + '" fill="none" stroke="' + SV_K + '" stroke-width="3.1"/>';
-  o += '<path d="M134 152 C130 138 120 127 107 117" fill="none" stroke="' + p.v + '" stroke-width="2.8" opacity=".9"/>';
-  o += '<path d="M97 113 C94 106 97 99 104 96 C104 102 106 106 106 112 Z" fill="' + p.sz1 + '" stroke="' + SV_K + '" stroke-width="2.1"/>';
-  if (tavol) o += '<path d="' + hd + '" fill="#3a1f5c" opacity=".2"/>';
+var SA_TEST = "M330 190C326 232 300 262 268 300C238 336 214 380 212 428C212 462 250 470 290 462C330 456 368 438 388 398C406 360 432 326 420 288C410 262 402 250 412 222Z";
+var SA_LAB = "M230 394C238 350 314 340 346 378C364 400 360 426 344 442C334 452 327 457 325 465C326 472 338 474 352 477C376 480 392 488 390 498C389 502 384 502 378 502L298 502C280 502 272 488 281 472C286 461 281 453 266 447C240 438 225 420 230 394Z";
+var SA_KAR = "M326 300C334 278 374 280 380 308C383 326 371 340 369 351C381 357 397 360 411 363C427 366 436 375 434 388C432 402 414 406 398 402C371 397 343 389 330 372C317 355 320 324 326 300Z";
+var SA_FEJ = "M330 200C322 158 346 120 390 117C407 116 418 124 425 137C433 151 447 155 463 155C486 155 502 168 504 187C505 198 500 205 491 209C493 222 483 232 464 235C436 240 404 247 376 245C350 242 334 226 330 200Z";
+/* szárny: S váll, E könyök, W csukló, négy ujj */
+function saSzarny(g, tavol) {
+  var p = SA_SZIN, W = [196, 92];
+  var U = [[W, [152, 58], [104, 38], [50, 30]], [W, [130, 82], [42, 92], [-30, 124]], [W, [146, 118], [46, 150], [-28, 230]], [W, [168, 160], [96, 214], [48, 312]]];
+  var h = "M292 292C262 262 214 190 196 92C152 58 104 38 50 30Q58 86 -30 124Q34 160 -28 230Q54 232 48 312Q138 268 246 356Z";
+  var o = saResz(h, g, "ha" + (tavol ? "t" : ""), { szin: "url(#" + g + "hart)", arny: p.h2, dx: 0, dy: 0, benn:
+    /* az ujjak alatti árnyék és a hártya feszülése */
+    [["M196 92C130 82 42 92 -30 124C20 118 96 116 196 118Z"], ["M196 92C146 118 46 150 -28 230C24 184 110 146 200 136Z"], ["M196 92C168 160 96 214 48 312C96 240 168 200 206 158Z"], ["M292 292C262 262 214 190 196 92C190 180 220 260 250 340Z"]].map(function (q) { return '<path d="' + q[0] + '" fill="' + p.h3 + '" opacity=".42"/>'; }).join("") +
+    saEcset([[60, 44], [92, 58], [120, 76], [150, 84]], 5, "#fff", .5) + saEcset([[4, 150], [40, 150], [70, 144], [100, 134]], 5, "#fff", .45) + saEcset([[8, 224], [46, 216], [84, 194], [120, 168]], 5, "#fff", .4) + saEcset([[76, 290], [120, 268], [160, 262], [206, 282]], 6, "#fff", .4) });
+  U.slice().reverse().forEach(function (u) { var c = saCso([u], saW(13, 3)); o += '<path d="' + c.d + '" fill="' + p.b + '" stroke="' + p.k + '" stroke-width="4.4"/>' + saEcset(u.map(function (q) { return [q[0], q[1] - 1.5]; }), 3.4, p.v, .9); });
+  /* felkar + alkar egyben: vastag izom, vékony csukló */
+  var kar = "M306 306C318 288 300 262 276 246C254 230 236 206 226 172C220 146 214 122 212 98C210 84 196 78 186 86C178 94 182 106 186 120C192 160 200 204 218 238C236 270 262 306 284 318C294 322 302 316 306 306Z";
+  o += saResz(kar, g, "sk" + (tavol ? "t" : ""), { vonal: "M296 288C292 270 284 252 276 246C254 230 236 206 226 172C220 146 214 122 212 98C210 84 196 78 186 86C178 94 182 106 186 120C192 160 200 204 218 238C230 262 246 288 262 304", w: 5.4, dx: 6, dy: -4, benn: saEcset([[204, 110], [210, 160], [226, 206], [262, 246]], 7, p.v, .85) });
+  o += '<path d="M190 92C178 78 180 56 200 42C198 58 204 70 212 86Z" fill="' + p.sz1 + '" stroke="' + p.k + '" stroke-width="4"/>';
   return o;
 }
-function svSzarny(p, tavol, g, disz) {
-  return '<g transform="translate(128 163) rotate(9) scale(.95) translate(-143 -176)"><g class="sz-szarny' + (tavol ? " tavol" : "") + '">' + svSzarnyRajz(p, tavol, g) + (disz || "") + "</g></g>";
+function saFarok(g) {
+  var p = SA_SZIN, c = saCso([[[256, 420], [196, 486], [100, 498], [32, 456]], [[32, 456], [-20, 424], [-46, 392], [-26, 350]]], function (t) { return 66 * Math.pow(1 - t, .85) + 11; }), n = c.pts.length - 1, o = "";
+  [[.3, 26, 22], [.44, 25, 21], [.57, 22, 19], [.69, 19, 17], [.8, 16, 14]].forEach(function (q) { var m = c.pts[Math.round(q[0] * n)]; o += saPenge(m.x + m.nx * m.w * .9, m.y + m.ny * m.w * .9, Math.atan2(m.ny, m.nx) * 180 / Math.PI + 90, q[1], q[2]).replace("scale", ""); });
+  /* a farok vége: szív, mint a mostanin (a gyerek kérése) */
+  var v = c.pts[n], f = Math.atan2(v.ty, v.tx) * 180 / Math.PI + 90, H = "M0 8C-14 -10 -44 -24 -40 -52C-37 -74 -10 -76 0 -54C10 -76 37 -74 40 -52C44 -24 14 -10 0 8Z", sziv = '<g transform="translate(' + saN(v.x) + " " + saN(v.y) + ") rotate(" + saN(f - 14) + ')"><path d="' + H + '" fill="' + p.t + '" stroke="' + p.k + '" stroke-width="5.8"/><path d="M0 2C12 -14 37 -26 35 -52C34 -62 28 -67 22 -66C32 -46 14 -22 -8 -8Z" fill="' + p.ts + '" opacity=".85"/>' + saEcset([[-31, -42], [-34, -58], [-24, -66], [-14, -62]], 8, p.t2) + "</g>";
+  o += saResz(c.d, g, "fa", { dx: 3, dy: -13, benn: '<path d="' + saCso([[[256, 396], [196, 466], [104, 480], [40, 444]], [[40, 444], [-10, 414], [-34, 388], [-20, 352]]], function (t) { return 11 * (1 - t) + 2; }).d + '" fill="' + p.v + '" opacity=".8"/>' });
+  return o + sziv;
 }
-
-/* farok: a régi ív, felül tüskesor, a végén a szív (a gyerek kérése: maradhat) */
-var SV_FAROK = [[122, 202], [76, 234], [30, 216], [44, 170]];
-function svFarok(p, g, disz) {
-  var c = svCso(SV_FAROK, 32, 7, 1.1, 34), o = '<g class="sz-farok">', n = c.pts.length - 1;
-  [[.34, 11, 11], [.55, 10, 10], [.76, 8.6, 8.4]].forEach(function (q) {
-    var m = c.pts[Math.round(q[0] * n)];
-    o += svTuske(m.x + m.nx * m.w * .82, m.y + m.ny * m.w * .82, Math.atan2(m.ny, m.nx) * 180 / Math.PI + 90, q[1], q[2], p);
-  });
-  var v = c.pts[n], fok = Math.atan2(v.ty, v.tx) * 180 / Math.PI + 90;
-  o += '<path d="' + c.d + '" fill="' + p.b + '"/><path d="' + c.d + '" fill="url(#' + g + 'far)"/><path d="' + c.d + '" fill="none" stroke="' + SV_K + '" stroke-width="3.6"/>';
-  var f = svCso(SV_FAROK.map(function (q, i) { return [q[0] + [0, 0, 2, 0][i], q[1] - [5, 6, 5, 0][i]]; }), 6, 1.5, 1, 24);
-  o += '<path d="' + f.d + '" fill="' + p.v + '" opacity=".65"/>';
-  o += '<g transform="translate(' + svN(v.x) + " " + svN(v.y) + ") rotate(" + svN(fok) + ') scale(.94)"><path d="M0 6 C-19 -4 -20 -25 -9 -26 C-3 -26.4 0 -21 0 -17 C0 -21 3 -26.4 9 -26 C20 -25 19 -4 0 6 Z" fill="' + p.t + '" stroke="' + SV_K + '" stroke-width="3.4"/>' +
-    '<path d="M-10 -20 C-13 -14 -10 -7 -5 -3" fill="none" stroke="' + p.t2 + '" stroke-width="3.2"/><circle cx="8" cy="-20" r="2" fill="#fff" opacity=".85"/></g>';
-  return o + (disz || "") + "</g>";
+function saLab(g, tavol) {
+  var o = [[352, 494, 14], [370, 495, 12], [386, 496, 10]].map(function (q) { return saKarom(q[0], q[1], 4, 21, 14); });
+  var s = saResz(SA_LAB, g, "la" + (tavol ? "t" : ""), { dx: 6, dy: -10, benn: tavol ? "" : '<ellipse cx="296" cy="378" rx="36" ry="15" transform="rotate(8 296 378)" fill="' + SA_SZIN.v + '" opacity=".75" filter="url(#' + g + 'lagy)"/>' });
+  s += saEcset([[338, 498], [334, 490], [336, 484], [344, 480]], 4.4) + saEcset([[358, 499], [354, 492], [356, 487], [362, 484]], 4.2);
+  if (!tavol) s += saEcset([[328, 462], [316, 462], [304, 456], [298, 446]], 4.6) + saEcset([[334, 384], [344, 396], [346, 412], [338, 424]], 4, SA_SZIN.k, .55);
+  return s + o.join("");
 }
-
-/* szarv: rövid, pufók kölyökszarv, gyűrűs, a tövétől a hegyéig átmenetes */
-function svSzarv(P, w, g) {
-  var c = svCso(P, w, 1.2, .8, 20), o = '<path d="' + c.kerek + '" fill="url(#' + g + 'szarv)" stroke="' + SV_K + '" stroke-width="3"/>';
-  [.2, .42, .62].forEach(function (t) { var m = c.pts[Math.round(t * 20)]; o += '<path d="M' + svN(m.x + m.nx * m.w * .86) + " " + svN(m.y + m.ny * m.w * .86) + "Q" + svN(m.x + m.tx * 3) + " " + svN(m.y + m.ty * 3) + " " + svN(m.x - m.nx * m.w * .86) + " " + svN(m.y - m.ny * m.w * .86) + '" fill="none" stroke="' + SV_K + '" stroke-width="1.7" opacity=".42"/>'; });
-  return o;
+function saKar(g, tavol) {
+  var v = tavol ? "M364 350C381 357 397 360 411 363C427 366 436 375 434 388C432 402 414 406 398 402C371 397 343 389 330 372" : "M380 306C383 326 371 340 369 351C381 357 397 360 411 363C427 366 436 375 434 388C432 402 414 406 398 402C371 397 343 389 330 372C317 355 319 330 324 308";
+  return [[431, 377, 8], [430, 390, 24], [418, 400, 44]].map(function (q) { return saKarom(q[0], q[1], q[2], 19, 12); }).join("") +
+    saResz(SA_KAR, g, "ka" + (tavol ? "t" : ""), { vonal: v, w: 5.6, dx: 5, dy: -8, benn: tavol ? "" : '<ellipse cx="352" cy="304" rx="17" ry="11" fill="' + SA_SZIN.v + '" opacity=".85" filter="url(#' + g + 'lagy)"/>' + saEcset([[366, 366], [382, 370], [396, 372], [410, 374]], 5, SA_SZIN.v, .8) }) +
+    saEcset([[369, 352], [360, 356], [354, 362], [352, 370]], 4.4);
 }
-var SV_SZARV_K = [[173, 68], [170, 57], [166, 47], [156, 37]], SV_SZARV_T = [[208, 66], [208, 54], [206, 44], [199, 34]];
-
-/* a két nagy szem (a régi háromnegyedes nézet): színes szivárványhártya, két fénypont, szempilla-csücsök */
-function svSzem(p, alszik) {
-  if (alszik) return '<g class="sz-szem-csuk"><path d="M162 108 Q176 119 191 107 M209 105 Q219 113 229 104" fill="none" stroke="' + SV_K + '" stroke-width="3.4"/></g>';
-  function egy(cx, cy, rx, ry, dx) {
-    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="#fff" stroke="' + SV_K + '" stroke-width="2.2"/>' +
-      '<ellipse cx="' + (cx + dx) + '" cy="' + (cy + 1.4) + '" rx="' + svN(rx * .74) + '" ry="' + svN(ry * .8) + '" fill="' + p.szem + '"/><ellipse cx="' + (cx + dx) + '" cy="' + svN(cy + ry * .46) + '" rx="' + svN(rx * .52) + '" ry="' + svN(ry * .32) + '" fill="#fff" opacity=".34"/>' +
-      '<ellipse cx="' + (cx + dx) + '" cy="' + (cy + .6) + '" rx="' + svN(rx * .47) + '" ry="' + svN(ry * .54) + '" fill="#1d1a26"/><circle cx="' + svN(cx + dx - rx * .24) + '" cy="' + svN(cy - ry * .38) + '" r="' + svN(rx * .29) + '" fill="#fff"/><circle cx="' + svN(cx + dx + rx * .3) + '" cy="' + svN(cy + ry * .42) + '" r="' + svN(rx * .14) + '" fill="#fff"/>';
-  }
-  function heja(cx, cy, rx, ry, a0, a1, w) { var d = []; for (var a = a0; a <= a1; a += 7) { var r = a * Math.PI / 180; d.push(svN(cx + rx * Math.cos(r)) + " " + svN(cy + ry * Math.sin(r))); } return '<path d="M' + d.join("L") + '" fill="none" stroke="' + SV_K + '" stroke-width="' + w + '"/>'; }
-  return '<g class="sz-szem">' + egy(218, 101, 10.6, 16.6, 1.4) + heja(218, 101, 10.6, 16.6, 200, 335, 3.8) + egy(177, 103, 16.4, 19.6, 2) + heja(177, 103, 16.4, 19.6, 190, 332, 4.2) +
-    '<path d="M161.4 94 l-5.4 -3 M165 88.4 l-3.8 -4.4" stroke="' + SV_K + '" stroke-width="2.3"/></g>';
-}
-/* a fej: kerek, nagy, pofacsontos; ruhas = a sapka (a szarvak átbújnak rajta) */
-function svFej(p, g, opt) {
-  var o = '<g class="sz-fej">';
-  if (!opt.sapka) o += svSzarv(SV_SZARV_T, 14, g);
-  /* fül-uszony: három hegyű, hártyás */
-  o += '<path d="M152 90 C140 85 128 78 117 74 C121 83 121 90 110 97 C121 99 125 104 121 116 C132 113 143 117 152 123 Z" fill="url(#' + g + 'ful)" stroke="' + SV_K + '" stroke-width="3"/>' +
-    '<path d="M147 96 C137 90 128 83 120 77 M145 104 C134 101 124 98 115 97 M146 114 C138 111 131 111 124 113" fill="none" stroke="' + SV_K + '" stroke-width="1.8" opacity=".36"/>';
-  o += '<path d="' + SV_FEJ + '" fill="' + p.b + '"/><path d="' + SV_FEJ + '" fill="url(#' + g + 'fejf)"/>';
-  o += '<g clip-path="url(#' + g + 'cf)"><g filter="url(#' + g + 'lagy)"><ellipse cx="184" cy="68" rx="32" ry="8" fill="' + p.v + '" opacity=".95"/><ellipse cx="242" cy="114" rx="8" ry="5" fill="' + p.v + '" opacity=".95"/>' +
-    '<ellipse cx="190" cy="156" rx="46" ry="7" fill="' + p.s + '" opacity=".5"/><path d="M142 104 C144 130 158 146 176 152" fill="none" stroke="' + p.s + '" stroke-width="7" opacity=".35"/></g>' +
-    '<ellipse cx="180" cy="134" rx="11.5" ry="7" fill="#ff9ab4" opacity=".82"/><ellipse cx="231" cy="131" rx="6.4" ry="4.8" fill="#ff9ab4" opacity=".72"/></g>';
-  o += '<path d="M150 86 C157 73 170 66 186 64.6" fill="none" stroke="#fff" stroke-width="3" opacity=".65"/>';
-  o += '<path d="' + SV_FEJ + '" fill="none" stroke="' + SV_K + '" stroke-width="3.7"/>';
-  if (!opt.sapka) o += svSzarv(SV_SZARV_K, 15.5, g);
-  /* homlok-pikkelyek, orr, mosoly, tejfog */
-  o += '<path d="M148 102 q4 4 8 0 M150.6 111 q3.6 3.6 7.2 0 M190 72 q4 4 8 0 M198 78 q3.4 3.4 6.8 0" fill="none" stroke="' + SV_K + '" stroke-width="1.8" opacity=".22"/>';
-  o += '<path d="M240 118 q2.6 -2.4 4 .6 M248.6 120 q2.4 -2 3.4 1" fill="none" stroke="' + SV_K + '" stroke-width="2.7"/>';
-  o += '<path d="M204 135.6 C210 145.6 230 147.6 240 137.6" fill="none" stroke="' + SV_K + '" stroke-width="3"/><path d="M201.6 137.4 q1.6 -3 4.6 -2.4" fill="none" stroke="' + SV_K + '" stroke-width="2.4"/>' +
-    '<path d="M229.4 143 l2.8 4.4 l2.6 -6.4 Z" fill="#fff" stroke="' + SV_K + '" stroke-width="1.6"/>';
-  o += svSzem(p, opt.alszik) + (opt.fejDisz || "");
-  if (opt.sapka) o += '<g transform="translate(0 -20)">' + svSzarv(SV_SZARV_T, 14, g) + svSzarv(SV_SZARV_K, 15.5, g) + "</g>";
-  return o + "</g>";
-}
-function svDefs(p, g) {
-  function gr(id, a, st) { return '<linearGradient id="' + g + id + '" gradientUnits="userSpaceOnUse" ' + a + ">" + st.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"' + (s[2] !== undefined ? ' stop-opacity="' + s[2] + '"' : "") + "/>"; }).join("") + "</linearGradient>"; }
-  return "<defs>" + gr("feny", 'x1="0" y1="130" x2="0" y2="231"', [[0, "#fff", .22], [.4, "#fff", 0], [1, p.s, .6]]) +
-    gr("fejf", 'x1="0" y1="60" x2="0" y2="158"', [[0, "#fff", .32], [.5, "#fff", 0], [1, p.s, .42]]) +
-    gr("far", 'x1="0" y1="176" x2="0" y2="230"', [[0, "#fff", .1], [.45, "#fff", 0], [1, p.s, .7]]) +
-    gr("hart", 'x1="138" y1="164" x2="52" y2="96"', [[0, p.h2], [.45, p.h1], [1, p.h2]]) +
-    gr("ful", 'x1="150" y1="104" x2="112" y2="92"', [[0, p.h2], [1, p.h1]]) +
-    gr("szarv", 'x1="0" y1="72" x2="0" y2="34"', [[0, p.sz2], [1, p.sz1]]) +
-    '<filter id="' + g + 'lagy" filterUnits="userSpaceOnUse" x="-10" y="-10" width="320" height="260"><feGaussianBlur stdDeviation="3.4"/></filter>' +
-    '<clipPath id="' + g + 'ct"><path d="' + SV_TEST + '"/></clipPath><clipPath id="' + g + 'cf"><path d="' + SV_FEJ + '"/></clipPath></defs>';
-}
-function svTest(p, g) {
-  var o = '<g class="sz-test"><path d="' + SV_TEST + '" fill="' + p.b + '"/><path d="' + SV_TEST + '" fill="url(#' + g + 'feny)"/>';
-  o += '<g clip-path="url(#' + g + 'ct)"><ellipse cx="174" cy="188" rx="27" ry="39" fill="' + p.has + '"/><ellipse cx="182" cy="180" rx="13" ry="20" fill="#fff" opacity=".5" filter="url(#' + g + 'lagy)"/>' +
-    '<path d="M151.6 176 q22 8 45.6 0 M148 188 q26 9 52.6 0 M149 200 q25 9 50 0 M153 211 q21 8 42 0" fill="none" stroke="' + p.csik + '" stroke-width="2.6"/>' +
-    '<ellipse cx="124" cy="160" rx="8" ry="16" transform="rotate(24 124 160)" fill="' + p.v + '" opacity=".8" filter="url(#' + g + 'lagy)"/>' +
-    '<ellipse cx="176" cy="152" rx="38" ry="9" fill="' + p.s + '" opacity=".55" filter="url(#' + g + 'lagy)"/></g>';
-  return o + '<path d="' + SV_TEST_V + '" fill="none" stroke="' + SV_K + '" stroke-width="3.6"/></g>';
-}
-/* halvány pikkelyek a combon */
-function svPikkely() {
-  return '<path d="M118 192 q3.8 4 7.6 0 M125.6 192 q3.8 4 7.6 0 M121.8 199 q3.8 4 7.6 0 M129.4 199 q3.8 4 7.6 0" fill="none" stroke="' + SV_K + '" stroke-width="1.8" opacity=".24"/>';
-}
-
-/* ════ A KISSÁRKÁNY oldalról. holmik: { helyek szerinti rajz } (svHolmiReszek); opt.regi = régi ruhák rétegei { h, e, f } ════ */
-function svSarkany(szin, holmik, opt) {
-  var p = SV_SZIN[szin], g = "sv" + (++_svId), H = holmik || {}, o = ""; opt = opt || {}; opt.fejDisz = H.fej || "";
-  function regi(k) { return opt.regi && opt.regi[k] ? '<g transform="translate(150 230) scale(2)">' + opt.regi[k] + "</g>" : ""; }
-  if (opt.regi && opt.regi.f) opt.fejDisz += '<g transform="translate(184 114) scale(2)">' + opt.regi.f + "</g>";
-  o += svDefs(p, g) + '<g class="sarkany sv" stroke-linejoin="round" stroke-linecap="round">';
-  o += regi("h");
-  o += svFarok(p, g, H.farok) + svKar(SV_KAR_T, 15, 11.6, p, g, true) + (H.kart || "");
-  o += svTuske(122, 146, -42, 14, 13, p) + svTuske(111.6, 162, -66, 14, 13, p) + svTuske(108.6, 180, -84, 12.6, 12, p);
-  o += svTest(p, g) + svLab(176, false, p, g) + svLab(132, true, p, g) + svPikkely() + (H.lab || "") + (H.hat || "");
-  o += (H.nyak || "") + svSzarny(p, false, g, H.szarny) + svKar(SV_KAR_K, 17, 12.6, p, g, false) + '<ellipse cx="156" cy="156" rx="17" ry="7" fill="' + p.s + '" opacity=".6" filter="url(#' + g + 'lagy)"/>' + (H.kark || "");
-  o += (opt.regi && opt.regi.f ? "" : "") + svFej(p, g, opt) + regi("e");
-  if (!opt.sima) o += svCsill(252, 70, 5.4, "#ffd24d") + svCsill(266, 88, 3.6, p.t) + svCsill(238, 52, 3.4, "#fff");
-  return o + "</g>";
-}
-
-/* ════════════ A HAT SAJÁT TÁRGY — mindegyik 10 részlet (a küldetés 10 darabja), közös anyag: arany + parázskő ════════════
-   Egy részlet: [réteg, svg, „mit hoztunk” tárgyeset] — ugyanaz a forma, mint a SH_HOLMI (src/sarkany-holmi.js). */
-var SV_AR = "#f6c945", SV_ARV = "#fff0a8", SV_ARS = "#b07a1c";
-function svKo(x, y, r) {   /* parázskő: belülről izzó, csiszolt */
-  return '<path d="M' + svN(x - r) + " " + svN(y - r * .35) + "L" + svN(x - r * .5) + " " + svN(y - r) + "H" + svN(x + r * .5) + "L" + svN(x + r) + " " + svN(y - r * .35) + "L" + svN(x) + " " + svN(y + r * 1.1) + 'Z" fill="#ff5a3c" stroke="' + SV_K + '" stroke-width="2"/>' +
-    '<path d="M' + svN(x - r * .5) + " " + svN(y - r * .85) + "L" + svN(x - r * .3) + " " + svN(y - r * .3) + "L" + svN(x) + " " + svN(y + r * .8) + "L" + svN(x - r * .85) + " " + svN(y - r * .3) + 'Z" fill="#ffb03a"/><path d="M' + svN(x - r * .3) + " " + svN(y - r * .3) + "H" + svN(x + r * .35) + "L" + svN(x) + " " + svN(y + r * .7) + 'Z" fill="#ffe27a"/><circle cx="' + svN(x + r * .4) + '" cy="' + svN(y - r * .6) + '" r="' + svN(r * .18) + '" fill="#fff"/>';
-}
-function svGomb(x, y, r, f) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (f || SV_AR) + '" stroke="' + SV_K + '" stroke-width="1.9"/><circle cx="' + svN(x - r * .3) + '" cy="' + svN(y - r * .34) + '" r="' + svN(r * .3) + '" fill="#fff" opacity=".9"/>'; }
-function svArany(d, w) { return '<path d="' + d + '" fill="none" stroke="' + SV_K + '" stroke-width="' + (w + 3.6) + '"/><path d="' + d + '" fill="none" stroke="' + SV_AR + '" stroke-width="' + w + '"/><path d="' + d + '" fill="none" stroke="' + SV_ARV + '" stroke-width="' + svN(w * .3) + '" transform="translate(0 ' + svN(-w * .2) + ')"/>'; }
-function svErme(x, y, r, fok) { return '<g transform="translate(' + x + " " + y + ") rotate(" + (fok || 0) + ')"><circle r="' + r + '" fill="' + SV_AR + '" stroke="' + SV_K + '" stroke-width="2"/><circle r="' + svN(r * .66) + '" fill="none" stroke="' + SV_ARS + '" stroke-width="1.4"/>' + csillagSVG(0, 0, svN(r * .46), SV_ARV) + "</g>"; }
-
-/* korona: a homlok ívén, a két szarv előtt (helyi keret: x −17…17, a pánt alja y = 0, a fej ívéhez döntve) */
-function svKor(b) { return '<g transform="translate(188.6 64) rotate(3)">' + b + "</g>"; }
-function svKoronaCsucs(x, h, w) { return svKor('<path d="M' + (x - w) + " -3 C" + (x - w * .5) + " " + (-h * .5) + " " + (x - w * .3) + " " + (-h * .7) + " " + x + " " + (-h) + " C" + (x + w * .3) + " " + (-h * .7) + " " + (x + w * .5) + " " + (-h * .5) + " " + (x + w) + ' -3 Z" fill="' + SV_AR + '" stroke="' + SV_K + '" stroke-width="2.4"/><path d="M' + (x - w * .3) + " -5 C" + (x - w * .2) + " " + (-h * .5) + " " + (x - 1) + " " + (-h * .6) + " " + (x - .6) + " " + (-h * .8) + '" fill="none" stroke="' + SV_ARV + '" stroke-width="1.8"/>'); }
-/* farok-hely: a farok ívének t pontja (a gyűrű a farokra merőleges) */
-function svFarokPont(t) { var c = svCso(SV_FAROK, 32, 7, 1.1, 34); return c.pts[Math.round(t * 34)]; }
-function svFarokGyuru(t, w) { var m = svFarokPont(t), k = m.w + 1.4; return svArany("M" + svN(m.x + m.nx * k) + " " + svN(m.y + m.ny * k) + "Q" + svN(m.x + m.tx * 4) + " " + svN(m.y + m.ty * 4) + " " + svN(m.x - m.nx * k) + " " + svN(m.y - m.ny * k), w); }
-function svPerec(cx, y, w, tavol) { return svArany("M" + (cx - w) + " " + y + "Q" + cx + " " + (y + 5) + " " + (cx + w) + " " + (y - .6), tavol ? 5.4 : 6.6); }
-
-/* pikkely-sor a hátra: n pikkely a bal széltől a jobbig, enyhén a test ívén */
-function svPikkelySor(x0, x1, y0, y1, n, r, f, f2) {
-  var o = "";
-  for (var i = 0; i < n; i++) {
-    var t = n === 1 ? .5 : i / (n - 1), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
-    o += '<path d="M' + svN(x - r) + " " + svN(y - r * .7) + "C" + svN(x - r) + " " + svN(y + r * .5) + " " + svN(x - r * .5) + " " + svN(y + r) + " " + svN(x) + " " + svN(y + r * 1.25) + "C" + svN(x + r * .5) + " " + svN(y + r) + " " + svN(x + r) + " " + svN(y + r * .5) + " " + svN(x + r) + " " + svN(y - r * .7) + 'Z" fill="' + f + '" stroke="' + SV_K + '" stroke-width="2"/>' +
-      '<path d="M' + svN(x - r * .5) + " " + svN(y - r * .3) + "C" + svN(x - r * .5) + " " + svN(y + r * .3) + " " + svN(x - r * .25) + " " + svN(y + r * .6) + " " + svN(x) + " " + svN(y + r * .8) + '" fill="none" stroke="' + f2 + '" stroke-width="2"/>';
+/* a has páncéllemezei */
+function saHas(g) {
+  var p = SA_SZIN, B = saCso([[[374, 214], [364, 252], [372, 290], [364, 330]], [[364, 330], [356, 376], [330, 416], [296, 462]]], saW(1, 1), 24).pts, F = saCso([[[416, 214], [402, 250], [410, 262], [422, 288]], [[422, 288], [434, 326], [408, 360], [390, 400]], [[390, 400], [376, 430], [350, 450], [320, 466]]], saW(1, 1), 16).pts, o = "", N = 10;
+  for (var i = N - 1; i >= 0; i--) {
+    var b1 = B[Math.round((i + 1) / N * 48)], f1 = F[Math.round((i + 1) / N * 48)], b0 = B[Math.max(0, Math.round(i / N * 48) - 3)], f0 = F[Math.max(0, Math.round(i / N * 48) - 3)], sx = (b1.x + f1.x) / 2, sy = (b1.y + f1.y) / 2 + 12;
+    o += '<path d="M' + saN(b0.x) + " " + saN(b0.y) + "L" + saN(f0.x + 8) + " " + saN(f0.y) + "L" + saN(f1.x + 8) + " " + saN(f1.y) + "Q" + saN(sx) + " " + saN(sy) + " " + saN(b1.x) + " " + saN(b1.y) + 'Z" fill="' + p.hass + '" stroke="' + p.k + '" stroke-width="3.4"/>' +
+      '<path d="M' + saN(b0.x + 3) + " " + saN(b0.y) + "L" + saN(f0.x + 8) + " " + saN(f0.y) + "L" + saN(f1.x + 8) + " " + saN(f1.y - 8) + "Q" + saN(sx) + " " + saN(sy - 8) + " " + saN(b1.x + 3) + " " + saN(b1.y - 7) + 'Z" fill="' + p.has + '"/>';
   }
   return o;
 }
-var SV_HOLMI = [
-  { id: "sv-fej", hely: "fej", nev: "Parázskő-korona", leir: "a feje búbján ül, a két szarva között", vb: "156 20 66 66", r: [
-    ["fej", svKor('<path d="M-18 -1 C-10 4.6 10 4.6 18 -1 L17 -8 C9 -3.4 -9 -3.4 -17 -8 Z" fill="' + SV_AR + '" stroke="' + SV_K + '" stroke-width="2.4"/><path d="M-13 -3 C-6 -.6 6 -.6 13 -3" fill="none" stroke="' + SV_ARV + '" stroke-width="1.8"/>'), "egy aranypántot"],
-    ["fej", svKoronaCsucs(-12, 19, 6), "egy koronacsúcsot"],
-    ["fej", svKoronaCsucs(12, 19, 6), "még egy koronacsúcsot"],
-    ["fej", svKoronaCsucs(0, 26, 7.5), "a legmagasabb csúcsot"],
-    ["fej", svKor(svGomb(-12, -20.5, 3)), "egy aranygömböt"],
-    ["fej", svKor(svGomb(12, -20.5, 3)), "még egy aranygömböt"],
-    ["fej", svKor(svGomb(0, -28, 3.6)), "a legnagyobb aranygömböt"],
-    ["fej", svKor(svKo(0, -9, 5)), "egy izzó parázskövet"],
-    ["fej", svKor(svKo(-11, -6.4, 2.8) + svKo(11, -6.4, 2.8)), "két apró parázskövet"],
-    ["fej", svKor(svCsill(-19, -29, 3.4, "#ffd24d") + svCsill(17, -33, 4, "#fff6c8")), "egy kis csillogást"]
-  ], sor: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] },
-  { id: "sv-nyak", hely: "nyak", nev: "Kincsőrző-nyaklánc", leir: "aranyérmék a nyakában, középen a parázskő-medállal", vb: "124 134 84 84", r: (function () {
-    var E = [[161, 166, 5], [170.4, 168.6, 5.2], [192.6, 165, 5.2], [199.4, 158, 4.4]], r = [["nyak", svArany("M134 150 C146 174 186 178 202 152", 2.6), "egy aranyláncot"]];
-    E.forEach(function (e, i) { r.push(["nyak", svErme(e[0], e[1] + 2.4, e[2], i * 14), i ? "még egy aranyérmét" : "egy aranyérmét"]); });
-    r.push(["nyak", '<path d="M178 168.6 l4 5 l4 -5.6" fill="none" stroke="' + SV_K + '" stroke-width="5"/><path d="M178 168.6 l4 5 l4 -5.6" fill="none" stroke="' + SV_AR + '" stroke-width="2.4"/>', "egy medálakasztót"]);
-    r.push(["nyak", '<circle cx="182" cy="182" r="10.6" fill="' + SV_AR + '" stroke="' + SV_K + '" stroke-width="2.6"/><circle cx="182" cy="182" r="7.4" fill="' + SV_ARS + '" opacity=".55"/>', "egy medálkeretet"]);
-    r.push(["nyak", svKo(182, 181.6, 5.8), "egy izzó parázskövet"]);
-    r.push(["nyak", [0, 1, 2, 3, 4, 5].map(function (i) { var a = i * Math.PI / 3; return '<circle cx="' + svN(182 + 9.2 * Math.cos(a)) + '" cy="' + svN(182 + 9.2 * Math.sin(a)) + '" r="1.5" fill="' + SV_ARV + '" stroke="' + SV_K + '" stroke-width=".9"/>'; }).join(""), "apró aranyszegecseket"]);
-    r.push(["nyak", svCsill(196, 176, 3.8, "#fff6c8") + svCsill(172, 196, 3, "#ffd24d"), "egy kis csillogást"]);
-    return r;
-  })(), sor: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] },
-  { id: "sv-hat", hely: "hat", nev: "Csillagpikkely-mellény", leir: "fényes pikkelyekből varrt mellény, arany szegéllyel", vb: "98 130 112 88", r: (function () {
-    var D = "M125 138.6 C110 150 103.4 168 106.4 187 C107.2 194 108.6 199 110.6 203 C124 211.6 143 211.6 157 205 C150.6 190 150.6 166 161 141 Z M186 141 C190.6 164 190.6 186 187.6 203 C191 205.6 196 205.8 200 204 C203 197 204 189 203.6 180 C203 165 199 152 192 142 Z", V = function (b) { return ["hat", '<clipPath id="SVMELL"><path d="' + D + '"/></clipPath><g clip-path="url(#SVMELL)">' + b[0] + "</g>", b[1]]; };
-    return [
-      ["hat", '<path d="' + D + '" fill="#3f4f9a" stroke="' + SV_K + '" stroke-width="3"/>', "egy bársonybélést"],
-      V([svPikkelySor(108, 202, 197, 197, 9, 7.2, "#5d7be0", "#b9c9ff"), "egy sor kék pikkelyt"]),
-      V([svPikkelySor(102, 208, 185, 185, 10, 7.4, "#7f9cf2", "#d5deff"), "még egy sor pikkelyt"]),
-      V([svPikkelySor(108, 202, 173, 173, 9, 7.4, "#a88cf0", "#e6dcff"), "egy sor lila pikkelyt"]),
-      V([svPikkelySor(102, 208, 161, 161, 10, 7.4, "#cdb2ff", "#f5efff") + svPikkelySor(108, 202, 149, 149, 9, 7.4, "#e6d6ff", "#ffffff"), "egy sor világos pikkelyt"]),
-      ["hat", svArany("M160 144 C150.6 166 150.6 190 157 205 M186.4 144 C190.6 164 190.6 186 187.6 203", 3.4), "egy arany szegélyt"],
-      ["hat", svArany("M110.6 203 C124 211.6 143 211.6 157 205 M187.6 203 C191 205.6 196 205.8 200 204", 3.4), "még egy arany szegélyt"],
-      ["hat", svGomb(190.6, 176, 3, "#ff8a5c") + svGomb(190.2, 190, 3, "#ff8a5c"), "két gombot"],
-      ["hat", svKo(130, 196, 5.4), "egy izzó parázskövet"],
-      ["hat", svCsill(117, 178, 4.6, "#fff6c8") + svCsill(132, 178, 3.6, "#fff6c8") + svCsill(197, 164, 3.4, "#ffd24d"), "három csillagot"]
-    ];
-  })(), sor: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] },
-  { id: "sv-lab", hely: "lab", nev: "Mancsperecek", leir: "aranyperec a két bokáján és a két csuklóján, parázskővel", vb: "110 160 112 76", r: (function () {
-    function csuklo(P, w0, w1, t, w) { var c = svCso(P, w0, w1, 1, 20), m = c.pts[Math.round(t * 20)], k = m.w + 1.2; return { d: "M" + svN(m.x + m.nx * k) + " " + svN(m.y + m.ny * k) + "Q" + svN(m.x + m.tx * 3.4) + " " + svN(m.y + m.ty * 3.4) + " " + svN(m.x - m.nx * k) + " " + svN(m.y - m.ny * k), x: m.x + m.tx * 1.6, y: m.y + m.ty * 1.6 }; }
-    var K = csuklo(SV_KAR_K, 17, 12.6, .8), T = csuklo(SV_KAR_T, 15, 11.6, .72);
-    return [
-      ["lab", svPerec(133, 213, 14.6), "egy aranyperecet a bokájára"],
-      ["lab", svPerec(177.6, 213, 14.4), "még egyet a másik bokájára"],
-      ["kark", svArany(K.d, 4.6), "egy aranyperecet a csuklójára"],
-      ["kart", svArany(T.d, 4.2), "még egyet a másik csuklójára"],
-      ["lab", svKo(134, 215, 4.6), "egy izzó parázskövet"],
-      ["lab", svKo(178.6, 215, 4.6), "még egy parázskövet"],
-      ["kark", svKo(K.x, K.y, 3.6), "a harmadik parázskövet"],
-      ["kart", svKo(T.x, T.y, 3.4), "a negyedik parázskövet"],
-      ["lab", [133, 177.6].map(function (x) { return svGomb(x - 9, 219.6, 2.5) + svGomb(x + 10, 219.4, 2.5); }).join(""), "apró csengőket"],
-      ["lab", svCsill(156, 206, 3.8, "#fff6c8") + svCsill(204, 214, 3.4, "#ffd24d"), "egy kis csillogást"]
-    ];
-  })(), sor: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] },
-  { id: "sv-farok", hely: "farok", nev: "Csengős farokmasni", leir: "piros masni három aranygyűrűvel, a közepén csengővel", vb: "14 150 92 88", r: (function () {
-    var m = svFarokPont(.56), T = "translate(" + svN(m.x) + " " + svN(m.y - 1) + ") rotate(8) scale(.84)", q = function (b) { return '<g transform="' + T + '">' + b + "</g>"; };
-    var fel = function (i) { return '<g transform="scale(' + i + ' 1)"><path d="M0 0 C8 -16 24 -18 27 -9 C29 0 28 9 24 12 C15 14 7 9 0 0 Z" fill="#f0506a" stroke="' + SV_K + '" stroke-width="2.6"/><path d="M7 -2 C13 -9 19 -11 23 -8" fill="none" stroke="#ffb0bd" stroke-width="2.6"/><path d="M6 1 C12 4 17 5 21 4" fill="none" stroke="' + SV_K + '" stroke-width="1.8" opacity=".35"/></g>'; };
-    var veg = function (i) { return '<g transform="scale(' + i + ' 1)"><path d="M1 3 C6 9 8 15 8 21 L13.6 18 L19 20 C18 13 12 6 5 1 Z" fill="#d83a57" stroke="' + SV_K + '" stroke-width="2.4"/></g>'; };
-    return [
-      ["farok", svFarokGyuru(.3, 4.8), "egy aranygyűrűt"],
-      ["farok", svFarokGyuru(.78, 3.8), "még egy aranygyűrűt"],
-      ["farok", svFarokGyuru(.9, 3.4), "a legkisebb aranygyűrűt"],
-      ["farok", q(veg(-1)), "egy szalagvéget"],
-      ["farok", q(veg(1)), "még egy szalagvéget"],
-      ["farok", q(fel(-1)), "egy fél masnit"],
-      ["farok", q(fel(1)), "a masni másik felét"],
-      ["farok", q('<rect x="-6.4" y="-7" width="12.8" height="13" rx="5" fill="#ff7489" stroke="' + SV_K + '" stroke-width="2.4"/>'), "egy masniközepet"],
-      ["farok", q('<path d="M0 5 C-8 6 -8 15 -10 19 H10 C8 15 8 6 0 5 Z" fill="' + SV_AR + '" stroke="' + SV_K + '" stroke-width="2.4"/><circle cx="0" cy="21" r="3" fill="' + SV_ARS + '" stroke="' + SV_K + '" stroke-width="1.8"/><path d="M-4 9 C-5.6 12 -5.6 14 -6 16" fill="none" stroke="' + SV_ARV + '" stroke-width="2"/>'), "egy csengőt"],
-      ["farok", svCsill(84, 196, 3.8, "#fff6c8") + svCsill(32, 218, 3.4, "#ffd24d"), "egy kis csillogást"]
-    ];
-  })(), sor: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] },
-  { id: "sv-szarny", hely: "szarny", nev: "Csillagfény-szárnyékszer", leir: "aranylánc a szárnya élén, csüngő kövekkel és csillagokkal", vb: "30 72 116 116", r: (function () {
-    var csepp = function (x, y, h) { return '<path d="M' + x + " " + y + "v" + h + '" stroke="' + SV_K + '" stroke-width="3.2"/><path d="M' + x + " " + y + "v" + h + '" stroke="' + SV_AR + '" stroke-width="1.5"/>' + svKo(x, y + h + 4, 4.2); };
-    return [
-      ["szarny", svArany("M138 160 C134 142 122 126 104 113", 3), "egy aranyláncot"],
-      ["szarny", svArany("M100 110 C86 98 72 90 53 86", 2.6), "még egy aranyláncot"],
-      ["szarny", '<circle cx="102" cy="112" r="7" fill="' + SV_AR + '" stroke="' + SV_K + '" stroke-width="2.4"/>' + svKo(102, 111.8, 4), "egy csuklóékszert"],
-      ["szarny", csepp(86, 100, 6), "egy csüngő követ"],
-      ["szarny", csepp(70, 92, 6), "még egy csüngő követ"],
-      ["szarny", svGomb(50, 85, 3.5) + svGomb(42, 117, 3.5) + svGomb(68, 148, 3.5), "három aranygömböt"],
-      ["szarny", svCsill(80, 122, 5.8, "#fff2a0"), "egy fényes csillagot"],
-      ["szarny", svCsill(104, 134, 5, "#fff2a0"), "még egy csillagot"],
-      ["szarny", svCsill(122, 150, 4, "#fff2a0") + svCsill(62, 110, 3.6, "#ffffff"), "két kis csillagot"],
-      ["szarny", [[60, 98], [92, 122], [112, 146], [80, 136], [94, 140], [116, 136]].map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="1.7" fill="#fff"/>'; }).join(""), "egy marék csillagport"]
-    ];
-  })(), sor: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
-];
-var SV_HOLMI_BY = {}; SV_HOLMI.forEach(function (h) { SV_HOLMI_BY[h.id] = h; });
-/* a hiányzó részlet halvány, szaggatott lila körvonal (mint a mostani küldetéseknél) */
-function svHalvany(s) {
-  return '<g opacity=".95">' + s.replace(/fill="(?!none)[^"]*"/g, 'fill="none"').replace(/stroke="[^"]*"/g, 'stroke="#8b6fc8"').replace(/stroke-width="[^"]*"/g, 'stroke-width="1.9"').replace(/<circle [^>]*r="[01](\.\d+)?"[^>]*\/>/g, "") .replace(/<(path|circle|rect|polygon) /g, '<$1 stroke="#8b6fc8" stroke-dasharray="4 3.4" ') + "</g>";
+function saSzarv(P, g, w) {
+  var p = SA_SZIN, c = saCso([P], function (t) { return w * Math.pow(1 - t, .8) + 1.5; }), a = c.pts[0], o = '<path d="' + c.d.replace("Z", "Q" + saN(a.x - a.tx * w * .55) + " " + saN(a.y - a.ty * w * .55) + " " + saN(a.x + a.nx * a.w) + " " + saN(a.y + a.ny * a.w) + "Z") + '" fill="url(#' + g + 'szarv)" stroke="' + p.k + '" stroke-width="5"/>';
+  [.1, .22, .34, .46, .58].forEach(function (t) { var m = c.pts[Math.round(t * 18)], k = c.pts[Math.min(18, Math.round(t * 18) + 1)]; o += '<path d="M' + saN(m.x + m.nx * m.w) + " " + saN(m.y + m.ny * m.w) + "Q" + saN(k.x + k.tx * 5) + " " + saN(k.y + k.ty * 5) + " " + saN(m.x - m.nx * m.w) + " " + saN(m.y - m.ny * m.w) + '" fill="none" stroke="' + p.k + '" stroke-width="3" opacity=".75"/>'; });
+  var f = c.pts.slice(1, 12), F = f.map(function (m) { return [m.x + m.nx * m.w * .42, m.y + m.ny * m.w * .42]; });
+  return o + saEcset([F[0], F[3], F[7], F[10]], 5, "#fff", .8);
 }
-/* lista: [{ id, db }] — db = hány részlet van már kész (alap: mind); a készülő tárgy többi része halványan látszik */
-function svHolmiReszek(lista) {
-  var H = {};
-  (lista || []).forEach(function (t) {
-    var h = SV_HOLMI_BY[t.id || t], db = t.db === undefined ? 10 : t.db, kesz = {};
-    h.sor.slice(0, db).forEach(function (i) { kesz[i] = 1; });
-    if (db < 10) h.r.forEach(function (r, i) { if (!kesz[i]) H[r[0]] = (H[r[0]] || "") + svHalvany(r[1]); });
-    h.r.forEach(function (r, i) { if (kesz[i]) H[r[0]] = (H[r[0]] || "") + r[1]; });
-  });
-  return H;
+function saFej(g) {
+  var p = SA_SZIN, o = "";
+  o += saSzarv([[404, 128], [392, 88], [362, 72], [324, 52]], g, 27);
+  /* fülhártya: három hegyű, a szárny párja */
+  o += saResz("M352 164C320 158 292 146 256 132C268 154 268 168 250 188C272 192 280 204 272 232C296 226 322 232 352 240Z", g, "ful", { szin: "url(#" + g + "ful)", arny: p.h2, dx: 0, dy: 0, w: 5.2, benn: '<path d="M352 190C320 186 280 186 250 188C290 196 322 204 352 212Z" fill="' + p.h3 + '" opacity=".4"/>' });
+  o += saEcset([[346, 172], [318, 166], [290, 154], [264, 140]], 5) + saEcset([[346, 196], [318, 190], [290, 188], [258, 188]], 5) + saEcset([[346, 220], [324, 214], [300, 216], [278, 226]], 5);
+  o += saResz(SA_FEJ, g, "fe", { dx: 4, dy: -10, benn: '<ellipse cx="376" cy="134" rx="34" ry="11" transform="rotate(-12 376 134)" fill="' + p.v + '" opacity=".95" filter="url(#' + g + 'lagy)"/><ellipse cx="470" cy="164" rx="22" ry="6" fill="' + p.v + '" filter="url(#' + g + 'lagy)"/>' });
+  /* száj: magabiztos félmosoly, két szemfog */
+  o += '<path d="M466 211l5 14l7 -16Z M438 211l4 9l6 -8Z" fill="#fff" stroke="' + p.k + '" stroke-width="3"/>';
+  o += saEcset([[494, 206], [462, 216], [428, 216], [404, 192]], 6.6) + saEcset([[396, 196], [402, 194], [408, 190], [410, 184]], 4.4);
+  o += saEcset([[482, 182], [484, 172], [492, 172], [496, 178]], 6);
+  /* szem: mandula, borostyán, a felső szemhéj lejt az orr felé */
+  var sz = "M384 172C392 148 424 150 440 180C428 197 400 198 384 172Z";
+  o += '<clipPath id="' + g + 'sz"><path d="' + sz + '"/></clipPath><path d="' + sz + '" fill="#fff" stroke="' + p.k + '" stroke-width="3"/><g clip-path="url(#' + g + 'sz)"><ellipse cx="415" cy="174" rx="16" ry="20" fill="url(#' + g + 'szem)" stroke="' + p.k + '" stroke-width="2.6"/><ellipse cx="417" cy="174" rx="6.4" ry="14" fill="' + p.k + '"/><path d="M380 172C392 146 426 148 444 182L444 172C426 140 390 138 378 166Z" fill="' + p.k + '" opacity=".25" transform="translate(0 7)"/></g><circle cx="409" cy="166" r="5.6" fill="#fff"/><circle cx="423" cy="184" r="2.6" fill="#fff"/>';
+  o += '<path d="M376 168C388 140 426 142 446 184C428 160 402 152 384 174C382 170 380 168 376 168Z" fill="' + p.k + '"/>';
+  /* szemöldök-páncél */
+  o += '<path d="M372 150C392 126 426 132 448 164C426 150 398 146 372 150Z" fill="' + p.s + '" stroke="' + p.k + '" stroke-width="4"/>' + saEcset([[384, 144], [402, 136], [420, 142], [434, 152]], 4, p.v, .9);
+  o += saSzarv([[370, 138], [350, 94], [310, 88], [266, 70]], g, 32);
+  o += '<path d="M352 176q6 7 12 0M346 190q6 7 12 0M358 190q6 7 12 0M352 204q6 7 12 0M452 166q4 5 8 0M462 172q4 5 8 0" fill="none" stroke="' + p.m + '" stroke-width="3" opacity=".7"/>';
+  return o;
+}
+function saSarkany(opt) {
+  var p = SA_SZIN, g = "sa" + (++_saId), o = ""; opt = opt || {};
+  function gr(id, a, st) { return '<linearGradient id="' + g + id + '" gradientUnits="userSpaceOnUse" ' + a + ">" + st.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join("") + "</linearGradient>"; }
+  o += "<defs>" + gr("test", 'x1="0" y1="110" x2="0" y2="500"', [[0, "#86e6b6"], [.5, p.b], [1, "#49b98a"]]) + gr("hart", 'x1="250" y1="250" x2="0" y2="110"', [[0, p.h2], [.55, "#f56b9e"], [1, p.h1]]) + gr("ful", 'x1="350" y1="190" x2="250" y2="180"', [[0, p.h2], [1, p.h1]]) +
+    gr("szarv", 'x1="390" y1="130" x2="270" y2="50"', [[0, p.sz2], [.6, "#ffe3a0"], [1, p.sz1]]) + gr("szem", 'x1="0" y1="154" x2="0" y2="194"', [[0, p.szem2], [1, p.szem1]]) + '<filter id="' + g + 'lagy" filterUnits="userSpaceOnUse" x="-80" y="0" width="620" height="520"><feGaussianBlur stdDeviation="6"/></filter></defs>';
+  o += '<g stroke-linejoin="round" stroke-linecap="round">' + saFarok(g);
+  o += '<g transform="translate(40 6)">' + saKar(g, true) + '</g><g transform="translate(66 -5)">' + saLab(g, true) + '</g>';
+  [[308, 250, -52, 34, 26], [284, 280, -48, 36, 28], [236, 346, -66, 36, 28], [221, 382, -76, 34, 26], [213, 414, -88, 30, 24]].forEach(function (q) { o += saPenge(q[0], q[1], q[2], q[3], q[4]); });
+  o += saResz(SA_TEST, g, "te", { benn: saHas(g) + '<path d="M326 214C350 262 396 262 420 236L420 200L326 200Z" fill="' + p.m + '" opacity=".5"/>' });
+  o += saLab(g) + '<path d="M262 392q7 8 14 0M276 392q7 8 14 0M269 404q7 8 14 0M283 404q7 8 14 0M276 416q7 8 14 0" fill="none" stroke="' + p.m + '" stroke-width="3" opacity=".7"/>';
+  o += saSzarny(g) + saKar(g) + '<g transform="translate(344 224) scale(1.16) translate(-344 -218)">' + saFej(g) + "</g>";
+  return o + "</g>";
 }

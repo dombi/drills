@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""sarkany-varazsalak-build.py — a kissárkány új (varázsalak-stílusú) teste, 6 alapszíne és 6 saját tárgya: rajzterv.
+"""sarkany-varazsalak-build.py — a kissárkány új alakja (egy szín, tárgyak nélkül, amíg az alak nem végleges): rajzterv.
 
-A régi sárkány és a ruhái (src/leny.js, src/sarkany-holmi.js) és a varázsalakú unikornis (src/fantasy.js) a VALÓDI játékrajz; az új sárkány
+A régi sárkány (src/leny.js) és a varázsalakú unikornis (src/fantasy.js) a VALÓDI játékrajz; az új sárkány
 prototípusa a terv/sarkany-varazsalak-rajz.js-ben van, onnan kerül át a kódkörben a src/-be.
 
 Használat:  python terv/sarkany-varazsalak-build.py
@@ -19,7 +19,7 @@ lenyek = re.search(r"var LENYEK = \{.*?\n\};", konst, re.S).group(0)
 sorrend = re.search(r"var LENY_SORREND = \[.*?\];", konst).group(0)
 alap = ("window.P=function(){return{}};window.nyugiMod=function(){return false};window.karUf=function(){return''};"
         "window.karUfLab=function(){return''};var KAR_HOLMI={};var mentes={profilok:{}};" + lenyek + sorrend)
-jatek = "</script><script>".join([alap, js("src", "renderer.js"), js("src", "fantasy-holmik.js"), js("src", "fantasy.js"), js("src", "leny.js"), js("src", "sarkany-holmi.js")])
+jatek = "</script><script>".join([alap, js("src", "renderer.js"), js("src", "fantasy-holmik.js"), js("src", "fantasy.js"), js("src", "leny.js")])
 h = rd(os.path.join(HERE, "sarkany-varazsalak-rajzterv.sablon.html"))
 h = h.replace("/*__JATEK__*/", jatek).replace("/*__SARKANY__*/", js("terv", "sarkany-varazsalak-rajz.js"))
 for dst in (os.path.join(HERE, "sarkany-varazsalak-rajzterv.html"),
