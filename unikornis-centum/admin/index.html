@@ -1652,8 +1652,11 @@ function esemenyTabla(evs, jatekossal) {
 }
 
 /* ── 🦄 Játékos ── */
+/* true: jó · false: rossz · null: nem tudni (2026-12-28 előtti sor, ahol a játék nem írta be a helyes választ, és nem elsőre lett meg) */
 function valaszJo(n) {
+  if (typeof n.jo === "boolean") return n.jo;
   var h = n.helyes;
+  if (h == null) return n.elsore ? true : null;
   if (h && typeof h === "object") h = h.h + "m" + h.m;
   return n.valasz === "helyes felmondás" || String(n.valasz) === String(h);
 }
@@ -1727,18 +1730,18 @@ function rajzJatekos(t) {
   var naplo = [];
   lenyek.forEach(function (k) { (u.unicorns[k].naplo || []).forEach(function (n) { naplo.push({ leny: k, n: n }); }); });
   naplo.sort(function (a, b) { return (b.n.t || 0) - (a.n.t || 0); });
-  var rossz = naplo.filter(function (x) { return !valaszJo(x.n); }).length;
+  var rossz = naplo.filter(function (x) { return valaszJo(x.n) === false; }).length;
   h += '<h3>Utolsó válaszok <span class="halvany kicsi">(unikornisonként az utolsó 80 — ' + rossz + " rossz a " + naplo.length + "-ból)</span></h3>" +
     '<div class="eszkozsor"><label><input type="checkbox" id="csak-hibak"' + (A.csakHibak ? " checked" : "") + "> csak a rossz válaszok</label></div>";
-  var mutat = A.csakHibak ? naplo.filter(function (x) { return !valaszJo(x.n); }) : naplo;
+  var mutat = A.csakHibak ? naplo.filter(function (x) { return valaszJo(x.n) === false; }) : naplo;
   if (!mutat.length) h += '<div class="tabla-keret"><div class="ures">Nincs mit mutatni.</div></div>';
   else {
     h += '<div class="tabla-keret" style="max-height:520px;overflow:auto"><table><tr><th>Mikor</th><th>Unikornis</th><th>Pálya</th><th>Feladat</th><th>Válasza</th><th>Helyes</th><th></th></tr>';
     mutat.forEach(function (x) {
       var n = x.n, jo = valaszJo(n), hh = n.helyes && typeof n.helyes === "object" ? n.helyes.h + " m. " + n.helyes.m : n.helyes;
-      h += '<tr class="' + (jo ? "" : "rossz") + '"><td>' + idoKi(n.t ? new Date(n.t) : null) + "</td><td>" + esc(lenyNev(x.leny)) + "</td><td>" + esc(palyaNev(n.palya)) +
+      h += '<tr class="' + (jo === false ? "rossz" : "") + '"><td>' + idoKi(n.t ? new Date(n.t) : null) + "</td><td>" + esc(lenyNev(x.leny)) + "</td><td>" + esc(palyaNev(n.palya)) +
         '</td><td class="tores">' + esc(n.kerdes) + "</td><td>" + esc(n.valasz) + "</td><td>" + esc(hh) + "</td><td>" +
-        (jo ? (n.elsore ? '<span class="jo">✓ elsőre</span>' : '<span class="jo">✓</span>') : '<span class="rossz-sz">✗</span>') + "</td></tr>";
+        (jo ? (n.elsore ? '<span class="jo">✓ elsőre</span>' : '<span class="jo">✓</span>') : jo === null ? '<span class="halvany" title="Régi sor: a játék még nem írta be, hogy jó volt-e">?</span>' : '<span class="rossz-sz">✗</span>') + "</td></tr>";
     });
     h += "</table></div>";
   }
@@ -3013,7 +3016,7 @@ function rajzExport(t) {
     A.users.forEach(function (u) {
       for (var k in u.unicorns) (u.unicorns[k].naplo || []).forEach(function (n) {
         var hh = n.helyes && typeof n.helyes === "object" ? n.helyes.h + " m. " + n.helyes.m : n.helyes;
-        sorok.push([n.t ? new Date(n.t).toISOString() : "", jNev(u.uid), LENY_NEV[k] || k, (PALYA[n.palya] || {}).nev || n.palya, n.kerdes, n.valasz, hh, valaszJo(n) ? "jó" : "rossz", n.elsore ? "igen" : "nem"]);
+        sorok.push([n.t ? new Date(n.t).toISOString() : "", jNev(u.uid), LENY_NEV[k] || k, (PALYA[n.palya] || {}).nev || n.palya, n.kerdes, n.valasz, hh, { "true": "jó", "false": "rossz", "null": "nem tudni" }[valaszJo(n)], n.elsore ? "igen" : "nem"]);
       });
     });
     sorok.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });

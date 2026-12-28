@@ -1002,7 +1002,7 @@ function naplozz(alap, elsore, valasz) {
   if (tenyKertHajt(tj)) J.tvHajt = (J.tvHajt || 0) + 1;   /* 🌷 Tamagocsi-kert: az első villám-válasz (doboz ≥ 3) → rejtett hajtás (az ösvény végén hír) */
   if (J.palya.teny) tenyKorJegyez(tj);         /* 🌸 Neked szóló ösvény: a botlós tény 3–5 feladattal később visszajön */
   var sor = { t: Date.now(), palya: J.palya.id, kerdes: alap.lathato || alap.kerdes, valasz: String(valasz),
-    helyes: alap.helyes, elsore: !!elsore, atlepes: !!alap.atlepes, tipus: alap.tipus };
+    helyes: alap.helyes, jo: J.joVolt === J.feladat /* a pultnak: ahol nincs egyetlen „helyes” (kastély, bolt), ebből látszik, hogy jó volt */, elsore: !!elsore, atlepes: !!alap.atlepes, tipus: alap.tipus };
   if (alap.forma) sor.forma = alap.forma;
   if (alap.oe) sor.oe = alap.oe;              /* 🔎/✋ előtte jelzés volt (pl. „✋13” köztes szám), utána önjavítás */      /* 🌿 „mi bújt el”: a kérdés a látott alak (7 + ? = 12), a válasz a rejtett szám */
   P().naplo.push(sor);
