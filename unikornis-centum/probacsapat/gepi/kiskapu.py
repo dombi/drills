@@ -204,13 +204,16 @@ def egy_palya(l, pid, tipus, J, naplo):
         else:
             J.hiba(OR, "sarga", "kiskapu:kov:" + pid, "Jó válasz után nem jön a következő feladat (15 mp) — " + hol, "aktív: %s" % allapot(l)["aktiv"])
     # 4) kilépés pálya közben, és vissza
+    elott = allapot(l)
     if not l.katt("#jatek-haza"):
         J.hiba(OR, "sarga", "kiskapu:haza:" + pid, "Pálya közben nem látszik a kilépő (haza) gomb — " + hol, ""); return
     l.varj("!document.querySelector('#kepernyo-jatek.aktiv')", 5); l.pihen(0.5)
     if not indit(l, pid):
         J.hiba(OR, "sarga", "kiskapu:vissza:" + pid, "Kilépés után a pálya nem indul újra — " + hol, "aktív: %s" % allapot(l)["aktiv"]); return
     a = allapot(l)   # (az olvasó-polc szándékosan ott folytatja, ahol abbahagyta: a feladatKesz maradhat — a jutalom nem)
-    if a["ossz"] != 0 or a["csilla"] != 0:
+    # a mini világokban a félkész tárgy megmarad (tetoablak.js taFelVissza): a számlálók a kész állomásokkal folytatódnak, de többet nem adhatnak
+    folytat = l.belul("J && J.folytat || 0")
+    if (a["ossz"] > elott["ossz"] or a["csilla"] > elott["csilla"]) if folytat else (a["ossz"] != 0 or a["csilla"] != 0):
         J.hiba(OR, "piros", "kiskapu:visszaszamol:" + pid, "KISKAPU: kilépés-visszalépés után a pálya megoldott feladattal / ✨-tal indul — " + hol, json.dumps(a))
     l.katt("#jatek-haza"); l.varj("!document.querySelector('#kepernyo-jatek.aktiv')", 5); l.pihen(0.3)
 

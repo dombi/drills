@@ -6,7 +6,7 @@
      előre, szel(resz): 📱 fent és lent a folytatás, defs: saját színátmenetek } */
 function kastelyTerem(C) {
 var ZT_DB = 8, ZT_MAX = C.max;   /* tárgy egy részben · a két részben együtt */
-function ztLakott() { return taLakas(C.palya).lakott; }
+function ztLakott() { return taLakott(C.palya); }
 /* az épülő tárgy; ha mind kész, minden állomásnál másikhoz megy a kép */
 function ztTargy() { var l = ztLakott(); return l < ZT_MAX ? l % ZT_DB : Math.max(0, (J ? J.allomasIdx : 1) - 1) % Math.min(ZT_DB, ZT_MAX); }   /* a részen belül, 0–7 */
 /* melyik rész látszik (0, 1), hány kész tárgy van benne, és hol vannak a tárgyai */

@@ -200,6 +200,7 @@ function jlJo(joKiir, naplo, elotte) {
   if (joKiir != null) f.joKiir = joKiir;
   if (naplo) f.naplo = naplo;
   jlRajz();
+  eloreKonyvel(f);   /* 🧩 mini világ, az állomás utolsó feladata: minden már most beíródik, a jelenet csak ezután jön (engine-logic.js) */
   var tovabb = function () { if (J && J.feladat === f) ertekel(f.helyes); };
   if (elotte) elotte(tovabb); else setTimeout(tovabb, lkCsokkent() ? 0 : 350);
 }

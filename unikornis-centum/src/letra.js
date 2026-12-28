@@ -155,7 +155,7 @@ var RL_CSS = '<style>.rl-no{stroke-dasharray:1;stroke-dashoffset:1;animation:rlN
   '.rl-nyil{opacity:0;animation:rlNyil .6s ease-out 1.1s forwards}@keyframes rlNyil{to{opacity:1}}' +
   '.rl-felho{animation:rlFel 7s ease-in-out infinite}@keyframes rlFel{0%,100%{transform:translateX(0)}50%{transform:translateX(14px)}}' +
   '@media (prefers-reduced-motion:reduce){.rl-no{animation:none;stroke-dashoffset:0}.rl-nyil{animation:none;opacity:1}.rl-felho{animation:none}}</style>';
-function rlLakott() { return taLakas("rokon-letra").lakott; }
+function rlLakott() { return taLakott("rokon-letra"); }
 function rlHaz(L) {
   var ej = rlLakott() >= 8, s = TA_DEFS + TA_CSS + RL_CSS, i;
   s += '<defs><linearGradient id="rl-torzs" x1="0" y1="0" x2="1" y2="0">' + (ej

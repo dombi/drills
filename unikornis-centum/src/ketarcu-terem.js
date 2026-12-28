@@ -24,7 +24,7 @@ var KZ_ELR = {
 var KZ_LEBEG = { teljes: [214, 200, 130], keskeny: [84, 230, 110] };
 var KZ_RAJZREND = [7, 5, 6, 3, 2, 1, 4, 0];   /* hátulról előre */
 function kzElr(L) { return KZ_ELR[L && L.bhKesk ? "keskeny" : "teljes"]; }
-function kzLakott() { return taLakas("ketarcu").lakott; }
+function kzLakott() { return taLakott("ketarcu"); }
 var KZ_DEFS = (function () {
   var d = "", n;
   for (n in KZ_SZIN) {

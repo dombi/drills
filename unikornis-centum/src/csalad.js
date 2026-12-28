@@ -203,7 +203,7 @@ CS_KEP.teljes.lp = { w: 800, h: 430, haz: [18, 102, 592, 356], teto: "M0 106L305
 CS_KEP.keskeny.lp = { w: 400, h: 820, haz: [12, 90, 388, 640], teto: "M-6 94L200 6L406 94Z", padlas: "M34 90L200 22L366 90Z",
   hely: [[86, 80], [143, 64], [200, 54], [257, 64], [314, 80]], ablak: [200, 40, 13], lepcso: null, indul: [200, 600] };
 
-function cslLakott() { return taLakas("szamcsalad").lakott; }
+function cslLakott() { return taLakott("szamcsalad"); }
 function cslHaz(JL) {
   var K = csK(), P0 = K.lp, ej = cslLakott() >= 8, s = TA_DEFS + TA_CSS, H = P0.haz, i;
   s += '<defs><linearGradient id="csl-eg" x1="0" y1="0" x2="0" y2="1">' + (ej

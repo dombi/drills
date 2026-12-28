@@ -30,7 +30,7 @@ var CK_ELR = {
              keret: [105, 225, 190, 324], uni: [170, 810, .3], fekszik: [204, 690] } };
 var CK_LEBEG = { teljes: [560, 180, 120], keskeny: [112, 112, 100] };
 function ckElr(L) { return CK_ELR[L && L.bhKesk ? "keskeny" : "teljes"]; }
-function ckLakott() { return taLakas("csengos-lugas").lakott; }
+function ckLakott() { return taLakott("csengos-lugas"); }
 
 /* ── rajz-segédek (a rajzterv saját rajza; mozgás csak ha nincs csökkentett mozgás) ── */
 function ckMoz() { return !(lkCsokkent() || window.__UC_GYORS); }

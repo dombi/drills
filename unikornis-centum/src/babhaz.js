@@ -244,6 +244,8 @@ function bhBub(op) {
   [$("bagoly-buborek"), $("valaszter")].forEach(function (x) { if (!x) return; x.style.opacity = op == null ? "" : String(op); x.style.pointerEvents = op === 0 || (op != null && op < 1) ? "none" : ""; });
 }
 function bhFelirat(sz) { var f = $("bh-felirat"); if (!f) return; f.textContent = sz || ""; f.hidden = !sz; }
+/* kilépés a pályáról (events.js, engine-logic.js palyaVegeElore): a jelenet várakozó lépései (Enter, időzítők) a térképen már ne fussanak */
+function bhElhagy() { if (taModE()) { JL = null; bhFelirat(""); } }
 /* elhagyva a házat (más pálya): minden vissza a szokásosra (tetoablak.js taMod hívja) */
 function bhVilagTorol() { var r = $("bh-vilag"); if (r) { r.innerHTML = ""; r._kulcs = ""; r.classList.remove("bh-varkopp"); } bhBub(null); bhFelirat(""); }
 /* a ráközelítés mértani adatai: a réteg „meet” illesztése (o, sc), a babház-ablakok közepe (c) és a matek-kép közepe (T), px-ben */
@@ -292,7 +294,7 @@ function bhVarKopp(L, sz, k) {
   var kesz = false, r = L.bhReteg, D = bhD(L);
   if (D.nezelod) D.nezelod(L, sz);
   var f = function () { if (kesz) return; kesz = true; r.removeEventListener("click", f); document.removeEventListener("keydown", bill); if (JL !== L) return; r.classList.remove("bh-varkopp"); bhFelirat(""); if (D.haza) D.haza(L); k(); };
-  var bill = function (e) { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); f(); } };
+  var bill = function (e) { if (JL !== L) { f(); return; } if (e.key === "Enter" && !e.repeat) { e.preventDefault(); f(); } };
   bhFelirat(sz); mondd(sz); r.classList.add("bh-varkopp");
   setTimeout(function () { if (!kesz) { r.addEventListener("click", f); document.addEventListener("keydown", bill); } }, 400);   /* a lerakó koppintás (dupla koppintás) még ne vigye tovább */
 }
@@ -300,7 +302,7 @@ function bhVar(L, ms, k, sz) {
   if (sz && ms && bhD(L).varKopp && !window.__UC_GYORS) { bhVarKopp(L, sz, k); return; }
   var kesz = false, r = L.bhReteg, t = null;
   var f = function () { if (kesz) return; kesz = true; if (r) r.removeEventListener("click", f); document.removeEventListener("keydown", bill); clearTimeout(t); if (JL === L) k(); };
-  var bill = function (e) { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); f(); } };
+  var bill = function (e) { if (JL !== L) { f(); return; } if (e.key === "Enter" && !e.repeat) { e.preventDefault(); f(); } };
   t = setTimeout(f, taVar_ms(ms));
   setTimeout(function () { if (!kesz) { if (r) r.addEventListener("click", f); document.addEventListener("keydown", bill); } }, 0);
 }
@@ -318,7 +320,7 @@ function bhBelep(L, haz, utana) {
       if (utana) { utana(); return; }   /* a kép maga folytatja (pl. a létra magától kitölt) */
       jlRajz(); mondd(L.f.felolvas); jlFokusz();
     });
-  }, "Koppints, és kezdjük!");
+  }, J.folytat ? "Koppints, és folytassuk!" : "Koppints, és kezdjük!");   /* 🧩 félkész tárgyhoz jött vissza (tetoablak.js) */
   return true;
 }
 /* kihúzódik a szobába; ha épül valami: „Tedd a helyére!” (addig nézegetheti, ameddig akarja), utána utana() */
@@ -370,7 +372,7 @@ function bhHelyre(L, kesz) {
   /* a koppintás a darabon vagy a helyén (egy kis ráhagyással: a vékony darabok, pl. a kerítés is könnyen eltalálható) */
   var benne = function (el, e, rh) { var q = el.getBoundingClientRect(); return e.clientX > q.left - rh && e.clientX < q.right + rh && e.clientY > q.top - rh && e.clientY < q.bottom + rh; };
   var kopp = function (e) { if (benne(bel, e, 34) || benne(hely, e, 24)) lerak(); };
-  var bill = function (e) { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); lerak(); } };
+  var bill = function (e) { if (JL !== L) { document.removeEventListener("keydown", bill); r.removeEventListener("click", kopp); return; } if (e.key === "Enter" && !e.repeat) { e.preventDefault(); lerak(); } };
   if (window.__UC_GYORS) { setTimeout(lerak, 0); return; }
   setTimeout(function () { if (!volt) { r.addEventListener("click", kopp); document.addEventListener("keydown", bill); } }, 300);
 }

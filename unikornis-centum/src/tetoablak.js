@@ -6,7 +6,9 @@
      taTetoablak(cx, cy, r, nyitva, fenyes) — a jel rajza · taGyuru(cx, cy, r) — a „koppints ide” karika
      taLakas(pid) → { lakott } — teljes végigjátszások (kerülővel is), P().lakas[TA_HAZ[pid]]-ben; az első olvasáskor a megfigyelő
        naplóból (P().mf, 60 nap) beszámítja a meglévő végigjátszásokat (a producer döntése, 12-12: „a meglévők beszámítanak”)
-     taPalyaVege(pid) — az engine-logic.js palyaVege hívja: +1 végigjátszás
+     taPalyaVege(pid) — az engine-logic.js palyaKonyvel hívja: +1 végigjátszás
+     taLakott(pid) — ugyanez a szám a KÉPNEK: a záró jelenet alatt még a régi
+     taFelMent / taFelVissza — 🧩 a félkész tárgy: minden állomás után mentve, és a pálya onnan folytatódik
      taVar(cx, cy, r, tovabb) — a jelenet-képen koppintásra vár a tetőablakon (vagy Enter); gyors módban azonnal
      taAllomasVege() — ez a feladat zárja-e az állomást (a cél ilyenkor lép) · taUtolso() — ez az utolsó állomás-e (a pálya vége)
    A MARADANDÓ: végigjátszásonként EGY kis változás (8 lépés, a ház saját listája); 8 után a hely variált változata
@@ -62,8 +64,38 @@ function taLakas(pid) {
   if (kulcs === "csengokert" && !L.ck13) { L.lakott = 0; L.ck13 = true; }   /* 🔔 a Csengőkert is a gyerek saját építése (12-13), ugyanígy nulláról */
   return L;
 }
-function taPalyaVege(pid) { if (!TA_HAZ[pid]) return; var L = taLakas(pid), D = BH_HAZ[TA_HAZ[pid]]; if (D && D.max && L.lakott >= D.max) return; L.lakott++; }   /* 🏰 épülő terem: a még meg nem rajzolt tárgy ne számítson késznek */
-function taVarialt(pid) { return taLakas(pid).lakott >= 8; }
+/* a kész tárgyak száma a képen. A tárgy már az utolsó jó válasznál a mentésben van, de a záró jelenetben a gyerek még csak most teszi a helyére:
+   addig a kép a régi számot látja (J.vegeLak; az eredménylap törli) */
+function taLakott(pid) { return J && J.vegeLak != null && J.palya && J.palya.id === pid ? J.vegeLak : taLakas(pid).lakott; }
+function taPalyaVege(pid) { if (!TA_HAZ[pid]) return; var L = taLakas(pid), D = BH_HAZ[TA_HAZ[pid]]; J.vegeLak = L.lakott; delete L.fel; if (D && D.max && L.lakott >= D.max) return; L.lakott++; }   /* 🏰 épülő terem: a még meg nem rajzolt tárgy ne számítson késznek */
+function taVarialt(pid) { return taLakott(pid) >= 8; }
+
+/* ── 🧩 A FÉLKÉSZ TÁRGY (12-28; a producer: „a félkész tárgy is maradjon meg, hogy ne vesszen el a munka”) ──
+   Minden kész állomás után beíródik, hol tart a tárgy, és a pálya legközelebb onnan folytatódik, lejárat nélkül. A megkezdett állomás elölről
+   indul. A számlálók is vele mennek, különben a rekord és a „teljes ösvény” hamis lenne.
+   P().lakas[ház].fel = SZÖVEG (JSON): { lak: hányadik tárgy, all: kész állomások = lerakott darabok, o: feladat, e: elsőre jó, cs: ✨, k: volt-e
+   kerülő, t: a pálya terve }. Szöveg, hogy a két gép közti szinkron egyben vigye át: két félkész állás ne keveredjen össze (sync.js levelenként
+   fésül). Ha a lak már nem a mostani szám (a tárgyat egy másik gépen befejezték), a félkész állás nem számít.
+   TA_FEL_TERV: ami a J-n él, és az egész pályára szól (melyik állomáson jön régi lépcső, mi volt már) — új teremnél ide kerül a neve. */
+var TA_FEL_TERV = ["zfTerv", "zfKicsi", "zfVolt", "zfSzamVolt", "zfEgySor", "zfSzin", "kaTerv", "kaJatek", "kaVolt", "tortaTerv", "tortaJatek", "taTorta", "taEllen",
+                   "rcGyujt", "rcVolt", "kcVolt", "kcForma"];
+function taFelMent() {   /* az allomasKonyvel hívja (engine-logic.js) */
+  var pid = J.palya.id, h = TA_HAZ[pid]; if (!h) return;
+  var L = taLakas(pid), t = {}; if (L.lakott >= bhMax({ bhHaz: h })) return;   /* már minden áll: nincs mit félbehagyni */
+  TA_FEL_TERV.forEach(function (k) { if (J[k] != null) t[k] = J[k]; });
+  L.fel = JSON.stringify({ lak: L.lakott, all: J.allomasIdx, o: J.futoOssz, e: J.futoElsore, cs: J.futoCsilla, k: J.keruloVolt ? 1 : 0, t: t });
+}
+function taFel(pid) {   /* az érvényes félkész állás, vagy null */
+  var h = TA_HAZ[pid], L = h && taLakas(pid), F = null; if (!L || typeof L.fel !== "string") return null;
+  try { F = JSON.parse(L.fel); } catch (e) { elnyelt("mentes:felkesz", e); return null; }
+  return F && F.lak === L.lakott && F.all >= 1 && F.all % 1 === 0 && L.lakott < bhMax({ bhHaz: h }) ? F : null;
+}
+function taFelVissza() {   /* a palyaInditas hívja: a J a félkész állásra áll, a következő állomás jön */
+  var F = taFel(J.palya.id); if (!F) return;
+  J.allomasIdx = J.folytat = Math.min(F.all, J.allomasok.length - 2);
+  J.futoOssz = J.folytatOssz = +F.o || 0; J.futoElsore = Math.min(+F.e || 0, J.futoOssz); J.futoCsilla = +F.cs || 0; J.keruloVolt = !!F.k;
+  TA_FEL_TERV.forEach(function (k) { if (F.t && F.t[k] != null) J[k] = F.t[k]; });
+}
 
 /* ── az állomás vége / a pálya vége (a jó válasz pillanatában, az ertekel előtt: a J.feladatKesz még a régi) ── */
 function taAllomasVege() { return !!J && J.feladatKesz + 1 >= J.feladatDb; }

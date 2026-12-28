@@ -22338,6 +22338,7 @@ function jlJo(joKiir, naplo, elotte) {
   if (joKiir != null) f.joKiir = joKiir;
   if (naplo) f.naplo = naplo;
   jlRajz();
+  eloreKonyvel(f);   /* 🧩 mini világ, az állomás utolsó feladata: minden már most beíródik, a jelenet csak ezután jön (engine-logic.js) */
   var tovabb = function () { if (J && J.feladat === f) ertekel(f.helyes); };
   if (elotte) elotte(tovabb); else setTimeout(tovabb, lkCsokkent() ? 0 : 350);
 }
@@ -22355,7 +22356,9 @@ function jlRossz(cimke, naplo) {
      taTetoablak(cx, cy, r, nyitva, fenyes) — a jel rajza · taGyuru(cx, cy, r) — a „koppints ide” karika
      taLakas(pid) → { lakott } — teljes végigjátszások (kerülővel is), P().lakas[TA_HAZ[pid]]-ben; az első olvasáskor a megfigyelő
        naplóból (P().mf, 60 nap) beszámítja a meglévő végigjátszásokat (a producer döntése, 12-12: „a meglévők beszámítanak”)
-     taPalyaVege(pid) — az engine-logic.js palyaVege hívja: +1 végigjátszás
+     taPalyaVege(pid) — az engine-logic.js palyaKonyvel hívja: +1 végigjátszás
+     taLakott(pid) — ugyanez a szám a KÉPNEK: a záró jelenet alatt még a régi
+     taFelMent / taFelVissza — 🧩 a félkész tárgy: minden állomás után mentve, és a pálya onnan folytatódik
      taVar(cx, cy, r, tovabb) — a jelenet-képen koppintásra vár a tetőablakon (vagy Enter); gyors módban azonnal
      taAllomasVege() — ez a feladat zárja-e az állomást (a cél ilyenkor lép) · taUtolso() — ez az utolsó állomás-e (a pálya vége)
    A MARADANDÓ: végigjátszásonként EGY kis változás (8 lépés, a ház saját listája); 8 után a hely variált változata
@@ -22411,8 +22414,38 @@ function taLakas(pid) {
   if (kulcs === "csengokert" && !L.ck13) { L.lakott = 0; L.ck13 = true; }   /* 🔔 a Csengőkert is a gyerek saját építése (12-13), ugyanígy nulláról */
   return L;
 }
-function taPalyaVege(pid) { if (!TA_HAZ[pid]) return; var L = taLakas(pid), D = BH_HAZ[TA_HAZ[pid]]; if (D && D.max && L.lakott >= D.max) return; L.lakott++; }   /* 🏰 épülő terem: a még meg nem rajzolt tárgy ne számítson késznek */
-function taVarialt(pid) { return taLakas(pid).lakott >= 8; }
+/* a kész tárgyak száma a képen. A tárgy már az utolsó jó válasznál a mentésben van, de a záró jelenetben a gyerek még csak most teszi a helyére:
+   addig a kép a régi számot látja (J.vegeLak; az eredménylap törli) */
+function taLakott(pid) { return J && J.vegeLak != null && J.palya && J.palya.id === pid ? J.vegeLak : taLakas(pid).lakott; }
+function taPalyaVege(pid) { if (!TA_HAZ[pid]) return; var L = taLakas(pid), D = BH_HAZ[TA_HAZ[pid]]; J.vegeLak = L.lakott; delete L.fel; if (D && D.max && L.lakott >= D.max) return; L.lakott++; }   /* 🏰 épülő terem: a még meg nem rajzolt tárgy ne számítson késznek */
+function taVarialt(pid) { return taLakott(pid) >= 8; }
+
+/* ── 🧩 A FÉLKÉSZ TÁRGY (12-28; a producer: „a félkész tárgy is maradjon meg, hogy ne vesszen el a munka”) ──
+   Minden kész állomás után beíródik, hol tart a tárgy, és a pálya legközelebb onnan folytatódik, lejárat nélkül. A megkezdett állomás elölről
+   indul. A számlálók is vele mennek, különben a rekord és a „teljes ösvény” hamis lenne.
+   P().lakas[ház].fel = SZÖVEG (JSON): { lak: hányadik tárgy, all: kész állomások = lerakott darabok, o: feladat, e: elsőre jó, cs: ✨, k: volt-e
+   kerülő, t: a pálya terve }. Szöveg, hogy a két gép közti szinkron egyben vigye át: két félkész állás ne keveredjen össze (sync.js levelenként
+   fésül). Ha a lak már nem a mostani szám (a tárgyat egy másik gépen befejezték), a félkész állás nem számít.
+   TA_FEL_TERV: ami a J-n él, és az egész pályára szól (melyik állomáson jön régi lépcső, mi volt már) — új teremnél ide kerül a neve. */
+var TA_FEL_TERV = ["zfTerv", "zfKicsi", "zfVolt", "zfSzamVolt", "zfEgySor", "zfSzin", "kaTerv", "kaJatek", "kaVolt", "tortaTerv", "tortaJatek", "taTorta", "taEllen",
+                   "rcGyujt", "rcVolt", "kcVolt", "kcForma"];
+function taFelMent() {   /* az allomasKonyvel hívja (engine-logic.js) */
+  var pid = J.palya.id, h = TA_HAZ[pid]; if (!h) return;
+  var L = taLakas(pid), t = {}; if (L.lakott >= bhMax({ bhHaz: h })) return;   /* már minden áll: nincs mit félbehagyni */
+  TA_FEL_TERV.forEach(function (k) { if (J[k] != null) t[k] = J[k]; });
+  L.fel = JSON.stringify({ lak: L.lakott, all: J.allomasIdx, o: J.futoOssz, e: J.futoElsore, cs: J.futoCsilla, k: J.keruloVolt ? 1 : 0, t: t });
+}
+function taFel(pid) {   /* az érvényes félkész állás, vagy null */
+  var h = TA_HAZ[pid], L = h && taLakas(pid), F = null; if (!L || typeof L.fel !== "string") return null;
+  try { F = JSON.parse(L.fel); } catch (e) { elnyelt("mentes:felkesz", e); return null; }
+  return F && F.lak === L.lakott && F.all >= 1 && F.all % 1 === 0 && L.lakott < bhMax({ bhHaz: h }) ? F : null;
+}
+function taFelVissza() {   /* a palyaInditas hívja: a J a félkész állásra áll, a következő állomás jön */
+  var F = taFel(J.palya.id); if (!F) return;
+  J.allomasIdx = J.folytat = Math.min(F.all, J.allomasok.length - 2);
+  J.futoOssz = J.folytatOssz = +F.o || 0; J.futoElsore = Math.min(+F.e || 0, J.futoOssz); J.futoCsilla = +F.cs || 0; J.keruloVolt = !!F.k;
+  TA_FEL_TERV.forEach(function (k) { if (F.t && F.t[k] != null) J[k] = F.t[k]; });
+}
 
 /* ── az állomás vége / a pálya vége (a jó válasz pillanatában, az ertekel előtt: a J.feladatKesz még a régi) ── */
 function taAllomasVege() { return !!J && J.feladatKesz + 1 >= J.feladatDb; }
@@ -22672,7 +22705,7 @@ CS_KEP.teljes.lp = { w: 800, h: 430, haz: [18, 102, 592, 356], teto: "M0 106L305
 CS_KEP.keskeny.lp = { w: 400, h: 820, haz: [12, 90, 388, 640], teto: "M-6 94L200 6L406 94Z", padlas: "M34 90L200 22L366 90Z",
   hely: [[86, 80], [143, 64], [200, 54], [257, 64], [314, 80]], ablak: [200, 40, 13], lepcso: null, indul: [200, 600] };
 
-function cslLakott() { return taLakas("szamcsalad").lakott; }
+function cslLakott() { return taLakott("szamcsalad"); }
 function cslHaz(JL) {
   var K = csK(), P0 = K.lp, ej = cslLakott() >= 8, s = TA_DEFS + TA_CSS, H = P0.haz, i;
   s += '<defs><linearGradient id="csl-eg" x1="0" y1="0" x2="0" y2="1">' + (ej
@@ -23157,6 +23190,8 @@ function bhBub(op) {
   [$("bagoly-buborek"), $("valaszter")].forEach(function (x) { if (!x) return; x.style.opacity = op == null ? "" : String(op); x.style.pointerEvents = op === 0 || (op != null && op < 1) ? "none" : ""; });
 }
 function bhFelirat(sz) { var f = $("bh-felirat"); if (!f) return; f.textContent = sz || ""; f.hidden = !sz; }
+/* kilépés a pályáról (events.js, engine-logic.js palyaVegeElore): a jelenet várakozó lépései (Enter, időzítők) a térképen már ne fussanak */
+function bhElhagy() { if (taModE()) { JL = null; bhFelirat(""); } }
 /* elhagyva a házat (más pálya): minden vissza a szokásosra (tetoablak.js taMod hívja) */
 function bhVilagTorol() { var r = $("bh-vilag"); if (r) { r.innerHTML = ""; r._kulcs = ""; r.classList.remove("bh-varkopp"); } bhBub(null); bhFelirat(""); }
 /* a ráközelítés mértani adatai: a réteg „meet” illesztése (o, sc), a babház-ablakok közepe (c) és a matek-kép közepe (T), px-ben */
@@ -23205,7 +23240,7 @@ function bhVarKopp(L, sz, k) {
   var kesz = false, r = L.bhReteg, D = bhD(L);
   if (D.nezelod) D.nezelod(L, sz);
   var f = function () { if (kesz) return; kesz = true; r.removeEventListener("click", f); document.removeEventListener("keydown", bill); if (JL !== L) return; r.classList.remove("bh-varkopp"); bhFelirat(""); if (D.haza) D.haza(L); k(); };
-  var bill = function (e) { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); f(); } };
+  var bill = function (e) { if (JL !== L) { f(); return; } if (e.key === "Enter" && !e.repeat) { e.preventDefault(); f(); } };
   bhFelirat(sz); mondd(sz); r.classList.add("bh-varkopp");
   setTimeout(function () { if (!kesz) { r.addEventListener("click", f); document.addEventListener("keydown", bill); } }, 400);   /* a lerakó koppintás (dupla koppintás) még ne vigye tovább */
 }
@@ -23213,7 +23248,7 @@ function bhVar(L, ms, k, sz) {
   if (sz && ms && bhD(L).varKopp && !window.__UC_GYORS) { bhVarKopp(L, sz, k); return; }
   var kesz = false, r = L.bhReteg, t = null;
   var f = function () { if (kesz) return; kesz = true; if (r) r.removeEventListener("click", f); document.removeEventListener("keydown", bill); clearTimeout(t); if (JL === L) k(); };
-  var bill = function (e) { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); f(); } };
+  var bill = function (e) { if (JL !== L) { f(); return; } if (e.key === "Enter" && !e.repeat) { e.preventDefault(); f(); } };
   t = setTimeout(f, taVar_ms(ms));
   setTimeout(function () { if (!kesz) { if (r) r.addEventListener("click", f); document.addEventListener("keydown", bill); } }, 0);
 }
@@ -23231,7 +23266,7 @@ function bhBelep(L, haz, utana) {
       if (utana) { utana(); return; }   /* a kép maga folytatja (pl. a létra magától kitölt) */
       jlRajz(); mondd(L.f.felolvas); jlFokusz();
     });
-  }, "Koppints, és kezdjük!");
+  }, J.folytat ? "Koppints, és folytassuk!" : "Koppints, és kezdjük!");   /* 🧩 félkész tárgyhoz jött vissza (tetoablak.js) */
   return true;
 }
 /* kihúzódik a szobába; ha épül valami: „Tedd a helyére!” (addig nézegetheti, ameddig akarja), utána utana() */
@@ -23283,7 +23318,7 @@ function bhHelyre(L, kesz) {
   /* a koppintás a darabon vagy a helyén (egy kis ráhagyással: a vékony darabok, pl. a kerítés is könnyen eltalálható) */
   var benne = function (el, e, rh) { var q = el.getBoundingClientRect(); return e.clientX > q.left - rh && e.clientX < q.right + rh && e.clientY > q.top - rh && e.clientY < q.bottom + rh; };
   var kopp = function (e) { if (benne(bel, e, 34) || benne(hely, e, 24)) lerak(); };
-  var bill = function (e) { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); lerak(); } };
+  var bill = function (e) { if (JL !== L) { document.removeEventListener("keydown", bill); r.removeEventListener("click", kopp); return; } if (e.key === "Enter" && !e.repeat) { e.preventDefault(); lerak(); } };
   if (window.__UC_GYORS) { setTimeout(lerak, 0); return; }
   setTimeout(function () { if (!volt) { r.addEventListener("click", kopp); document.addEventListener("keydown", bill); } }, 300);
 }
@@ -23481,7 +23516,7 @@ var RL_CSS = '<style>.rl-no{stroke-dasharray:1;stroke-dashoffset:1;animation:rlN
   '.rl-nyil{opacity:0;animation:rlNyil .6s ease-out 1.1s forwards}@keyframes rlNyil{to{opacity:1}}' +
   '.rl-felho{animation:rlFel 7s ease-in-out infinite}@keyframes rlFel{0%,100%{transform:translateX(0)}50%{transform:translateX(14px)}}' +
   '@media (prefers-reduced-motion:reduce){.rl-no{animation:none;stroke-dashoffset:0}.rl-nyil{animation:none;opacity:1}.rl-felho{animation:none}}</style>';
-function rlLakott() { return taLakas("rokon-letra").lakott; }
+function rlLakott() { return taLakott("rokon-letra"); }
 function rlHaz(L) {
   var ej = rlLakott() >= 8, s = TA_DEFS + TA_CSS + RL_CSS, i;
   s += '<defs><linearGradient id="rl-torzs" x1="0" y1="0" x2="1" y2="0">' + (ej
@@ -39169,7 +39204,7 @@ var CK_ELR = {
              keret: [105, 225, 190, 324], uni: [170, 810, .3], fekszik: [204, 690] } };
 var CK_LEBEG = { teljes: [560, 180, 120], keskeny: [112, 112, 100] };
 function ckElr(L) { return CK_ELR[L && L.bhKesk ? "keskeny" : "teljes"]; }
-function ckLakott() { return taLakas("csengos-lugas").lakott; }
+function ckLakott() { return taLakott("csengos-lugas"); }
 
 /* ── rajz-segédek (a rajzterv saját rajza; mozgás csak ha nincs csökkentett mozgás) ── */
 function ckMoz() { return !(lkCsokkent() || window.__UC_GYORS); }
@@ -39534,7 +39569,7 @@ var KZ_ELR = {
 var KZ_LEBEG = { teljes: [214, 200, 130], keskeny: [84, 230, 110] };
 var KZ_RAJZREND = [7, 5, 6, 3, 2, 1, 4, 0];   /* hátulról előre */
 function kzElr(L) { return KZ_ELR[L && L.bhKesk ? "keskeny" : "teljes"]; }
-function kzLakott() { return taLakas("ketarcu").lakott; }
+function kzLakott() { return taLakott("ketarcu"); }
 var KZ_DEFS = (function () {
   var d = "", n;
   for (n in KZ_SZIN) {
@@ -40575,7 +40610,7 @@ function mkElfogyott(fal, m) { return fal.fajta === "szam" ? (m ? "Ez a kártya 
      előre, szel(resz): 📱 fent és lent a folytatás, defs: saját színátmenetek } */
 function kastelyTerem(C) {
 var ZT_DB = 8, ZT_MAX = C.max;   /* tárgy egy részben · a két részben együtt */
-function ztLakott() { return taLakas(C.palya).lakott; }
+function ztLakott() { return taLakott(C.palya); }
 /* az épülő tárgy; ha mind kész, minden állomásnál másikhoz megy a kép */
 function ztTargy() { var l = ztLakott(); return l < ZT_MAX ? l % ZT_DB : Math.max(0, (J ? J.allomasIdx : 1) - 1) % Math.min(ZT_DB, ZT_MAX); }   /* a részen belül, 0–7 */
 /* melyik rész látszik (0, 1), hány kész tárgy van benne, és hol vannak a tárgyai */
@@ -50126,6 +50161,7 @@ function palyaInditas(id) {
   $("kepernyo-jatek").classList.toggle("bk-mod", !!pa.piac);   /* 🏪 Tüske néni boltja: a bolt képe a buborékban (bolt-kep.js) */
   opMod(!!pa.szerszam || !!pa.polc);               /* 🧰 szerszám-létra + 📚 olvasó-polc: olvasópult-mód (szerszam-palya.js) */
   taMod(pa);                                         /* 🪟 tetőablakos házak: nincs ösvény, a pálya végig a ház képén (tetoablak.js) */
+  taFelVissza();                                   /* 🧩 a félkész tárgy: a pálya onnan folytatódik, ahol a gyerek abbahagyta (tetoablak.js) */
   esemeny("palya_start", { palyaId: id });
   szolPalyaIndul(id);                              /* 🦄 új pályán járt: már nem újdonság (szol.js) */
   $("jatek-palyanev").textContent = pa.nev;
@@ -50141,7 +50177,7 @@ function palyaInditas(id) {
   var tovabbMehet0 = tovabbMehetE();
   $("tovabb-megoldas-nelkul").hidden = !tovabbMehet0;
   $("tovabb-megoldas-nelkul-f").hidden = !tovabbMehet0;
-  var szil = $("jatek-szilank"); if (szil) { szil.classList.remove("halvany"); szil.hidden = !!pa.egyeni; }   /* egyéni pályán nincs égi szilánk */
+  var szil = $("jatek-szilank"); if (szil) { szil.classList.toggle("halvany", J.keruloVolt); szil.hidden = !!pa.egyeni; }   /* egyéni pályán nincs égi szilánk */
   var szB = $("jatek-szorzo"); if (szB) szB.hidden = true;   /* a ✨ sorozat-szorzó megszűnt (7.2) */
   mutat("kepernyo-jatek");
   /* REJTETT ÖSVÉNY (🪟 tetőablakos házak: ta-mod · 📚 Bagolykönyvtár szerszám-létrái és olvasó-polcai: op-mod): a kép csak az első
@@ -50467,24 +50503,63 @@ function rosszValaszKonyvel(f, cimke) {
   if (J.palya && J.palya.belso && typeof belsoRossz === "function") belsoRossz();   /* 🐈‍⬛ a ház halk jelzése (a réten Bogyó füle rezzen; nincs csúfolás) */
   sfRossz(f);                                /* 📓 2 rossz válasz egy írásbeli méretű feladaton: a füzet-tárgy egyszer megbillen */
 }
+/* ── a jó válasz könyvelése (mentésbe megy; a képernyőn semmi). Az ertekel hívja, a mini világokban az eloreKonyvel ── */
+function joKonyvel(f, elsore, valasz) {   /* vissza: hány ✨ járt */
+  naplozz(f.naplo, elsore, valasz);
+  J.futoOssz++; if (elsore) J.futoElsore++;
+  streakLep(elsore);
+  var jar = (J.probak >= 2 || f.vezet) ? jutalom("tipp") : jutalom("feladat");   /* tipp / végigvezetés után 1, egyébként 1+szint (7.1a) */
+  P().csillampor += jar; J.futoCsilla += jar;
+  return jar;
+}
+function pottyKesz(f) {
+  (J.bktP || (J.bktP = [])).push(!(J.pottyHibas || f.vezet || f.vegigVolt)); J.pottyHibas = false;   /* 📚 pöttyönként: önálló (arany) vagy segítséggel (lila) */
+  J.feladatKesz++;
+}
+function joSzamlal(f, elsore) {   /* jelvény-számlálók */
+  if (!P().jelvSzam) return;
+  if (mentes.valaszmod === "beszed") P().jelvSzam.beszedFeladat = (P().jelvSzam.beszedFeladat || 0) + 1;
+  if (J.probak >= 2) P().jelvSzam.kuzdottGyozelem = 1;
+  if (f.naplo && /^meres-/.test(f.naplo.tipus || "")) meresJelvSzamol(f, elsore);   /* mérés-jelvények (meres.js) */
+}
+/* 🧩 ELŐRE KÖNYVELÉS (12-28; a producer: „a félkész tárgy is maradjon meg”) — a mini világokban az állomás utolsó jó válasza után még
+   sokáig megy a jelenet („Tedd a helyére!”, „Kész a …!”, lefekvés). Aki közben kilép vagy bezárja a lapot, annak se vesszen el semmi:
+   minden, ami a mentésbe megy, már a jó válasz pillanatában beíródik (a kép-motor jlJo-ja hívja): a ✨, az állomás, a félkész tárgy; az utolsó
+   állomáson az egész pályavég (kész tárgy, 💧, 🧱). A jelenet és a kiírások a régi helyükön maradnak: az ertekel, az allomasKesz és a
+   palyaVege ilyenkor már csak mutat, és semmi nem könyvelődik kétszer (J.elore · J.allKonyvelt · J.vegeK). */
+function eloreKonyvel(f) {
+  if (!taModE() || !taAllomasVege() || (f.lanc && f.lanc.length) || J.joVolt === f) return;
+  var E = { f: f, elsore: J.probak === 0 && !f.vezet, jelv: [] };
+  J.joVolt = f; J.elore = E; J.jelvVar = E.jelv;   /* jelvVar: az új jelvény beíródik, de csak a jelenet után szólunk róla (badges.js) */
+  try {
+    E.jar = joKonyvel(f, E.elsore, f.helyes);
+    pottyKesz(f); joSzamlal(f, E.elsore);
+    E.drop = dropProbal(0.15);
+    jelvenyEllenoriz();
+    allomasKonyvel();
+    if (J.allomasok[J.allomasIdx].cel) palyaKonyvel();
+  } finally { J.jelvVar = null; ment(); }
+}
+/* a talált tárgy és az új jelvény híre, egyszer: a jelenet után, a pálya végén, vagy ha közben kilép */
+function eloreSzol() {
+  var E = J && J.elore; if (!E || E.szolt) return;
+  E.szolt = true; dropUnnepel(E.drop); if (E.jelv.length) jelvenySzol(E.jelv);
+}
 function kovetkezoFeladat(f) { if (f.tovabbMent) return; f.tovabbMent = true; if (J.feladatKesz >= J.feladatDb) allomasKesz(); else ujFeladat(); }
 function ertekel(valasz) {
   var f = J.feladat;
   if (f.vsKesz) return;                        /* 🧺 vásár: a jó válasz után (füzet-írás / Tovább-várás) nem értékelünk újra */
   if (f.polc && !f.atugrott && polcZar(f)) return;            /* 📚 olvasó-polc: amíg a 🔎 kérdés-keret vár, nem lehet válaszolni */
-  if (J.joVolt === f) return;                  /* a jó válasz után a továbblépésig nincs második értékelés (dupla Enter / beszéd + gomb → dupla jutalom, kihagyott feladat — próbacsapat 2026-10-10) */
+  var elo = J.elore && J.elore.f === f && !J.elore.mutatva ? J.elore : null;   /* 🧩 mini világ: ez a válasz már könyvelve van, itt csak a kiírása jön */
+  if (J.joVolt === f && !elo) return;          /* a jó válasz után a továbblépésig nincs második értékelés (dupla Enter / beszéd + gomb → dupla jutalom, kihagyott feladat — próbacsapat 2026-10-10) */
   var mar = (f.csalad === "maradekos");
   var helyesE = mar ? (valasz.h === f.helyes.h && valasz.m === f.helyes.m) : (valasz === f.helyes);
   if (helyesE) {
-    J.joVolt = f;
-    var elsore = (J.probak === 0 && !f.vezet);   /* mérés: a végigvezetett lépés nem „elsőre jó” */
+    J.joVolt = f; if (elo) elo.mutatva = true;
+    var elsore = elo ? elo.elsore : (J.probak === 0 && !f.vezet);   /* mérés: a végigvezetett lépés nem „elsőre jó” */
     if (f.polc) { polcVezetJo(f); polcJo(f, elsore); }   /* 📚 olvasó-polc: lift / láda / folytatás, mielőtt a láncot nézzük (olvaso-polc.js) */
-    naplozz(f.naplo, elsore, mar ? (valasz.h + "m" + valasz.m) : valasz);
-    J.futoOssz++; if (elsore) J.futoElsore++;
-    streakLep(elsore);
+    var jar = elo ? elo.jar : joKonyvel(f, elsore, mar ? (valasz.h + "m" + valasz.m) : valasz);
     if (!f.atugrott) { hangJo(); hangCsilla(); }
-    var jar = (J.probak >= 2 || f.vezet) ? jutalom("tipp") : jutalom("feladat");   /* tipp / végigvezetés után 1, egyébként 1+szint (7.1a) */
-    P().csillampor += jar; J.futoCsilla += jar;
     $("jatek-csillampor").textContent = P().csillampor;
     $("visszajelzes").className = "visszajelzes jo";
     $("visszajelzes").textContent = mar
@@ -50496,21 +50571,16 @@ function ertekel(valasz) {
     if (!f.atugrott) osvenyOrom();             /* az unikornis örömében ugrik egyet (osveny.js) */
     csillagRepul($("bagoly-buborek"));
     if (f.ek && !f.atugrott) ekFuzetJo(f);                    /* 📚 könyvtár: több lépéses pöttynél a lépés beíródik a füzetbe (konyvtar-fuzet.js) */
-    if (f.lanc && f.lanc.length) {             /* mérés: a lánc következő kérdése ugyanennek a feladatnak a része (nem új pötty) */
+    if (elo) { /* a pötty már kész */ }
+    else if (f.lanc && f.lanc.length) {        /* mérés: a lánc következő kérdése ugyanennek a feladatnak a része (nem új pötty) */
       J.lancKov = f.lanc[0];
       if (f.lanc.length > 1) J.lancKov.lanc = f.lanc.slice(1);
     } else {
-      (J.bktP || (J.bktP = [])).push(!(J.pottyHibas || f.vezet || f.vegigVolt)); J.pottyHibas = false;   /* 📚 pöttyönként: önálló (arany) vagy segítséggel (lila) */
-      J.feladatKesz++; if (f.ek) ekPottyKesz();
+      pottyKesz(f); if (f.ek) ekPottyKesz();
       if (J.palya.belso) belsoBogar(J.feladatKesz);   /* 🍄 egy szentjánosbogár beröppen (belso.js) */
     }   /* 📚 könyvtár: a pötty kész (elsőre jó-e → kocka-nap) */
-    if (P().jelvSzam) {                        /* jelvény-számlálók */
-      if (mentes.valaszmod === "beszed") P().jelvSzam.beszedFeladat = (P().jelvSzam.beszedFeladat || 0) + 1;
-      if (J.probak >= 2) P().jelvSzam.kuzdottGyozelem = 1;
-      if (f.naplo && /^meres-/.test(f.naplo.tipus || "")) meresJelvSzamol(f, elsore);   /* mérés-jelvények (meres.js) */
-    }
-    dropUnnepel(dropProbal(0.15));
-    jelvenyEllenoriz();
+    if (!elo) { joSzamlal(f, elsore); dropUnnepel(dropProbal(0.15)); jelvenyEllenoriz(); }
+    else if (!J.vegeK) eloreSzol();            /* a pálya végén az eredménylap szól róla */
     ment();
     var Jmost = J;
     var tovabb = function () { if (J && J === Jmost && J.feladat === f) kovetkezoFeladat(f); };   /* közben kilépett / új pályát indított: a késleltetett lépés ne fusson az új pályán */
@@ -50792,14 +50862,22 @@ function allomasKesz() {
   $("valaszter").style.visibility = "hidden";
   $("kerulo-gomb").style.display = "none";
   hangAllomas();
-  var allJar = J.allomasKerult ? 0 : jutalom("allomas"); P().csillampor += allJar; J.futoCsilla += allJar;   /* +3, állandó (7.1a); 🍄 belső: hosszú úttal nincs (mint az ösvényen a kerülő állomásnál) */
-  $("jatek-csillampor").textContent = P().csillampor; ment();
-  if (J.allomasHibatlan && P().jelvSzam) P().jelvSzam.hibatlanAllomas = 1;   /* jelvény: minden feladat elsőre jó volt */
-  jelvenyEllenoriz();
+  allomasKonyvel(); if (!a.cel) eloreSzol();
+  $("jatek-csillampor").textContent = P().csillampor;
   if (J.palya.belso) { belsoKesz(function () { if (a.cel) belsoLefekves(palyaVege); else kovAllomas(); }); return; }   /* 🍄 „Tedd a helyére!”, utána tovább (belso.js) */
   if (a.cel) { osvenyOduba(palyaVege); return; }   /* besétál az odúba, aztán a jutalom (🪟 ta-mod: azonnal, osvenyRejtve) */
   if (taModE()) { kovAllomas(); return; }          /* 🪟 a házban nincs „Mehetünk tovább”: a cél-animáció már lezárta az állomást */
   mondd("Ügyes! Mehetünk tovább.", function () { kovAllomas(); });
+}
+/* az állomás könyvelése, állomásonként egyszer (a mini világokban már a jó válasznál: eloreKonyvel) */
+function allomasKonyvel() {
+  if (J.allKonyvelt === J.allomasIdx) return;
+  J.allKonyvelt = J.allomasIdx;
+  var allJar = J.allomasKerult ? 0 : jutalom("allomas"); P().csillampor += allJar; J.futoCsilla += allJar;   /* +3, állandó (7.1a); 🍄 belső: hosszú úttal nincs (mint az ösvényen a kerülő állomásnál) */
+  if (!J.allomasok[J.allomasIdx].cel) taFelMent();   /* 🧩 a félkész tárgy (tetoablak.js); az utolsó állomáson a kész tárgy íródik be (palyaKonyvel) */
+  ment();
+  if (J.allomasHibatlan && P().jelvSzam) P().jelvSzam.hibatlanAllomas = 1;   /* jelvény: minden feladat elsőre jó volt */
+  jelvenyEllenoriz();
 }
 /* HOSSZÚ ÚT („kerülő”): EGY feladatot vált ki, nem az egész állomást (producer, 11-27 — előbb a 🍄 gombaházban, aztán mindenhol).
    Ösvényen: kis kitérő a fűben, vissza ugyanoda (osvenyKitero, osveny.js); 🍄 ház belsejében: ki az ajtón, vissza (belso.js).
@@ -50840,7 +50918,9 @@ function keruloUt() {
   };
   if (J.palya.belso) belsoKerulo(utan); else osvenyKitero(utan);
 }
-function palyaVege() {
+/* A PÁLYA VÉGE két lépésben: palyaKonyvel (minden, ami a mentésbe megy, pályánként egyszer) → palyaVege (az eredménylap).
+   A mini világokban a könyvelés már az utolsó jó válasznál megtörténik (eloreKonyvel), az eredménylap a záró jelenet után jön. */
+function palyaKonyvel() {
   var id = J.palya.id;
   if (!P().palyak[id]) P().palyak[id] = { kesz: false, rekordElsore: 0 };
   var pr = P().palyak[id];
@@ -50905,6 +50985,24 @@ function palyaVege() {
   if (ekV) vegeAdat[J.palya.vasar ? "vs" : J.palya.szerszam ? "sz" : J.palya.polc ? "polc" : "ek"] = ekV.adat;
   esemeny("palya_end", vegeAdat);
   var ujJelv = jelvenyEllenoriz();
+  J.vegeK = { teljes: teljes, teljesExtra: teljesExtra, napiExtra: napiExtra, ajanlottExtra: ajanlottExtra, harmat: harmat, kapuMostNyilt: kapuMostNyilt,
+              bankJegy: bankJegy, ekV: ekV, kertV: kertV, ujRekord: ujRekord, ujJelv: ujJelv };
+}
+/* a „← vissza” gomb, ha már minden megvan, csak a záró jelenet megy még: az eredménylapra visz. Igaz, ha odavitt */
+function palyaVegeElore() {
+  if (!J || !J.vegeK || J.vegeMutatva) return false;
+  if (J.feladat) J.feladat.tovabbMent = true;   /* a jelenet késleltetett lépése már ne fusson */
+  bhElhagy(); palyaVege();
+  return true;
+}
+function palyaVege() {
+  if (J.vegeMutatva) return;
+  if (!J.vegeK) palyaKonyvel();
+  J.vegeMutatva = true; J.vegeLak = null;
+  var id = J.palya.id, K = J.vegeK, teljes = K.teljes, teljesExtra = K.teljesExtra, napiExtra = K.napiExtra, ajanlottExtra = K.ajanlottExtra, harmat = K.harmat,
+      kapuMostNyilt = K.kapuMostNyilt, bankJegy = K.bankJegy, ekV = K.ekV, kertV = K.kertV, ujRekord = K.ujRekord, ujJelv = K.ujJelv;
+  $("jatek-csillampor").textContent = P().csillampor;
+  eloreSzol();
 
   var egyeniP = !!J.palya.egyeni;                   /* egyéni pálya (4b): ✨ + 💧 jár, égi szilánk nem */
   var teljesSor = teljes
@@ -51329,7 +51427,9 @@ function esemenyek() {
     if (FOMENU_LIGET) { hangGomb(); ligetbolVissza(); return; }
     hangGomb(); sorozatMegtor(); legeloNyit(); });
   $("jatek-haza").addEventListener("click", function () { hangGomb(); figyelStop();
-    if (J && J.palya) esemeny("palya_kilep", { palyaId: J.palya.id, allomas: J.allomasIdx, feladat: J.futoOssz, idoMp: Math.round((Date.now() - (J.indultMs || Date.now())) / 1000) });
+    if (palyaVegeElore()) return;   /* 🧩 már csak a záró jelenet megy: az eredménylapra visz (engine-logic.js) */
+    eloreSzol(); bhElhagy();
+    if (J && J.palya) esemeny("palya_kilep", { palyaId: J.palya.id, allomas: J.allomasIdx, feladat: J.futoOssz - (J.folytatOssz || 0), idoMp: Math.round((Date.now() - (J.indultMs || Date.now())) / 1000) });
     sorozatMegtor(); try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ } visszaUgrik("palya"); });
   $("mondom-gomb").addEventListener("click", mikrofonInd);
   $("mondom-bontas-gomb").addEventListener("click", mikrofonInd);
@@ -61057,10 +61157,14 @@ function jelvenyEllenoriz() {
   });
   if (ujak.length) {
     ment();
-    if (ujak.length > 3) setTimeout(function () { hangCsilla(); bagolyMondat("🏅 " + ujak.length + " új jelvényt kaptál! Nézd meg a Jelvényfalon."); }, 400);   /* pl. visszamenőleges mérés-jelvények: egy mondat */
-    else ujak.forEach(function (j, i) { setTimeout(function () { jelvenyUnnepel(j); }, 400 + i * 1700); });
+    if (J && J.jelvVar) ujak.forEach(function (j) { J.jelvVar.push(j); });   /* 🧩 a jelenet közben nem szólunk közbe: a híre utána jön (eloreSzol, engine-logic.js) */
+    else jelvenySzol(ujak);
   }
   return ujak;
+}
+function jelvenySzol(ujak) {
+    if (ujak.length > 3) setTimeout(function () { hangCsilla(); bagolyMondat("🏅 " + ujak.length + " új jelvényt kaptál! Nézd meg a Jelvényfalon."); }, 400);   /* pl. visszamenőleges mérés-jelvények: egy mondat */
+    else ujak.forEach(function (j, i) { setTimeout(function () { jelvenyUnnepel(j); }, 400 + i * 1700); });
 }
 function jelvenyUnnepel(j) {
   hangCsilla();
@@ -64105,7 +64209,7 @@ window.UC = {
   tkGesztusIndit: tkGesztusIndit, tkGesztusJott: tkGesztusJott, tkPacsiIndit: tkPacsiIndit, tkMasikJott: tkMasikJott, tkGesztussor: tkGesztussor,
   tkDiszLerak: tkDiszLerak, tkTalcaValt: tkTalcaValt, tkDiszKintSajat: tkDiszKintSajat, tkDiszZsak: tkDiszZsak, tkValtozott: tkValtozott, tkVisszaJott: tkVisszaJott,
   get J() { return J; }, get mentes() { return mentes; },
-  get JL() { return JL; }, taLakas: taLakas, TA_HAZ: TA_HAZ, bhVege: bhVege, zgKozelit: zgKozelit, jlRajz: jlRajz,   /* 🪟 tetőablakos házak (tetoablak.js, 12-12) */
+  get JL() { return JL; }, taLakas: taLakas, taLakott: taLakott, taFel: taFel, TA_HAZ: TA_HAZ, bhVege: bhVege, zgKozelit: zgKozelit, jlRajz: jlRajz,   /* 🪟 tetőablakos házak (tetoablak.js, 12-12) */
   BELSO: BELSO, blLakas: blLakas, blSzobaIdx: blSzobaIdx, blToldalek: blToldalek, belsoElore: belsoElore, get BL() { return BL; },   /* 🍄 16a ház belseje: próba-fogantyúk (belso.js) */
   ertekel: ertekel, felmondErtekel: felmondErtekel, bontasFelmondOk: bontasFelmondOk,
   bontasEloFogyaszt: bontasEloFogyaszt, szorzoEloFogyaszt: szorzoEloFogyaszt, palyaInditas: palyaInditas,

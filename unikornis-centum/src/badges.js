@@ -137,10 +137,14 @@ function jelvenyEllenoriz() {
   });
   if (ujak.length) {
     ment();
-    if (ujak.length > 3) setTimeout(function () { hangCsilla(); bagolyMondat("🏅 " + ujak.length + " új jelvényt kaptál! Nézd meg a Jelvényfalon."); }, 400);   /* pl. visszamenőleges mérés-jelvények: egy mondat */
-    else ujak.forEach(function (j, i) { setTimeout(function () { jelvenyUnnepel(j); }, 400 + i * 1700); });
+    if (J && J.jelvVar) ujak.forEach(function (j) { J.jelvVar.push(j); });   /* 🧩 a jelenet közben nem szólunk közbe: a híre utána jön (eloreSzol, engine-logic.js) */
+    else jelvenySzol(ujak);
   }
   return ujak;
+}
+function jelvenySzol(ujak) {
+    if (ujak.length > 3) setTimeout(function () { hangCsilla(); bagolyMondat("🏅 " + ujak.length + " új jelvényt kaptál! Nézd meg a Jelvényfalon."); }, 400);   /* pl. visszamenőleges mérés-jelvények: egy mondat */
+    else ujak.forEach(function (j, i) { setTimeout(function () { jelvenyUnnepel(j); }, 400 + i * 1700); });
 }
 function jelvenyUnnepel(j) {
   hangCsilla();

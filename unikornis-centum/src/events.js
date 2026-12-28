@@ -160,7 +160,9 @@ function esemenyek() {
     if (FOMENU_LIGET) { hangGomb(); ligetbolVissza(); return; }
     hangGomb(); sorozatMegtor(); legeloNyit(); });
   $("jatek-haza").addEventListener("click", function () { hangGomb(); figyelStop();
-    if (J && J.palya) esemeny("palya_kilep", { palyaId: J.palya.id, allomas: J.allomasIdx, feladat: J.futoOssz, idoMp: Math.round((Date.now() - (J.indultMs || Date.now())) / 1000) });
+    if (palyaVegeElore()) return;   /* 🧩 már csak a záró jelenet megy: az eredménylapra visz (engine-logic.js) */
+    eloreSzol(); bhElhagy();
+    if (J && J.palya) esemeny("palya_kilep", { palyaId: J.palya.id, allomas: J.allomasIdx, feladat: J.futoOssz - (J.folytatOssz || 0), idoMp: Math.round((Date.now() - (J.indultMs || Date.now())) / 1000) });
     sorozatMegtor(); try { speechSynthesis.cancel(); } catch (e) { /* csendes: nincs mit elhallgattatni */ } visszaUgrik("palya"); });
   $("mondom-gomb").addEventListener("click", mikrofonInd);
   $("mondom-bontas-gomb").addEventListener("click", mikrofonInd);
