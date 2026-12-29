@@ -32944,8 +32944,8 @@ function kuldHazKopp() {
    a RUHÁK (sarkany-varazs-ruha.js) minden pózban, a ládából; a készülő ruha is. A karácsonyi szetthez nincs rajz: az a régi alaké.
    3. kör: a hat saját tárgy a küldetésekben (addig nem lehet megszerezni őket; a láda már ismeri mindet). */
 
-/* 🔒 zárva, amíg a producer meg nem nézte a 2. kört. Megnézéshez: ?sarkanyproba */
-var SA_NYITVA = false;
+/* 🔓 nyitva: a producer engedélyével, 2026-12-29. Vészfék: false → mindenki a régi alakot látja, a mentés (szín, ruhák) megmarad */
+var SA_NYITVA = true;
 var SA_PROBA = /[?&]sarkanyproba\b/.test(location.search);
 function saElerheto() { return (SA_NYITVA || SA_PROBA) && fantasyNyitva(); }   /* a tükör is csak a varázsalak megnyílása után van */
 function saForma(l) { return (l || lenyTar()).forma === "varazs" && saElerheto() ? "varazs" : "regi"; }
