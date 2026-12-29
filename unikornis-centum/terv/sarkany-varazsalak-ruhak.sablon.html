@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kissárkány: ruhák minden nézetben — rajzterv</title>
+<style>
+  body { margin: 0; background: #fbf5ec; color: #3a2f2a; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.2; }
+  h2 { margin: 40px 0 6px; font-size: 21px; border-bottom: 2px solid #ead9c4; padding-bottom: 4px; }
+  p { max-width: 68ch; }
+  .al { color: #6d5d51; margin: 0 0 14px; }
+  .sor { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .sor.ket { grid-template-columns: 1fr 1fr; }
+  .sor.negy { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  @media (max-width: 720px) { .sor.ket { grid-template-columns: 1fr; } }
+  .lap { background: #fffdf9; border: 2px solid #ead9c4; border-radius: 14px; padding: 10px 10px 12px; text-align: center; }
+  .lap svg { width: 100%; height: auto; display: block; background: linear-gradient(#eef4fb 0 86%, #dfe8cf 86%); border-radius: 10px; }
+  .ln-buborek, .ln-szikra { display: none; }
+  .lap b { display: block; margin-top: 8px; font-size: 17px; }
+  .lap small { color: #6d5d51; font-size: 14px; }
+  .szinek { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .szin { background: #fffdf9; border: 3px solid #ead9c4; border-radius: 14px; padding: 6px 6px 8px; cursor: pointer; font: inherit; font-weight: 600; color: inherit; }
+  .szin svg { width: 100%; height: auto; display: block; }
+  .szin.be { border-color: #8a5fd0; background: #f5edff; }
+  .gombok { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .gomb { padding: 8px 16px; min-height: 44px; border-radius: 22px; border: 2px solid #b79be0; background: #fff; cursor: pointer; font: inherit; color: inherit; }
+  .gomb.be { background: #7a4fc4; border-color: #7a4fc4; color: #fff; }
+  .gomb.fo { background: #ffd86b; border-color: #c99a3a; font-weight: 700; }
+  .gomb:disabled { opacity: .5; cursor: default; }
+  .gomb:focus-visible, .szin:focus-visible { outline: 3px solid #2f6fd0; outline-offset: 2px; }
+  #epitszoveg { min-height: 1.5em; font-weight: 600; margin: 10px auto 0; }
+  .epit { max-width: 640px; }
+  .dontes { padding-left: 22px; max-width: 72ch; }
+  .dontes > li { margin: 14px 0; }
+  .dontes ul { margin: 4px 0 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kissárkány: ruhák minden nézetben</h1>
+  <p class="al">Rajzterv, 2026. december 29. A játékban még a régi sárkány van.</p>
+
+  <h2>1. A hat új tárgy</h2>
+  <div class="sor" id="uj"></div>
+
+  <h2>2. Régi ruhák: sál, sapka, csizma, köpeny</h2>
+  <p class="al">Aki már megszerezte őket, annak az új sárkányon is meglesznek.</p>
+  <div class="sor" id="regi1"></div>
+
+  <h2>3. Régi különdíjak: medál, révész-sapka, békás csizma, lámpás-hátizsák</h2>
+  <div class="sor" id="regi2"></div>
+
+  <h2>4. Öltöztesd te</h2>
+  <p class="al">Egy helyre egy ruha fér, mint a játékban.</p>
+  <div class="gombok" id="pozgomb"></div>
+  <div class="lap epit" id="probakep"></div>
+  <div class="gombok" id="ruhagomb" style="margin-top:12px"></div>
+  <div class="gombok" id="keszgomb"></div>
+
+  <h2>Kérdés</h2>
+  <p><b>Jók-e a ruhák?</b> Ha valamelyik nem tetszik, elég a nevét megírni. Ha jók, kezdődhet a beépítés a játékba.</p>
+</main>
+<script>/*__SARKANY__*/</script>
+<script>
+var POZ = [["", "Oldalról", "-100"], ["elol", "Szemből", "-60"], ["hatul", "Hátulról", "-60"], ["ul", "Ülve", "-100"], ["alszik", "Alva", "-30"], ["repul", "Repülve", "-160"]];
+function el(i) { return document.getElementById(i); }
+function kep(q, lista) {
+  var rep = q[0] === "repul";
+  return '<svg viewBox="' + q[2] + (rep ? " -70 790 600" : " -30 720 556") + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kissárkány ' + q[1].toLowerCase() + '"><ellipse cx="' + (rep ? 260 : 300) + '" cy="' + (rep ? 508 : 502) + '" rx="' + (rep ? 130 : 200) + '" ry="' + (rep ? 7 : 10) + '" fill="#3a2f2a" opacity="' + (rep ? .1 : .16) + '"/>' + saSarkany("smaragd", lista, q[0]) + "</svg>";
+}
+function sor(id, lista) { el(id).innerHTML = POZ.map(function (q) { return '<div class="lap">' + kep(q, lista) + "<b>" + q[1] + "</b></div>"; }).join(""); }
+sor("uj", SA_HOLMI.map(function (h) { return h.id; }));
+sor("regi1", ["sal", "sapka", "csizma", "kopeny"]);
+sor("regi2", ["kockamedal", "revesz", "bekacsizma", "lampazsak"]);
+
+var RAJTA = { fej: "sa-fej", nyak: "sal", hat: "kopeny", lab: "sa-lab" }, P = 0, FEL = false;
+function gomb(be, adat, nev) { return '<button class="gomb' + (be ? " be" : "") + '" aria-pressed="' + !!be + '" ' + adat + ">" + nev + "</button>"; }
+function rajzol() {
+  el("pozgomb").innerHTML = POZ.map(function (q, i) { return gomb(i === P, 'data-p="' + i + '"', q[1]); }).join("");
+  el("ruhagomb").innerHTML = SA_HOLMI.concat(SA_REGI).map(function (h) { return gomb(RAJTA[h.hely] === h.id, 'data-id="' + h.id + '"', h.nev); }).join("");
+  el("keszgomb").innerHTML = gomb(FEL, 'data-f="1"', "Félkészen mutasd");
+  el("probakep").innerHTML = kep(POZ[P], Object.keys(RAJTA).filter(function (k) { return RAJTA[k]; }).map(function (k) { return FEL && !SA_HOLMI_BY[RAJTA[k]].kulon ? { id: RAJTA[k], db: 5 } : RAJTA[k]; }));
+}
+document.querySelector("main").onclick = function (e) {
+  var b = e.target.closest(".gomb"); if (!b) return;
+  var id = b.getAttribute("data-id"), p = b.getAttribute("data-p");
+  if (id) { var h = SA_HOLMI_BY[id].hely; RAJTA[h] = RAJTA[h] === id ? null : id; } else if (p !== null) P = +p; else FEL = !FEL;
+  rajzol();
+};
+rajzol();
+</script>
+</body>
+</html>
