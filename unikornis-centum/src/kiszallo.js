@@ -22,6 +22,7 @@ function rol(n) {   /* 32-ről, 40-ről, 16-ról, 100-ról */
   if (e === 0) return n + (/^(10|40|50|70|90)$/.test(t) ? "-ről" : "-ról");
   return n + (e === 3 || e === 6 || e === 8 ? "-ról" : "-ről");
 }
+function ra(n) { return rol(n).replace("ról", "ra").replace("ről", "re"); }   /* 8-ra, 7-re */
 function nevelo(n) { return n === 1 || n === 5 || (n >= 50 && n < 60) ? "az" : "a"; }
 function nagy(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
@@ -46,7 +47,7 @@ function testver(m) {
   return uj(m.lep, [], egyik(l));
 }
 
-/* ── elbírálás: a gyerek n-et írt be, a nyíl a dupla gyűrűbe megy ── vissza: { f: "nincs" | "ki" | "marad" | "sok", ertek, marad } */
+/* ── elbírálás: a gyerek az n-re koppintott, a nyíl a dupla gyűrűbe megy ── vissza: { f: "nincs" | "ki" | "marad" | "sok", ertek, marad } */
 function dob(r, gy, n) {
   if (!van(gy, n)) return { f: "nincs" };
   var v = ertek([gy, n]), m = r - v;
@@ -58,12 +59,13 @@ function egyben(l, ered) { return l.length > 1 ? " " + l.join(" + ") + " = " + e
 
 /* ── segítség: előbb egy kérdés, aztán a közös végigvezetés ── */
 function kerdes(r) {
-  if (r === 50) return "A bull a dupla 25.";
+  if (r === 50) return "A tábla közepe, a bull a dupla 25.";
   if (r <= 20) return "Két egyforma szám összege " + r + ". Melyik az?";
   return r + " = 20 + " + (r - 20) + ". Mennyi a fele az egyiknek, és mennyi a másiknak?";
 }
 function elsoKerdes(m) { return "Előbb számold ki: mennyi maradt?" + (m.d[0] === "S" ? "" : " Mennyit ér a " + nev(m.d) + "?"); }
-/* a végigvezetés lépései. Egy lépés: { t: mondat, a: a krétatábla felső sora, c: a négyzet előtti szó, e: a jó szám, h: [1. hiba, 2. hiba mondata], pont: ennyi pont két egyforma sorban (2. hibánál), utolso: ez már maga a dobás } */
+/* a végigvezetés lépései. Egy lépés: { t: mondat, a: a krétatábla felső sora, c: a négyzet előtti szó, e: a jó szám, h: [1. hiba, 2. hiba mondata], pont: ennyi pont két egyforma sorban (2. hibánál), dob: ez már maga a dobás: nem beír, hanem a táblára koppint (a pontok rögtön látszanak, a 2. hibánál a mező is) } */
+/* húszig csak ez az egy lépés van, beírni nem kell semmit; húsz fölött a két felet beírja, aztán dob */
 function lepesek(m, r, maradKell) {
   var l = [], v = ertek(m.d), felez = function (x, a) { return { t: "Mennyi " + nevelo(x) + " " + x + " fele?", a: a, c: x + " fele", e: x / 2, h: ["Két egyforma szám összege " + x + ". Melyik az?", "Itt van " + x + " pont két egyforma sorban. Hány van egy sorban?"], pont: x }; };
   if (maradKell) {
@@ -74,13 +76,12 @@ function lepesek(m, r, maradKell) {
     var ti = v - v % 10, eg = v % 10;
     l.push({ t: "Mennyi maradt?", a: m.kezd + " − " + v, c: "maradt", e: r, h: [ti && eg ? "Vedd el előbb " + nevelo(ti) + " " + ti + "-" + { 10: "et", 20: "at", 30: "at", 40: "et", 50: "et", 60: "at" }[ti] + ", aztán " + nevelo(eg) + " " + eg + "-" + targy(eg) + "!" : "Számolj vissza " + rol(m.kezd) + "!", ti && eg ? m.kezd + " − " + ti + " = " + (m.kezd - ti) + ". Mennyi " + (m.kezd - ti) + " − " + eg + "?" : "Mennyit kell " + nevelo(v) + " " + v + " mellé tenni, hogy " + m.kezd + " legyen?"] });
   }
-  if (r === 50) l.push({ t: "50-ről a bull visz nullára. A bull a dupla 25. Írd be a 25-öt!", a: "50", c: "dupla", e: 25, h: ["A bull a dupla 25. Írd be a 25-öt!", "A bull a dupla 25. Írd be a 25-öt!"], utolso: true });
-  else if (r <= 10) { var q = felez(r, String(r)); q.t = "Két egyforma szám összege " + r + ". Melyik az?"; q.c = "dupla"; q.utolso = true; q.h[0] = "Kétszer ugyanaz a szám legyen " + r + "!"; l.push(q); }
+  if (r === 50) { var B = "A bull a dupla 25. Koppints a tábla közepére!"; l.push({ t: "50-ről a bull visz nullára. " + B, a: "50", e: 25, h: [B, B], dob: true }); }
+  else if (r <= 10) l.push({ t: "Itt van " + r + " pont két egyforma sorban. Hány van egy sorban? Annak a duplájára dobj!", a: String(r), e: r / 2, h: ["Számold meg az egyik sort! Azt a számot keresd a táblán!", "Egy sorban " + r / 2 + " pont van. Koppints a dupla " + ra(r / 2) + "!"], pont: r, dob: true });
   else {
-    var t = r > 20 ? 20 : 10, b = r - t, A = r + " = " + t + " + " + b;
-    l.push(felez(t, A)); l[l.length - 1].t = A + ". Mennyi " + nevelo(t) + " " + t + " fele?";
-    if (b !== t) l.push(felez(b, A));
-    l.push({ t: t / 2 + " meg " + b / 2 + ". Melyik szám duplája " + nevelo(r) + " " + r + "?", a: t / 2 + " + " + b / 2, c: "dupla", e: r / 2, h: ["Mennyi " + t / 2 + " + " + b / 2 + "?", "Mennyi " + t / 2 + " + " + b / 2 + "? Azt a számot írd be!"], utolso: true });
+    var t = r > 20 ? 20 : 10, b = r - t, A = r + " = " + t + " + " + b, F = t / 2 + " + " + b / 2, H = ["Mennyi " + F + "? Azt a számot keresd a táblán!", F + " = " + r / 2 + ". Koppints a dupla " + ra(r / 2) + "!"];
+    if (r > 20) { l.push(felez(t, A)); l[l.length - 1].t = A + ". Mennyi a " + t + " fele?"; if (b !== t) l.push(felez(b, A)); }
+    l.push({ t: r > 20 ? t / 2 + " meg " + b / 2 + ". Melyik szám duplája a " + r + "?" : A + ". Egy sorban " + t / 2 + " meg " + b / 2 + " pont van. Melyik szám duplája a " + r + "?", a: r > 20 ? F : A, e: r / 2, h: H, pont: r > 20 ? 0 : r, dob: true });
   }
   return l;
 }
@@ -97,7 +98,7 @@ var BEMUT = {
     { jel: "Cél: 0", villog: "D", t: "Akkor nyersz, ha pont nullára érsz, és az utolsó nyilad a dupla gyűrűbe megy.", gomb: "Kezdjük!" }],
   b: [{ jel: "A bull", t: "A tábla legközepe a bull. Nézd meg, mennyit ér!", rajz: "bull", gomb: "Dobj bele!" },
     { dob: ["D", 25], t: "Középre dobok!", utan: "A bull a 25 duplája: a 25 kétszer számít." },
-    { jel: "Most te dobsz!", te: "B", t: "Koppints a bullra!", rajz: "bull", utan: "Innen is ki lehet szállni. A játékban ehhez a 25-öt írd be!", gomb: "Kezdjük!" }],
+    { jel: "Most te dobsz!", te: "B", t: "Koppints a bullra!", rajz: "bull", utan: "A bull is dupla, innen is ki lehet szállni.", gomb: "Kezdjük!" }],
   t: [{ jel: "A tripla gyűrű", villog: "T", t: "Beljebb is körbemegy egy keskeny gyűrű. Ez a tripla gyűrű.", gomb: "Dobj bele!" },
     { dob: ["T", 7], t: "Most a tripla gyűrűbe dobok!", utan: "Ez a tripla 7. A tripla gyűrűben minden szám háromszor számít." },
     { jel: "Most te dobsz!", villog: "T", te: "T", t: "Koppints a tripla gyűrűben egy számra!", utan: "Háromszor számít. Dobj még egyet, vagy menjünk tovább!", gomb: "Kezdjük!" }]

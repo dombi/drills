@@ -3855,6 +3855,7 @@ img.kbub-kep{ object-fit:contain; }
 .cb-kurzor{ animation:cb-kurzor 1s steps(2,start) infinite; } @keyframes cb-kurzor{ to{ visibility:hidden; } }
 .cb-hiv{ animation:cb-hiv 1.3s ease-in-out infinite; } @keyframes cb-hiv{ 0%,100%{ opacity:.12; } 50%{ opacity:.62; } }
 .cb-mezo{ fill:#fff; opacity:0; cursor:pointer; } @media (hover:hover){ .cb-mezo:hover{ opacity:.24; } }
+.cb-mezo.cb-zona, .cb-mezo.cb-zona:hover{ opacity:0; } .cb-feny{ fill:#fff; opacity:0; pointer-events:none; } @media (hover:hover){ .cb-cel:hover .cb-feny{ opacity:.55; } }
 .cb-tabla{ fill:transparent; }
 .cb-leleg{ animation:cb-leleg 4.2s ease-in-out infinite; } @keyframes cb-leleg{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
 /* a mini liget mozgásai: a cb-… a bódéé és a dobásé, a cbt-… a tárgyaké */
