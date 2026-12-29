@@ -1,0 +1,36 @@
+/* 🎯 Célbadobó: a tárgyak mozgása (a kódkörben a style.css-be). A cb-… osztályok a stílusmintáé, a cbt-… osztályok újak. */
+.cb-csillan{animation:cbCsillan 2.6s ease-in-out infinite} @keyframes cbCsillan{0%,100%{transform:scale(.55);opacity:.4}50%{transform:scale(1.1);opacity:1}}
+.cb-lukt{animation:cbLukt 3.6s ease-in-out infinite} @keyframes cbLukt{0%,100%{opacity:.6}50%{opacity:1}}
+.cb-leng{animation:cbLeng 3.4s ease-in-out infinite} @keyframes cbLeng{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.cb-lobog{animation:cbLobog 2.2s ease-in-out infinite} @keyframes cbLobog{0%,100%{transform:skewY(0)}50%{transform:skewY(8deg)}}
+.cb-uszik{animation:cbUszik 34s ease-in-out infinite} @keyframes cbUszik{0%,100%{transform:translateX(0)}50%{transform:translateX(60px)}}
+.cb-lebeg{animation:cbLebeg 9s ease-in-out infinite} @keyframes cbLebeg{0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,16px)}}
+.cb-repul{animation:cbRepul 9s ease-in-out infinite} @keyframes cbRepul{0%,100%{transform:translate(0,0)}30%{transform:translate(40px,-30px)}65%{transform:translate(-26px,-46px)}}
+.cb-szarny{animation:cbSzarny .5s ease-in-out infinite alternate} @keyframes cbSzarny{to{transform:scaleX(.45)}}
+.cb-kh-emel{animation:cbEmel 2.7s ease-in-out infinite} @keyframes cbEmel{0%,100%{transform:translateY(-7px)}50%{transform:translateY(7px)}}
+.cb-kh-elol{animation:cbElol 24s infinite} .cb-kh-hatul{animation:cbHatul 24s infinite}
+@keyframes cbElol{0%{transform:translateX(-158px);visibility:visible;animation-timing-function:cubic-bezier(.37,0,.63,1)}50%{transform:translateX(158px);visibility:visible}50.01%,100%{transform:translateX(158px);visibility:hidden}}
+@keyframes cbHatul{0%,49.99%{transform:translateX(158px) scale(-.84,.84);visibility:hidden}50%{transform:translateX(158px) scale(-.84,.84);visibility:visible;animation-timing-function:cubic-bezier(.37,0,.63,1)}100%{transform:translateX(-158px) scale(-.84,.84);visibility:visible}}
+.cbt-ego{animation:cbtEgo 1.8s ease-in-out infinite} @keyframes cbtEgo{0%,100%{opacity:1}50%{opacity:.62}}
+.cbt-forog{animation:cbtForog 40s linear infinite} @keyframes cbtForog{to{transform:rotate(360deg)}}
+.cbt-porget{animation:cbtPorget 9s cubic-bezier(.2,.7,.2,1) infinite} @keyframes cbtPorget{0%{transform:rotate(0)}70%,100%{transform:rotate(1080deg)}}
+.cbt-kattog{animation:cbtKattog .34s ease-in-out infinite} @keyframes cbtKattog{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+.cbt-bolint{animation:cbtBolint 3.6s ease-in-out infinite} @keyframes cbtBolint{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.cbt-himba{animation:cbtHimba 3s ease-in-out infinite} @keyframes cbtHimba{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.cbt-csong{animation:cbtCsong 1.5s ease-in-out infinite} @keyframes cbtCsong{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+.cbt-fodor{animation:cbtFodor 3s ease-in-out infinite} @keyframes cbtFodor{0%,100%{transform:skewX(0)}50%{transform:skewX(2.4deg)}}
+.cbt-lebeg{animation:cbtLebeg 4.4s ease-in-out infinite} @keyframes cbtLebeg{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.cbt-szal{animation:cbtSzal 2s ease-in-out infinite} @keyframes cbtSzal{0%,100%{opacity:.15}50%{opacity:.95}}
+.leleg{animation:leleg 4.2s ease-in-out infinite} @keyframes leleg{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+/* este */
+.cbt-hinta{animation:cbtHinta 3.8s ease-in-out infinite} @keyframes cbtHinta{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
+.cbt-dodzsi1{animation:cbtDodzsi1 5s ease-in-out infinite} @keyframes cbtDodzsi1{0%,100%{transform:translate(-22px,0)}45%{transform:translate(26px,-6px)}50%{transform:translate(18px,-5px)}}
+.cbt-dodzsi2{animation:cbtDodzsi2 5s ease-in-out infinite} @keyframes cbtDodzsi2{0%,100%{transform:translate(20px,-6px)}45%{transform:translate(-14px,4px)}50%{transform:translate(-4px,3px)}}
+.cbt-uszo{animation:cbtUszo 4.6s ease-in-out infinite} @keyframes cbtUszo{0%,100%{transform:translate(-7px,0) rotate(-3deg)}50%{transform:translate(9px,3px) rotate(3deg)}}
+.cbt-csuszka{animation:cbtCsuszka 3.4s cubic-bezier(.2,.8,.3,1) infinite} @keyframes cbtCsuszka{0%,12%{transform:translateY(0)}42%,56%{transform:translateY(-326px)}100%{transform:translateY(0)}}
+.cbt-porget2{animation:cbtForog 16s linear infinite}
+.cbt-vonat{animation:cbtVonat 7s ease-in-out infinite} @keyframes cbtVonat{0%,100%{transform:translateX(-66px)}50%{transform:translateX(70px)}}
+.cbt-kukucs{animation:cbtKukucs 5s ease-in-out infinite} @keyframes cbtKukucs{0%,12%,100%{transform:translateY(46px)}30%,72%{transform:translateY(0)}}
+.cbt-okerek{animation:cbtForog 46s linear infinite} .cbt-okerek-v{animation:cbtForog 46s linear infinite reverse}
+.cbt-konf{animation:cbtKonf 4s linear infinite} @keyframes cbtKonf{0%{transform:translateY(-60px);opacity:0}15%,75%{opacity:1}100%{transform:translateY(90px);opacity:0}}
+.cbt-rak{animation:cbtRak 3.4s ease-out infinite} @keyframes cbtRak{0%{transform:scale(.1);opacity:0}25%{opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.1);opacity:0}}

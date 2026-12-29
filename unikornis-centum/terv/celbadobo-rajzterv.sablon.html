@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Célbadobó — rajzterv (a 16 tárgy)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{font-family:"Fredoka","Segoe UI",sans-serif;background:#fbf7f1;color:#3a2f4e;margin:0;padding:24px;line-height:1.5}
+main{max-width:1180px;margin:0 auto}
+h1{font-size:28px;margin:0 0 4px;line-height:1.25} h2{font-size:21px;margin:38px 0 6px} h3{font-size:17px;margin:20px 0 6px;font-weight:600} h3 small{font-weight:400;font-size:14.5px;color:#6b5f80}
+.al{color:#6b5f80;margin:0 0 14px;max-width:820px}
+.dontes{background:#fff;border:3px solid #c9a8e6;border-radius:16px;padding:14px 20px;margin:16px 0}
+.dontes ol{margin:6px 0 0;padding-left:22px} .dontes li{margin:8px 0}
+.kartya{background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 8px rgba(60,42,80,.08);margin:0 0 14px;min-width:0}
+.kartya p{margin:8px 6px 4px;font-size:14.5px;color:#6b5f80}
+svg{display:block} .kep{width:100%;height:auto;border-radius:10px}
+.szel{overflow-x:auto} .szel .kep{width:2000px;max-width:none}
+.ket{display:grid;grid-template-columns:1fr 1fr;gap:14px} .ket .kartya{margin:0}
+.ot{display:grid;grid-template-columns:repeat(5,1fr);gap:8px} .ot .kartya{padding:6px;margin:0} .ot .kartya p{font-size:13.5px;margin:6px 4px 2px;line-height:1.35}
+.harom{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .harom .kartya{margin:0}
+.telsor{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start} .tel{border:9px solid #3a3148;border-radius:34px;overflow:hidden;background:#3a3148} .tel .kep{border-radius:0}
+.gombok{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 6px 10px}
+.gombok button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid #c9a8e6;background:#fff;color:#3a2f4e;cursor:pointer}
+.gombok button[aria-pressed=true]{background:#6a55b8;border-color:#6a55b8;color:#fff} .gombok button:focus-visible{outline:3px solid #f3bf45;outline-offset:2px}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;font-size:14.5px} td,th{padding:8px 10px;border-bottom:1px solid #efe6f6;text-align:left;vertical-align:top} th{background:#f3ecfb;white-space:nowrap}
+@media (max-width:820px){body{padding:14px}.ket,.telsor{grid-template-columns:1fr}.tel{max-width:320px}.ot{grid-template-columns:repeat(5,150px);overflow-x:auto;padding-bottom:6px}.szel .kep{width:1500px}th{white-space:normal}}
+/* ── a rajzok mozgása ── */
+/*__MOZGAS__*/
+.cb-szamok text{font-family:"Fredoka","Segoe UI",sans-serif;font-weight:700;fill:#3b2a56;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff7e6;stroke-width:6px;stroke-linejoin:round}
+.kreta{font-family:"Fredoka","Segoe UI",sans-serif;font-weight:600;fill:#fdf8ea;text-anchor:middle;dominant-baseline:central}
+.uz{font-family:"Fredoka","Segoe UI",sans-serif;font-weight:600;fill:#4a2f4c;text-anchor:middle;dominant-baseline:central}
+.hely{animation:hely 1.5s ease-in-out infinite} @keyframes hely{0%,100%{opacity:.16}50%{opacity:.6}}
+.kep:not(.lat) *,.ot .kartya:not(:last-child) *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){svg *{animation:none!important;transition:none!important}.cb-kh-hatul{visibility:hidden}.hely{opacity:.4}}
+</style></head><body><main>
+<h1>🎪 Célbadobó: rajzterv</h1>
+<p class="al">2026-12-29, a jóváhagyott stílusmintában. Amikor a gyerek a bódéra koppint, ide jut be. Minden feladatsor után egy darabot tesz a helyére, öt darabból lesz egy tárgy, és a tárgy az udvarban marad.</p>
+
+<div class="dontes"><b>Miben kérem a döntésed?</b>
+<ol>
+<li><b>A nappali 8 tárgy</b> (3. pont): A) jók így, ezt javaslom · B) valamelyik változzon (melyik és mi?).</li>
+<li><b>Az esti búcsú és a 8 tárgya</b> (4–5. pont): A) jók így, ezt javaslom · B) valamelyik változzon (melyik és mi?).</li>
+<li><b>Ami kívülről is látszik</b> (6. pont): A) ez a hat dolog, ezt javaslom · B) más legyen (mi?).</li>
+<li><b>A kapu a Nagyfa téren</b> (7. pont): A) a jobb szélen, ezt javaslom · B) a bal szélen.</li>
+<li><b>A kissárkány dobása és a méhecske</b> (8–9. pont): A) jók így, ezt javaslom · B) valamelyik változzon.</li>
+</ol></div>
+
+<h2>1. A kész udvar, nappal</h2>
+<p class="al">Balról: a plüssmackó, a mézeskalács szívek, középen a bódé a ponyvával, a nyereményekkel és az eredménytáblával, jobbra a szerencsekerék, a vattacukor és a Fénykapu. A kép oldalra húzható.</p>
+<div class="kartya szel"><svg class="kep" id="nappal" viewBox="0 0 2400 720" role="img" aria-label="A Célbadobó udvara nappal, mind a nyolc tárggyal"></svg></div>
+
+<h2>2. Ezt látja a gyerek egyszerre</h2>
+<p class="al">A kép az unikornissal együtt megy az épülő tárgyhoz. Csak az látszik, ami már kész, a hátralévő tárgyakból semmi.</p>
+<div class="ket">
+<div class="kartya"><svg class="kep" id="ab0" viewBox="560 0 1200 720" role="img" aria-label="Az üres udvar érkezéskor"></svg><p>Így érkezik meg: áll a bódé, foltos vászontetővel. Tárgy még nincs benne.</p></div>
+<div class="kartya"><svg class="kep" id="ab1" viewBox="1200 0 1200 720" role="img" aria-label="Épül a szerencsekerék"></svg><p>Öt tárgy kész, most épül a szerencsekerék. Az új darab lebeg, a helye lüktet, a gyerek rákoppint.</p></div>
+</div>
+<div class="telsor" style="margin-top:14px"><div class="tel"><svg class="kep" id="abt" viewBox="260 -130 480 900" role="img" aria-label="Telefonon"></svg></div>
+<div><p class="al">Álló telefonon egyszerre egy tárgy fér ki, ugyanekkora méretben. Itt a mézeskalács szívek állványa készül, a nagy szív következik.</p></div></div>
+
+<h2>3. A nappali tárgyak, öt lépésben</h2>
+<p class="al">Az 5. darabnál a tárgy mindig megmozdul. A címek mellett az áll, mi történik akkor.</p>
+<div id="t1"></div>
+
+<h2>4. Az esti búcsú</h2>
+<p class="al">A Fénykapun át jut ide a gyerek. Pasztell esti ég, lampionok, és mind a nyolc tárgy más, mint nappal. A kép oldalra húzható.</p>
+<div class="kartya szel"><svg class="kep" id="este" viewBox="0 0 2400 720" role="img" aria-label="Az esti búcsú, mind a nyolc tárggyal"></svg></div>
+<div class="ket">
+<div class="kartya"><svg class="kep" id="eb0" viewBox="600 0 1200 720" role="img" aria-label="Az esti tér érkezéskor"></svg><p>Így érkezik meg: égnek a lampionok, a tér még üres.</p></div>
+<div class="kartya"><svg class="kep" id="eb1" viewBox="1200 0 1200 720" role="img" aria-label="Épül a kísértetvasút"></svg><p>Öt esti tárgy kész, most épül a kísértetvasút, a mosolygós szellem következik.</p></div>
+</div>
+
+<h2>5. Az esti tárgyak, öt lépésben</h2>
+<p class="al">A tükörlabirintus tükreiben a gyerek saját unikornisa látszik, az egyikben magasan, a másikban szélesen.</p>
+<div id="t2"></div>
+
+<h2>6. Ami kívülről is látszik</h2>
+<p class="al">A mini ligeten is meglátszik, mit épített már a gyerek. Hat tárgynál változik a kép. Koppints végig a gombokon!</p>
+<div class="kartya"><div class="gombok" id="lg"></div><svg class="kep" id="liget" viewBox="0 0 1600 900" role="img" aria-label="A mini liget kívülről"></svg>
+<p id="lm"></p></div>
+
+<h2>7. A kapu a Nagyfa téren</h2>
+<p class="al">A tér mostani képe, rajta az új kapu. A téren minden a falu rajzstílusában van, ezért a kapu is. Az üres telekről eltűnik a köd, és ott áll a kapu. A gyereknek nem kell megépítenie.</p>
+<div class="kartya"><div class="gombok" id="kg"><button type="button" data-k="j" aria-pressed="true">A) a jobb szélen</button><button type="button" data-k="b" aria-pressed="false">B) a bal szélen</button></div>
+<svg class="kep" id="ter" viewBox="0 0 1600 900" role="img" aria-label="A Nagyfa tér a Célbadobó kapujával"></svg>
+<p>A jobb szélt javaslom: itt jobbra megy ki az unikornis, és a mini ligetbe balról érkezik, így egy útnak érződik. A bal szélen az útjelző tábla is közel van, ott zsúfoltabb.</p></div>
+
+<h2>8. A kissárkány dob</h2>
+<p class="al">Céloz, dob, örül. Ugyanaz a mozdulat megy a varázsalakon és a régi alakján is, a gyerek azt látja, amelyiket választotta.</p>
+<div class="kartya"><div class="gombok" id="sg"><button type="button" data-a="uj" aria-pressed="true">Varázsalak</button><button type="button" data-a="regi" aria-pressed="false">Régi alak</button><button type="button" data-a="dob">🎯 Dobj!</button></div>
+<svg class="kep" id="dob" viewBox="0 0 1600 900" role="img" aria-label="A kissárkány a táblára dob"></svg></div>
+<div class="harom" id="pozok"></div>
+<h3>Ha nincs itthon kissárkány</h3>
+<div class="kartya"><svg class="kep" id="nincs" viewBox="0 0 1600 900" role="img" aria-label="Az unikornis dobja a beállítót is"></svg><p>Az unikornis dobja a beállítót is. A ládán a kissárkány lángos nyilai várják, így a gyerek akkor is ugyanúgy látja: a lángos nyíl a beállító, a csavart szarvas nyíl a kiszálló.</p></div>
+
+<h2>9. A méhecske, és a több nyíl telefonon</h2>
+<div class="telsor"><div class="tel"><svg class="kep" id="tel" viewBox="0 0 390 760" role="img" aria-label="A tábla telefonon, a húszas szeleten méhecske ül"></svg></div>
+<div><div class="kartya" style="max-width:330px"><svg class="kep" id="meh" viewBox="-60 -64 120 100" role="img" aria-label="Méhecske"></svg></div>
+<p class="al"><b>A méhecske</b> a foglalt szeleten ül, és a szelet mézszínű lesz. Oda most nem lehet dobni. Ha a gyerek mégis azt írja be, a nyíl nem repül el, és a felirat szól: „Ott a méhecske ül. Dobj máshova!”</p>
+<p class="al"><b>A megmaradt nyilak</b> telefonon a jobb felső sarokban, egy kis lécen lógnak. Ott a tábla kerek, van hely, és a billentyűzet sem takarja el őket.</p></div></div>
+
+<h2>10. A szabálylista szerint</h2>
+<table>
+<tr><th>Miért van itt?</th><td>Minden tárgy egy búcsú része. Nappal a bódé és a nyereményei, este a nagy játékok. A Fénykapu vezet át, a végén a serleg a célba dobásért jár.</td></tr>
+<tr><th>Mozog</th><td>zászlók, égők, szívek, lufik, vattacukor, szerencsekerék, hajóhinta, dodzsem, kacsák, erőmérő, kísértetvasút, óriáskerék, tűzijáték, lepkék, szentjánosbogarak</td></tr>
+<tr><th>Új rajz</th><td>mind a 16 tárgy, az udvar nappal és este, a kapu a téren, a méhecske, a kissárkány dobása</td></tr>
+<tr><th>Készletből</th><td>a stílusminta elemei: a tábla, a nyilak, a zárt sátor, a lampion, a fák, a virágok, a lepke</td></tr>
+<tr><th>Rendben</th><td>Nincs ösvény, számláló vagy üres hely. A félkész tárgy is megmarad. Lakó nincs. Bent nincs firka, minden alak fényes és árnyékolt. Az eredménytáblán, a szerencsekeréken, az erőmérőn és az emelvényen képek vannak, számok nem.</td></tr>
+<tr><th>Eltérés</th><td>A dartstáblán ott vannak a számok, mert a tábla maga a feladat. Ezt a stílusmintával már jóváhagytad. Más eltérés nincs.</td></tr>
+</table>
+
+<h2>11. Utána</h2>
+<p class="al">Ha a rajzok jók, jön az 1. kódkör: a kapu, a mini liget, az 1–5. lépcső, a hangok, a zene és a nappali 8 tárgy. Azt élesben megnézed. A 2. körben jön a 6–9. lépcső és a méhecske, a 3. körben a 10–12. lépcső és az esti búcsú.</p>
+</main>
+<script type="text/plain" id="uni-rajz">__UNI__</script>
+<script>
+/*__SARKANY__*/
+/*__CB__*/
+/*__CBT__*/
+/*__CBE__*/
+/*__KINT__*/
+/*__CBS__*/
+(function () {
+"use strict";
+var $ = function (i) { return document.getElementById(i); }, NYUGI = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+var UNI = $("uni-rajz").textContent, H = CB.H, R = CB.R, P = CB.P, NAPPAL = CBT, ESTE = CBE;
+var d = document.createElementNS("http://www.w3.org/2000/svg", "svg"); d.setAttribute("width", 0); d.setAttribute("height", 0); d.style.position = "absolute"; d.innerHTML = '<defs id="cb-defs"></defs>'; document.body.insertBefore(d, document.body.firstChild);
+function defs() { $("cb-defs").innerHTML = CB.defs(); }
+function unis(x, y, m, jobbra) { return H(x, y, 0, 1, H(0, 2, 0, 1, CB.arnyek(74 * m, 10 * m)) + H(0, 0, 0, jobbra ? m : -m, UNI, m)); }
+
+/* ── a két hely: kesz = a kész tárgyak, epul = [melyik, hány darabja van a helyén] ── */
+function reteg(t, k) { return t.r(UNI, 5).filter(function (q) { return q[0] === k; }).map(function (q) { return q[1]; }).join(""); }
+function hely(B, kesz, epul, ures) {
+  var s = "", k = epul && epul[0];
+  B.RAK.forEach(function (i) {
+    var q = B.HELYE[i], t = B.TARGY[i]; if (kesz.indexOf(i) < 0 && i !== k) return;
+    s += H(q[0], q[1], 0, q[2], i === k ? CBT.rajz(t, epul[1], UNI) + '<g class="hely">' + reteg(t, epul[1] + 1) + "</g>" : CBT.rajz(t, 5, UNI));
+  });
+  return s;
+}
+/* a mozdulatlan háttérből egyszer kép készül, így csak a tárgyakat kell mozgás közben rajzolni */
+var HAT = {};
+function hatter(B, o) { var k = (B === CBT ? "n" : "e") + (o.ponyva ? 1 : 0); HAT[k] = HAT[k] || B.hatul(o); return '<g data-hat="' + k + '">' + HAT[k] + "</g>"; }
+function hatterKep() {
+  Object.keys(HAT).forEach(function (k) {
+    var i = new Image(), u = URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="740" viewBox="0 0 2400 740"><defs>' + CB.defs() + "</defs>" + HAT[k] + "</svg>"], { type: "image/svg+xml" }));
+    i.onload = function () { var c = document.createElement("canvas"), h; c.width = 2400; c.height = 740; c.getContext("2d").drawImage(i, 0, 0); try { h = c.toDataURL("image/webp", .92); [].forEach.call(document.querySelectorAll('[data-hat="' + k + '"]'), function (g) { g.innerHTML = '<image width="2400" height="740" href="' + h + '"/>'; }); } catch (e) { } URL.revokeObjectURL(u); };
+    i.src = u;
+  });
+}
+/* a lebegő darab a „Tedd a helyére!” felirattal */
+function lebeg(B, i, k, x, y, m, fx, fy, fw) {
+  return CB.feny(x, y, 130, 1, "cb-lukt") + '<g class="cbt-lebeg">' + H(x, y, 0, m, lebegKoz(B.TARGY[i], k)) + "</g>" + CB.csill(x - 84, y - 60, 10, 0, "#fffbe0") + CB.csill(x + 88, y - 40, 8, 1.1, "#fffbe0") + CB.csill(x + 70, y + 66, 9, .6, "#fffbe0") +
+    H(fx, fy, 0, 1, P("M" + -fw / 2 + " -27H" + fw / 2 + "Q" + (fw / 2 + 16) + " 0 " + fw / 2 + " 27H" + -fw / 2 + "Q" + (-fw / 2 - 16) + " 0 " + -fw / 2 + " -27Z", "#fff6e2", 2.6, "#8a4a62") + '<text class="uz" font-size="27" y="1">Tedd a helyére!</text>');
+}
+var MERO = document.createElementNS("http://www.w3.org/2000/svg", "svg"); MERO.style.cssText = "position:absolute;visibility:hidden;width:10px;height:10px"; document.body.appendChild(MERO);
+function lebegKoz(t, k) { var g = document.createElementNS("http://www.w3.org/2000/svg", "g"), b; g.innerHTML = reteg(t, k); [].forEach.call(g.querySelectorAll('[fill^="url(#cb-feny"]'), function (e) { e.remove(); }); MERO.appendChild(g); b = g.getBBox(); g.remove(); return H(-b.x - b.width / 2, -b.y - b.height / 2, 0, 1, g.innerHTML); }
+
+$("nappal").innerHTML = hatter(CBT, { ponyva: 1 }) + hely(CBT, [1, 2, 3, 4, 5, 6, 7, 8]) + CBT.elol();
+$("este").innerHTML = hatter(CBE, {}) + CBE.raketa(700, 170, 84, "#ff9db0", 0) + CBE.raketa(1560, 160, 96, "#ffd76e", 1.1) + CBE.raketa(1850, 230, 66, "#a9e0ff", 2) + CBE.raketa(980, 170, 62, "#c9a8f6", 2.6) + hely(CBE, [1, 2, 3, 4, 5, 6, 7, 8]) + CBE.elol();
+$("ab0").innerHTML = hatter(CBT, {}) + CBT.elol() + unis(1010, 704, 1.3);
+$("ab1").innerHTML = hatter(CBT, { ponyva: 1 }) + hely(CBT, [1, 2, 3, 4, 5], [6, 3]) + CBT.elol() + unis(1500, 706, 1.3) + lebeg(CBT, 6, 4, 2190, 250, .5, 1800, 62, 230);
+$("abt").innerHTML = '<rect x="0" y="-140" width="2400" height="140" fill="#9cc9f0"/>' + hatter(CBT, { ponyva: 1 }) + '<rect x="0" y="-10" width="2400" height="130" fill="' + CB.lin("cbt-telatm", [[0, "#9cc9f0"], [1, "#9cc9f000"]]) + '"/>' + hely(CBT, [1, 2, 3], [4, 1]) + CBT.elol() + '<rect x="0" y="736" width="2400" height="60" fill="#5fae6c"/>' + unis(664, 714, 1.05) + lebeg(CBT, 4, 2, 500, 40, .62, 500, 190, 230);
+$("eb0").innerHTML = hatter(CBE, {}) + CBE.elol() + unis(1230, 704, 1.3);
+$("eb1").innerHTML = hatter(CBE, {}) + hely(CBE, [1, 2, 3, 4, 5], [6, 4]) + CBE.elol() + unis(1880, 708, 1.3) + lebeg(CBE, 6, 5, 1800, 210, 1.1, 1800, 62, 230);
+
+/* ── a tárgyak öt lépésben ── */
+function lista(B, hat) { return [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { var t = B.TARGY[k], b = t.nev === "Csíkos ponyvatető" ? [-340, -118, 680, 270] : t.vb;   /* a széles tetőnek itt csak a közepe látszik, hogy jól lehessen látni */ return "<h3>" + k + ". " + t.nev + " <small>· " + t.el + (t.kivul ? " · <b>kívülről is látszik</b>" : "") + '</small></h3><div class="ot">' + t.dn.map(function (n, i) { return '<div class="kartya"><svg class="kep" viewBox="' + b.join(" ") + '" role="img" aria-label="' + t.nev + ", " + (i + 1) + '. darab"><rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" fill="' + hat + '"/>' + CBT.rajz(t, i + 1, UNI) + "</svg><p>" + (i + 1) + ". " + n + "</p></div>"; }).join("") + "</div>"; }).join(""); }
+$("t1").innerHTML = lista(CBT, "#eaf3e6"); $("t2").innerHTML = lista(CBE, "#e9def2");
+
+/* ── kívülről ── */
+var KIV = { 0: "Foltos vászontető, üres pult.", 1: "Az első tárgy után a bódé csíkos ponyvát kap.", 3: "Az eredménytábla után színes égők gyúlnak az eresz alatt.", 4: "A mézeskalács szívek állványa után szívek lógnak a bódé két oldalán.", 7: "Az óriás plüssmackó a bódé mellé ül, a lufijaival.", 15: "Az esti óriáskerék a domb mögül kilátszik, és lassan forog.", 16: "A végén a pulton ott áll az arany serleg." };
+$("lg").innerHTML = CBK.LEPCSO.map(function (q) { return '<button type="button" data-n="' + q[0] + '">' + q[1] + "</button>"; }).join("");
+function liget(n) { var k = [], i; for (i = 1; i <= n; i++) k.push(i); $("liget").innerHTML = CBK.liget({ kesz: k, uni: UNI }); defs(); $("lm").textContent = KIV[n]; [].forEach.call($("lg").children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.n === n)); }); }
+$("lg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) liget(+b.dataset.n); });
+
+/* ── a kapu a téren ── */
+function ter(b) { $("ter").innerHTML = '<image width="1600" height="900" href="__TER__"/>' + (b ? H(128, 664, 0, .86, CBK.kapu()) : H(1448, 708, 0, .94, CBK.kapu())) + (b ? unis(600, 716, .7) : unis(1040, 716, .7, 1)); [].forEach.call($("kg").children, function (x) { x.setAttribute("aria-pressed", String((x.dataset.k === "b") === b)); }); }
+$("kg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) ter(b.dataset.k === "b"); });
+
+/* ── a dobás ── */
+var alak = "uj", ido = [], N = CB.DOB.laptop;
+function sark(p) { return '<g class="leleg">' + CBS[alak + "_" + p] + "</g>"; }
+function pala(id, a, tel) { $(id + "-pala").innerHTML = tel ? '<text class="kreta" x="68" y="43" font-size="20" opacity=".85">Maradt</text><text class="kreta" x="136" y="43" font-size="34">' + a + "</text>" : '<text class="kreta" x="149" y="38" font-size="24" opacity=".85">Maradt</text><text class="kreta" x="149" y="100" font-size="78">' + a + "</text>"; }
+function uz(id, l) { $(id + "-uz").innerHTML = l.length > 1 ? l.map(function (x, i) { return '<text class="uz" y="' + (i * 21 - 13) + '" font-size="17">' + x + "</text>"; }).join("") : '<text class="uz" font-size="29" y="-2">' + l[0] + "</text>"; }
+function beall(id, ki, gy, n) { var p = CB.hova(gy, n); $(id + "-nyil").insertAdjacentHTML("beforeend", '<g transform="translate(' + R(p[0]) + " " + R(p[1]) + ") rotate(" + (ki === "s" ? 142 : 38) + ') scale(.86)"><path d="M4 6L92 10L96 -4L10 2Z" transform="translate(5 9)" fill="#3b2a56" opacity=".2"/>' + CB.nyil(ki) + "</g>"); }
+function poz(p) { $("d-sark").innerHTML = H(N.sark[0], N.sark[1], 0, N.sark[2], sark(p)); }
+function kezd() { ido.forEach(clearTimeout); ido = []; $("d-nyil").innerHTML = ""; $("d-repul").innerHTML = ""; poz("celoz"); pala("d", "52"); uz("d", ["A kissárkány céloz…"]); }
+function dobj() {
+  kezd(); var p = CB.hova("S", 20), x0 = N.sark[0] + 118, y0 = N.sark[1] - 130, x1 = N.t[0] + p[0] * N.t[2], y1 = N.t[1] + p[1] * N.t[2], m = N.t[2] * .86;
+  function be() { beall("d", "s", "S", 20); uz("d", ["Szimpla 20!"]); ido.push(setTimeout(function () { poz("orul"); }, 260)); }
+  ido.push(setTimeout(function () {
+    poz("dob"); if (NYUGI) return be();
+    var e = document.createElementNS("http://www.w3.org/2000/svg", "g"), kf = [], i, u; e.innerHTML = CB.nyil("s"); $("d-repul").appendChild(e);
+    for (i = 0; i <= 12; i++) { u = i / 12; kf.push({ transform: "translate(" + R(x0 + (x1 - x0) * u) + "px," + R(y0 + (y1 - y0) * u - Math.sin(Math.PI * u) * 70) + "px) rotate(142deg) scale(" + (m * (1.45 - .45 * u)).toFixed(3) + ")" }); }
+    e.animate(kf, { duration: 620, easing: "cubic-bezier(.45,.05,.75,.9)", fill: "forwards" }).onfinish = function () { if (!e.parentNode) return; e.remove(); be(); };
+  }, NYUGI ? 0 : 700));
+}
+function pozok() { $("pozok").innerHTML = [["celoz", "1. Céloz: hátradől, a nyíl a mancsában"], ["dob", "2. Dob: előrelendül, a szárnya is segít"], ["orul", "3. Örül, ha a nyíl beállt a táblába"]].map(function (q) { return '<div class="kartya"><svg class="kep lat" viewBox="-104 -132 208 152" role="img" aria-label="' + q[1] + '"><rect x="-104" y="-132" width="208" height="152" fill="#fff6e6"/>' + H(0, 2, 0, .6, CB.arnyek(98, 14)) + sark(q[0]) + "</svg><p>" + q[1] + "</p></div>"; }).join(""); }
+$("dob").innerHTML = CB.dobas("laptop", "d", { uni: UNI, sark: sark("celoz") }); $("d-lec").style.display = "none";
+$("sg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.a === "dob") return dobj(); alak = b.dataset.a; [].forEach.call($("sg").children, function (x) { if (x.dataset.a !== "dob") x.setAttribute("aria-pressed", String(x.dataset.a === alak)); }); kezd(); pozok(); });
+kezd(); pozok();
+
+/* ── sárkány nélkül ── */
+function lebegNyil(id, nez, ki) { var u = CB.DOB[nez].uni, e = nez === "telefon" ? [141, 155] : [98, 176]; $(id + "-repul").innerHTML = H(u[0] - e[0] * u[2], u[1] - e[1] * u[2], 0, 1, CB.feny(46 * u[2], 12 * u[2], 62 * u[2], .95, "cb-lukt") + '<g class="leleg">' + H(0, 0, 14, u[2] * .66, CB.nyil(ki)) + "</g>" + CB.csill(14 * u[2], -12 * u[2], 6 * u[2], 0, "#fff6b8") + CB.csill(64 * u[2], 34 * u[2], 5 * u[2], 1.2, "#ffffff")); }
+$("nincs").innerHTML = CB.dobas("laptop", "n", { uni: UNI, sark: H(0, 0, 0, .98, CBK.kosar()) }); $("n-lec").style.display = "none"; pala("n", "52"); uz("n", ["Az unikornis céloz a lángos nyíllal…"]); lebegNyil("n", "laptop", "s");
+
+/* ── méhecske, telefon ── */
+$("tel").innerHTML = CB.dobas("telefon", "m", { uni: UNI, sark: CBS.uj_orul.split("cbs-uj-orul").join("cbs-tel") }); pala("m", "99", 1); uz("m", ["Három nyilad van.", "Melyik gyűrűbe dobod az elsőt?"]); lebegNyil("m", "telefon", "u");
+$("m-hiv").innerHTML = '<path d="' + CB.cikk(CB.TR.kozep, CB.TR.d1, 0) + '" fill="#ffc83d" opacity=".62"/><path d="' + CB.cikk(CB.TR.kozep, CB.TR.d1, 0) + '" fill="none" stroke="#e09a1f" stroke-width="4" stroke-linejoin="round"/>';
+$("m-ugro").innerHTML = H(0, -130, 0, .92, '<g class="cbt-lebeg">' + CBK.meh() + "</g>");
+$("m-tarto").innerHTML = [0, 1].map(function (i) { return H((i - .5) * 46, 38, 90, 1.02, CB.nyil("u")); }).join("");
+$("meh").innerHTML = '<rect x="-60" y="-64" width="120" height="100" fill="#fff6e6"/><g class="cbt-lebeg">' + CBK.meh() + "</g>";
+
+liget(0); ter(false); defs(); hatterKep();
+/* csak a képernyőn látható képek mozognak, így az oldal nem lassul be */
+var ir = new IntersectionObserver(function (l) { l.forEach(function (e) { e.target.classList.toggle("lat", e.isIntersecting); }); });
+[].forEach.call(document.querySelectorAll(".kep"), function (e) { ir.observe(e); });
+window.CBP = { liget: liget, ter: ter, dobj: dobj, defs: defs };   /* csak a próbához */
+})();
+</script></body></html>
