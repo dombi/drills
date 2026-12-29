@@ -24,7 +24,7 @@ function meresKesz(p, liga, osztaly) {
 }
 var MERES_LIGAK = ["szabo", "bajital", "pekseg"];
 var MERES_SZIN = { szabo: "#f4a6c8", bajital: "#8fd3e0", pekseg: "#f5c97f" };
-var JELV_CSALAD = { A: "🌲 Ösvény (haladás)", B: "✨ Mesteri tudás", C: "💪 Kitartás", D: "🏡 Gyűjtő / berendező", E: "🏰 Matekász-kastély" };
+var JELV_CSALAD = { A: "🌲 Ösvény (haladás)", B: "✨ Mesteri tudás", C: "💪 Kitartás", D: "🏡 Gyűjtő / berendező", E: "🏰 Matekász-kastély", F: "🎯 Célbadobó" };
 var JELVENYEK = [
   /* A · Ösvény (haladás) */
   { id: "elso-bontas", csalad: "A", nev: "Első bontás mestere", felt: "Az 1. pálya kész", szin: "#f6a5c0",
@@ -122,7 +122,11 @@ var JELVENYEK = [
   { id: "mk-kep-kozepes", csalad: "E", palya: "kepcsarnok", ikon: "tortagyertya", nev: "Udvari krónikás", felt: "Mindenféle életkoros feladatot megoldottál.", szin: "#f3bf45", meret: 0.88,
     teljesul: function (p) { return mkLepcsok(p, function (l) { return l.napok.length >= 1; }, "kepcsarnok", ELETKOR.OSSZ); } },
   { id: "mk-kep-nagy", csalad: "E", palya: "kepcsarnok", ikon: "tortagyertya", nev: "A Képcsarnok őre", felt: "Sok napon át biztosan ment.", szin: "#f3bf45", meret: 1.08, arany: true,
-    teljesul: function (p) { return mkLepcsok(p, function (l, t, i) { return vtAllapot(t, i) === "stabil"; }, "kepcsarnok", ELETKOR.OSSZ); } }
+    teljesul: function (p) { return mkLepcsok(p, function (l, t, i) { return vtAllapot(t, i) === "stabil"; }, "kepcsarnok", ELETKOR.OSSZ); } },
+  /* F · Célbadobó — a kastélyéhoz hasonló három fokozat (kicsi · közepes · nagy). A közepes („Kétnyilas mester”, 1–9. lépcső) és a nagy
+     („A Célbadobó bajnoka”, mind a 12 lépcső) akkor kerül ide, amikor a lépcsői elkészültek (2–3. kód-kör) */
+  { id: "cb-kicsi", csalad: "F", palya: "kiszallo", ikon: "darts", nev: "Első kiszálló", felt: "Segítség nélkül eltaláltad a jó duplát.", szin: "#f3bf45", meret: 0.72,
+    teljesul: function (p) { return !!((p.visszater || {}).kiszallo || {}).elso; } }
 ];
 /* a terem (alap: Zászlóterem) minden lépcsőjére igaz-e jo(l, t, i); csak olvas, a mentésbe nem ír */
 function mkLepcsok(p, jo, terem, db) {
@@ -184,6 +188,7 @@ function jelvIkon(n, x, y, s, van) {
     case "tortagyertya": return g + '<path d="M-9 1 H9 V9 C6 11.4 -6 11.4 -9 9Z" fill="#f190ae" stroke="#6a4a8a" stroke-width="1.4" stroke-linejoin="round"/><path d="M-9 1 C-9 -1.6 9 -1.6 9 1 V4.4 C7.4 6.4 5.6 3 3.6 5.2 C1.8 7 -0.4 3.4 -2.4 5.4 C-4.6 7.2 -7.2 3.4 -9 5Z" fill="#fff8f0" stroke="#6a4a8a" stroke-width="1.2" stroke-linejoin="round"/><path d="M-1.5 0 V-8 H1.5 V0Z" fill="#ffcf45" stroke="#6a4a8a" stroke-width="1.1"/><path d="M0 -14.5 C2.8 -11.6 2.2 -8.8 0 -8.8 C-2.2 -8.8 -2.8 -11.6 0 -14.5Z" fill="#f7a654" stroke="#6a4a8a" stroke-width=".9"/>' + e;   /* 🖼️ Képcsarnok */
     case "legyezo": return g + [-64, -32, 0, 32, 64].map(function (a, i) { return '<path transform="rotate(' + a + ' 0 8)" d="M0 8 L-4.6 -8 Q0 -13 4.6 -8Z" fill="' + (i % 2 ? "#fdf3ee" : "#f29ab8") + '" stroke="#6a4a8a" stroke-width="1" stroke-linejoin="round"/>'; }).join("") + '<circle cy="8" r="2.6" fill="#b79ae0" stroke="#6a4a8a" stroke-width="1"/></g>';
     case "zaszlo": return g + '<path d="M-7 -10 V10" stroke="#6a4a8a" stroke-width="2" stroke-linecap="round"/><path d="M-6 -9 H9 V-4 H-6Z" fill="#6fa8e0"/><path d="M-6 -4 H9 V1 H-6Z" fill="#ec7a7a"/><path d="M-6 1 H9 V6 H-6Z" fill="#fff"/><path d="M-6 -9 H9 V6 H-6Z" fill="none" stroke="#6a4a8a" stroke-width="1.5"/>' + e;   /* 🚩 Zászlóterem */
+    case "darts": return g + '<circle r="10" fill="#fdf3ee" stroke="#6a4a8a" stroke-width="1.5"/><circle r="7.2" fill="none" stroke="#f29ab8" stroke-width="2.4"/><circle r="3.4" fill="#8fd3c0"/><circle r="1.5" fill="#e2589b"/><path d="M1 -1 L8 -8" stroke="#6a4a8a" stroke-width="1.8" stroke-linecap="round"/><path d="M6.6 -9.4 L10.6 -11.4 L11.4 -10.6 L9.4 -6.6Z" fill="#ffcf45" stroke="#6a4a8a" stroke-width="1" stroke-linejoin="round"/>' + e;   /* 🎯 Célbadobó */
     case "naptar": return g + '<rect x="-8" y="-7" width="16" height="15" rx="2" fill="#fff" stroke="#6a4a8a" stroke-width="1.5"/><rect x="-8" y="-7" width="16" height="4" fill="#e2589b"/><path d="M-4 1 l2 2 l4 -4" stroke="#2e9e6a" stroke-width="2" fill="none"/>' + e;
   }
   return "";
@@ -196,7 +201,7 @@ function renderJelveny() {
   var p = P();
   var JV = JELVENYEK.filter(jelvLatszik), megvan = JV.filter(function (j) { return p.jelvenyek[j.id]; }).length;
   host.appendChild(el("div", "jelveny-osszeg", megvan + " / " + JV.length + " jelvény megvan"));
-  ["A", "B", "C", "D", "E"].forEach(function (cs) {
+  ["A", "B", "C", "D", "E", "F"].forEach(function (cs) {
     var lista = JV.filter(function (j) { return j.csalad === cs; });
     if (!lista.length) return;
     host.appendChild(el("div", "jelveny-csalad-fej", JELV_CSALAD[cs] || ""));

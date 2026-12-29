@@ -75,12 +75,14 @@ function jlFokusz() { try { if ((jlTablaNyitva() || jlKep().mezo) && !(window.ma
 
 /* ═════════════════ RAJZ ═════════════════ */
 function jlKep() { return JL.def.kep(JL); }
+/* melyik elrendezés kell pw széles panelhez; def.allo: a magas kép az állított tableten is jobban kitölti a helyet (Dupla kiszálló, 12-29) */
+function jlKeskenyE(pw, def) { return !!(pw && (pw < 520 || (def.allo && pw < window.innerHeight * .8))); }
 function jlRajz() {
   if (!JL) return;
   /* 📱 telefon, álló: a kép saját, magas elrendezése. A PANEL szélessége dönt, nem a képé: a kép szélességét alacsony ablakban a magasság
      is szűkíti (style.css .jl-kep), és nagyított böngészőben (Fanni, 11-07) ettől széles képernyőn is álló lett, ami még keskenyebb képet adott */
   var pw = JL.svg.parentNode.parentNode.clientWidth;
-  JL.keskeny = !!(pw && pw < 520);
+  JL.keskeny = jlKeskenyE(pw, JL.def);
   var k = jlKep(), vb = k.vb.split(" ").map(Number);
   JL.svg.setAttribute("viewBox", k.vb);
   JL.svg.parentNode.style.setProperty("--jl-arany", (vb[2] / vb[3]).toFixed(3));

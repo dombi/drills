@@ -203,7 +203,7 @@ function eg(w, st) { return '<rect x="-20" y="-20" width="' + (w + 40) + '" heig
 function udvar(o) {
   o = o || {}; var s = "", i, x;
   s += eg(2400, C.lin("cbt-eg", [[0, "#9cc9f0"], [.5, "#cfe6f8"], [.85, "#fdf0dc"], [1, "#fde6cf"]]));
-  s += feny(330, 90, 300, .9, "cb-lukt") + H(150, 110, 0, .62, C.felho(1, 2)) + H(420, 190, 0, .42, C.felho(1, 9)) + H(1960, 90, 0, .6, C.felho(1, 5)) + H(2280, 160, 0, .45, C.felho(1, 14));
+  s += (o.napNelkul ? "" : feny(330, 90, 300, .9, "cb-lukt")) + H(150, 110, 0, .62, C.felho(1, 2)) + H(420, 190, 0, .42, C.felho(1, 9)) + H(1960, 90, 0, .6, C.felho(1, 5)) + H(2280, 160, 0, .45, C.felho(1, 14));
   s += P("M1700 420C1800 330 1880 230 1960 200C2060 250 2140 330 2200 360C2270 300 2320 270 2420 250V470H1700Z", C.lin("cb-hegy", [[0, "#d9cdf2"], [1, "#efe3f4"]]), 2, "#b7a6d8");
   s += P("M-30 400C160 340 380 330 660 380C1100 420 1500 380 1760 372C2000 350 2220 350 2430 390V600H-30Z", C.lin("cb-d1", [[0, "#d5edbd"], [1, "#b5dea0"]]), 2, "#8fc088") + '<g opacity=".8">';
   [30, 118, 300, 372, 452, 566, 1766, 1850, 1930, 2060, 2130, 2330].forEach(function (q, i) { s += H(q, 412 + vel(i) * 22, 0, R(.46 + vel(i + 3) * .22), i % 3 === 1 ? C.nyarfa("#8cc79a") : C.fa(["#a5d79a", "#94cf95", "#b3dea0"][i % 3])); });
@@ -226,7 +226,9 @@ function udvar(o) {
   return s;
 }
 function eloter() {
-  var s = P("M-30 740V704C60 692 170 700 300 708C400 714 470 712 560 740Z", C.lin("cb-elo", [[0, "#9bd68c"], [1, "#5fae6c"]]), 2, "#5b9a62") + P("M1840 740C1930 712 2060 706 2180 704C2290 702 2360 696 2430 700V740Z", "url(#cb-elo)", 2, "#5b9a62"), i, x, V = ["#f6a5c0", "#ffd76e", "#c9a8e6", "#ffffff", "#ee8296", "#86b4ea"];
+  /* a két fűdomb a képen túl is lefut (egész udvar, széles képernyő): csak a felső ívük kap körvonalat */
+  var s = "", D = [["M-620 742C-460 706 -250 692 0 698C150 700 190 701 300 708C400 714 470 712 560 742", C.lin("cb-elo", [[0, "#9bd68c"], [1, "#5fae6c"]])], ["M1840 742C1930 712 2060 706 2180 704C2290 702 2420 694 2560 700C2720 706 2860 716 3010 742", "url(#cb-elo)"]], i, x, V = ["#f6a5c0", "#ffd76e", "#c9a8e6", "#ffffff", "#ee8296", "#86b4ea"];
+  D.forEach(function (d) { s += '<path d="' + d[0] + 'Z" fill="' + d[1] + '"/><path d="' + d[0] + '" fill="none" stroke="#5b9a62" stroke-width="2" stroke-linecap="round"/>'; });
   for (i = 0; i < 26; i++) { x = i % 2 ? 10 + vel(i) * 480 : 1920 + vel(i) * 470; s += i % 3 ? H(x, 716 + vel(i + 5) * 8, 0, R(.7 + vel(i + 7) * .3), C.virags(V[i % 6], 18 + vel(i + 5) * 10)) : H(x, 716, 0, .9, C.fu()); }
   return s + H(620, 470, 0, .8, M("cb-repul", C.lepke("#f6a5c0"))) + H(1760, 430, 0, .75, M("cb-repul", C.lepke("#a98be0"), "animation-delay:-4s"));
 }

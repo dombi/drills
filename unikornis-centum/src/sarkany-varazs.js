@@ -335,7 +335,7 @@ function saPozValt(sa, poz) {
 /* ── a bolti kölyök (kolyok-mozdul.js KolyokFig): a saját karja mozog, a forgáspontok a rajz mértékében; SA_KM_KAR = a „lefelé” állás.
    SA_KM_POZ: ahol a hosszabb kar vagy a nagyobb szárny más szöget kíván, mint a régi alaknál (a mancs az arca elé kerülne) */
 var SA_KM_PIVOT = { fej: [346, 226], szarny: [292, 292], farok: [256, 420], kar: [352, 304] }, SA_KM_KAR = 30;
-var SA_KM_POZ = { koszon: { kar: -25, szarny: 4 }, orul: { kar: -28, szarny: 10 }, gondol: { kar: -30 }, mancs: { kar: -5 }, visszatol: { kar: 0 } };
+var SA_KM_POZ = { koszon: { kar: -25, szarny: 4 }, orul: { kar: -28, szarny: 10 }, gondol: { kar: -30 }, mancs: { kar: -5 }, visszatol: { kar: 0 }, celoz: { kar: -30 }, dob: { kar: -8 } };
 
 /* ════════════ A VARÁZSTÜKÖRNÉL (fantasy.js ufTukorNyit, ufLoValaszt): a sárkány sora — két kép, a gyerek koppint ════════════ */
 function saItthon() { return ["fioka", "otthon", "kolyok"].indexOf(lenyOduMod()) >= 0; }

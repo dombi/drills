@@ -36,7 +36,7 @@ HELYEK.vilag = {
       palyak: ["bontas-felmondas", "oszkiv-10", "oszkiv-20", "bujocska-ret"] },
     { id: "utca",          x: 0.37, y: 0.78, w: 0.07, h: 0.15, all: [0.41, 0.795], jel: [0.37, 0.665], kep: "utca", doboz: [0.3250, 0.6622, 0.0988, 0.1333],     cel: { kepernyo: "utca" } },
     { id: "ter",           x: 0.514, y: 0.805, w: 0.14, h: 0.18, all: [0.61, 0.82], jel: [0.514, 0.61], kep: "ter", doboz: [0.4375, 0.6222, 0.1537, 0.2022],    cel: { kozelkep: "ter" },   /* táj-kép 2026-11-24: a Nagyfa tér kicsinyített mása (terv/kozelkep-export.py taj_ter) */
-      palyak: ["tuske-bolt", "zsibvasar", "fizess-pontosan", "szalag-eloszoba", "vasar-3", "vasar-3d"] },
+      palyak: ["tuske-bolt", "zsibvasar", "fizess-pontosan", "szalag-eloszoba", "vasar-3", "vasar-3d", "kiszallo"] },
     { id: "osszeado-utca", x: 0.70, y: 0.71, w: 0.15, h: 0.26, all: [0.78, 0.725], jel: [0.70, 0.42], kep: "osszeado-utca", doboz: [0.6031, 0.4356, 0.1850, 0.2800], cel: { kozelkep: "osszeado-utca" },   /* 5. kör (2026-11-24): végleges közelkép; táj-kép: taj_osszeado_utca, 11-25 óta 1,7-szeres (alig látszott), a házai magukban is 1,6-szorosak (még mindig elveszett); a megálló a jobb oldalán */
       palyak: ["rokon-letra", "szamcsalad", "tizesek", "aprok", "lepegeto", "atlepo", "szazas-bujocska", "erdo-melye", "erdo-szive"] },
     { id: "dallam-ter",    x: 0.872, y: 0.765, w: 0.13, h: 0.29, all: [0.795, 0.76], jel: [0.866, 0.49], kep: "dallam-ter", doboz: [0.8025, 0.4778, 0.1388, 0.2933], cel: { kozelkep: "dallam-ter" },   /* 6. kör (2026-11-25): saját közelkép; táj-kép: taj_dallam_ter (222×264 px; 11-25: a házak 1,7-szeresek, a harangláb 1,15-szörös — elveszett a tájon) */
@@ -121,23 +121,49 @@ HELYEK.kezmuvesek = {
    A ház képe: <kep>-epul / -teto / -ajto / -kesz / -viragos (helyKepAllapot: a ház pályáinak piacHazLepes-e). rk: a köd és a fénykör nagysága. */
 HELYEK.ter = {
   nev: "Nagyfa tér", vissza: "vilag",
-  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.90, 0.93], hatter: "ter", mappa: "kepek/ter/", v: "20261127-1", kifestve: [-560, -160, 2720, 1220] },
+  kep: { w: 1600, h: 900, zona: [0.05, 0.04, 0.94, 0.93], hatter: "ter", mappa: "kepek/ter/", v: "20261229-1", kifestve: [-560, -160, 2720, 1220] },
   retegek: ["eg", "tavoli", "kozep"], mozgo: "mozgo", eloter: "eloter",
   uni: 1.0, jk: 2.0,
   pontok: { kapu: [0.50, 0.91], fa: [0.50, 0.80] },
+  gat: [[[0.7625, 0.625], [0.7625, 0.905]]],   /* a Szalagműhelyen nem megy át: a Célbadobó kapujához elöl, a háza előtt kerül */
   helyek: [
     { id: "bolt",   x: 0.2625, y: 0.585, w: 0.16, h: 0.25, all: [0.36, 0.62], jel: [0.2625, 0.295], kep: "bolt",   rk: 2.2, doboz: [0.1613, 0.2722, 0.1925, 0.3256], cel: { palyak: ["tuske-bolt"] } },
     { id: "vasar",  x: 0.7375, y: 0.585, w: 0.17, h: 0.27, all: [0.63, 0.62], jel: [0.7375, 0.27], kep: "vasar",  rk: 2.4, doboz: [0.6288, 0.3022, 0.2075, 0.2956], cel: { palyak: ["vasar-3", "vasar-3d"] } },
     { id: "zsib",   x: 0.25,   y: 0.90,  w: 0.19, h: 0.21, all: [0.38, 0.92], jel: [0.25, 0.665],  kep: "zsib",   rk: 1.9, doboz: [0.1288, 0.6511, 0.2325, 0.2578], cel: { palyak: ["zsibvasar", "fizess-pontosan"] } },
-    { id: "szalag", x: 0.7625, y: 0.90,  w: 0.15, h: 0.24, all: [0.64, 0.92], jel: [0.7625, 0.635], kep: "szalag", rk: 2.1, doboz: [0.6587, 0.6111, 0.1975, 0.2978], cel: { palyak: ["szalag-eloszoba"] } }
+    { id: "szalag", x: 0.7625, y: 0.90,  w: 0.15, h: 0.24, all: [0.64, 0.92], jel: [0.7625, 0.635], kep: "szalag", rk: 2.1, doboz: [0.6587, 0.6111, 0.1975, 0.2978], cel: { palyak: ["szalag-eloszoba"] } },
+    /* 🎯 Célbadobó (2026-12-29): kapu a jobb oldali telken, mögötte mini liget. Zárva (HELY_KAPU.celbadobo, celbadobo.js) a hely nincs, a régi üres telek látszik (kapuZar) */
+    { id: "celbadobo", x: 0.905, y: 0.7867, w: 0.15, h: 0.28, all: [0.862, 0.845], jel: [0.905, 0.485], rk: 2.0, jsKep: function () { return CELBADOBO.kapu(); },
+      kapu: "celbadobo", nincs: true, cel: { kozelkep: "celbadobo" }, palyak: ["kiszallo"] }
   ],
-  utak: [["kapu", "fa", []], ["fa", "bolt", [[0.42, 0.68]]], ["fa", "vasar", [[0.58, 0.68]]], ["kapu", "zsib", [[0.44, 0.94]]], ["kapu", "szalag", [[0.56, 0.94]]]],
+  utak: [["kapu", "fa", []], ["fa", "bolt", [[0.42, 0.68]]], ["fa", "vasar", [[0.58, 0.68]]], ["kapu", "zsib", [[0.44, 0.94]]], ["kapu", "szalag", [[0.56, 0.94]]], ["szalag", "celbadobo", [[0.73, 0.955], [0.83, 0.93]]]],
   jarhato: [[[0.15, 0.66], [0.22, 0.56], [0.35, 0.48], [0.50, 0.46], [0.65, 0.48], [0.78, 0.56], [0.85, 0.66], [0.93, 0.78], [0.97, 0.98], [0.03, 0.98], [0.07, 0.78]]],
   diszlet: [
     { id: "nagyfa", x: 0.50, y: 0.735, w: 0.20, h: 0.45, kep: "nagyfa", doboz: [0.3250, 0.1556, 0.3500, 0.6000], mondat: "A nagyfa. Alatta jó pihenni!" },
     { id: "telek", x: 0.08, y: 0.73, w: 0.10, h: 0.13, mondat: "Ez még üres telek. Egyszer ide is épül valami!" },
-    { id: "telek", x: 0.925, y: 0.77, w: 0.10, h: 0.13, mondat: "Ez még üres telek. Egyszer ide is épül valami!" },
+    { id: "telek", x: 0.925, y: 0.77, w: 0.10, h: 0.13, kep: "telek", doboz: [0.8625, 0.68444, 0.1250, 0.09778], kapuZar: "celbadobo", mondat: "Ez még üres telek. Egyszer ide is épül valami!" },
     { id: "domb", x: 0.65, y: 0.42, w: 0.08, h: 0.10, mondat: "Arra visz az út fel a Domboldalra." }
+  ]
+};
+/* 🎯 Célbadobó — a Dupla kiszálló mini ligete a Nagyfa tér kapuja mögött (1. kód-kör, 2026-12-29; rajzterv ✅: terv/celbadobo-rajzterv.html).
+   A rétegek: terv/celbadobo-export.py → kepek/celbadobo/. A nyitott bódé élő rajz a gyerek kész tárgyai szerint (CELBADOBO.bode, celbadobo.js); a két zárt sátor
+   a későbbi pályák helye. Számláló nincs (csakJelzes): a bódé maga mutatja, hol tart. */
+HELYEK.celbadobo = {
+  nev: "Célbadobó", vissza: "ter", kodNelkul: true, csakJelzes: true,
+  kep: { w: 1600, h: 900, zona: [0.03, 0.04, 0.94, 0.95], hatter: "celbadobo", mappa: "kepek/celbadobo/", v: "20261229-1", kifestve: [-560, -160, 2720, 1220] },
+  retegek: ["hatter", "elo"], eloter: "eloter",
+  uni: 1.24, jk: 2.2,
+  pontok: { kapu: [0.082, 0.872] },
+  gat: [[[0.19, 0.78], [0.19, 0.95]]],   /* a bódé bal sarkán a plüssmackó ül: előtte kerül */
+  helyek: [
+    { id: "celbadobo-bode", x: 0.3225, y: 0.8911, w: 0.34, h: 0.52, all: [0.52, 0.933], jel: [0.3225, 0.33], rk: 3.0, jsKep: function () { return CELBADOBO.bode(); }, cel: { palyak: ["kiszallo"] } }
+  ],
+  utak: [["kapu", "celbadobo-bode", [[0.15, 0.955], [0.23, 0.972], [0.36, 0.965]]]],
+  jarhato: [[[0.02, 0.835], [0.128, 0.825], [0.147, 0.917], [0.325, 0.935], [0.494, 0.917], [0.503, 0.742], [0.644, 0.722], [0.654, 0.902], [0.615, 0.99], [0.12, 0.99], [0.06, 0.93], [0.02, 0.92]]],
+  diszlet: [
+    { id: "kapu", x: 0.076, y: 0.82, w: 0.13, h: 0.32, mondat: "Itt jöttünk be a Nagyfa térről." },
+    { id: "korhinta", x: 0.5525, y: 0.69, w: 0.18, h: 0.38, mondat: "Forog a körhinta!" },
+    { id: "satorzold", x: 0.76, y: 0.885, w: 0.20, h: 0.38, mondat: "Ez a sátor még zárva van." },
+    { id: "satorkek", x: 0.89, y: 0.711, w: 0.15, h: 0.28, mondat: "Ez a sátor még zárva van." }
   ]
 };
 /* ☀️ Domboldal — 3. kör: szerpentin; lent a Déli vásár, félúton Garas tornya, a tetőn a Jósda; 2 üres telek a kanyarokban.
@@ -427,7 +453,7 @@ var HELY_NEV = {
   odu: "Odú", kert: "Kert", postafa: "Postafa", erdoszel: "Erdőszél", utca: "Utca", ter: "Nagyfa tér", "osszeado-utca": "Kanyargó utca",
   "dallam-ter": "Dallam-tér", kezmuvesek: "Kézművesek", domboldal: "Domboldal", konyvtar: "Bagolykönyvtár", fejtoro: "Fejtörő-hegy",
   felveteli: "Doromboló-hegy", szabo: "Szabóműhely", paripantisz: "Paripantisz", bajital: "Bájitalkonyha", pekseg: "Mézes pékség",
-  bolt: "Tüske néni boltja", vasar: "Tündérvásár", zsib: "Zsivány standja", szalag: "Szalagműhely", deli: "Déli vásár", irasbeli: "Garas tornya", josda: "Jósda",
+  bolt: "Tüske néni boltja", vasar: "Tündérvásár", zsib: "Zsivány standja", szalag: "Szalagműhely", celbadobo: "Célbadobó", "celbadobo-bode": "Dupla kiszálló", deli: "Déli vásár", irasbeli: "Garas tornya", josda: "Jósda",
   "osszeado-liget": "Összeadó liget", letra: "Égig érő létra", csalad: "Sokablakos ház", nagyhaz: "A pince", favago: "Favágó-udvar", korte: "Körtefa",
   kovek: "Ugrókövek", kerites: "Kerítés-lépcső", bokroskert: "Bokros kert", bogyo: "Bogyó rétje",
   zaszloterem: "Zászlóterem", balterem: "Bálterem", kepcsarnok: "Képcsarnok",
@@ -438,4 +464,4 @@ var HELY_NEV = {
 };
 /* „hol?” alak a közelképekhez (8. hullám: a vers-hívás mondja — nyitas.js nyitasVersHivas) */
 var HELY_BEN = { erdoszel: "az Erdőszélen", "osszeado-utca": "a Kanyargó utcában", "dallam-ter": "a Dallam-téren", kezmuvesek: "a Kézműveseknél",
-                 domboldal: "a Domboldalon", ter: "a Nagyfa téren", postafa: "a Postafánál", barlang: "a Visszhang-barlangban", "fejtoro-volgy": "a Fejtörő-völgyben" };
+                 domboldal: "a Domboldalon", ter: "a Nagyfa téren", postafa: "a Postafánál", barlang: "a Visszhang-barlangban", "fejtoro-volgy": "a Fejtörő-völgyben", celbadobo: "a Célbadobóban" };

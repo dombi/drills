@@ -44,7 +44,7 @@ function vtTerv(t, db, surun) {   /* surun: a pult kérése — ennyi régi jöj
   regi.forEach(function (l, k) { terv[hely[k]] = l; });
   return terv;
 }
-/* egy kész feladat: e = { lep, elsore, vezetett, kicsi, semleges }; nap: próbához megadható. Vissza: igaz, ha új lépcső nyílt */
+/* egy kész feladat: e = { lep, elsore, vezetett, kicsi, semleges, sor: hány egymás utáni jó nyisson újat (ha nem VT.sor), varj: az új lépcső csak vtLepjen-re nyílik }; nap: próbához megadható. Vissza: igaz, ha új lépcső nyílt */
 function vtKonyvel(t, e, max, nap) {
   nap = nap == null ? tenyNap() : nap;
   var l = vtLep(t, e.lep), regi = e.lep < t.lep, jo = e.elsore && !e.vezetett;
@@ -65,7 +65,10 @@ function vtKonyvel(t, e, max, nap) {
   if (!jo) { t.sor = 0; return false; }
   if (e.kicsi) return false;                     /* a kicsi feladat bevezet, nem léptet */
   t.sor++;
-  if (t.sor < VT.sor || t.lep >= max) return false;
+  if (t.sor < (e.sor || VT.sor) || t.lep >= max) return false;
   for (var i = 1; i < t.lep; i++) if (vtAllapot(t, i) === "ingadozik") return false;
+  if (e.varj) { t.var = true; return false; }
   t.lep++; t.sor = 0; return true;
 }
+/* 🎯 a varj-os pálya új darabnál kéri a megérdemelt új lépcsőt (egy darab közepén nem változik a feladat); egyszerre egyet */
+function vtLepjen(t) { if (!t.var) return false; delete t.var; t.lep++; t.sor = 0; return true; }

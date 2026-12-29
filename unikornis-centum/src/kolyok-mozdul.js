@@ -5,7 +5,7 @@
    a mai rövid kar helyett hosszabb BOLTI MANCS kerül a ruhák fölé (a sál eltakarta volna).
      var K = new KolyokFig(gElem, { x, y, s, dir, poz });   — x, y: talppont az SVG-ben; dir: 1 jobbra, -1 balra néz
      K.poz("orul", ms) — ms után vissza az alaphoz (K.alap) · K.setal(x1, ms, kesz) — besétál, billegve
-   Pózok: var · koszon · orul · gondol · mancs · visszatol · fuj (új póz = egy sor a KM_POZ-ban). Minden pózváltás átmenettel megy.
+   Pózok: var · koszon · orul · gondol · mancs · visszatol · fuj · celoz · dob (új póz = egy sor a KM_POZ-ban). Minden pózváltás átmenettel megy.
    Tűz és füst (beváltás, terv/bevaltas-sarkanytuz-terv.html): kmTuz(g, x0, y0, x1, y1, szinek) — szikrázó lángnyelvek egyik pontból
    a másikba (az unikornis szarvához más színekkel); kmPoff(g, x, y) — kis füstfelhő. Mozgáscsökkentésnél egyik sem fut.
    ARÁNY (producer, 2026-10-24): a kölyök mindig kisebb az unikornisnál, az odú arányában — KM_ARANY × az unikornis mérete.
@@ -20,7 +20,9 @@ var KM_POZ = {
   gondol:    { fej: 20,  szarny: 0,   farok: -4, kar: -112, lean: 3 },
   mancs:     { fej: 12,  szarny: -4,  farok: 4,  kar: -22,  lean: -7 },
   visszatol: { fej: 6,   szarny: 0,   farok: 0,  kar: -8,   lean: -9, tol: 1 },
-  fuj:       { fej: 26,  szarny: -10, farok: 8,  kar: 20,   lean: -12 }   /* ráhajol (a beváltás kerete fölé) */
+  fuj:       { fej: 26,  szarny: -10, farok: 8,  kar: 20,   lean: -12 },  /* ráhajol (a beváltás kerete fölé) */
+  celoz:     { fej: -6,  szarny: -14, farok: 10, kar: -42,  lean: -9 },   /* 🎯 nyíllal a mancsában hátradől (dobas.js) */
+  dob:       { fej: 6,   szarny: 14,  farok: -10, kar: -14, lean: 10 }
 };
 var KM_PIVOT = { fej: [8, -42], szarny: [-4, -40], farok: [-20, -16], kar: [12, -30] };   /* a fióka-alak ízületei (LENY_RAJZ.fioka) */
 var KM_NS = "http://www.w3.org/2000/svg";

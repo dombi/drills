@@ -137,13 +137,13 @@ function falRajz() {
   [14, 442, 820, 1580, 1960, 2386].forEach(function (x) { s += pilaszter(x, pk + 30, al, 22); });
   return s;
 }
-/* egy terem fala: egyszer rajzolódik ki, utána kép (data:). oszt: a fal rétegének osztálya · rajzol: a fal rajza · defs: a terem saját színátmenetei */
+/* egy terem fala: egyszer rajzolódik ki, utána kép (data:). oszt: a fal rétegének osztálya · rajzol: a fal rajza · defs: a terem saját színátmenetei (szöveg vagy függvény) */
 function falKep(oszt, rajzol, defs) {
   var KEP = '', keszul = false;
   function kepul(rajz) {
     if (keszul) return; keszul = true;
     try {
-      var u = URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="' + (MELY + 6) + '" viewBox="0 -6 2400 ' + (MELY + 6) + '">' + ZT_RAJZ.defs() + KPC_RAJZ.defs() + (defs || '') + rajz + '</svg>'], { type: 'image/svg+xml' })), k = new Image();
+      var u = URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="' + (MELY + 6) + '" viewBox="0 -6 2400 ' + (MELY + 6) + '">' + ZT_RAJZ.defs() + KPC_RAJZ.defs() + (typeof defs === 'function' ? defs() : defs || '') + rajz + '</svg>'], { type: 'image/svg+xml' })), k = new Image();
       k.onload = function () {
         try { var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 2400 + 2 * SZEL; c.height = MELY + 6;
           g.setTransform(-1, 0, 0, 1, SZEL, 0); g.drawImage(k, 0, 0); g.setTransform(-1, 0, 0, 1, SZEL + 4800, 0); g.drawImage(k, 0, 0); g.setTransform(1, 0, 0, 1, SZEL, 0); g.drawImage(k, 0, 0); KEP = c.toDataURL('image/webp', .92); csere(); }

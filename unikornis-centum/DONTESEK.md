@@ -1054,3 +1054,11 @@ asztalt `translate(115,0)`-val rajzolja), ezért a „hova kerül" tábla is a s
 - **Két-gépes mentés-próba:** `probacsapat/ket-gep/ket_gep.py` (≈ fél perc); a mentés, a belépés vagy a szinkron változásakor futtasd.
 - **A félkész tárgy is megmarad** (közös váz, 7 hely: Zászlóterem, Bálterem, Képcsarnok, Kétarcú terem, Lámpásház, Égig érő létra, Csengőkert): minden helyére tett darab rögtön mentődik (`lakas[ház].fel`, `taFelMent` / `taFelVissza`, tetoablak.js), és a gyerek onnan folytatja, lejárat nélkül, a számlálókkal együtt (elsőre jó, összes, kerülő). Félbehagyott feladatcsoport (4–5 feladat egy darabért) elölről indul. Felváltja a 11-28-i 6A-t ezeken a helyeken; a régebbi házak (`belso.js`) a 2. körben. — *Lili az utolsó falat is kirakta a Zászlóteremben, a záró jelenet alatt a „← Matekász-kastély” gombot nyomta meg, és az egész tárgy eltűnt.*
 - **Előbb könyvel, aztán mutat** (`eloreKonyvel`, engine-logic.js): ezeken a helyeken az állomás utolsó jó válaszának pillanatában beíródik minden (✨, darab; az utolsó állomáson a kész tárgy, 💧, 🧱), a jelenet csak ezután fut. A záró jelenet alatt a „← vissza” gomb az eredménylapra visz.
+
+## 2026-12-29
+
+- **Célbadobó: új mini liget a Nagyfa tér jobb oldali telkén** (kapu → `HELYEK.celbadobo`), első pályája a **Dupla kiszálló** (darts, a maradék felét keresi). Terv: `terv/dupla-kiszallo-tervlap.html`, rajzterv: `terv/celbadobo-rajzterv.html` (✅ mindkettő). 1. kód-kör: kapu, látkép, 1–5. lépcső, hangok, zene, a nappali 8 tárgy; 2. kör: 6–9. lépcső (két nyíl) + méhecske; 3. kör: 10–12. lépcső + esti búcsú. — *A producer ötlete.*
+- **Egyelőre próbára** (`probara: true`, receptek.js): csak MRZS-nek és `?kastelyproba=1…5`-tel látszik; a gyerekeknél a régi üres telek áll ott (`kapuZar`). Nyitáskor: a sor kivétele, és egy U-sor a SZOL_UJ-ba, ha a producer kéri.
+- **Négy feladat egy darabért** (5 darab = 1 tárgy, 20 feladat); új lépcső csak új darabnál jön, három egymás utáni jó után (`vtKonyvel` `sor`, `varj`; `vtLepjen`).
+- **Új gyereknél a Célbadobó a Nagyfa térrel együtt ébred** (`NYITAS_VELE`, nyitas.js).
+- **Állított tableten a magas (telefonos) elrendezés** (`allo: true` a jelenet leírásában, `jlKeskenyE`, jelenet.js): nagyobb tábla és gombok. — *Csak ennél a pályánál; a többi jelenet változatlan.*

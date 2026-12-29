@@ -51,6 +51,7 @@ MODULES = [
 
     # ── Hang ──
     "audio.js",           # 5a) AudioContext, beep, TTS (mondd), kert-hangok
+    "dobo-hang.js",       # 5a2) 🎯 a Célbadobó hangjai és halk háttérzenéje (DOBOHANG; saját némító)
     "speech.js",          # 5b) SpeechRecognition, felmondás-logika
     "buborek.js",         # 5c) 💬 közös buborék (koppintásig marad, a tárgy rajzával) + 🐾 odavisz (a térképen át egy helyre) — Kert-ajándék
 
@@ -159,6 +160,12 @@ MODULES = [
     "vegigvezetes.js",    # 6j5d2) 🪜 végigvezetés: a „hányféle?” feladatok lépésről lépésre, oszlopos táblával (mondatok, menet, kép)
     "vegigvezetes-eset.js", # 6j5d3) 🪜 végigvezetés: a ⑥–⑦ lépcső esetei (lépésenkénti kérdések és képek)
     "kottaallvany.js",    # 6j5e) 🎼 Bálterem: a számolós képernyő és menete (GEN.balterem, JELENETEK.balterem)
+    "celbadobo-rajz.js",  # 6j5g1) 🎯 Célbadobó-rajzkészlet (CB): dartstábla, nyilak, bódé, a mini liget és a dobás képe (a tervlapok is ebből épülnek)
+    "celbadobo-targyak.js", # 6j5g2) 🎯 a Célbadobó 1–8. tárgya és udvara (CBT)
+    "celbadobo-kint.js",  # 6j5g3) 🎯 a Célbadobó kívülről: a bódé a kész tárgyak szerint, a kapu a Nagyfa téren (CBK)
+    "celbadobo.js",       # 6j5c4) 🎯 Célbadobó: a mini világ (BH_HAZ.celbadobo, CELBADOBO)
+    "kiszallo.js",        # 6j5d1) 🎯 Dupla kiszálló: lépcsők, minták, elbírálás, segítség, bemutató (KISZALLO; csak számol és mond)
+    "dobas.js",           # 6j5d4) 🎯 Dupla kiszálló: a dobás képe és menete (GEN.kiszallo, JELENETEK.kiszallo)
     "tortaasztal.js",     # 6j5f) 🎂 Képcsarnok: a tortás képernyő és menete (GEN.kepcsarnok, JELENETEK.kepcsarnok)
     "josda.js",          # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
     "josda-emelet.js", 

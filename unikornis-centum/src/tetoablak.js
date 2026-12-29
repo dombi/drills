@@ -77,7 +77,7 @@ function taVarialt(pid) { return taLakott(pid) >= 8; }
    kerülő, t: a pálya terve }. Szöveg, hogy a két gép közti szinkron egyben vigye át: két félkész állás ne keveredjen össze (sync.js levelenként
    fésül). Ha a lak már nem a mostani szám (a tárgyat egy másik gépen befejezték), a félkész állás nem számít.
    TA_FEL_TERV: ami a J-n él, és az egész pályára szól (melyik állomáson jön régi lépcső, mi volt már) — új teremnél ide kerül a neve. */
-var TA_FEL_TERV = ["zfTerv", "zfKicsi", "zfVolt", "zfSzamVolt", "zfEgySor", "zfSzin", "kaTerv", "kaJatek", "kaVolt", "tortaTerv", "tortaJatek", "taTorta", "taEllen",
+var TA_FEL_TERV = ["kiTerv", "kiLep", "kiJatek", "kiVolt", "kiMit", "zfTerv", "zfKicsi", "zfVolt", "zfSzamVolt", "zfEgySor", "zfSzin", "kaTerv", "kaJatek", "kaVolt", "tortaTerv", "tortaJatek", "taTorta", "taEllen",
                    "rcGyujt", "rcVolt", "kcVolt", "kcForma"];
 function taFelMent() {   /* az allomasKonyvel hívja (engine-logic.js) */
   var pid = J.palya.id, h = TA_HAZ[pid]; if (!h) return;
@@ -146,6 +146,7 @@ function taMod(pa) {
   k.classList.toggle("ta-kastely", h === "zaszloterem" || h === "balterem" || h === "kepcsarnok");   /* 🏰 a kastély termeinek közös stílusa */
   k.classList.toggle("ta-balterem", h === "balterem");
   k.classList.toggle("ta-kepcsarnok", h === "kepcsarnok");
+  k.classList.toggle("ta-celbadobo", h === "celbadobo");   /* 🎯 a Célbadobó bódéja (celbadobo.js, 12-29) */
   k.classList.toggle("ta-zaszloterem", h === "zaszloterem");   /* 🏰 a Matekász-kastély Zászlóterme (zaszloterem.js, 12-18) */
   bhVilagTorol();   /* 🏠 a babház-szoba teljes képernyős rétege üresen indul (babhaz.js; a Lámpásházban a bhBelep rajzolja újra) */
 }

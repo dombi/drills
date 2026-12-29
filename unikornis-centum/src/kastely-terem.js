@@ -1,7 +1,7 @@
 /* ============ 6j5a3) 🏰 KASTÉLYTEREM — a Matekász-kastély termeinek KÖZÖS váza (2026-12-19, a zaszloterem.js-ből kiemelve) ============
    Egy terem = kastelyTerem(C), a visszakapott leíró a BH_HAZ[C.haz] (babhaz.js). A terem 2400 × 720-as, a kép egy ablakot mutat belőle, és az
    épülő tárgyhoz megy (ztCam). Körülnézés (ztLapoz): nyilak a kész tárgyak között, „Egész terem” ⇄ „Közelebb”, „Az első terem” ⇄ „Az új terem”.
-   C: { haz, palya, max: hány tárgy épül (16 = két rész), nevek, nyit, elr / uni / lebeg: elrendezések (a 2. rész a tükörképük; ahol az nem jó: lebeg2, uni2: ezek nincsenek tükrözve, a 0 az alap), szinek: a 2. rész saját színtáblája (ha nincs: a Zászlóteremé), masik: [„Az első terem”, „Az új terem”] felirat, egeszTol: hány kész tárgytól mutatja az egész termet, helye(resz): { 1..8: [x, y, méret] },
+   C: { haz, palya, max: hány tárgy épül (16 = két rész), nevek, nyit, elr / uni / lebeg: elrendezések (a 2. rész a tükörképük; ahol az nem jó: lebeg2, uni2: ezek nincsenek tükrözve, a 0 az alap), szinek: a 2. rész saját színtáblája (ha nincs: a Zászlóteremé), masik: [„Az első terem”, „Az új terem”] felirat, egeszTol: hány kész tárgytól mutatja az egész termet, egeszNev: a gomb felirata, keret(L, a kép bal széle, elrendezés): hová közelít (ha nem az épülő tárgyra), helye(resz): { 1..8: [x, y, méret] },
      terem(resz): { hatul, elol }, targy(i, db: ennyi darabja van meg, resz, lent: az 5. darab is a helyén van-e): { d: [5 darab], z: rajzolási sorrend, elol, reteg?: [[darab 1–5, rajz], …] ha egy darab több rétegben áll }, rak(targy, TR, { lak, d, hely, H, resz }): a tárgyak hátulról
      előre, szel(resz): 📱 fent és lent a folytatás, defs: saját színátmenetek } */
 function kastelyTerem(C) {
@@ -81,7 +81,7 @@ function ztNyilak(L) {
 }
 function ztNagyito(L, E) {   /* nagyító jellel és szóval: „Egész terem” ⇄ „Közelebb” */
   var w = L.ztEgesz ? 158 : 188;
-  return '<g class="zt-nagyito" transform="translate(' + (E.w - w / 2 - 14) + ' ' + (L.bhKesk ? 100 : 44) + ')"><rect x="' + -w / 2 + '" y="-25" width="' + w + '" height="50" rx="25" fill="#fffaf0" stroke="#c9a24f" stroke-width="4"/><g transform="translate(' + (-w / 2 + 29) + ' -2)" fill="none" stroke="#5a3f66" stroke-width="4" stroke-linecap="round"><circle r="10"/><path d="M7.5 7.5 L14 14 M-4.5 0 H4.5' + (L.ztEgesz ? ' M0 -4.5 V4.5' : '') + '"/></g><text x="20" y="7.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="21" fill="#5a3f66">' + (L.ztEgesz ? "Közelebb" : "Egész terem") + '</text></g>';
+  return '<g class="zt-nagyito" transform="translate(' + (E.w - w / 2 - 14) + ' ' + (L.bhKesk ? 100 : 44) + ')"><rect x="' + -w / 2 + '" y="-25" width="' + w + '" height="50" rx="25" fill="#fffaf0" stroke="#c9a24f" stroke-width="4"/><g transform="translate(' + (-w / 2 + 29) + ' -2)" fill="none" stroke="#5a3f66" stroke-width="4" stroke-linecap="round"><circle r="10"/><path d="M7.5 7.5 L14 14 M-4.5 0 H4.5' + (L.ztEgesz ? ' M0 -4.5 V4.5' : '') + '"/></g><text x="20" y="7.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="21" fill="#5a3f66">' + (L.ztEgesz ? "Közelebb" : C.egeszNev || "Egész terem") + '</text></g>';
 }
 function ztMasikGomb(L, E) {   /* kis kapu és szó: „Az első terem” ⇄ „Az új terem” */
   return '<g class="zt-masik" transform="translate(' + (E.w - 118) + ' ' + (L.bhKesk ? 160 : 104) + ')"><rect x="-104" y="-25" width="208" height="50" rx="25" fill="#fffaf0" stroke="#c9a24f" stroke-width="4"/><path d="M-86 14 V-2 C-86 -11 -79 -15 -74 -17 C-69 -15 -62 -11 -62 -2 V14Z M-74 -16 V14" fill="none" stroke="#5a3f66" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><text x="20" y="7.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="21" fill="#5a3f66">' + (C.masik || ["Az első terem", "Az új terem"])[L.ztMasik ? 1 : 0] + '</text></g>';
@@ -121,6 +121,7 @@ return {
   },
   keret: function (L) {   /* ráközelítés: az épülő tárgy fölötti fal */
     var h = ztHova(L), E = ztElr(L), w = L.bhKesk ? 300 : 660;
+    if (C.keret) return C.keret(L, ztCam(L), E);
     return [Math.max(0, Math.min(E.w - w, h[0] - w / 2)), (L.bhKesk ? 66 : 76) + E.dy, w, L.bhKesk ? 480 : 390];
   },
   hova: ztHova, lebeg: { get teljes() { return ztLebeg("teljes"); }, get keskeny() { return ztLebeg("keskeny"); } }, lebegX: C.lebegX || 1.15, varKopp: true, nezelod: ztNezelod, haza: ztHaza,

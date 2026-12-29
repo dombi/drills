@@ -181,6 +181,15 @@
         hiba("piros", "matek:zaszlofal:" + pid, "Rossz zászlófal — " + pid, pelda + " → várt: " + zj.join(",") + " · a játéké: " + (zf.mind || []).join(","));
       return f;
     }
+    if (f.csalad === "jelenet" && f.jelenet === "kiszallo") {
+      /* 🎯 Dupla kiszálló: a kezdő számból a sárkány dobását pontonként veszi le, és a maradék duplázós párját próbálgatással keresi */
+      var dm = (f.ki || {}).m || {}, dd = dm.d || [], dr = dm.kezd, di, dv = null;
+      for (di = 0; di < (dd[0] === "T" ? 3 : dd[0] === "D" ? 2 : 1); di++) for (var dj = 0; dj < dd[1]; dj++) dr--;
+      for (di = 1; di <= 25; di++) if ((di <= 20 || di === 25) && di + di === dr) dv = di;
+      if (dr !== dm.r || dv === null || dv !== h || !(dd[1] >= 1 && dd[1] <= 20) || !/^[SDT]$/.test(dd[0]))
+        hiba("piros", "matek:kiszallo:" + pid, "Rossz kiszálló — " + pid, pelda + " → " + dm.kezd + " − " + dd.join("") + " = " + dr + ", a duplája: " + dv + " · a játéké: " + h);
+      return f;
+    }
     if (f.csalad === "jelenet" && f.jelenet === "kepcsarnok") {
       /* 🖼️ Képcsarnok: csak a gyereknek szóló SZÖVEGBŐL számol (a játék saját adatait nem használja), évenként lépkedve */
       var kt = fel, km = (f.torta || {}).m || {}, kn = {}, kv = null, kr, ks, kSzul = /született\?/.test(kt);

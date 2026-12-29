@@ -574,7 +574,9 @@ def ter():
                 '<path d="M-70,-34 L-40,-40 L40,-40 L70,-34" fill="none" stroke="#e8505b" stroke-width="1.4" stroke-dasharray="5 4"/>'
                 '<path d="M-28,-2 l40,0 l0,-5 l-40,0 Z M-24,-7 l32,0 l0,-5 l-32,0 Z" fill="#d8b48a" stroke="%s" stroke-width="1.2"/>'
                 '<ellipse cx="0" cy="-30" rx="92" ry="30" fill="#fff" opacity=".42" stroke="none"/><ellipse cx="-20" cy="-48" rx="50" ry="16" fill="#fff" opacity=".3" stroke="none"/></g>') % (x, y, INK)
-    koz += telek(130, 650) + telek(1480, 690)
+    koz += telek(130, 650)
+    # a jobb oldali telek külön kép: helyek.js kapuZar — ha a Célbadobó kapuja nyitva áll, a helyén a kapu van (CELBADOBO.kapu, 2026-12-29)
+    irj(M, "telek", (1380, 616, 200, 88), FIRKA, '<g filter="url(#firka)">' + telek(1480, 690) + '</g>')
     # útjelző (felirat nélkül: nyilak a két ösvény felé)
     koz += ('<g transform="translate(212 742)" stroke="%s" stroke-width="2" stroke-linejoin="round"><path d="M0,0 V-82" stroke="#8a6a52" stroke-width="6"/>'
             '<path d="M-4,-80 H-74 L-86,-68 L-74,-56 H-4 Z" fill="#fffaf0"/><path d="M4,-52 H70 L82,-40 L70,-28 H4 Z" fill="#fffaf0"/>'

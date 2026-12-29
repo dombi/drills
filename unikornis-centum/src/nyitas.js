@@ -52,6 +52,8 @@ var NYITAS_OSZTALY = {
    után ébred, felfelé nyitásként, ha a napi egy nyílás még szabad (különben a következő gyakorlós napon). 1. o.: a plafon fölött van (csak a pult nyit),
    4. o.-tól nyitva. A bolton belül az állomások is az előtudással ébrednek (bolt-kep.js bkAllomasok, bkVisszaFok, bkBlokkGen). */
 var NYITAS_PALYA_UTAN = [{ id: "piac", utan: "tizesek", osztaly: [2, 3] }];
+/* 🎯 EGYÜTT ÉBREDŐ LIGET: a Célbadobó a Nagyfa tér kapuja mögött van, ezért pontosan akkor van ébren, amikor a tér (a producer, 12-29) */
+var NYITAS_VELE = { celbadobo: "piac" };
 /* 🌰🎵 VERS-PÁLYÁK (producer, 2026-10-20): a bontás és a szorzótábla felmondása az alap — „nem kiszámolni kell tudni,
    hanem mint egy verset”; ha nem bombabiztos, abból jönnek a számolási hibák és a látszólagos kedvetlenség. Ezért:
      • nem részei a sornak, mindig ébren vannak (a gyerek osztályában), és VILÁGÍTANAK, amíg nem mennek versként
@@ -152,6 +154,7 @@ function nyitasSzuz(profilok) {
 }
 /* a liget alap-állapota: "vil" / "nyitva" / "vers" (csak a vers-pálya ébren benne) / "alszik" — a versek fénye nélkül */
 function nyitasLigetAllapot(r, sor, id, egyeniVan) {
+  id = NYITAS_VELE[id] || id;
   if (NYITAS_TANULO.indexOf(id) < 0) return null;
   if (id === "egyeni") return egyeniVan ? "nyitva" : "alszik";   /* a pult saját pályája mindig ott van; a 🌸 ösvény még vár */
   if (sor.vil.indexOf(id) >= 0 || r.nyilt[id] != null) return r.fel.indexOf(id) >= 0 ? "nyitva" : "vil";

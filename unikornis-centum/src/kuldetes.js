@@ -63,7 +63,8 @@ var KULD_LIGET = {
   konyvtar: { nev: "Bagolykönyvtár", honnan: "a Bagolykönyvtárból", lepcsos: true },
   piac:     { nev: "Piactér", honnan: "a Piactérről" },
   magyar:   { nev: "Visszhang-barlang", honnan: "a Visszhang-barlangból" },
-  matekasz: { nev: "Matekász-kastély", honnan: "a Matekász-kastélyból" }
+  matekasz: { nev: "Matekász-kastély", honnan: "a Matekász-kastélyból" },
+  celbadobo: { nev: "Célbadobó", honnan: "a Célbadobóból" }
 };
 /* lepcsos: a pályák osztályról osztályra nehezednek → a „játék dönti” csak a már végigjátszottakból + a sorban
    következő EGYből választ (producer, 2026-10-20). Rögzített pályára nem vonatkozik. */

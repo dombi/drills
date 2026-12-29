@@ -7,7 +7,8 @@ Biztonság: csak rajzol, nem tölti be a játékot, nem ment, nem szól."""
 import base64, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-rd = lambda n: open(os.path.join(HERE, n), encoding="utf-8").read()
+SRC = os.path.join(os.path.dirname(HERE), "src")   # a rajz (CB, CBT, CBK) a játékban él: src/celbadobo-*.js
+rd = lambda n: open(os.path.join(HERE if os.path.exists(os.path.join(HERE, n)) else SRC, n), encoding="utf-8").read()
 
 
 def unikornis():

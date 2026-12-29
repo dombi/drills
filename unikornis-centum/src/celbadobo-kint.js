@@ -10,11 +10,18 @@ function serleg() {
   var f = "M-46 -122C-80 -124 -78 -76 -34 -66", s = [1, -1].map(function (k) { return '<g transform="scale(' + k + ' 1)"><path d="' + f + '" fill="none" stroke="' + C.K(ARANY) + '" stroke-width="13" stroke-linecap="round"/><path d="' + f + '" fill="none" stroke="' + ARANY + '" stroke-width="8.4" stroke-linecap="round"/></g>'; }).join("");
   return s + P("M-36 0C-34 -12 -18 -14 -12 -20C-6 -28 -7 -40 -9 -46H9C7 -40 6 -28 12 -20C18 -14 34 -12 36 0C16 5 -16 5 -36 0Z", ARANY, 2.8) + P("M-52 -138H52C54 -84 34 -50 0 -44C-34 -50 -54 -84 -52 -138Z", ARANY, 3) + P(E(0, -138, 53, 11), "#ffe79c", 2.6, C.K(ARANY)) + P(E(0, -138, 43, 7), "#b9822a", 1.6, C.K(ARANY)) + F("M-40 -120C-38 -96 -30 -78 -18 -68", 5, .7) + H(0, -92, 0, 1, P(C.csillag(20), "#fff3c4", 2, C.K(ARANY)));
 }
-function liget(o) {
+/* ami a bódén a kész tárgyakból kívülről látszik */
+function diszek(o) {
   var van = function (k) { return o.kesz.indexOf(k) >= 0; }, d = "", i, x, u, SZ = ["#ffe07a", "#ff9db0", "#a9e0ff", "#b6efc0"];
   if (van(3)) { for (i = 0; i < 9; i++) { x = -262 + 524 / 9 * (i + .5); u = Math.sin(Math.PI * (i + .5) / 9) * 14; d += T.ego(R(x), R(-292 + u + 46), i, SZ[i % 4], 7); } d = L("M-262 -278" + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { var a = -262 + 524 / 9 * k, v = Math.sin(Math.PI * (k + .5) / 9) * 14; return "Q" + R(a + 29) + " " + R(-292 + v + 68) + " " + R(a + 58.2) + " " + R(-278 + Math.sin(Math.PI * (k + 1) / 9) * 14); }).join(""), "#5a4478", 2, .9) + d; }
   if (van(4)) [[-166, 52, 23, "#ee8296", 0], [-122, 34, 18, "#5fbf9f", 1.1], [124, 36, 18, "#a98be0", .6], [168, 54, 23, "#ffd76e", 1.7]].forEach(function (q) { d += H(q[0], -258, 0, 1, M("cb-leng", L("M0 0L-7 " + q[1] + "M0 0L7 " + q[1], "#e2456b", 2.6, 1) + H(0, q[1] + q[2] * .62, 0, 1, T.mezSziv(q[2], q[3])), "animation-delay:-" + q[4] + "s")); });
   if (van(16)) d += feny(-150, -128, 84, .95, "cb-lukt") + H(-150, -90, 0, .5, serleg()) + C.csill(-184, -150, 9, 0, "#fffbe0") + C.csill(-116, -166, 7, 1.2, "#fffbe0");
+  return d;
+}
+/* a bódé egymagában, a kész tárgyak szerint; (0,0) = a talpa közepe (a mini liget képén) */
+function bode(o) { return C.bode({ ponyva: o.kesz.indexOf(1) >= 0, disz: diszek(o) }) + (o.kesz.indexOf(7) >= 0 ? H(-264 / .98, 44 / .98, 0, .46 / .98, T.rajz(T.TARGY[7], 5, "")) : ""); }
+function liget(o) {
+  var van = function (k) { return o.kesz.indexOf(k) >= 0; }, d = diszek(o);
   var hat = van(15) ? H(300, 486, 0, .66, T.rajz(Es.TARGY[7], 5, o.uni)) : "";
   var el = van(7) ? H(252, 846, 0, .46, T.rajz(T.TARGY[7], 5, o.uni)) : "";
   return C.liget({ ponyva: van(1), uni: o.uni, hatul: hat, elol: el, disz: d });
@@ -46,5 +53,5 @@ function kapu() {
   s += [-1, 1].map(function (k) { return '<g transform="translate(' + k * 112 + ' 2)"><path d="M-15 0L-12 -15H12L15 0Z" fill="#c98f6e" stroke-width="1.8"/><ellipse cy="-18" rx="16" ry="8" fill="#8cc685" stroke-width="1.6"/><circle cx="-7" cy="-21" r="3.6" fill="#f6a5c0" stroke-width="1.1"/><circle cx="2" cy="-24" r="3.6" fill="#fce49a" stroke-width="1.1"/><circle cx="9" cy="-20" r="3.6" fill="#fff" stroke-width="1.1"/></g>'; }).join("");
   return '<filter id="cbk-firka" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>' + s + "</g>";
 }
-return { liget: liget, LEPCSO: LEPCSO, serleg: serleg, meh: meh, kosar: kosar, kapu: kapu };
-})(CB, CBT, CBE);
+return { liget: liget, bode: bode, LEPCSO: LEPCSO, serleg: serleg, meh: meh, kosar: kosar, kapu: kapu };
+})(CB, CBT, typeof CBE === "undefined" ? null : CBE);   /* az esti készlet (15–16. tárgy) a 3. kód-körben jön */

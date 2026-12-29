@@ -339,3 +339,23 @@ RECEPT({
     { nev: "Odú-küszöb", darab: 1, cel: true }
   ]
 });
+
+/* ══ 🎯 DUPLA KISZÁLLÓ — a Célbadobó mini liget első pályája (Nagyfa tér): darts, a maradék felét keresi (kép + menet: dobas.js · számolás: kiszallo.js ·
+   mini világ: celbadobo.js · hang: dobo-hang.js · terv: terv/dupla-kiszallo-tervlap.html, ✅ mind) ══
+   Egy játék = 5 darab × 4 feladat (ösvényhossz-szabály: 20). A lépcsőt a visszatérés-modul adja; 1. kód-kör: 1–5. lépcső (egy nyíl).
+   probara: a gyerekeknek zárva, csak MRZS-nek látszik, amíg a producer meg nem nézte. Megnézéshez: ?kastelyproba=1 … =5 → arról a lépcsőről jönnek a feladatok. */
+RECEPT({
+  id: "kiszallo", nev: "Dupla kiszálló", ikon: "🎯", regio: "celbadobo", probara: true,
+  palcim: "melyik szám duplája?",
+  alap: { tipus: "kiszallo" },
+  darabFix: true,
+  segit: ["kerdes", "lepesenkent"],
+  allomasok: [
+    { nev: "Rajt" },
+    { nev: "Célbadobó", darab: 4 },
+    { nev: "Célbadobó", darab: 4 },
+    { nev: "Célbadobó", darab: 4 },
+    { nev: "Célbadobó", darab: 4 },
+    { nev: "Odú-küszöb", darab: 4, cel: true }
+  ]
+});
