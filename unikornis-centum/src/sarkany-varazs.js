@@ -11,7 +11,8 @@
    1. kör: alak, mozgás, váltás a tükörnél.
    2. kör: SZÍNVÁLASZTÁS az első átváltozás előtt (saSzinLap: hat szín, egyszer; átfesteni később a sárkány fodrászatában lehet majd) ·
    a RUHÁK (sarkany-varazs-ruha.js) minden pózban, a ládából; a készülő ruha is. A karácsonyi szetthez nincs rajz: az a régi alaké.
-   3. kör: a hat saját tárgy a küldetésekben (addig nem lehet megszerezni őket; a láda már ismeri mindet). */
+   3. kör: a hat saját tárgy a küldetésekben (kuldetes.js kuldKerheto): varázsalakban kéri őket. Ha a gyerek közben visszavált, a
+   darabok megvárják (saTukorreVar). */
 
 /* 🔓 nyitva: a producer engedélyével, 2026-12-29. Vészfék: false → mindenki a régi alakot látja, a mentés (szín, ruhák) megmarad */
 var SA_NYITVA = true;
@@ -365,9 +366,17 @@ function saUjE() { return saElerheto() && ufTukorLatszik() && saItthon() && !szo
 /* a mondatra koppintott: az odúban a tükör lüktet, és felirat mondja, mit tegyen */
 function saTukorhoz() {
   szolOdu();
-  var t = document.getElementById("odu-t-tukor"); if (!t || document.querySelector(".leny-fedo")) return;
+  saTukorFeny("🪞 Koppints a tükörre!");
+}
+function saTukorFeny(felirat) {
+  var t = document.getElementById("odu-t-tukor"); if (!t || document.querySelector(".leny-fedo:not([hidden])")) return;   /* a bezárt fedőlap rejtve ott marad az oldalon */
   t.classList.add("bemutat-ragyog"); setTimeout(function () { t.classList.remove("bemutat-ragyog"); }, 8000);
-  ufHivo("🪞 Koppints a tükörre!", 9000);
+  ufHivo(felirat, 9000);
+}
+/* a darab-kupacra koppintott, de a készülő tárgy a varázsalakra való, és a kölyök most a régi alakjában van (kuldTukorKell) */
+function saTukorreVar() {
+  saMondja("Ez a varázsalakomra való!");
+  saTukorFeny("🪞 Koppints a tükörre! Ha átváltozik, felpróbálhatja.");
 }
 /* 🎨 a színválasztó: hat szín, ruha nélkül, hogy a színe látsszon. Koppintás = kijelöli és kimondja; a gomb véglegesíti.
    Csak egyszer jön fel: a szín a sárkányé marad (átfesteni a fodrászatában lehet majd). */

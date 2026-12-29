@@ -3104,6 +3104,9 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .kuld-kartya{ background:#fff; border:3px solid #c9a8e6; border-radius:18px; padding:6px 6px 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; transition:transform .15s; }
 .kuld-kartya:hover{ transform:translateY(-3px); background:#fff6d6; }
 .kuld-kartya svg{ width:100%; height:auto; max-height:28vh; }
+/* 📱 a kérés lapja férjen ki egészben (12-29: telefonon a cím és az alsó gomb kilógott, és nem lehetett odagörgetni) */
+.kuld-keres{ max-height:calc(var(--mag) - 24px); overflow-y:auto; }
+@media (max-width:560px){ .kuld-kartya svg{ max-height:calc((var(--mag) - 364px) / 3); } }
 .kuld-kartya span{ font-size:clamp(15px,3.2vw,18px); font-weight:800; color:#4a3b7a; }
 .kuld-kesobb, .kuld-tabla-zar{ margin-top:12px; font-size:16px; font-weight:800; padding:9px 18px; border-radius:17px; background:#fdf0d0; border:2px solid #e3c27a; color:#8a5a10; cursor:pointer; }
 .kuld-csere-gomb{ margin:12px 0 0 8px; font-size:16px; font-weight:800; padding:9px 18px; border-radius:17px; background:#f1e6fb; border:2px solid #c9a8e6; color:#5a3b8a; cursor:pointer; }

@@ -520,13 +520,18 @@ function palyakBetolt() {
   }).catch(function () { /* nélküle is megy: az azonosítók látszanak */ });
 }
 
-/* 🐉 a sárkány-holmik nevei a játék forrásából (src/sarkany-holmi.js SH_HOLMI) — a rajzok a pultnak nem kellenek */
+/* 🐉 a sárkány-holmik nevei a játék forrásából (src/sarkany-holmi.js SH_HOLMI, ✨ a varázsalak hat saját tárgya:
+   src/sarkany-varazs-ruha.js SA_HOLMI) — a rajzok a pultnak nem kellenek */
 var HOLMI_NEV = {};
 function holmiBetolt() {
-  return fetch("../src/sarkany-holmi.js", { cache: "no-cache" }).then(function (r) { return r.text(); }).then(function (t) {
-    var re = /\{ id: "(\w+)", tip: "(\w+)",[^\n]*?nev: "([^"]+)"/g, m;
-    while ((m = re.exec(t))) HOLMI_NEV[m[1]] = { tip: m[2], nev: m[3] };
-  }).catch(function () {});
+  function olvas(fajl, re, tesz) {
+    return fetch("../src/" + fajl, { cache: "no-cache" }).then(function (r) { return r.text(); }).then(function (t) { var m; while ((m = re.exec(t))) tesz(m); })
+      .catch(function () { /* nélküle is megy: az azonosítók látszanak */ });
+  }
+  return Promise.all([
+    olvas("sarkany-holmi.js", /\{ id: "(\w+)", tip: "(\w+)",[^\n]*?nev: "([^"]+)"/g, function (m) { HOLMI_NEV[m[1]] = { tip: m[2], nev: m[3] }; }),
+    olvas("sarkany-varazs-ruha.js", /\{ id: "(sa-\w+)", hely: "\w+", nev: "([^"]+)"/g, function (m) { HOLMI_NEV[m[1]] = { tip: "ruha", nev: "✨ " + m[2] }; })
+  ]);
 }
 
 /* ══════════ belépés ══════════ */

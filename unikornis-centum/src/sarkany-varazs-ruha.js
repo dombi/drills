@@ -3,7 +3,8 @@
    • A NYOLC RÉGI (saRegi): ugyanaz az azonosító, ugyanannyi részlet, ugyanaz a sorszám, mint a SH_HOLMI-ban, ezért a megszerzett
      és a félkész ruha is átjön. Hogy a készülő ruhából mi van kész, azt mindig a SH_HOLMI építési sorrendje mondja (shKeszE).
    • A HAT SAJÁT (SA_HOLMI, varazs: true): csak a varázsalakra valók. Ugyanabban a ládában vannak, mint a régiek (sarkany-holmi.js
-     kuldOltozo); a régi alak nem tudja felvenni őket. Megszerezni a 3. körtől lehet, a küldetésekben.
+     kuldOltozo); a régi alak nem tudja felvenni őket. Megszerezni a küldetésekben lehet (3. kör, kuldetes.js kuldKerheto).
+     hoz / enyem: így mondja a hír („Hoztunk Szikra koronájához …”) és a kölyök („kell még a koronámhoz”).
    • KI MIT VISEL: a két alaknak külön van megjegyezve (kuldetes.js kuldRajtaTar), így visszaváltva a régi pontosan olyan, mint volt.
    Egy részlet: [réteg, svg, „mit hoztunk” tárgyeset]. Rétegek: fej (a két szarv közt) · nyak (lánc), medal · hat (a testre vágva) ·
    vall (a közeli kar fölött) · kop (a testen, a szárny mögött) · zsak (a szárny fölött) · lab, labt · kark, kart · farok · szarny.
@@ -31,7 +32,7 @@ function saPikkelySor(y, x0, n, r, f, f2, f3) {
 var SA_MELL = "M292 262C326 300 388 304 420 266L446 270L446 340C392 396 300 392 226 350L232 300Z";
 function saMell(b, d) { return '<clipPath id="SAXmell"><path d="' + (d || SA_MELL) + '"/></clipPath><g clip-path="url(#SAXmell)">' + b + "</g>"; }
 var SA_HOLMI = [
-  { id: "sa-fej", hely: "fej", nev: "Parázskő-korona", leir: "a két szarva között ül", r: [
+  { id: "sa-fej", hely: "fej", nev: "Parázskő-korona", hoz: "koronájához", enyem: "a koronámhoz", leir: "a két szarva között ül", r: [
     ["fej", saKor('<path d="M-19 -1C-10 5 10 5 19 -1L18 -9C9 -4 -9 -4 -18 -9Z" fill="' + SA_AR + '" stroke="' + SA_K + '" stroke-width="2.6"/><path d="M-14 -3.4C-6 -.8 6 -.8 14 -3.4" fill="none" stroke="' + SA_ARV + '" stroke-width="2"/>'), "egy aranypántot"],
     ["fej", saCsucs(-12, 22, 6.4), "egy koronacsúcsot"], ["fej", saCsucs(12, 22, 6.4), "még egy koronacsúcsot"], ["fej", saCsucs(0, 31, 8), "a legmagasabb csúcsot"],
     ["fej", saKor(saGomb(-12, -23, 3.2)).replace(/stroke-width="3.6"/g, 'stroke-width="2.4"'), "egy aranygömböt"], ["fej", saKor(saGomb(12, -23, 3.2)).replace(/stroke-width="3.6"/g, 'stroke-width="2.4"'), "még egy aranygömböt"],
@@ -40,7 +41,7 @@ var SA_HOLMI = [
     ["fej", saKor(saKo(-11.4, -7, 3) + saKo(11.4, -7, 3)).replace(/stroke-width="3.8"/g, 'stroke-width="1.8"'), "két apró parázskövet"],
     ["fej", saCsill(442, 92, 10) + saCsill(424, 66, 7, "#ffffff"), "egy kis csillogást"]
   ] },
-  { id: "sa-nyak", hely: "nyak", nev: "Kincsőrző-nyaklánc", leir: "aranyérmék a nyakában, középen a parázskő-medál", r: [
+  { id: "sa-nyak", hely: "nyak", nev: "Kincsőrző-nyaklánc", hoz: "nyakláncához", enyem: "a nyakláncomhoz", leir: "aranyérmék a nyakában, középen a parázskő-medál", r: [
     ["nyak", saArany("M302 258C322 296 384 312 414 268", 6), "egy aranyláncot"],
     ["nyak", saErme(321, 285, 11, -20), "egy aranyérmét"], ["nyak", saErme(343, 297, 12, 6), "még egy aranyérmét"], ["nyak", saErme(406, 285, 10, 24), "még egy aranyérmét"], ["nyak", saErme(366, 301, 11, 40), "még egy aranyérmét"],
     ["medal", saArany("M382 298L390 309L398 294", 4.4), "egy medálakasztót"],
@@ -49,7 +50,7 @@ var SA_HOLMI = [
     ["medal", [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var a = i * Math.PI / 4 + .39; return '<circle cx="' + saN(390 + 18.6 * Math.cos(a)) + '" cy="' + saN(328 + 18.6 * Math.sin(a)) + '" r="2.4" fill="' + SA_ARV + '"/>'; }).join(""), "apró aranyszegecseket"],
     ["medal", saCsill(414, 312, 9) + saCsill(368, 344, 7, "#ffffff"), "egy kis csillogást"]
   ] },
-  { id: "sa-hat", hely: "hat", nev: "Csillagpikkely-páncél", leir: "fényes pikkelyekből vert mellvért és vállvért", r: [
+  { id: "sa-hat", hely: "hat", nev: "Csillagpikkely-páncél", hoz: "páncéljához", enyem: "a páncélomhoz", leir: "fényes pikkelyekből vert mellvért és vállvért", r: [
     ["hat", '<path d="' + SA_MELL + '" fill="#2f3f8f" stroke="' + SA_K + '" stroke-width="5"/>', "egy bársonybélést"],
     ["hat", saMell(saPikkelySor(372, 240, 9, 13, "#4a6fe0", "#b9cdff", "#2f4bb0") + saPikkelySor(350, 228, 10, 13, "#5f86f0", "#cbdaff", "#3a5cc6")), "két sor kék pikkelyt"],
     ["hat", saMell(saPikkelySor(328, 240, 9, 13, "#8a86f5", "#dcdcff", "#5d57cf")), "egy sor lila pikkelyt"],
@@ -61,13 +62,13 @@ var SA_HOLMI = [
     ["vall", saKo(352, 290, 10), "egy izzó parázskövet"],
     ["vall", saCsill(286, 330, 10) + saCsill(408, 336, 9) + saCsill(296, 296, 7, "#ffffff"), "három csillagot"]
   ] },
-  { id: "sa-lab", hely: "lab", nev: "Mancsperecek", leir: "aranyperec a bokáin és a csuklóin, parázskővel", r: [
+  { id: "sa-lab", hely: "lab", nev: "Mancsperecek", hoz: "mancspereceihez", enyem: "a mancspereceimhez", leir: "aranyperec a bokáin és a csuklóin, parázskővel", r: [
     ["lab", saArany("M279 460Q304 476 329 459", 12), "egy aranyperecet a bokájára"], ["labt", saArany("M279 460Q304 476 329 459", 12), "még egyet a másik bokájára"],
     ["kark", saArany("M396 360Q406 382 386 401", 11), "egy aranyperecet a csuklójára"], ["kart", saArany("M412 363Q422 384 404 404", 10), "még egyet a másik csuklójára"],
     ["lab", saKo(305, 466, 9.5), "egy izzó parázskövet"], ["labt", saKo(305, 466, 9.5), "még egy parázskövet"], ["kark", saKo(400, 379, 8), "a harmadik parázskövet"], ["kart", saKo(416, 383, 7.6), "a negyedik parázskövet"],
     ["lab", saGomb(286, 473, 5) + saGomb(324, 471, 5), "apró csengőket"], ["lab", saCsill(338, 444, 9) + saCsill(268, 484, 7, "#ffffff"), "egy kis csillogást"]
   ] },
-  { id: "sa-farok", hely: "farok", nev: "Csengős farokmasni", leir: "piros masni három aranygyűrűvel és csengővel", r: (function () {
+  { id: "sa-farok", hely: "farok", nev: "Csengős farokmasni", hoz: "farokmasnijához", enyem: "a farokmasnimhoz", leir: "piros masni három aranygyűrűvel és csengővel", r: (function () {
     /* a rajz a póz farkívét kapja (SA_FAROK_P): c = a cső, gy = a három gyűrű helye, m = [a masni helye, dőlése, mérete], cs = a két csillogás */
     var q = function (b) { return function (F) { var m = F.c.pts[Math.round(F.m[0] * (F.c.pts.length - 1))]; return '<g transform="translate(' + saN(m.x) + " " + saN(m.y - 4) + ") rotate(" + F.m[1] + ") scale(" + F.m[2] + ')">' + b + "</g>"; }; };
     var gy = function (i, w) { return function (F) { return saFarokGyuru(F.c, F.gy[i], w); }; };
@@ -81,7 +82,7 @@ var SA_HOLMI = [
       ["farok", function (F) { return saCsill(F.cs[0], F.cs[1], 10) + saCsill(F.cs[2], F.cs[3], 8, "#ffffff"); }, "egy kis csillogást"]
     ];
   })() },
-  { id: "sa-szarny", hely: "szarny", nev: "Csillagfény-szárnyékszer", leir: "aranylánc a szárnya élén, kövekkel és csillagokkal", r: (function () {
+  { id: "sa-szarny", hely: "szarny", nev: "Csillagfény-szárnyékszer", hoz: "szárnyékszeréhez", enyem: "a szárnyékszeremhez", leir: "aranylánc a szárnya élén, kövekkel és csillagokkal", r: (function () {
     var csepp = function (x, y, h) { return '<path d="M' + x + " " + y + "v" + h + '" stroke="' + SA_K + '" stroke-width="7"/><path d="M' + x + " " + y + "v" + h + '" stroke="' + SA_AR + '" stroke-width="3"/>' + saKo(x, y + h + 8, 9.5); };
     return [
       ["szarny", saArany("M272 250C246 222 222 172 210 112", 7), "egy aranyláncot"], ["szarny", saArany("M186 84C150 57 104 38 56 31", 6), "még egy aranyláncot"],
@@ -95,7 +96,7 @@ var SA_HOLMI = [
 ];
 var SA_HOLMI_BY = {}; SA_HOLMI.forEach(function (h) {
   h.tip = "ruha"; h.varazs = true;
-  SA_HOLMI_BY[h.id] = SH_HOLMI_BY[h.id] = h;   /* a láda, a mentés és a küldetés-motor is ismeri; a kérésbe (SH_HOLMI) a 3. körben kerülnek */
+  SA_HOLMI_BY[h.id] = SH_HOLMI_BY[h.id] = h;   /* a láda, a mentés és a küldetés-motor is ismeri; a SH_HOLMI-ban nincsenek benne: a régi alak nem kéri őket */
 });
 
 /* ── apró segédek ── */

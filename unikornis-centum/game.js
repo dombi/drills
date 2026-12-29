@@ -5917,7 +5917,12 @@ function megfigyelesJatek(most) {
        a következő küldetésbe csendben visszakerül pontosan 1 helyre (nem kap 2. helyet, nem előz; a 10-es plafonnál egy
        2. hely helyére jön). Fajtának számít (a ≤ 2 szabálynál is). A próba eredményét a tudás-napló intézi
        (tudasPalyaVege): a gyerek csak annyit lát, hogy kitöltött egy helyet. A kézi listán a „megy” amúgy is bent van.
+     • VARÁZSALAK (2026-12-29, sarkany-varazs-ruha.js SA_HOLMI): a kissárkány hat saját tárgya. Csak varázsalakban kéri őket
+       (kuldKerheto), és amíg van belőlük, a ruha-kártyán mindig az egyik áll (kuldJeloltek). Alakváltáskor a kérés és a csere
+       lapja csak ott változik, ahol muszáj (kuldHarom). Ha a gyerek félúton visszavált a régi alakra, semmi nem vész el: a
+       darabok tovább gyűlnek, felrakni a varázstükörnél átváltozva lehet (kuldTukorKell), vagy a táblán mást kér helyette.
    Mentés: P().kuld = { akt: { id, tip, liget, helyek: [{ p, resz, kesz, ks }], hozott, felrakva, ks, kezd, hir },
+                        (akt.op, akt.f = a csere 3 lapja, és melyik alakhoz állt össze; a keres.op, keres.f ugyanígy)
                         kesz: [{ id, nap }], holmi: { agy: [], haz: [], ruha: [] }, kint: { agy, haz },
                         rajta: { nyak, fej, lab, hat }, rajtaV: ugyanaz a varázsalakon (+ farok, szarny), keres: { op: [id], nap, v } }
    Tiltólista: nincs határidő, nincs kudarc, nincs szám a gyerek tudásáról; a hozott és a felrakott darab soha nem vész el. */
@@ -6160,21 +6165,35 @@ function kuldKeresKell() {
   if (k.akt) return false;
   return !!kuldKeresOpciok().length && !!kuldUjHelyek();
 }
-function kuldKeresOpciok() {
-  var k = kuldTar();
-  var nincs = function (id) { return SH_HOLMI_BY[id] && k.holmi[SH_HOLMI_BY[id].tip].indexOf(id) < 0; };
-  /* a régi (1. körös, csak ágyas) kérés újra összeáll, ha bővült a típusok köre; a „Majd később” napja megmarad */
-  if (k.keres && k.keres.v === KULD_TIPUS.length && k.keres.op.length && k.keres.op.every(nincs)) return k.keres.op;
-  var op = [], tobbi = [];
+/* mit kérhet: ami még nincs meg, nem különdíj (🏅 pl. Révész-sapka), és a mostani alakjára való (✨ a hat saját tárgy: varázsalakban) */
+function kuldKerheto(h) { return !!h && !h.kulon && kuldTar().holmi[h.tip].indexOf(h.id) < 0 && (!h.varazs || saForma() === "varazs"); }
+/* egy típus kérhető holmijai, véletlen sorrendben; a varázsalak saját tárgyai elöl: amíg van, azt kéri */
+function kuldJeloltek(t) {
+  var l = shKever(SH_HOLMI.concat(SA_HOLMI).filter(function (h) { return h.tip === t && kuldKerheto(h); }));
+  return l.filter(function (h) { return h.varazs; }).concat(l.filter(function (h) { return !h.varazs; }));
+}
+/* a 3 lap: típusonként egy, a maradék helyre egy újabb a többiből. volt: az eddigi lapok, ami még kérhető, marad (alakváltáskor
+   csak a ruha cserélődik) · fix: a csere lapján az épp készülő holmi, az mindig rajta van */
+function kuldHarom(volt, fix) {
+  var op = fix ? [fix] : [], tobbi = [];
   KULD_TIPUS.forEach(function (t) {
-    var l = shKever(SH_HOLMI.filter(function (h) { return h.tip === t && !h.kulon && nincs(h.id); }));   /* 🏅 a különdíj (Révész-sapka) nem kérhető */
-    if (l.length) op.push(l[0].id);
-    tobbi = tobbi.concat(l.slice(1));
+    var l = kuldJeloltek(t).filter(function (h) { return h.id !== fix; }), m = null;
+    if (l.length && !(fix && SH_HOLMI_BY[fix].tip === t)) {
+      m = l.filter(function (h) { return volt.indexOf(h.id) >= 0 && !h.varazs === !l[0].varazs; })[0] || l[0];
+      op.push(m.id);
+    }
+    tobbi = tobbi.concat(l.filter(function (h) { return h !== m; }));
   });
-  shKever(tobbi).forEach(function (h) { if (op.length < 3) op.push(h.id); });
-  op = op.slice(0, 3).sort(function (a, b) { return KULD_TIPUS.indexOf(SH_HOLMI_BY[a].tip) - KULD_TIPUS.indexOf(SH_HOLMI_BY[b].tip); });
-  k.keres = { op: op, nap: k.keres ? k.keres.nap : null, v: KULD_TIPUS.length };
-  return op;
+  tobbi = shKever(tobbi);
+  tobbi.filter(function (h) { return volt.indexOf(h.id) >= 0; }).concat(tobbi).forEach(function (h) { if (op.length < 3 && op.indexOf(h.id) < 0) op.push(h.id); });
+  return op.sort(function (a, b) { return KULD_TIPUS.indexOf(SH_HOLMI_BY[a].tip) - KULD_TIPUS.indexOf(SH_HOLMI_BY[b].tip); });
+}
+function kuldKeresOpciok() {
+  var k = kuldTar(), f = saForma(), r = k.keres;
+  var jo = !!r && r.v === KULD_TIPUS.length && r.op.length > 0;   /* a régi (1. körös, csak ágyas) kérés újra összeáll; a „Majd később” napja megmarad */
+  if (jo && (r.f || "regi") === f && r.op.every(function (id) { return kuldKerheto(SH_HOLMI_BY[id]); })) return r.op;
+  k.keres = { op: kuldHarom(jo ? r.op : [], null), nap: r ? r.nap : null, v: KULD_TIPUS.length, f: f };
+  return k.keres.op;
 }
 /* „Majd később”: ma már nem kérdez magától, a 💭 marad */
 function kuldKesobb() { var k = kuldTar(); if (k.keres) k.keres.nap = tenyNap(); ment(); }
@@ -6185,7 +6204,7 @@ function kuldValaszt(id) {
   var k = kuldTar(), h = SH_HOLMI_BY[id], uj = kuldUjHelyek();
   if (!h || !uj) return null;
   k.akt = { id: id, tip: h.tip, liget: uj.liget, helyek: uj.helyek.map(function (x) { return { p: x.p, resz: x.resz, kesz: 0, ks: 0 }; }),
-            hozott: 0, felrakva: 0, ks: 0, kezd: tenyNap(), hir: null, op: (k.keres && k.keres.op || []).slice() };
+            hozott: 0, felrakva: 0, ks: 0, kezd: tenyNap(), hir: null, op: (k.keres && k.keres.op || []).slice(), f: saForma() };
   k.keres = null;
   ment();
   esemeny("kuld_indul", { holmi: id, helyek: k.akt.helyek.map(function (x) { return x.p; }) });
@@ -6195,17 +6214,10 @@ function kuldValaszt(id) {
    a választó lapjáról (akt.op: a kérés 3 lehetősége; a régi küldetésnél most áll össze: a mostani + a másik két típusból
    egy-egy még meg nem kapott). A helyek, a hozott és a felrakott darabok maradnak: az új holmi ugyanannyi részlettel áll. */
 function kuldCsereOpciok() {
-  var k = kuldTar(), a = k.akt; if (!a) return [];
-  var jo = function (id) { var h = SH_HOLMI_BY[id]; return h && !h.kulon && (id === a.id || k.holmi[h.tip].indexOf(id) < 0); };
-  if (!Array.isArray(a.op) || a.op.indexOf(a.id) < 0 || !a.op.every(jo) || a.op.length < 2) {
-    var op = [a.id];
-    KULD_TIPUS.forEach(function (t) {
-      if (t === a.tip) return;
-      var l = shKever(SH_HOLMI.filter(function (h) { return h.tip === t && jo(h.id) && h.id !== a.id; }));
-      if (l.length) op.push(l[0].id);
-    });
-    if (op.length < 3) shKever(SH_HOLMI.filter(function (h) { return jo(h.id) && op.indexOf(h.id) < 0; })).forEach(function (h) { if (op.length < 3) op.push(h.id); });
-    a.op = op.sort(function (x, y) { return KULD_TIPUS.indexOf(SH_HOLMI_BY[x].tip) - KULD_TIPUS.indexOf(SH_HOLMI_BY[y].tip); });
+  var a = kuldTar().akt, f = saForma(); if (!a) return [];
+  var volt = Array.isArray(a.op) ? a.op : [], jo = function (id) { return id === a.id || kuldKerheto(SH_HOLMI_BY[id]); };
+  if ((a.f || "regi") !== f || volt.indexOf(a.id) < 0 || !volt.every(jo) || volt.length < 2) {
+    a.op = kuldHarom(volt, a.id); a.f = f;
     ment();
   }
   return a.op;
@@ -6219,10 +6231,12 @@ function kuldCsere(id) {
   esemeny("kuld_csere", { regi: regi, holmi: id, hozott: a.hozott, felrakva: a.felrakva });
   return a;
 }
+/* a varázsalak saját tárgya készül, de a kölyök most a régi alakjában van: a darabok megvárják, amíg a tükörnél átváltozik */
+function kuldTukorKell() { var a = kuldTar().akt, h = a && SH_HOLMI_BY[a.id]; return !!h && !!h.varazs && saForma() !== "varazs"; }
 /* a gyerek felrak egy darabot (a kupacra koppintva). Visszaad: "resz" | "kesz" | null */
 function kuldFelrak() {
   var k = kuldTar(), a = k.akt;
-  if (!a || a.felrakva >= a.hozott) return null;
+  if (!a || a.felrakva >= a.hozott || kuldTukorKell()) return null;
   a.felrakva++;
   if (a.felrakva < KULD_RESZ) { ment(); return "resz"; }
   if (k.holmi[a.tip].indexOf(a.id) < 0) k.holmi[a.tip].push(a.id);
@@ -6271,7 +6285,7 @@ function kuldRajta(epul, forma) {
   var v = (forma || saForma()) === "varazs";
   if (!kuldVan()) return v ? [] : ksRatet([]);
   var k = kuldTar(), a = k.akt, l = [], fog = {}, r = kuldRajtaTar(k, v);
-  if (epul && a && a.tip === "ruha" && SH_HOLMI_BY[a.id]) { l.push({ h: SH_HOLMI_BY[a.id], n: a.felrakva }); fog[SH_HOLMI_BY[a.id].hely] = 1; }
+  if (epul && a && a.tip === "ruha" && SH_HOLMI_BY[a.id] && (v || !SH_HOLMI_BY[a.id].varazs)) { l.push({ h: SH_HOLMI_BY[a.id], n: a.felrakva }); fog[SH_HOLMI_BY[a.id].hely] = 1; }
   Object.keys(r).forEach(function (hely) {
     var h = SH_HOLMI_BY[r[hely]];
     if (h && !fog[hely] && k.holmi.ruha.indexOf(h.id) >= 0) l.push({ h: h, n: KULD_RESZ });
@@ -6290,8 +6304,9 @@ function kuldHirek() {
   var h = SH_HOLMI_BY[a.id], nev = lenyTar().nev || "a kölyök", sor = [];
   var darab = a.hir.resz.map(function (i) { return h.r[shSor(h)[i]][2]; });
   var mit = darab.length > 1 ? darab.slice(0, -1).join(", ") + " és " + darab[darab.length - 1] : darab[0];
-  sor.push({ t: "🐉 Hoztunk " + mit + " " + nev + " " + SH_TIP_HOZ[h.tip] + "!", szin: KULD_HIR_SZIN });
-  if (a.hir.mind) sor.push({ t: "🐉 Megvan minden darab! Rakjuk össze " + (h.tip === "haz" ? "a kertben, a szikla mellett!" : h.tip === "ruha" ? "és próbáljuk fel az odúban!" : "az odúban!"), szin: KULD_HIR_SZIN });
+  sor.push({ t: "🐉 Hoztunk " + (h.hoz ? nev + " " + h.hoz + " " + mit : mit + " " + nev + " " + SH_TIP_HOZ[h.tip]) + "!", szin: KULD_HIR_SZIN });
+  if (a.hir.mind && kuldTukorKell()) sor.push({ t: "🐉 Megvan minden darab! " + nev + " a varázstükörnél átváltozhat, és felpróbálhatja.", szin: KULD_HIR_SZIN });
+  else if (a.hir.mind) sor.push({ t: "🐉 Megvan minden darab! Rakjuk össze " + (h.tip === "haz" ? "a kertben, a szikla mellett!" : h.tip === "ruha" ? "és próbáljuk fel az odúban!" : "az odúban!"), szin: KULD_HIR_SZIN });
   else if (h.tip === "haz") sor.push({ t: "🐉 A darab a kertben vár, a szikla mellett.", szin: KULD_HIR_SZIN });
   return sor;
 }
@@ -32157,12 +32172,12 @@ function shNezetRuhak(o) {
 var SH_TIP_NEV = { agy: "ágya", haz: "kisháza", ruha: "ruhája" };
 var SH_TIP_HOZ = { agy: "ágyához", haz: "kisházához", ruha: "ruhájához" };
 var SH_VB = { agy: "-112 -134 224 150", haz: "-110 -196 220 214", ruha: "-80 -112 160 124" };   /* viewBox típusonként (kártyák) */
-function shVb(tip) { return tip === "ruha" && lenyPal().varazs ? SA_VB : SH_VB[tip]; }
+function shVb(h) { return h.tip === "ruha" && (h.varazs || lenyPal().varazs) ? SA_VB : SH_VB[h.tip]; }
 
 /* ── a részletek: az építés sorrendje, és hogy n felrakott részletnél melyik rajz-részlet kész ── */
 function shSor(h) { return h.sor || [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; }
 function shKeszE(h, n) { var s = shSor(h), k = {}; for (var i = 0; i < n; i++) k[s[i]] = 1; return k; }
-function shResz(h, i, p) { if (h.tip === "ruha" && p.varazs) return saRuhaDarab(h, i); var r = h.r[i]; return typeof r[1] === "function" ? r[1](p) : r[1]; }   /* ✨ a varázsalak ruhája a saját rajzával */
+function shResz(h, i, p) { if (h.tip === "ruha" && (p.varazs || h.varazs)) return saRuhaDarab(h, i); var r = h.r[i]; return typeof r[1] === "function" ? r[1](p) : r[1]; }   /* ✨ a varázsalak ruhája a saját rajzával */
 /* a részletek rétegenként: { h, e, f }; uj = az épp felrakott részlet építési sorszáma (felvillan) */
 function shReszek(h, n, uj, p) {
   var kesz = shKeszE(h, n), uji = uj != null ? shSor(h)[uj] : -1, o = { h: "", e: "", f: "" };
@@ -32175,6 +32190,7 @@ function shReszek(h, n, uj, p) {
 var _shId = 0;
 function shHolmiSVG(h, n, opt) {
   opt = opt || {}; var p = opt.p || lenyPal();
+  if (h.varazs && !p.varazs) p = saPal(p, lenyPalNev(), lenyTar().vszin);   /* ✨ a saját tárgyat a képen is a varázsalakja viseli */
   if (h.tip === "ruha" && p.varazs) return lenyRajz("fioka", p, { cls: opt.cls || "", ruhak: saRuhaLista([{ h: h, n: n }], opt.uj) });
   var R = shReszek(h, n, opt.uj, p), s = "";
   if (h.tip === "agy") {
@@ -32327,8 +32343,8 @@ function shRuhaKep(h, p) {
   var fej = R.f ? '<g transform="translate(' + LENY_RAJZ.fioka.fej[0] + " " + LENY_RAJZ.fioka.fej[1] + ')">' + R.f + "</g>" : "";
   return '<g transform="' + (SH_RUHA_KEP[h.id] || "scale(.5)") + '">' + R.h + fej + R.e + "</g>";
 }
-/* egy darab helye a kupacban / a kísérő mancsában; a varázsalak ruhájának darabjai kisebbek: jobban nagyíthatja */
-function shDarab(h, i, fit) { var p = lenyPal(); return '<g class="hr-kozep" data-fit="' + fit + '"' + (p.varazs && h.tip === "ruha" ? ' data-max="2.6"' : "") + ">" + shResz(h, i, p) + "</g>"; }
+/* egy darab helye a kupacban / a kísérő mancsában; a varázsalak ruhájának darabjai kisebbek: jobban nagyíthatja (a saját tárgyak apró kövét, gömbjét még jobban) */
+function shDarab(h, i, fit) { var p = lenyPal(); return '<g class="hr-kozep" data-fit="' + fit + '"' + (h.varazs ? ' data-max="5"' : p.varazs && h.tip === "ruha" ? ' data-max="2.6"' : "") + ">" + shResz(h, i, p) + "</g>"; }
 /* a darab-kupac (a hozott, még fel nem rakott darabok): levél-tálcán dereng; K = talppont, sc = méret */
 function shKupacSVG(a, id, K, sc) {
   var h = SH_HOLMI_BY[a.id], tobb = a.hozott - a.felrakva > 1;
@@ -32472,7 +32488,7 @@ function kuldKeresMutat() {
   var d = lenyFedo('<div class="leny-fogo"></div><div class="kuld-keres"><div class="kuld-keres-cim">🐉 ' + htmlVed(nev) + ': „Van egy nagy kívánságom! Melyik legyen?”</div>' +
     '<div class="kuld-kartyak">' + op.map(function (id) {
       var h = SH_HOLMI_BY[id];
-      return '<button class="kuld-kartya" data-id="' + id + '" aria-label="' + htmlVed(h.nev) + '"><svg viewBox="' + shVb(h.tip) + '" xmlns="http://www.w3.org/2000/svg">' +
+      return '<button class="kuld-kartya" data-id="' + id + '" aria-label="' + htmlVed(h.nev) + '"><svg viewBox="' + shVb(h) + '" xmlns="http://www.w3.org/2000/svg">' +
         shHolmiSVG(h, KULD_RESZ, h.tip === "agy" ? { alvo: 1 } : h.tip === "haz" ? { kukucs: 1 } : {}) + '</svg><span>' + htmlVed(h.nev) + "</span></button>";
     }).join("") + '</div><button class="kuld-kesobb">Majd később</button></div>');
   mondd(nev + ": Van egy nagy kívánságom! Melyik legyen? " + op.map(function (id) { return SH_HOLMI_BY[id].nev; }).join(", vagy ") + "?");
@@ -32497,13 +32513,14 @@ function kuldKeresMutat() {
 /* ── a tábla nagyban: a helyekre koppintva a kölyök megmondja, hova kell még menni ── */
 function kuldTablaNagy(elo) {   /* elo: a kölyök első mondata (az odú 🏡-buborékjáról: hol épül a ház) */
   var a = kuldAkt(); if (!a) return;
-  var l = lenyTar(), nev = l.nev || "A kölyök";
+  if (!elo && a.hozott > a.felrakva && kuldTukorKell()) elo = "Ez a varázsalakomra készül. A varázstükörnél átváltozhatok, és felpróbálom!";
+  var l = lenyTar(), nev = l.nev || "A kölyök", enyem = SH_HOLMI_BY[a.id].enyem || { agy: "az ágyamhoz", haz: "a kisházamhoz", ruha: "a ruhámhoz" }[a.tip];
   var d = lenyFedo('<div class="leny-fogo"></div><div class="kuld-tabla-lap"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">' + shTablaSVG(a) + '</svg>' +
     '<p class="kuld-tabla-mondat" id="kuld-tabla-mondat">🔊 Koppints egy helyre!</p><button class="kuld-tabla-menj" hidden>🐾 Odamegyünk!</button><button class="kuld-tabla-zar">✓ Rendben</button>' +
-    '<button class="kuld-csere-gomb">🔄 Mást kérek</button></div>');
+    (kuldCsereOpciok().length > 1 ? '<button class="kuld-csere-gomb">🔄 Mást kérek</button>' : "") + "</div>");   /* ha már nincs mit kérni helyette, gomb sincs */
   var tobb = a.helyek.filter(function (x) { return !x.kesz; }).length;
   if (elo) $("kuld-tabla-mondat").textContent = "🐉 „" + elo + "”";
-  mondd(nev + ": " + (elo ? elo + " " : "") + (tobb ? "Ezek a pályák kellenek még " + { agy: "az ágyamhoz", haz: "a kisházamhoz", ruha: "a ruhámhoz" }[a.tip] + ". Koppints egy helyre!" : "Minden darab megvan! Rakjuk fel őket!"));
+  mondd(nev + ": " + (elo ? elo + " " : "") + (tobb ? "Ezek a pályák kellenek még " + enyem + ". Koppints egy helyre!" : "Minden darab megvan!" + (kuldTukorKell() ? "" : " Rakjuk fel őket!")));
   Array.prototype.forEach.call(d.querySelectorAll(".sh-hely"), function (g) {
     g.addEventListener("click", function () {
       var x = a.helyek[+g.getAttribute("data-i")], pa = shPalya(x.p), pn = pa ? kiiras(pa.nev) : "";
@@ -32522,7 +32539,7 @@ function kuldTablaNagy(elo) {   /* elo: a kölyök első mondata (az odú 🏡-b
     });
   });
   d.querySelector(".kuld-tabla-zar").addEventListener("click", function () { hangGomb(); lenyFedoZar(); });
-  d.querySelector(".kuld-csere-gomb").addEventListener("click", function () { hangGomb(); kuldCsereMutat(); });
+  var cs = d.querySelector(".kuld-csere-gomb"); if (cs) cs.addEventListener("click", function () { hangGomb(); kuldCsereMutat(); });
 }
 
 /* ── 🔄 csere (2026-12-13): amíg nincs kész, másik holmit kérhet; a már összegyűlt darabok az újhoz kerülnek ── */
@@ -32534,7 +32551,7 @@ function kuldCsereMutat() {
     ': „Kérhetek mást is! Ami eddig összegyűlt, az jó lesz hozzá. Melyik legyen?”</div>' +
     '<div class="kuld-kartyak">' + op.map(function (id) {
       var h = SH_HOLMI_BY[id], most = id === a.id;
-      return '<button class="kuld-kartya' + (most ? " kuld-most" : "") + '" data-id="' + id + '" aria-label="' + htmlVed(h.nev) + '"><svg viewBox="' + shVb(h.tip) + '" xmlns="http://www.w3.org/2000/svg">' +
+      return '<button class="kuld-kartya' + (most ? " kuld-most" : "") + '" data-id="' + id + '" aria-label="' + htmlVed(h.nev) + '"><svg viewBox="' + shVb(h) + '" xmlns="http://www.w3.org/2000/svg">' +
         shHolmiSVG(h, KULD_RESZ, h.tip === "agy" ? { alvo: 1 } : h.tip === "haz" ? { kukucs: 1 } : {}) + '</svg><span>' + htmlVed(h.nev) + "</span>" +
         (most ? '<em>✓ Most ezt építjük</em>' : "") + "</button>";
     }).join("") + '</div><button class="kuld-kesobb">Maradjon ez</button></div>');
@@ -32561,6 +32578,7 @@ function kuldCsereMutat() {
 /* ── felrakás: az unikornis odasétál a kupachoz, a darab a helyére repül, egy rész kiszíneződik, a tábla pecsétet kap ── */
 function kuldFelrakJelenet() {
   var svg = document.querySelector("#odu-szoba svg"), kp = svg && svg.querySelector("#sh-kupac"); if (!kp) return;
+  if (kuldTukorKell()) { hangGomb(); saTukorreVar(); return; }   /* ✨ előbb a tükörnél átváltozik */
   _shFut = true; hangGomb();
   var ruha = (kuldAkt() || {}).tip === "ruha";
   function tovabb() {
@@ -32592,6 +32610,7 @@ function kuldFelrakJelenet() {
     var a = kuldAkt(); if (!a) { _shFut = false; return; }
     var uj = a.felrakva, h = SH_HOLMI_BY[a.id], elso = a.tip === "ruha" && !kuldTar().holmi.ruha.length, ki = kuldFelrak();
     if (!oduAktiv()) { _shFut = false; return; }
+    if (!ki) { _shFut = false; lenyOduFrissit(); return; }   /* közben visszaváltozott: a darab megvárja */
     var a2 = kuldAkt();
     if (ki === "kesz" && h.tip === "ruha") { lenyOduFrissit(); kuldUjResz(uj, h); hangCsilla(); lnIdo(700, function () { kuldRuhaKeszJelenet(h, elso); }); return; }
     if (ki === "kesz") { SH_ALSZIK = false; lenyOduFrissit(); kuldUjResz(uj, h); hangCsilla(); lnIdo(800, kuldKeszJelenet); return; }
@@ -32643,11 +32662,11 @@ function kuldKeszJelenet() {
 function kuldRuhaKeszJelenet(h, elso) {
   if (!oduAktiv()) return;
   _shFut = true;
-  var nev = lenyTar().nev || "A kölyök", hol = lenyHelyek()[0];
+  var nev = lenyTar().nev || "A kölyök", hol = lenyHelyek()[0], sa = !!lenyPal().varazs;
   kuldPorog();
   var f = document.querySelector("#odu-szoba #ln-fioka-poz"); if (f) f.insertAdjacentHTML("beforeend", shSzikra(0, -40, 34));
   mondd(nev + ": Az enyém! Köszönöm!");
-  var g = document.querySelector("#odu-szoba #leny-odu"); if (g) shBuborek(g, hol[0] + 40, hol[1] - 70, "Az enyém! Köszönöm!", 1, lnIdo);
+  var g = document.querySelector("#odu-szoba #leny-odu"); if (g) shBuborek(g, hol[0] + (sa ? 56 : 40), hol[1] - (sa ? 116 : 70), "Az enyém! Köszönöm!", 1, lnIdo);   /* a varázsalak magasabb: a buborék a koronáját se takarja */
   lnIdo(elso ? 2600 : 1200, function () {
     if (elso && oduAktiv()) {
       var ld = document.querySelector("#odu-szoba #sh-lada");
@@ -32942,7 +32961,8 @@ function kuldHazKopp() {
    1. kör: alak, mozgás, váltás a tükörnél.
    2. kör: SZÍNVÁLASZTÁS az első átváltozás előtt (saSzinLap: hat szín, egyszer; átfesteni később a sárkány fodrászatában lehet majd) ·
    a RUHÁK (sarkany-varazs-ruha.js) minden pózban, a ládából; a készülő ruha is. A karácsonyi szetthez nincs rajz: az a régi alaké.
-   3. kör: a hat saját tárgy a küldetésekben (addig nem lehet megszerezni őket; a láda már ismeri mindet). */
+   3. kör: a hat saját tárgy a küldetésekben (kuldetes.js kuldKerheto): varázsalakban kéri őket. Ha a gyerek közben visszavált, a
+   darabok megvárják (saTukorreVar). */
 
 /* 🔓 nyitva: a producer engedélyével, 2026-12-29. Vészfék: false → mindenki a régi alakot látja, a mentés (szín, ruhák) megmarad */
 var SA_NYITVA = true;
@@ -33296,9 +33316,17 @@ function saUjE() { return saElerheto() && ufTukorLatszik() && saItthon() && !szo
 /* a mondatra koppintott: az odúban a tükör lüktet, és felirat mondja, mit tegyen */
 function saTukorhoz() {
   szolOdu();
-  var t = document.getElementById("odu-t-tukor"); if (!t || document.querySelector(".leny-fedo")) return;
+  saTukorFeny("🪞 Koppints a tükörre!");
+}
+function saTukorFeny(felirat) {
+  var t = document.getElementById("odu-t-tukor"); if (!t || document.querySelector(".leny-fedo:not([hidden])")) return;   /* a bezárt fedőlap rejtve ott marad az oldalon */
   t.classList.add("bemutat-ragyog"); setTimeout(function () { t.classList.remove("bemutat-ragyog"); }, 8000);
-  ufHivo("🪞 Koppints a tükörre!", 9000);
+  ufHivo(felirat, 9000);
+}
+/* a darab-kupacra koppintott, de a készülő tárgy a varázsalakra való, és a kölyök most a régi alakjában van (kuldTukorKell) */
+function saTukorreVar() {
+  saMondja("Ez a varázsalakomra való!");
+  saTukorFeny("🪞 Koppints a tükörre! Ha átváltozik, felpróbálhatja.");
 }
 /* 🎨 a színválasztó: hat szín, ruha nélkül, hogy a színe látsszon. Koppintás = kijelöli és kimondja; a gomb véglegesíti.
    Csak egyszer jön fel: a szín a sárkányé marad (átfesteni a fodrászatában lehet majd). */
@@ -33377,7 +33405,8 @@ function saAtvaltozik(forma) {
    • A NYOLC RÉGI (saRegi): ugyanaz az azonosító, ugyanannyi részlet, ugyanaz a sorszám, mint a SH_HOLMI-ban, ezért a megszerzett
      és a félkész ruha is átjön. Hogy a készülő ruhából mi van kész, azt mindig a SH_HOLMI építési sorrendje mondja (shKeszE).
    • A HAT SAJÁT (SA_HOLMI, varazs: true): csak a varázsalakra valók. Ugyanabban a ládában vannak, mint a régiek (sarkany-holmi.js
-     kuldOltozo); a régi alak nem tudja felvenni őket. Megszerezni a 3. körtől lehet, a küldetésekben.
+     kuldOltozo); a régi alak nem tudja felvenni őket. Megszerezni a küldetésekben lehet (3. kör, kuldetes.js kuldKerheto).
+     hoz / enyem: így mondja a hír („Hoztunk Szikra koronájához …”) és a kölyök („kell még a koronámhoz”).
    • KI MIT VISEL: a két alaknak külön van megjegyezve (kuldetes.js kuldRajtaTar), így visszaváltva a régi pontosan olyan, mint volt.
    Egy részlet: [réteg, svg, „mit hoztunk” tárgyeset]. Rétegek: fej (a két szarv közt) · nyak (lánc), medal · hat (a testre vágva) ·
    vall (a közeli kar fölött) · kop (a testen, a szárny mögött) · zsak (a szárny fölött) · lab, labt · kark, kart · farok · szarny.
@@ -33405,7 +33434,7 @@ function saPikkelySor(y, x0, n, r, f, f2, f3) {
 var SA_MELL = "M292 262C326 300 388 304 420 266L446 270L446 340C392 396 300 392 226 350L232 300Z";
 function saMell(b, d) { return '<clipPath id="SAXmell"><path d="' + (d || SA_MELL) + '"/></clipPath><g clip-path="url(#SAXmell)">' + b + "</g>"; }
 var SA_HOLMI = [
-  { id: "sa-fej", hely: "fej", nev: "Parázskő-korona", leir: "a két szarva között ül", r: [
+  { id: "sa-fej", hely: "fej", nev: "Parázskő-korona", hoz: "koronájához", enyem: "a koronámhoz", leir: "a két szarva között ül", r: [
     ["fej", saKor('<path d="M-19 -1C-10 5 10 5 19 -1L18 -9C9 -4 -9 -4 -18 -9Z" fill="' + SA_AR + '" stroke="' + SA_K + '" stroke-width="2.6"/><path d="M-14 -3.4C-6 -.8 6 -.8 14 -3.4" fill="none" stroke="' + SA_ARV + '" stroke-width="2"/>'), "egy aranypántot"],
     ["fej", saCsucs(-12, 22, 6.4), "egy koronacsúcsot"], ["fej", saCsucs(12, 22, 6.4), "még egy koronacsúcsot"], ["fej", saCsucs(0, 31, 8), "a legmagasabb csúcsot"],
     ["fej", saKor(saGomb(-12, -23, 3.2)).replace(/stroke-width="3.6"/g, 'stroke-width="2.4"'), "egy aranygömböt"], ["fej", saKor(saGomb(12, -23, 3.2)).replace(/stroke-width="3.6"/g, 'stroke-width="2.4"'), "még egy aranygömböt"],
@@ -33414,7 +33443,7 @@ var SA_HOLMI = [
     ["fej", saKor(saKo(-11.4, -7, 3) + saKo(11.4, -7, 3)).replace(/stroke-width="3.8"/g, 'stroke-width="1.8"'), "két apró parázskövet"],
     ["fej", saCsill(442, 92, 10) + saCsill(424, 66, 7, "#ffffff"), "egy kis csillogást"]
   ] },
-  { id: "sa-nyak", hely: "nyak", nev: "Kincsőrző-nyaklánc", leir: "aranyérmék a nyakában, középen a parázskő-medál", r: [
+  { id: "sa-nyak", hely: "nyak", nev: "Kincsőrző-nyaklánc", hoz: "nyakláncához", enyem: "a nyakláncomhoz", leir: "aranyérmék a nyakában, középen a parázskő-medál", r: [
     ["nyak", saArany("M302 258C322 296 384 312 414 268", 6), "egy aranyláncot"],
     ["nyak", saErme(321, 285, 11, -20), "egy aranyérmét"], ["nyak", saErme(343, 297, 12, 6), "még egy aranyérmét"], ["nyak", saErme(406, 285, 10, 24), "még egy aranyérmét"], ["nyak", saErme(366, 301, 11, 40), "még egy aranyérmét"],
     ["medal", saArany("M382 298L390 309L398 294", 4.4), "egy medálakasztót"],
@@ -33423,7 +33452,7 @@ var SA_HOLMI = [
     ["medal", [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var a = i * Math.PI / 4 + .39; return '<circle cx="' + saN(390 + 18.6 * Math.cos(a)) + '" cy="' + saN(328 + 18.6 * Math.sin(a)) + '" r="2.4" fill="' + SA_ARV + '"/>'; }).join(""), "apró aranyszegecseket"],
     ["medal", saCsill(414, 312, 9) + saCsill(368, 344, 7, "#ffffff"), "egy kis csillogást"]
   ] },
-  { id: "sa-hat", hely: "hat", nev: "Csillagpikkely-páncél", leir: "fényes pikkelyekből vert mellvért és vállvért", r: [
+  { id: "sa-hat", hely: "hat", nev: "Csillagpikkely-páncél", hoz: "páncéljához", enyem: "a páncélomhoz", leir: "fényes pikkelyekből vert mellvért és vállvért", r: [
     ["hat", '<path d="' + SA_MELL + '" fill="#2f3f8f" stroke="' + SA_K + '" stroke-width="5"/>', "egy bársonybélést"],
     ["hat", saMell(saPikkelySor(372, 240, 9, 13, "#4a6fe0", "#b9cdff", "#2f4bb0") + saPikkelySor(350, 228, 10, 13, "#5f86f0", "#cbdaff", "#3a5cc6")), "két sor kék pikkelyt"],
     ["hat", saMell(saPikkelySor(328, 240, 9, 13, "#8a86f5", "#dcdcff", "#5d57cf")), "egy sor lila pikkelyt"],
@@ -33435,13 +33464,13 @@ var SA_HOLMI = [
     ["vall", saKo(352, 290, 10), "egy izzó parázskövet"],
     ["vall", saCsill(286, 330, 10) + saCsill(408, 336, 9) + saCsill(296, 296, 7, "#ffffff"), "három csillagot"]
   ] },
-  { id: "sa-lab", hely: "lab", nev: "Mancsperecek", leir: "aranyperec a bokáin és a csuklóin, parázskővel", r: [
+  { id: "sa-lab", hely: "lab", nev: "Mancsperecek", hoz: "mancspereceihez", enyem: "a mancspereceimhez", leir: "aranyperec a bokáin és a csuklóin, parázskővel", r: [
     ["lab", saArany("M279 460Q304 476 329 459", 12), "egy aranyperecet a bokájára"], ["labt", saArany("M279 460Q304 476 329 459", 12), "még egyet a másik bokájára"],
     ["kark", saArany("M396 360Q406 382 386 401", 11), "egy aranyperecet a csuklójára"], ["kart", saArany("M412 363Q422 384 404 404", 10), "még egyet a másik csuklójára"],
     ["lab", saKo(305, 466, 9.5), "egy izzó parázskövet"], ["labt", saKo(305, 466, 9.5), "még egy parázskövet"], ["kark", saKo(400, 379, 8), "a harmadik parázskövet"], ["kart", saKo(416, 383, 7.6), "a negyedik parázskövet"],
     ["lab", saGomb(286, 473, 5) + saGomb(324, 471, 5), "apró csengőket"], ["lab", saCsill(338, 444, 9) + saCsill(268, 484, 7, "#ffffff"), "egy kis csillogást"]
   ] },
-  { id: "sa-farok", hely: "farok", nev: "Csengős farokmasni", leir: "piros masni három aranygyűrűvel és csengővel", r: (function () {
+  { id: "sa-farok", hely: "farok", nev: "Csengős farokmasni", hoz: "farokmasnijához", enyem: "a farokmasnimhoz", leir: "piros masni három aranygyűrűvel és csengővel", r: (function () {
     /* a rajz a póz farkívét kapja (SA_FAROK_P): c = a cső, gy = a három gyűrű helye, m = [a masni helye, dőlése, mérete], cs = a két csillogás */
     var q = function (b) { return function (F) { var m = F.c.pts[Math.round(F.m[0] * (F.c.pts.length - 1))]; return '<g transform="translate(' + saN(m.x) + " " + saN(m.y - 4) + ") rotate(" + F.m[1] + ") scale(" + F.m[2] + ')">' + b + "</g>"; }; };
     var gy = function (i, w) { return function (F) { return saFarokGyuru(F.c, F.gy[i], w); }; };
@@ -33455,7 +33484,7 @@ var SA_HOLMI = [
       ["farok", function (F) { return saCsill(F.cs[0], F.cs[1], 10) + saCsill(F.cs[2], F.cs[3], 8, "#ffffff"); }, "egy kis csillogást"]
     ];
   })() },
-  { id: "sa-szarny", hely: "szarny", nev: "Csillagfény-szárnyékszer", leir: "aranylánc a szárnya élén, kövekkel és csillagokkal", r: (function () {
+  { id: "sa-szarny", hely: "szarny", nev: "Csillagfény-szárnyékszer", hoz: "szárnyékszeréhez", enyem: "a szárnyékszeremhez", leir: "aranylánc a szárnya élén, kövekkel és csillagokkal", r: (function () {
     var csepp = function (x, y, h) { return '<path d="M' + x + " " + y + "v" + h + '" stroke="' + SA_K + '" stroke-width="7"/><path d="M' + x + " " + y + "v" + h + '" stroke="' + SA_AR + '" stroke-width="3"/>' + saKo(x, y + h + 8, 9.5); };
     return [
       ["szarny", saArany("M272 250C246 222 222 172 210 112", 7), "egy aranyláncot"], ["szarny", saArany("M186 84C150 57 104 38 56 31", 6), "még egy aranyláncot"],
@@ -33469,7 +33498,7 @@ var SA_HOLMI = [
 ];
 var SA_HOLMI_BY = {}; SA_HOLMI.forEach(function (h) {
   h.tip = "ruha"; h.varazs = true;
-  SA_HOLMI_BY[h.id] = SH_HOLMI_BY[h.id] = h;   /* a láda, a mentés és a küldetés-motor is ismeri; a kérésbe (SH_HOLMI) a 3. körben kerülnek */
+  SA_HOLMI_BY[h.id] = SH_HOLMI_BY[h.id] = h;   /* a láda, a mentés és a küldetés-motor is ismeri; a SH_HOLMI-ban nincsenek benne: a régi alak nem kéri őket */
 });
 
 /* ── apró segédek ── */
