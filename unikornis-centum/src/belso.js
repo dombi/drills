@@ -928,7 +928,7 @@ function blVegeUtan(kesz) { var H = BL && BL.haz; if (H && H.vegeVar) H.vegeVar(
 function blKolyokAlszik(ks) {
   var r = ks.el.querySelector("#kiser-rebben"), l = ks.el.querySelector(".kiser-lebeg");
   if (l) l.classList.remove("kiser-lebeg");
-  if (r && typeof lenyRajz === "function" && LENY_RAJZ.fAlvo) r.innerHTML = '<g transform="scale(' + KISER.meret + ')">' + lenyRajz("fAlvo", lenyPal(), { cls: "kiser" }) + '</g>';
+  if (r && typeof lenyRajz === "function" && LENY_RAJZ.fAlvo) r.innerHTML = '<g transform="scale(' + KISER.meret + ')">' + lenyAlvoRajz(lenyPal(), "kiser") + '</g>';
 }
 
 /* ═════ 🌳 DARABOS MÓD — a közös motor része (a ház sorában `darabos: true` + darabTargyak; most csak az Öreg tölgy) ═════ */

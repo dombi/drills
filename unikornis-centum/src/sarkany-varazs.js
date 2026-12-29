@@ -1,28 +1,30 @@
 /* ============ 6k3b) 🐉✨ A KISSÁRKÁNY VARÁZSALAKJA — választható külső, a régi mellett ============
    Rajz: terv/sarkany-varazsalak-{rajzterv,pozok,ruhak}.html (✅ a producer mindet jóváhagyta, 2026-12-29); a prototípus onnan került át.
    ⛔ NEM CSERE (a producer, 2026-12-29): mindenkinél a régi sárkány marad, amíg a gyerek a varázstükörnél (fantasy.js) át nem
-   váltja, és bármikor visszaválthat; akkor a régi kinézete (színe, ruhái) pontosan olyan, mint volt. A váltás csak ezt az egy
-   mezőt írja: P().leny2.forma = "varazs" | "regi" (hiányzik = régi). Semmit nem töröl.
+   váltja, és bármikor visszaválthat; akkor a régi kinézete (színe, ruhái) pontosan olyan, mint volt. Mentés: P().leny2.forma =
+   "varazs" | "regi" (hiányzik = régi) · P().leny2.vszin = a varázsalak színe (SA_SZINEK) · P().kuld.rajtaV = mi van rajta varázsalakban
+   (a régi alaké a kuld.rajta). A váltás semmit nem töröl.
    HOL DŐL EL: a paletta viszi magával az alakot. A lenyPal() a mostani ló sárkányának palettája; ha a gyerek átváltotta, a régi
    paletta másolata + varazs: szín (saPal). A lenyRajz, a lenyNezetRajz és a shKolyokRajz ebből tudja, melyik rajzoló kell, ezért
    az odú, a kert, az ösvény, a bolt, a térkép és a fénykép egyszerre vált. Más gyerek sárkánya (dolgozatok.js) a régi marad.
    ÍZÜLETEK: a régi osztálynevek (sz-test, sz-fej, sz-szem, sz-szarny, sz-farok) + sz-lab, sz-kar; a forgáspont a csoporton (saIz).
-   1. kör: alak, mozgás, váltás a tükörnél. Még nincs rajta ruha, és a színe a régi színéből jön (SA_ALAPSZIN).
-   2. kör: színválasztás + a megszerzett ruhák (terv/sarkany-varazsalak-ruhak.js; a rétegek helye már itt van: saRet, H.*).
-   3. kör: a hat új tárgy a küldetésekben. */
+   1. kör: alak, mozgás, váltás a tükörnél.
+   2. kör: SZÍNVÁLASZTÁS az első átváltozás előtt (saSzinLap: hat szín, egyszer; átfesteni később a sárkány fodrászatában lehet majd) ·
+   a RUHÁK (sarkany-varazs-ruha.js) minden pózban, a ládából; a készülő ruha is. A karácsonyi szetthez nincs rajz: az a régi alaké.
+   3. kör: a hat saját tárgy a küldetésekben (addig nem lehet megszerezni őket; a láda már ismeri mindet). */
 
-/* 🔒 a 2. körig zárva: ruha nélkül nem mehet a gyerekek elé (a producer terve). Megnézéshez: ?sarkanyproba */
+/* 🔒 zárva, amíg a producer meg nem nézte a 2. kört. Megnézéshez: ?sarkanyproba */
 var SA_NYITVA = false;
 var SA_PROBA = /[?&]sarkanyproba\b/.test(location.search);
 function saElerheto() { return (SA_NYITVA || SA_PROBA) && fantasyNyitva(); }   /* a tükör is csak a varázsalak megnyílása után van */
 function saForma(l) { return (l || lenyTar()).forma === "varazs" && saElerheto() ? "varazs" : "regi"; }
-var SA_ALAPSZIN = { menta: "smaragd", levendula: "ametiszt", barack: "opal" };   /* a régi szín (LENY_SZIN) legközelebbi párja */
+var SA_ALAPSZIN = { menta: "smaragd", levendula: "ametiszt", barack: "opal" };   /* a régi szín (LENY_SZIN) legközelebbi párja: a tükör képén, amíg a gyerek nem választott */
 /* a varázsalak palettája: a régi paletta (a tojáshéj, a feliratok, a holmik abból színeződnek) + melyik szín, + vissza a régihez */
 var _saPalTar = {};
-function saPal(regi, nev) {
-  var k = SA_ALAPSZIN[nev] || "smaragd";
-  if (!_saPalTar[nev]) { var p = _saPalTar[nev] = {}; for (var i in regi) p[i] = regi[i]; p.varazs = k; p.regi = regi; }
-  return _saPalTar[nev];
+function saPal(regi, nev, szin) {
+  var k = SA_SZINEK[szin] ? szin : SA_ALAPSZIN[nev] || "smaragd", t = nev + ":" + k;
+  if (!_saPalTar[t]) { var p = _saPalTar[t] = {}; for (var i in regi) p[i] = regi[i]; p.varazs = k; p.regi = regi; }
+  return _saPalTar[t];
 }
 
 /* ════════════ A RAJZ (a jóváhagyott prototípus) ════════════ keret: x −70…520, y 0…515, talaj y = 500, jobbra néz */
@@ -296,16 +298,16 @@ function saRepul(g) {
 }
 
 /* ════════════ A JÁTÉKBAN: ugyanaz a mérték, mint a régi fiókáé (talp y = 0, jobbra néz, ≈ 100 egység magas) ════════════ */
-var SA_MERET = 0.21;
+var SA_MERET = 0.21, SA_VB = "-90 -112 160 124";   /* SA_VB: a kártyák kerete (sarkany-holmi.js shVb) */
 /* pózonként a rajz melyik pontja kerül a (0, 0) talppontra */
 var SA_KOZEP = { oldal: [320, 500], elol: [300, 500], hatul: [300, 500], ul: [300, 502], alszik: [282, 503], repul: [345, 500] };
 /* az orr (tüsszentés, tűz) a játék mértékében, nézetenként */
 var SA_ORR = { oldal: [45, -65], elol: [0, -62], repul: [54, -53] };
 /* a lenyRajz alakjai → póz + méret (a „nagy” nincs átrajzolva: az a felnövéssel együtt szünetel, LENY_NAP.kolyok) */
 var SA_ALAK = { fioka: ["", 1], kolyok: ["", 1.6], fAlvo: ["alszik", 0.8], alvo: ["alszik", 1.15] };
-function saTest(p, poz) {   /* a csupasz rajz a játék mértékében; a pózváltás (saPozValt) ezt cseréli */
+function saTest(p, poz, ruhak) {   /* a rajz a játék mértékében; a pózváltás (saPozValt) ezt cseréli. ruhak: [{ id, n, uj }] (saRuhaLista) */
   var K = SA_KOZEP[poz || "oldal"];
-  return '<g class="sa-alak" transform="scale(' + SA_MERET + ") translate(" + -K[0] + " " + -K[1] + ')">' + saSarkany(p.varazs, null, poz) + "</g>";
+  return '<g class="sa-alak" transform="scale(' + SA_MERET + ") translate(" + -K[0] + " " + -K[1] + ')">' + saSarkany(p.varazs, saHolmiReszek(ruhak, poz), poz) + "</g>";
 }
 /* a tüsszentés szikrái és a buborékok (lenyTusszent, lenyKiserOrom ugyanúgy megtalálja) */
 function saOrr(nezet) {
@@ -314,19 +316,19 @@ function saOrr(nezet) {
   for (var j = 0; j < 3; j++) s += '<circle class="ln-buborek" data-bub="' + j + '" cx="' + (o[0] + (e ? 0 : 4)) + '" cy="' + (o[1] - (e ? 0 : 4)) + '" r="' + (4 + j * 1.5) + '" fill="#e8f6ff" fill-opacity=".55" stroke="#9ec9f0" stroke-width="1.2"/>';
   return s;
 }
-function saBurok(p, nezet, cls, belso) { return '<g class="sarkany varazs ' + (cls || "") + '" data-alak="fioka"' + (nezet ? ' data-nezet="' + nezet + '"' : "") + ">" + belso + "</g>"; }
+function saBurok(p, nezet, cls, belso, ruhak) { return '<g class="sarkany varazs ' + (cls || "") + '" data-alak="fioka" data-ruhak="' + saRuhaKod(ruhak) + '"' + (nezet ? ' data-nezet="' + nezet + '"' : "") + ">" + belso + "</g>"; }
 /* a lenyRajz párja. A kísérő (cls: kiser) repül: a jóváhagyott repülő pózban */
 function saLenyRajz(fazis, p, extra) {
-  var A = SA_ALAK[fazis], cls = extra && extra.cls || "", poz = !A[0] && /\b(kiser|repul)\b/.test(cls) ? "repul" : A[0];
-  var s = saBurok(p, "", cls, saTest(p, poz) + (poz === "alszik" ? "" : saOrr(poz || "oldal")));
+  var A = SA_ALAK[fazis], cls = extra && extra.cls || "", ruhak = extra && extra.ruhak, poz = !A[0] && /\b(kiser|repul)\b/.test(cls) ? "repul" : A[0];
+  var s = saBurok(p, "", cls, saTest(p, poz, ruhak) + (poz === "alszik" ? "" : saOrr(poz || "oldal")), ruhak);
   return A[1] === 1 ? s : '<g transform="scale(' + A[1] + ')">' + s + "</g>";
 }
 /* a lenyNezetRajz párja: szemből, hátulról (a fordulás és a pörgés köztes képe) */
-function saNezetRajz(nezet, p, opt) { return saBurok(p, nezet, opt && opt.cls, saTest(p, nezet) + (nezet === "elol" ? saOrr("elol") : "")); }
+function saNezetRajz(nezet, p, opt) { return saBurok(p, nezet, opt && opt.cls, saTest(p, nezet, opt && opt.ruhak) + (nezet === "elol" ? saOrr("elol") : ""), opt && opt.ruhak); }
 /* röptében (lenyRepul: elröppenés, a tetőablakhoz) a repülő póz, leszállva az álló */
 function saPozValt(sa, poz) {
   var a = sa.querySelector(".sa-alak"), p = lenyPal();
-  if (a && p.varazs) a.outerHTML = saTest(p, poz);
+  if (a && p.varazs) a.outerHTML = saTest(p, poz, saRuhaOlvas(sa));
 }
 
 /* ── a bolti kölyök (kolyok-mozdul.js KolyokFig): a saját karja mozog, a forgáspontok a rajz mértékében; SA_KM_KAR = a „lefelé” állás.
@@ -340,13 +342,14 @@ function saTukorSor(host) {
   if (!saElerheto() || !saItthon()) return;
   var l = lenyTar(), most = saForma(l), nev = l.nev || "a kissárkány", regi = lenyRegiPal(), sor = el("div", "uf-tukor-sor sa-tukor-sor");
   host.appendChild(el("div", "uf-tukor-cim sa-tukor-cim", "🐉 És " + nev + "? Koppints arra, amelyik legyen!"));
-  [["regi", "Eredeti alakja", regi], ["varazs", "✨ Varázsalakja", saPal(regi, lenyPalNev())]].forEach(function (a) {
+  [["regi", "Eredeti alakja", regi], ["varazs", "✨ Varázsalakja", saPal(regi, lenyPalNev(), l.vszin)]].forEach(function (a) {
     var b = el("button", "uf-tukor-kartya kicsi" + (a[0] === most ? " most" : ""));
     b.setAttribute("data-forma", a[0]);
-    b.innerHTML = '<svg viewBox="-88 -108 160 118" xmlns="http://www.w3.org/2000/svg"><ellipse cx="0" cy="1" rx="34" ry="5" fill="#3b2f66" opacity=".14"/>' + shKolyokRajz(a[2]) + "</svg>" +
+    b.innerHTML = '<svg viewBox="-88 -108 160 118" xmlns="http://www.w3.org/2000/svg"><ellipse cx="0" cy="1" rx="34" ry="5" fill="#3b2f66" opacity=".14"/>' + shKolyokRajz(a[2], { lista: kuldRajta(false, a[0]) }) + "</svg>" +
       '<span class="uf-tukor-nev">' + a[1] + "</span>" + (a[0] === most ? '<span class="uf-tukor-most">✓ Most ilyen</span>' : "");
     b.onclick = function () {
       hangGomb();
+      if (a[0] === "varazs" && !SA_SZINEK[l.vszin]) { saSzinLap(); return; }   /* az első átváltozás előtt a gyerek választ színt */
       $("odu-lap").hidden = true;
       if (a[0] !== saForma()) saAtvaltozik(a[0]);
       oduUniHaza();
@@ -356,22 +359,59 @@ function saTukorSor(host) {
   host.appendChild(sor);
   host.appendChild(el("div", "uf-tukor-al", "Bármikor visszaváltozhat, itt, a tükörnél."));
 }
+/* 🎨 a színválasztó: hat szín, ruha nélkül, hogy a színe látsszon. Koppintás = kijelöli és kimondja; a gomb véglegesíti.
+   Csak egyszer jön fel: a szín a sárkányé marad (átfesteni a fodrászatában lehet majd). */
+function saSzinLap() {
+  var l = lenyTar(), nev = l.nev || "a kissárkány", regi = lenyRegiPal(), k = null, host = $("odu-lap-tartalom"), sor = el("div", "uf-tukor-sor sa-szin-sor");
+  var al = el("div", "uf-tukor-al", "Koppints arra, amelyik a legjobban tetszik!"), gombok = el("div", "sa-szin-gombok"), jo = el("button", "nagy-gomb kiemelt", "✨ Ilyen legyen!"), vissza = el("button", "nagy-gomb", "⬅ Vissza");
+  host.innerHTML = "";
+  host.appendChild(el("div", "uf-tukor-cim", "🎨 Milyen színű legyen " + nev + "?"));
+  SA_SOR.forEach(function (sz) {
+    var b = el("button", "uf-tukor-kartya kicsi"); b.setAttribute("data-szin", sz);
+    b.innerHTML = '<svg viewBox="-88 -108 160 118" xmlns="http://www.w3.org/2000/svg"><ellipse cx="0" cy="1" rx="34" ry="5" fill="#3b2f66" opacity=".14"/>' + lenyRajz("fioka", saPal(regi, lenyPalNev(), sz)) + "</svg>" +
+      '<span class="uf-tukor-nev">' + SA_SZINEK[sz].nev + "</span>";
+    b.onclick = function () {
+      hangGomb(); k = sz; jo.disabled = false;
+      Array.prototype.forEach.call(sor.children, function (x) { x.classList.toggle("most", x === b); });
+      al.textContent = SA_SZINEK[sz].nev + "! Ilyen legyen?";
+      mondd(SA_SZINEK[sz].nev + "! Ilyen legyen?");
+    };
+    sor.appendChild(b);
+  });
+  jo.disabled = true;
+  jo.onclick = function () {
+    if (!k) return;
+    hangGomb(); l.vszin = k; ment();
+    $("odu-lap").hidden = true;
+    if (saForma() === "varazs") lenyOduFrissit(); else saAtvaltozik("varazs");
+    oduUniHaza();
+  };
+  vissza.onclick = function () { hangGomb(); ufTukorNyit(); };
+  gombok.appendChild(vissza); gombok.appendChild(jo);
+  host.appendChild(sor); host.appendChild(al); host.appendChild(gombok);
+  $("odu-lap").scrollTop = 0;
+  mondd("Milyen színű legyen " + nev + "? Koppints arra, amelyik a legjobban tetszik!");
+}
+/* a sárkány megszólal az odúban: buborék + hang */
+function saMondja(m) {
+  var h = kuldKolyokHol(), g = document.querySelector("#odu-szoba #leny-odu");
+  if (!h || !g || !oduAktiv()) return;
+  shBuborek(g, h[0] + 56, h[1] - 100, m, 1, lnIdo);
+  mondd((lenyTar().nev || "A kissárkány") + ": " + m);
+}
 /* a kölyök rajza az odúban, ahogy a lenyOduBelso is rajzolja (leny.js lenyOduKolyok) — a helyén cserélve, nem ugrik el */
 function saUjrarajz(r) { lenyNezetMutat(r.closest("#ln-fioka-flip"), null); r.innerHTML = lenyOduKolyok(); }
 var _saFut = false;   /* átváltozás közben nem indul új totyogás (leny.js lenyFiokaEl) */
 /* átváltozás: szikrák, a régi alak elhalványul, az új kirajzolódik (mint az unikornisé, ufAtvaltozik); nyugodt módban csak csere */
 function saAtvaltozik(forma) {
   if (_saFut) return;
-  lenyTar().forma = forma; ment();
+  lenyTar().forma = forma;
+  if (forma === "varazs") kuldRajtaTar(kuldTar(), true, true);   /* elsőre abban lép elő, ami a régi alakján van; innentől külön öltözik */
+  ment();
   if (SH_ALSZIK) { SH_ALSZIK = false; lenyOduFrissit(); }   /* az ágyában aludt: felkel hozzá */
   var f = document.querySelector("#odu-szoba #ln-fioka-poz"), r = f && f.querySelector("#ln-fioka-hop > g");
   if (!r) { lenyOduFrissit(); return; }
-  function szol() {
-    var h = kuldKolyokHol(), g = document.querySelector("#odu-szoba #leny-odu"), m = forma === "varazs" ? "Nézd, milyen lettem!" : "Újra a régi vagyok!";
-    if (!h || !g || !oduAktiv()) return;
-    shBuborek(g, h[0] + 56, h[1] - 100, m, 1, lnIdo);
-    mondd((lenyTar().nev || "A kissárkány") + ": " + m);
-  }
+  function szol() { saMondja(forma === "varazs" ? "Nézd, milyen lettem!" : "Újra a régi vagyok!"); }
   if (nyugiMod()) { saUjrarajz(r); szol(); return; }
   _saFut = true;
   var fel = document.createElementNS("http://www.w3.org/2000/svg", "g"), s = "";

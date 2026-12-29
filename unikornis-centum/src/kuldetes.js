@@ -33,7 +33,7 @@
        (tudasPalyaVege): a gyerek csak annyit lát, hogy kitöltött egy helyet. A kézi listán a „megy” amúgy is bent van.
    Mentés: P().kuld = { akt: { id, tip, liget, helyek: [{ p, resz, kesz, ks }], hozott, felrakva, ks, kezd, hir },
                         kesz: [{ id, nap }], holmi: { agy: [], haz: [], ruha: [] }, kint: { agy, haz },
-                        rajta: { nyak, fej, lab, hat }, keres: { op: [id], nap, v } }
+                        rajta: { nyak, fej, lab, hat }, rajtaV: ugyanaz a varázsalakon (+ farok, szarny), keres: { op: [id], nap, v } }
    Tiltólista: nincs határidő, nincs kudarc, nincs szám a gyerek tudásáról; a hozott és a felrakott darab soha nem vész el. */
 
 /* ── PULT-MÁTRIX 2. KÖR (2026-11-08, terv/pult-matrix-terv.html 3. szakasz): 🐉 PÁLYÁNKÉNT ──
@@ -81,6 +81,7 @@ function kuldTar(p) {
   ["agy", "haz", "ruha"].forEach(function (t) { if (!Array.isArray(k.holmi[t])) k.holmi[t] = []; });
   if (!k.kint || typeof k.kint !== "object") k.kint = {};
   if (!k.rajta || typeof k.rajta !== "object") k.rajta = {};
+  if (k.rajtaV && typeof k.rajtaV !== "object") delete k.rajtaV;
   if (k.keres && (typeof k.keres !== "object" || !Array.isArray(k.keres.op))) k.keres = null;
   return k;
 }
@@ -339,7 +340,7 @@ function kuldFelrak() {
   a.felrakva++;
   if (a.felrakva < KULD_RESZ) { ment(); return "resz"; }
   if (k.holmi[a.tip].indexOf(a.id) < 0) k.holmi[a.tip].push(a.id);
-  if (a.tip === "ruha") { k.rajta[SH_HOLMI_BY[a.id].hely] = a.id; ksLeHely(SH_HOLMI_BY[a.id].hely); }   /* a kész ruhát rögtön felveszi */
+  if (a.tip === "ruha") kuldFelvesz(k, SH_HOLMI_BY[a.id]);   /* a kész ruhát rögtön felveszi */
   else k.kint[a.tip] = a.id;   /* az új kerül ki, a régi megmarad (9. döntés) */
   k.kesz.push({ id: a.id, nap: tenyNap() });
   k.akt = null;
@@ -359,24 +360,37 @@ function kuldKintValt(id) {
   return k.kint[h.tip] === id;
 }
 
-/* a ruhaládánál: fel- vagy leveszi (helyenként egy lehet rajta). Visszaad: true = most rajta van, false = levette, null = nincs ilyen */
-function kuldRuhaValt(id) {
-  var k = kuldTar(), h = SH_HOLMI_BY[id];
-  if (!h || h.tip !== "ruha" || k.holmi.ruha.indexOf(id) < 0) return null;
-  if (k.rajta[h.hely] === id && !ksTakar(h.hely)) delete k.rajta[h.hely]; else { k.rajta[h.hely] = id; ksLeHely(h.hely); }   /* 🎁 a karácsonyi alatt nem látszik: koppintásra előkerül (karacsony-sarkany.js) */
-  ment();
-  return k.rajta[h.hely] === id;
+/* mit visel: a két alaknak külön van megjegyezve (rajta: a régi alak, rajtaV: a varázsalak, sarkany-varazs.js), így bármelyikre vált
+   vissza a gyerek, az pontosan olyan, mint volt. A varázsalak az első átváltozáskor a régi ruháiban jön (ir: innentől a sajátja) */
+function kuldRajtaTar(k, varazs, ir) {
+  if (!varazs) return k.rajta;
+  if (!k.rajtaV && ir) { k.rajtaV = {}; for (var hely in k.rajta) k.rajtaV[hely] = k.rajta[hely]; }
+  return k.rajtaV || k.rajta;
 }
-/* ami most a kölyökön van: [{ h, n }] — a készülő ruha (epul: csak az odúban) a saját helyén a régit eltakarja */
+function kuldFelvesz(k, h) { kuldRajtaTar(k, saForma() === "varazs", true)[h.hely] = h.id; ksLeHely(h.hely); }
+/* a ruhaládánál: fel- vagy leveszi (helyenként egy lehet rajta). Visszaad: true = most rajta van, false = levette, null = nincs ilyen,
+   vagy ez az alak nem tudja felvenni (h.varazs: csak a varázsalakra való) */
+function kuldRuhaValt(id) {
+  var k = kuldTar(), h = SH_HOLMI_BY[id], v = saForma() === "varazs";
+  if (!h || h.tip !== "ruha" || k.holmi.ruha.indexOf(id) < 0 || (h.varazs && !v)) return null;
+  var r = kuldRajtaTar(k, v, true);
+  if (r[h.hely] === id && !ksTakar(h.hely)) delete r[h.hely]; else kuldFelvesz(k, h);   /* 🎁 a karácsonyi alatt nem látszik: koppintásra előkerül (karacsony-sarkany.js) */
+  ment();
+  return r[h.hely] === id;
+}
+/* ami most a kölyökön van: [{ h, n }] — a készülő ruha (epul: csak az odúban) a saját helyén a régit eltakarja.
+   forma: "regi" | "varazs" — a másik alakja mit viselne (a varázstükör képei); hiányzik = a mostani alakja */
 var SH_RUHA_REND = ["hat", "lab", "nyak", "fej"];   /* rajzolási sorrend: a köpeny legalul, a sál a gallér fölött */
-function kuldRajta(epul) {
-  if (!kuldVan()) return ksRatet([]);
-  var k = kuldTar(), a = k.akt, l = [], fog = {};
+function kuldRajta(epul, forma) {
+  var v = (forma || saForma()) === "varazs";
+  if (!kuldVan()) return v ? [] : ksRatet([]);
+  var k = kuldTar(), a = k.akt, l = [], fog = {}, r = kuldRajtaTar(k, v);
   if (epul && a && a.tip === "ruha" && SH_HOLMI_BY[a.id]) { l.push({ h: SH_HOLMI_BY[a.id], n: a.felrakva }); fog[SH_HOLMI_BY[a.id].hely] = 1; }
-  Object.keys(k.rajta).forEach(function (hely) {
-    var h = SH_HOLMI_BY[k.rajta[hely]];
+  Object.keys(r).forEach(function (hely) {
+    var h = SH_HOLMI_BY[r[hely]];
     if (h && !fog[hely] && k.holmi.ruha.indexOf(h.id) >= 0) l.push({ h: h, n: KULD_RESZ });
   });
+  if (v) return l;   /* a varázsalaknak saját rétegsora van (sarkany-varazs-ruha.js), és a karácsonyi szetthez nincs rajza */
   return ksRatet(l.sort(function (x, y) { return SH_RUHA_REND.indexOf(x.h.hely) - SH_RUHA_REND.indexOf(y.h.hely); }), fog);   /* 🎁 karácsonyi rátét (karacsony-sarkany.js) */
 }
 

@@ -1,4 +1,5 @@
 /* ═══ 🐉 A VARÁZSSÁRKÁNY RUHÁI — PROTOTÍPUS (a sarkany-varazsalak-rajz.js folytatása) ═══
+   2026-12-29 óta a játékban él: src/sarkany-varazs-ruha.js (ott javítsd).
    1. A hat új tárgy saját rajza azokban a pózokban, ahol más a testrész (h.n; a többi az oldalnézetből öröklődik, saPozReszek).
    2. A nyolc régi ruha (src/sarkany-holmi.js SH_HOLMI) az új testen: ugyanaz az azonosító, ugyanannyi részlet, ugyanaz a sorrend,
       ezért a megszerzett és a félkész ruha is átjön. Új rétegek: kop (a testen, a szárny mögött), zsak (a szárny fölött). */

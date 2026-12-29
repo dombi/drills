@@ -2112,11 +2112,14 @@ svg.fg{ width:1.3em; height:1.3em; display:inline-block; vertical-align:middle; 
 .ln-hop .sarkany.varazs .sz-kar{ animation:saLep .9s ease-in-out -.45s infinite; }
 .ln-hop .sarkany.varazs .sz-lab.tavol{ animation-delay:-.45s; }
 .ln-hop .sarkany.varazs .sz-kar.tavol{ animation-delay:0s; }
+.sarkany.varazs .sa-kopeny{ transform-box:view-box; animation:saKopeny 4.2s ease-in-out infinite; }
+.sarkany.varazs.repul .sa-kopeny, .sarkany.varazs.kiser .sa-kopeny{ animation-duration:1.5s; }
+@keyframes saKopeny{ 0%,100%{ transform:rotate(0); } 50%{ transform:rotate(-3deg); } }
 @keyframes saLebben{ 0%,66%,100%{ transform:rotate(0); } 75%{ transform:rotate(5deg); } 84%{ transform:rotate(-5deg); } 92%{ transform:rotate(2deg); } }
 @keyframes saCsap{ 0%,100%{ transform:rotate(7deg) scale(1,1); } 50%{ transform:rotate(-17deg) scale(.97,.86); } }
 @keyframes saLog{ 0%,100%{ transform:rotate(-4deg); } 50%{ transform:rotate(5deg); } }
 @keyframes saLep{ 0%,100%{ transform:rotate(-13deg); } 50%{ transform:rotate(13deg); } }
-@media (prefers-reduced-motion: reduce){ .sarkany.varazs [class^="sz-"]{ animation:none !important; } }
+@media (prefers-reduced-motion: reduce){ .sarkany.varazs [class^="sz-"], .sarkany.varazs .sa-kopeny{ animation:none !important; } }
 @keyframes szLelegz{ 0%,100%{ transform:scale(1,1); } 50%{ transform:scale(1.015,.985); } }
 @keyframes szLebben{ 0%,70%,100%{ transform:rotate(0); } 78%{ transform:rotate(-14deg); } 86%{ transform:rotate(4deg); } 93%{ transform:rotate(-8deg); } }
 @keyframes szCsap{ 0%,100%{ transform:rotate(8deg); } 50%{ transform:rotate(-26deg); } }
@@ -3123,12 +3126,18 @@ yomozotabla-egytabla-rajzterv.html, ✅ K1–K3): fent a nevek (fej + név), ala
 .kuld-ruha:hover{ transform:translateY(-3px); }
 .kuld-ruha.rajta{ background:#fff6d6; border-color:#e0a800; box-shadow:0 0 0 3px #ffe9a8; }
 .kuld-ruha svg{ width:72%; height:auto; }
+.kuld-ruha svg.sa-ruha-kep{ width:84%; aspect-ratio:1; }   /* 🐉✨ a varázsalak ruhája: a képkerete mért (SA_RUHA_VB) */
+.kuld-csak-varazs{ position:relative; border-style:dashed; }   /* a régi alaknál: ez a varázsalakra való */
+.kuld-csak-varazs svg{ opacity:.6; }
+.kuld-csak-varazs::after{ content:"✨"; position:absolute; top:4px; right:7px; font-size:18px; }
 .kuld-ruha span{ font-size:clamp(13px,2.8vw,16px); font-weight:800; color:#4a3b7a; }
 /* 🧰 a láda soronként: ruhák, ágyak, kisházak (12-13) — sok holminál görgethető */
 .kuld-tabla-lap.kuld-oltozo{ max-height:calc(var(--mag) - 24px); overflow-y:auto; }
 .kuld-oltozo .kuld-oltozo-kep{ max-height:28vh!important; }
 .kuld-lada-sor{ display:flex; align-items:center; gap:8px; margin-top:8px; padding-top:8px; border-top:2px dashed #ecdcc4; }
-.kuld-lada-sor:first-of-type{ border-top:none; }
+.kuld-oltozo-fent{ position:sticky; top:-14px; z-index:2; margin:-14px -16px 0; padding:14px 16px 6px; background:#fffaf0; border-bottom:2px dashed #ecdcc4; }   /* sok holminál görgetni kell: a kép és a válasza végig látszik */
+.kuld-oltozo-fent .kuld-tabla-mondat{ margin:2px 0 4px; }
+.kuld-oltozo-fent + .kuld-lada-sor{ border-top:none; }
 .kuld-lada-jel{ font-size:26px; flex:0 0 auto; }
 .kuld-lada-sor .kuld-ruhak{ flex:1; }
 .kuld-ruha.kuld-lada-agy svg, .kuld-ruha.kuld-lada-haz svg{ width:92%; }

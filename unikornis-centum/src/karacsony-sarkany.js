@@ -53,16 +53,19 @@ function ksDoboz(nyitva) { return karDoboz(true, nyitva) + '<g transform="transl
 /* ── FEL ÉS LE ── mentés (lovanként): P().karacsony.sarkany = { hozva: 1 (a ló már odavitte), be: 1 (most rajta van),
    le: { hely: 1 } (ezen a helyen a gyerek azóta mást adott rá a ládából) } ── */
 function ksTar() { var t = karTar(); if (!t.sarkany || typeof t.sarkany !== "object") t.sarkany = {}; return t.sarkany; }
-function ksRajta() { var p = typeof P === "function" && P(), k = p && p.karacsony && p.karacsony.sarkany; return !!(k && k.be); }
-function ksTakar(hely) { return ksRajta() && !(ksTar().le || {})[hely]; }
+/* a varázsalakhoz (sarkany-varazs.js) nincs karácsonyi rajz: azon nem látszik, a régi alakon visszajön (a mentés nem változik) */
+function ksBe() { var p = typeof P === "function" && P(), k = p && p.karacsony && p.karacsony.sarkany; return !!(k && k.be); }
+function ksRajta() { return ksBe() && saForma() !== "varazs"; }
+function ksTakarja(hely) { return ksBe() && !(ksTar().le || {})[hely]; }
+function ksTakar(hely) { return ksRajta() && ksTakarja(hely); }
 function ksLeHely(hely) { if (ksRajta()) { var t = ksTar(); if (!t.le) t.le = {}; t.le[hely] = 1; } }
 /* a kuldRajta hívja: a saját ruhák helyett a karácsonyi; amit a gyerek azóta ráadott, előrébb való.
    A készülő ruha (fog) csak a felrakás jelenetében látszik (KS_EPUL), utána visszajön a karácsonyi */
-function ksRatet(l, fog) {
-  if (!ksRajta()) return l;
+function ksRatet(l, fog) {   /* csak a régi alaknak (a tükör a varázsalak mellett is mutatja a régit, ezért ksBe) */
+  if (!ksBe()) return l;
   fog = KS_EPUL && fog || {};
-  l = l.filter(function (t) { return fog[t.h.hely] || !ksTakar(t.h.hely); });
-  KS_SZETT.forEach(function (id) { var h = SH_HOLMI_BY[id]; if (!fog[h.hely] && ksTakar(h.hely)) l.push({ h: h, n: KULD_RESZ }); });
+  l = l.filter(function (t) { return fog[t.h.hely] || !ksTakarja(t.h.hely); });
+  KS_SZETT.forEach(function (id) { var h = SH_HOLMI_BY[id]; if (!fog[h.hely] && ksTakarja(h.hely)) l.push({ h: h, n: KULD_RESZ }); });
   return l.sort(function (x, y) { return SH_RUHA_REND.indexOf(x.h.hely) - SH_RUHA_REND.indexOf(y.h.hely); });
 }
 
@@ -79,6 +82,7 @@ function ksOduKot(svg) {
   d.addEventListener("click", function () {
     if (_shFut || _lnFut || KS_VAR) return;
     if (SH_ALSZIK) { SH_ALSZIK = false; lenyOduFrissit(); }   /* az ágyában aludt: felkel hozzá */
+    if (saForma() === "varazs") { hangGomb(); saMondja("Ez a régi alakomra való!"); return; }
     if (ksTar().hozva) { ksValt(); return; }
     hangGomb();
     if (ODU_FEKSZIK) { KS_VAR = true; oduFelkel(false, function () { KS_VAR = false; if (oduAktiv()) ksViszi(); }); setTimeout(function () { KS_VAR = false; }, 6000); }

@@ -68,7 +68,8 @@ function lenyPalNev(lenyKulcs) { var n = LENY_SZIN[lenyKulcs || mentes.leny]; re
 function lenyRegiPal(lenyKulcs) { return LENY_PAL[lenyPalNev(lenyKulcs)]; }
 function lenyPal(lenyKulcs) {
   var regi = lenyRegiPal(lenyKulcs);
-  return saForma(lenyKulcs ? lenyTar(mentes.profilok[lenyKulcs]) : null) === "varazs" ? saPal(regi, lenyPalNev(lenyKulcs)) : regi;
+  var l = lenyTar(lenyKulcs ? mentes.profilok[lenyKulcs] : null);
+  return saForma(l) === "varazs" ? saPal(regi, lenyPalNev(lenyKulcs), l.vszin) : regi;
 }
 /* a tojás hol tart: { i: 0 reccs | 1 repedés | 2 kikelhet, kesz } */
 function lenyTojasAll(l) { return erik(l, LENY_TOJAS_LEPCSO.slice(0, LENY_NAP.tojas)); }
