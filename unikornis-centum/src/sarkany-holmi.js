@@ -440,6 +440,7 @@ function shHolmiSVG(h, n, opt) {
     }
     s += R.e;
   } else {
+    if (p.regi) p = p.regi;   /* a tábla képe a régi alakon: a ruhák a varázsalakra a 2. körben kerülnek (sarkany-varazs.js) */
     var fej = R.f, k = lenyRajz("fioka", p, { cls: opt.cls || "" });
     if (fej) { var i = k.indexOf('</g></g><g class="ln-szikra"'); if (i > 0) k = k.slice(0, i) + fej + k.slice(i); }
     s = R.h + k + R.e;
@@ -451,6 +452,7 @@ function shHolmiSVG(h, n, opt) {
    Az odú, a kert és a kísérő ezt rajzolja. */
 function shKolyokRajz(p, opt) {
   opt = opt || {}; p = p || lenyPal();
+  if (p.varazs) return '<g class="sh-kolyok">' + lenyRajz("fioka", p, { cls: opt.cls || "" }) + "</g>";   /* ✨ varázsalak: a ruhák a 2. körben jönnek rá, addig a ládában várnak */
   var R = { h: "", e: "", f: "" }, l = opt.lista ? opt.lista.slice().sort(function (x, y) { return SH_RUHA_REND.indexOf(x.h.hely) - SH_RUHA_REND.indexOf(y.h.hely); }) : kuldRajta(opt.epul);
   l.forEach(function (t) {
     var r = shReszek(t.h, t.n, t.n < KULD_RESZ ? opt.uj : null, p);

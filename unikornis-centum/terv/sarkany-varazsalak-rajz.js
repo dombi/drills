@@ -1,4 +1,5 @@
-/* ═══ 🐉 KISSÁRKÁNY VARÁZSALAKBAN — PROTOTÍPUS (a kódkörben kerül a src/-be) ═══
+/* ═══ 🐉 KISSÁRKÁNY VARÁZSALAKBAN — PROTOTÍPUS. Az alak 2026-12-29 óta a játékban él: src/sarkany-varazs.js (ott javítsd);
+   innen a tárgyak rajzai (SA_HOLMI) és a sarkany-varazsalak-ruhak.js ruhái jönnek még át (2–3. kódkör). ═══
    Az ALAK végleges: a producer 2026-12-28-án jóváhagyta („ez legyen”). Képregényes fiatal sárkány az unikornis stílusában.
    Hat alapszín (SA_SZINEK) + hat saját tárgy (SA_HOLMI, tárgyanként 10 részlet). saSarkany(szín, saHolmiReszek(lista)).
    Keret: x −70…520, y 0…515, talaj y = 500, jobbra néz. */

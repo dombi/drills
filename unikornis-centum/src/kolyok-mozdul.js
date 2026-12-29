@@ -31,18 +31,32 @@ function KolyokFig(szulo, o) {
   this.x = o.x || 0; this.y = o.y || 0; this.s = o.s || 1; this.dir = o.dir || 1;
   this.g = document.createElementNS(KM_NS, "g"); this.g.setAttribute("class", "km-kolyok"); szulo.appendChild(this.g);
   this.alap = o.poz || "var"; this.nev = this.alap; this.pt = 0; this.seta = null; this.setaV = 0;
-  this.v = {}; for (var k in KM_POZ["var"]) this.v[k] = KM_POZ[this.alap][k];
+  this.varazs = !!lenyPal().varazs;
+  this.v = {}; for (var k in KM_POZ["var"]) this.v[k] = this.cel(this.alap, k);
   this.t0 = performance.now(); this.pislog = this.t0 + 1500 + Math.random() * 1500;
   this.rajzol(); _kmLista.push(this); kmIndit();
 }
+/* egy póz szöge; a varázsalaknak néhol sajátja van (sarkany-varazs.js SA_KM_POZ) */
+KolyokFig.prototype.cel = function (nev, resz) {
+  var s = this.varazs && SA_KM_POZ[nev];
+  return s && typeof s[resz] === "number" ? s[resz] : KM_POZ[nev][resz];
+};
 KolyokFig.prototype.rajzol = function () {
   var self = this, p = lenyPal();
   this.g.innerHTML = '<g class="km-test">' + shKolyokRajz(p) + '</g>';
-  this.test = this.g.firstChild; this.r = {};
+  this.test = this.g.firstChild; this.r = {}; this.varazs = !!p.varazs;
   function fog(el, nev) { if (!el) return; var w = document.createElementNS(KM_NS, "g"); el.parentNode.insertBefore(w, el); w.appendChild(el); self.r[nev] = w; }
   fog(this.test.querySelector(".sz-fej"), "fej");
   fog(this.test.querySelector(".sz-szarny"), "szarny");
   fog(this.test.querySelector(".sz-farok"), "farok");
+  if (this.varazs) {   /* ✨ a varázsalaknak saját, hajlított karja van: az mozog, mindennek a legelején */
+    fog(this.test.querySelector(".sz-kar:not(.tavol)"), "kar");
+    if (this.r.kar) this.r.kar.parentNode.appendChild(this.r.kar);
+  } else this.mancs(p);
+  this.szemek = Array.prototype.slice.call(this.test.querySelectorAll(".sz-szem"));
+  this.kirak();
+};
+KolyokFig.prototype.mancs = function (p) {
   /* a bolti mancs: a fióka rövid karja (M14 -28…) helyett, a ruhák FÖLÖTT */
   Array.prototype.forEach.call(this.test.querySelectorAll("path"), function (q) { if (/^M14 -28q/.test(q.getAttribute("d") || "")) q.setAttribute("display", "none"); });
   var w = document.createElementNS(KM_NS, "g"), kd = "M12 -30q9 6 19 5";
@@ -50,13 +64,11 @@ KolyokFig.prototype.rajzol = function () {
     '<circle cx="31" cy="-25" r="6.2" fill="' + p.b + '" stroke="' + p.d + '" stroke-width="2.2"/>' +
     [[35.5, -28.5], [37, -24.5], [35.5, -20.5]].map(function (t) { return '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="2" fill="' + p.has + '" stroke="' + p.d + '" stroke-width="1.2"/>'; }).join("");
   (this.test.querySelector(".sh-kolyok") || this.test).appendChild(w); this.r.kar = w;
-  this.szemek = Array.prototype.slice.call(this.test.querySelectorAll(".sz-szem"));
-  this.kirak();
 };
 KolyokFig.prototype.poz = function (nev, ms) {
   var self = this; clearTimeout(this.vt);
   this.nev = KM_POZ[nev] ? nev : "var"; this.pt = performance.now();
-  if (lkCsokkent()) { var c = KM_POZ[this.nev]; for (var k in KM_POZ["var"]) this.v[k] = c[k]; this.kirak(); }
+  if (lkCsokkent()) { for (var k in KM_POZ["var"]) this.v[k] = this.cel(this.nev, k); this.kirak(); }
   if (ms) this.vt = setTimeout(function () { self.poz(self.alap); }, ms);
 };
 KolyokFig.prototype.setal = function (x1, ms, kesz) {
@@ -64,14 +76,14 @@ KolyokFig.prototype.setal = function (x1, ms, kesz) {
   this.seta = { x0: this.x, x1: x1, t0: performance.now(), ms: ms || 1200, kesz: kesz };
 };
 KolyokFig.prototype.kirak = function () {
-  var v = this.v, R = this.r;
+  var v = this.v, R = this.r, F = this.varazs ? SA_KM_PIVOT : KM_PIVOT, kar0 = this.varazs ? SA_KM_KAR : 0;
   this.g.setAttribute("transform", "translate(" + this.x.toFixed(1) + " " + this.y.toFixed(1) + ") scale(" + (this.s * this.dir).toFixed(3) + " " + this.s.toFixed(3) + ")");
   this.test.setAttribute("transform", "translate(0 " + ((v.dy || 0) + this.setaV).toFixed(2) + ") rotate(" + v.lean.toFixed(2) + ")");
-  ["fej", "szarny", "farok", "kar"].forEach(function (n) { if (R[n]) R[n].setAttribute("transform", "rotate(" + v[n].toFixed(2) + " " + KM_PIVOT[n][0] + " " + KM_PIVOT[n][1] + ")"); });
+  ["fej", "szarny", "farok", "kar"].forEach(function (n) { if (R[n]) R[n].setAttribute("transform", "rotate(" + (v[n] - (n === "kar" ? kar0 : 0)).toFixed(2) + " " + F[n][0] + " " + F[n][1] + ")"); });
 };
 KolyokFig.prototype.lep = function (most, dt) {
   var c = KM_POZ[this.nev], v = this.v, csok = lkCsokkent(), k = csok ? 1 : Math.min(1, dt * 7), t = (most - this.t0) / 1000, pt = (most - this.pt) / 1000;
-  for (var n in KM_POZ["var"]) v[n] += (c[n] - v[n]) * k;
+  for (var n in KM_POZ["var"]) v[n] += (this.cel(this.nev, n) - v[n]) * k;
   v.dy = 0;
   if (!csok) {
     v.farok += 5 * Math.sin(t * 1.8) * k;                                   /* a farok mindig lassan leng */
@@ -97,7 +109,7 @@ KolyokFig.prototype.lep = function (most, dt) {
   this.kirak();
 };
 /* a kölyök orra az SVG-ben (a fióka orr-horgonya: LENY_HORGONY.oldal.orr), hogy a tűz onnan induljon */
-KolyokFig.prototype.orr = function () { return [this.x + 53 * this.s * this.dir, this.y - 54 * this.s]; };
+KolyokFig.prototype.orr = function () { var o = this.varazs ? SA_ORR.oldal : [53, -54]; return [this.x + o[0] * this.s * this.dir, this.y + o[1] * this.s]; };
 var KM_TUZ_SZIN = ["#ffd24d", "#ffb347", "#ff8a3d", "#fff3a8"];
 function kmTuz(g, x0, y0, x1, y1, szinek) {
   if (!g || lkCsokkent()) return;

@@ -62,7 +62,14 @@ function lenyTar(p) {
   }
   return l;
 }
-function lenyPal(lenyKulcs) { return LENY_PAL[LENY_SZIN[lenyKulcs || mentes.leny]] || LENY_PAL.menta; }
+/* a mostani (vagy a megadott) ló sárkányának palettája; ha a gyerek a varázstükörnél átváltotta, a varázsalaké — innen tudja minden rajzoló,
+   melyik alak kell (sarkany-varazs.js). A régi alak palettája mindig a lenyRegiPal */
+function lenyPalNev(lenyKulcs) { var n = LENY_SZIN[lenyKulcs || mentes.leny]; return LENY_PAL[n] ? n : "menta"; }
+function lenyRegiPal(lenyKulcs) { return LENY_PAL[lenyPalNev(lenyKulcs)]; }
+function lenyPal(lenyKulcs) {
+  var regi = lenyRegiPal(lenyKulcs);
+  return saForma(lenyKulcs ? lenyTar(mentes.profilok[lenyKulcs]) : null) === "varazs" ? saPal(regi, lenyPalNev(lenyKulcs)) : regi;
+}
 /* a tojás hol tart: { i: 0 reccs | 1 repedés | 2 kikelhet, kesz } */
 function lenyTojasAll(l) { return erik(l, LENY_TOJAS_LEPCSO.slice(0, LENY_NAP.tojas)); }
 
@@ -200,6 +207,7 @@ function lnFej(p, R) {
 function lnCsillag(x, y, r, c) { return '<path d="M' + x + " " + (y - r) + "L" + lnF(x + r * 0.3) + " " + lnF(y - r * 0.3) + "L" + (x + r) + " " + y + "L" + lnF(x + r * 0.3) + " " + lnF(y + r * 0.3) + "L" + x + " " + (y + r) + "L" + lnF(x - r * 0.3) + " " + lnF(y + r * 0.3) + "L" + (x - r) + " " + y + "L" + lnF(x - r * 0.3) + " " + lnF(y - r * 0.3) + 'Z" fill="' + c + '"/>'; }
 /* a lény: fazis = fioka | kolyok | nagy | alvo; p = paletta (lenyPal); extra.sapka = héjsapka a fején, extra.cls */
 function lenyRajz(fazis, p, extra) {
+  if (p.varazs && SA_ALAK[fazis]) return saLenyRajz(fazis, p, extra);   /* ✨ varázsalak (sarkany-varazs.js) */
   var R = LENY_RAJZ[fazis], k = lnKv(p); extra = extra || {};
   var bx = R.test[0], by = R.test[1], rx = R.test[2], ry = R.test[3], s = "";
   /* 1. hátsó szárny, hátsó lábak */
@@ -333,6 +341,7 @@ function lnNzOrr() {
    A rétegsor nézetenként rögzített; a ruha a saját réseibe kerül (sarkany-holmi.js shNezetRes). */
 function lenyNezetRajz(nezet, p, opt) {
   opt = opt || {};
+  if (p.varazs) return saNezetRajz(nezet, p, opt);   /* ✨ varázsalak */
   var R = LENY_RAJZ.fioka, s;
   function r(res) { return typeof shNezetRes === "function" ? shNezetRes(opt.ruhak || [], nezet, res, p, R) : ""; }
   if (nezet === "elol") s = r("hatso") + lnNzSzarnyak(p, nezet) + lnNzFarok(p, nezet) + lnNzTest(p, nezet) + lnNzLab(p, nezet) + lnNzKar(p) + r("test") + r("nyak") + lnNzFej(p, nezet, R, r("fej")) + r("elol") + lnNzOrr();
@@ -404,6 +413,8 @@ function lenyPorog(el, ms, kesz) {
     el._lnFordul = setTimeout(kocka, km);
   })();
 }
+/* röptében / leszállva (sa = a .sarkany csoport): gyors szárnycsapás; a varázsalak a repülő pózára vált */
+function lenyRepul(sa, be) { if (!sa) return; sa.classList.toggle("repul", !!be); saPozValt(sa, be ? "repul" : ""); }
 function lenyTusszent(gyoker) {
   if (!gyoker) return;
   Array.prototype.forEach.call(gyoker.querySelectorAll("[data-szikra]"), function (e) { e.classList.remove("ki"); void e.getBBox(); e.classList.add("ki"); });
@@ -503,10 +514,10 @@ function lenyOduBelso(mod) {
     if (mod === "kolyok") s += kuldOduExtra();   /* 🐉 kívánság-tábla, darab-kupac, 💭 */
     if (mod === "fioka" || mod === "kolyok") s += ksOduSVG();   /* 🎁 a kissárkány karácsonyi doboza (karacsony-sarkany.js) */
     if ((mod === "fioka" || mod === "kolyok") && !(shAgy && SH_ALSZIK && !shAgy.epul)) {   /* ha az ágyában alszik, nem totyog */
-      var ko = mod === "kolyok" && lenyKolyokNagy(l), h = (ko ? LENY_ODU.kHelyek : LENY_ODU.helyek)[0], sk = ko ? LENY_ODU.kolyok : fs, sapka = l.fazis === "fioka" && !otthon && gyakNap() === l.t;   /* a kikelés napján még rajta a héjsapka */
+      var ko = mod === "kolyok" && lenyKolyokNagy(l), h = (ko ? LENY_ODU.kHelyek : LENY_ODU.helyek)[0], sk = ko ? LENY_ODU.kolyok : fs;
       s += '<g id="ln-fioka-poz" class="ln-seta" style="transform:translate(' + h[0] + "px," + h[1] + 'px)" role="button" aria-label="' + htmlVed(l.nev || "Fióka") + '">' +
         '<ellipse cx="0" cy="2" rx="' + lnF((ko ? 52 : 30) * sk) + '" ry="6" fill="#3b2f66" opacity=".16"/>' +
-        '<g id="ln-fioka-flip" style="transform:scale(1,1)"><g id="ln-fioka-hop"><g transform="scale(' + sk + ')">' + ((mod === "kolyok" || ksRajta()) && !ko ? shKolyokRajz(p, { epul: 1 }) : lenyRajz(ko ? "kolyok" : "fioka", p, { sapka: sapka })) + "</g></g></g>" +   /* 👕 a kölyök a ruháiban, a készülő ruhával (sarkany-holmi.js) */
+        '<g id="ln-fioka-flip" style="transform:scale(1,1)"><g id="ln-fioka-hop"><g transform="scale(' + sk + ')">' + lenyOduKolyok() + "</g></g></g>" +
         (ko ? '<rect x="-64" y="-112" width="128" height="116" fill="transparent"/>' : '<rect x="-46" y="-100" width="92" height="104" fill="transparent"/>') + lnNevTabla(l.nev || "") + "</g>";
     }
   } else {
@@ -519,6 +530,12 @@ function lenyOduBelso(mod) {
     s += lenyFeszekElol(fx, fy, fs);
   }
   return s;
+}
+/* a kölyök rajza az odúban: a ruháiban, a készülő ruhával (sarkany-holmi.js); a kikelés napján még rajta a héjsapka */
+function lenyOduKolyok() {
+  var p = lenyPal(), l = lenyTar(), mod = lenyOduMod(), ko = mod === "kolyok" && lenyKolyokNagy(l);
+  if ((mod === "kolyok" || ksRajta()) && !ko) return shKolyokRajz(p, { epul: 1 });
+  return lenyRajz(ko ? "kolyok" : "fioka", p, { sapka: l.fazis === "fioka" && mod !== "otthon" && gyakNap() === l.t });
 }
 /* 🗺️ a térkép-tekercs a fészekben (kaland fázis): enyhén dereng, koppintásra nyílik a kalandtérkép */
 function lenyTekercs(x, y) {
@@ -554,9 +571,9 @@ function lenyHelyek() { return lenyKolyokNagy() ? LENY_ODU.kHelyek : LENY_ODU.he
 function lenyRebben(f) {
   var hop = f && f.querySelector("#ln-fioka-hop"), sa = f && f.querySelector(".sarkany");
   if (!hop) return;
-  hop.setAttribute("class", "ln-rebben"); if (sa) sa.classList.add("repul");
+  hop.setAttribute("class", "ln-rebben"); lenyRepul(sa, true);
   Array.prototype.forEach.call(f.querySelectorAll("[data-bub]"), function (e, i) { e.classList.remove("ki"); e.style.animationDelay = (i * 0.35) + "s"; void e.getBBox(); e.classList.add("ki"); });
-  lnIdo(1500, function () { if (hop.getAttribute("class") === "ln-rebben") hop.setAttribute("class", ""); if (sa) sa.classList.remove("repul"); });
+  lnIdo(1500, function () { if (hop.getAttribute("class") === "ln-rebben") hop.setAttribute("class", ""); lenyRepul(sa, false); });
 }
 /* a renderOdu hívja minden rajzoláskor: koppintások + a fióka élete */
 function lenyOduKot(svg) {
@@ -604,7 +621,7 @@ function lenyTojasKopp(svg) {
   mondd(mod === "tojas1" ? "Kop-kop… Valaki van odabent!" : "Kop-kop-kop! Már nagyon készülődik!");
 }
 function lenyFiokaKopp(svg) {
-  var f = svg.querySelector("#ln-fioka-poz"); if (!f || _lnFut) return;
+  var f = svg.querySelector("#ln-fioka-poz"); if (!f || _lnFut || _saFut) return;
   var ko = lenyKolyokNagy();
   if (!ko) lenyFelenk(f.querySelector("#ln-fioka-flip"), 1600);   /* felénk fordul, úgy tüsszent */
   if (ko) lenyRebben(f); else lenyTusszent(f);
@@ -617,6 +634,7 @@ function lenyFiokaEl(svg, hol) {
   lnIdo(5200 + Math.random() * 3500, function () {
     var f = svg.querySelector("#ln-fioka-poz"), flip = svg.querySelector("#ln-fioka-flip"), hop = svg.querySelector("#ln-fioka-hop");
     if (!f || !document.body.contains(f)) return;
+    if (_saFut) { lenyFiokaEl(svg, hol); return; }   /* ✨ épp átváltozik (sarkany-varazs.js) */
     if (Math.random() < 0.25) { if (lenyKolyokNagy()) lenyRebben(f); else lenyTusszent(f); lenyFiokaEl(svg, hol); return; }
     var H = lenyHelyek(), uj = (hol + 1 + Math.floor(Math.random() * (H.length - 1))) % H.length, a = H[hol], b = H[uj];
     var mp = Math.max(0.9, Math.abs(b[0] - a[0]) / 70);
@@ -800,7 +818,7 @@ function lenyElroppenes() {
   lnIdo(3800, function () {
     var hop = svg.querySelector("#ln-fioka-hop"), sa = f.querySelector(".sarkany");
     if (hop && !nyugiMod()) hop.setAttribute("class", "ln-hop");
-    if (sa) sa.classList.add("repul");
+    lenyRepul(sa, true);
     f.style.transition = "transform 3.4s cubic-bezier(.5,0,.8,.6)";
     f.style.transform = "translate(" + lnF(jobb) + "px," + lnF(fy - 30) + "px)";
     uniFordul(document.getElementById("odu-uni-flip"), 1);

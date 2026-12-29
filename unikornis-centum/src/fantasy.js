@@ -619,6 +619,7 @@ function ufTukorNyit() {
     kk.onclick = function () { hangGomb(); ufKolcsonLap(); };
     host.appendChild(kk);
   }
+  saTukorSor(host);   /* 🐉 a kissárkány is választhat (sarkany-varazs.js) */
   $("odu-lap").hidden = false;
 }
 /* az első alkalom: „Melyik lovad változzon át?” — mind az öt ló a mostani alakjában; lehet nemet is mondani */
@@ -637,6 +638,7 @@ function ufLoValaszt() {
   });
   host.appendChild(sor);
   host.appendChild(el("div", "uf-tukor-al", "A többi lovad később is átváltozhat, a saját odújában, ennél a tükörnél."));
+  saTukorSor(host);   /* 🐉 */
   var nem = el("button", "nagy-gomb uf-most-nem", "Most nem");
   nem.onclick = function () { hangGomb(); $("odu-lap").hidden = true; ufHivo("🪞 A tükör itt marad. Bármikor visszajöhetsz.", 4500); };
   host.appendChild(nem);
@@ -765,7 +767,7 @@ function ufAjandekJelenet() {
     ".uf-tukor-nev{font-weight:800;font-size:1.1em;color:#5a3f8a}\n.uf-tukor-most{font-size:.9em;color:#9a6f1e;font-weight:700}\n" +
     ".uf-tukor-kartya.kicsi{width:min(30%,170px);padding:6px}\n" +
     ".uf-tukor-al{text-align:center;color:#7a6a5e;margin:12px 0 4px;font-size:.95em}\n" +
-    ".uf-most-nem{display:block;margin:10px auto 0}\n" +
+    ".uf-most-nem{display:block;margin:10px auto 0}\n.sa-tukor-sor .uf-tukor-kartya.kicsi{width:min(44%,170px)}\n.sa-tukor-cim{margin-top:20px;border-top:2px dashed #e6d8f5;padding-top:14px}\n" +
     ".uf-nev-racs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:0 auto 12px}\n" +
     ".uf-nev-gomb{padding:12px 8px;border-radius:14px;border:3px solid #d9c8f5;background:#fffaf0;font:inherit;font-weight:800;font-size:1.05em;color:#5a3f8a;cursor:pointer}\n" +
     ".uf-nev-gomb.valasztott{border-color:#e0a92e;background:#fff3d6}\n" +

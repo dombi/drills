@@ -594,7 +594,7 @@ function egKolyokFel(svg, nyugi) {
   EG_ODU.kolyokEl = f;
   f.style.transition = nyugi ? "none" : "transform 1.15s cubic-bezier(.45,0,.3,1)";
   f.style.transform = "translate(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px)";
-  if (sa && !nyugi) sa.classList.add("repul");
+  if (!nyugi) lenyRepul(sa, true);
   lenyFordul(flip, 1);
   var teto = svg.querySelector("#odu-t-teto");
   _egOduIdo.push(setTimeout(function () {         /* rálehel: párakör az üvegen */

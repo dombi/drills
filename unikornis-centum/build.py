@@ -111,6 +111,7 @@ MODULES = [
     "tunderlegelo.js",    # 6k2h) 🌸 Tündérlegelő (atlepo): kosár telik → polcra, a virágkapu kivirágzik, a varázsalak belép rajta, 8 holmi, Holdlegelő (12-12)
     "lepespince.js",      # 6k2i) 🍯 Lépes-pince (erdo-melye, kulcs: pince): a lép soronként megtelik, a varázsalak megérinti, 8 holmi, Csillagméz-terem (12-12; a belso.js UTÁN töltődik, felülírja a régi pincét)
     "sarkany-holmi.js",   # 6k3) 🐉 sárkány-holmi: 12 holmi × 10 részlet, kívánság-tábla, odú-réteg (ágy, kupac, felrakás), kérés
+    "sarkany-varazs.js",  # 6k3b) 🐉✨ a kissárkány varázsalakja: választható külső a varázstükörnél (rajz + átváltozás; P().leny2.forma)
     "kolyok-mozdul.js",   # 6k4) 🐉 kölyök-mozdulatok: a kölyök egész alakban (KolyokFig — pózok, bolti mancs, séta, pislogás); először a boltban
     "terkep.js",          # 6j) 🗺️ közös térkép-modul (helyek, utak, útkereső, séta) + a festett ligettérkép + az unikornis a liget-belsőben
     "piac.js",            # 6j2) 🏪 Piactér: a hely a nagy térképen + a kis falutérkép (bolt-ház állapotai, épülő utca, Dallam-tér helye)

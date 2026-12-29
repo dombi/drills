@@ -2100,6 +2100,23 @@ svg.fg{ width:1.3em; height:1.3em; display:inline-block; vertical-align:middle; 
 .sarkany .sz-fej{ transform-box:fill-box; transform-origin:30% 90%; animation:szFej 5s ease-in-out infinite; }
 .sarkany.repul .sz-szarny{ animation:szCsap .32s ease-in-out infinite; }
 .sarkany.repul .sz-test{ animation:none; }
+/* 🐉✨ a varázsalak (sarkany-varazs.js): ugyanazok az ízületek; a forgáspont a csoporton van (saIz), a mozdulat kisebb, mert a szárny nagyobb */
+.sarkany.varazs [class^="sz-"]{ transform-box:view-box; }
+.sarkany.varazs .sz-szem{ transform-box:fill-box; }
+.sarkany.varazs .sz-szarny{ animation:saLebben 4.2s ease-in-out infinite; }
+.sarkany.varazs.kiser .sz-szarny, .sarkany.varazs.repul .sz-szarny{ animation:saCsap .74s ease-in-out infinite; }
+.sarkany.varazs.repul .sz-szarny{ animation-duration:.46s; }
+.sarkany.varazs.kiser .sz-lab, .sarkany.varazs.repul .sz-lab{ animation:saLog 1.9s ease-in-out infinite; }
+.sarkany.varazs.kiser .sz-lab.tavol, .sarkany.varazs.repul .sz-lab.tavol{ animation-delay:-.7s; }
+.ln-hop .sarkany.varazs .sz-lab{ animation:saLep .9s ease-in-out infinite; }
+.ln-hop .sarkany.varazs .sz-kar{ animation:saLep .9s ease-in-out -.45s infinite; }
+.ln-hop .sarkany.varazs .sz-lab.tavol{ animation-delay:-.45s; }
+.ln-hop .sarkany.varazs .sz-kar.tavol{ animation-delay:0s; }
+@keyframes saLebben{ 0%,66%,100%{ transform:rotate(0); } 75%{ transform:rotate(5deg); } 84%{ transform:rotate(-5deg); } 92%{ transform:rotate(2deg); } }
+@keyframes saCsap{ 0%,100%{ transform:rotate(7deg) scale(1,1); } 50%{ transform:rotate(-17deg) scale(.97,.86); } }
+@keyframes saLog{ 0%,100%{ transform:rotate(-4deg); } 50%{ transform:rotate(5deg); } }
+@keyframes saLep{ 0%,100%{ transform:rotate(-13deg); } 50%{ transform:rotate(13deg); } }
+@media (prefers-reduced-motion: reduce){ .sarkany.varazs [class^="sz-"]{ animation:none !important; } }
 @keyframes szLelegz{ 0%,100%{ transform:scale(1,1); } 50%{ transform:scale(1.015,.985); } }
 @keyframes szLebben{ 0%,70%,100%{ transform:rotate(0); } 78%{ transform:rotate(-14deg); } 86%{ transform:rotate(4deg); } 93%{ transform:rotate(-8deg); } }
 @keyframes szCsap{ 0%,100%{ transform:rotate(8deg); } 50%{ transform:rotate(-26deg); } }
