@@ -949,9 +949,9 @@ RECEPT({
 /* ══ 🎯 DUPLA KISZÁLLÓ — a Célbadobó mini liget első pályája (Nagyfa tér): darts, a maradék felét keresi (kép + menet: dobas.js · számolás: kiszallo.js ·
    mini világ: celbadobo.js · hang: dobo-hang.js · terv: terv/dupla-kiszallo-tervlap.html, ✅ mind) ══
    Egy játék = 5 darab × 4 feladat (ösvényhossz-szabály: 20). A lépcsőt a visszatérés-modul adja; 1. kód-kör: 1–5. lépcső (egy nyíl).
-   probara: a gyerekeknek zárva, csak MRZS-nek látszik, amíg a producer meg nem nézte. Megnézéshez: ?kastelyproba=1 … =5 → arról a lépcsőről jönnek a feladatok. */
+   ✅ A gyerekeknek nyitva 2026-12-29-től (a producer élőben megnézte). Egy lépcső megnézéséhez: ?kastelyproba=1 … =5 → arról jönnek a feladatok. */
 RECEPT({
-  id: "kiszallo", nev: "Dupla kiszálló", ikon: "🎯", regio: "celbadobo", probara: true,
+  id: "kiszallo", nev: "Dupla kiszálló", ikon: "🎯", regio: "celbadobo",
   palcim: "melyik szám duplája?",
   alap: { tipus: "kiszallo" },
   darabFix: true,
@@ -36307,7 +36307,9 @@ var SZOL_UJ = [
   { id: "U4", nap: "2026-12-28", resz: "kepcsarnok", kell: function () { return szolLakott(P()) === 8 && !szolBarmelyik(function (p) { return szolLakott(p) > 8; }); },
     szoveg: "A Képcsarnok aranyajtaja mögött megnyílt az esti díszterem. Rendezzük be a születésnapra!" },
   { id: "U5", nap: "2026-12-29", hely: "odu", kell: function () { return saUjE(); }, nyit: function () { saTukorhoz(); },   /* 🐉✨ sarkany-varazs.js; amíg meg nem nézte a tükörnél (szolJart) */
-    szoveg: "A varázstükörnél már a kissárkányod is átváltozhat. Nézzük meg!" }
+    szoveg: "A varázstükörnél már a kissárkányod is átváltozhat. Nézzük meg!" },
+  { id: "U6", nap: "2026-12-29", palya: "kiszallo",
+    szoveg: "A Nagyfa téren megnyílt a Célbadobó. Dobjunk nyilakat a táblára!" }
 ];
 function szolLakott(p) { return ((p.lakas || {})[TA_HAZ.kepcsarnok] || {}).lakott || 0; }   /* hány tárgyat épített már a Képcsarnokban */
 
@@ -36377,8 +36379,7 @@ var SZOL_FEJTORO_OSZTALY = 5;         /* 🏔️ ha a fejtörő feladatain nincs
 var SZOL_KIHAGY = {
   postafa: "a gyereknek készült levelek maguk jelentkeznek (galamb, láda)",
   dolgozat: "a Posta-kert dolgozatai csak annak szólnak, akinek készültek",
-  felveteli: "a Doromboló-hegy még ködben alszik",
-  kiszallo: "a Célbadobó még csak próbára látszik; ha a gyerekeknek nyílik, kérdezzük meg a producert, és egy U-sor kerül a SZOL_UJ-ba"
+  felveteli: "a Doromboló-hegy még ködben alszik"
 };
 
 /* ── HELYEK ÉS JUTALMAK · kell: igaz-e most a mondat (csak olyat ígérünk, ami tényleg megtörténik) · nyit: mi nyílik a koppintásra ── */
