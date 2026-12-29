@@ -1068,3 +1068,5 @@ asztalt `translate(115,0)`-val rajzolja), ezért a „hova kerül" tábla is a s
 - **A dobás eredménye a tábla jobb oldalán áll** (`x.er`, `ered()`: laptopon kártya a falon, telefonon és állított tableten a krétatábla jobb fele), hogy a táblát ne takarja. Ahol az értéket a gyerek számolja ki, csak a neve látszik („tripla 12”).
 - **Elforgatott tabletnél a kép rögtön átrendeződik** (`fordul`, dobas.js); ha épp repül egy nyíl, előbb megvárja. — *Csak ennél a pályánál.*
 - **Állított tableten a magas (telefonos) elrendezés** (`allo: true` a jelenet leírásában, `jlKeskenyE`, jelenet.js): nagyobb tábla és gombok. — *Csak ennél a pályánál; a többi jelenet változatlan.*
+
+- **Segítségek: előbb az egy egyszerű állítás, és tanáros mondatok** (2026-12-29, a producer döntése): minden segítség előtt ki kell mondani az állítást, ami a tananyag lényege, és a mondatok egy Róka Sándort példaképének tekintő matektanáré legyenek. `terv/SZABALYOK-mini-vilag.md` 12–13. pont. Első alkalmazás: Képcsarnok ⑤ és ⑧, az „előny” (`terv/kastely-rendszerterv.md` 11. pont vége).

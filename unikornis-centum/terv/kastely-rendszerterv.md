@@ -172,3 +172,9 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **⑧ segítsége** (`f.doboz`, `lepDoboz`, `KPC_NAGY.dobozSav`): a rajz a KERESETT évet mutatja: a kisebb kora egy doboz, a nagyobbé három ugyanakkora. Hány dobozzal több → hány évvel idősebb most (ez mindig ennyi marad) → egy doboz hány év → hány év múlva → „6 év múlva Róza 15, a királynő 45 éves lesz. A 45 háromszor annyi, mint a 15.” A mostani korok csak a táblázat első sorában állnak.
 - Az ⑤ és a ⑨ felnőttes „kétszer annyi” feladatainál (10 és 40 · 9 és 37 · 8 és 42) is számgyertyás torta áll a szalag helyett, ugyanezért. Az ⑤ végigvezetése (a születéstől indulva) nem változott.
 - **Elv**: a végigvezetés rajza és táblázata ugyanarról az évről szóljon; a záró mondat a mostani feladat lényegét mondja ki, ne távoli hétköznapi példát.
+
+#### Az ⑤ és a ⑧ segítsége: az „előny” (2026-12-29, a producer kérése)
+- **Miért**: a ⑤ végigvezetése jó számokhoz vezetett, de nem derült ki, miért pont azt az életkort kell keresni. A fenti ⑤- és ⑧-leírás szövegei ezzel elavultak.
+- **Az állítás** (`allitas`, SZABALYOK 12–13.): ahány éves a nagyobbik volt a kisebbik születésekor, az az előnye, és soha nem változik, mert egyszerre öregszenek. Kétszer annyi akkor, amikor a kisebbik is megélt annyi évet, amennyi az előny; háromszor annyi, amikor az előny felét (négyszer: a harmadát, ötször: a negyedét). Ez a záró mondat is.
+- **⑤** (`lepSzor`): hány éves volt a nagyobbik a kisebbik születésekor → „Hanna 6 év előnnyel indult, és ennyi is marad, mert egyszerre öregszenek. Hány éves legyen Róza, hogy Hanna évei két egyforma részből álljanak?” (ezt a gyerek mondja ki, a sor utána kiegészül: 6 | 12) → hány év múlva. A `kora` fajtánál a 2. kérdés maga a válasz, ott két kérdés van.
+- **⑧** (`lepDoboz`): a piros dobozok az előny; a 2. kérdés a születéskori kor (eddig: „hány évvel idősebb”), a 3.: hány év jut egy dobozba. A rajz és a lépések száma nem változott.

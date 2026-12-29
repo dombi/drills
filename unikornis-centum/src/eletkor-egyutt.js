@@ -7,8 +7,10 @@
         Fő gondolat: próbálgatni jó, mert minden sor megmutatja, merre menjek tovább. A TÁBLÁZAT egy sora: a gyerek beírja az egyik kort, a másik magától kijön (sugOszt, sorKul).
         osszeg (⑨): a mostani korokból a jövőbeli összeg
      ⑤ szulo: [kik, [0, hány éves volt, amikor a kisebb született]], az élő példa · dupla: kétszer annyi, „mint most” · tobbszor: [kik, korok, 2] hány év múlva / hány éve · kora: hány éves lesz akkor a kisebb
-        Fő gondolat: akkor kétszer annyi, amikor a kisebb annyi éves, amennyi a nagyobb volt a születésekor. A „korkülönbség” szó nem hangzik el.
-     ⑧ ugyanez háromszor, négyszer, ötször annyival (doboz): a keresett évből indul. A kisebb kora egy doboz, a nagyobbé három ugyanilyen; a többi doboz együtt a két kor különbsége (lepDoboz)
+        Az állítás (SZABALYOK 12.; a producer, 12-29): ahány éves a nagyobbik volt a kisebbik születésekor, az az ELŐNYE, és soha nem változik, mert egyszerre öregszenek.
+        Kétszer annyi akkor, amikor a kisebbik is megélt annyi évet, amennyi az előny (két egyforma rész). A „korkülönbség” szó nem hangzik el.
+     ⑧ ugyanez háromszor, négyszer, ötször annyival (doboz): a keresett évből indul. A kisebb kora egy doboz, a nagyobbé három ugyanilyen (lepDoboz)
+        Az állítás: háromszor annyi akkor, amikor a kisebbik az előny felét élte meg (négyszer: a harmadát, ötször: a negyedét). Piros dobozok: az előny
      szamos: ahol felnőtt is van (a kétszer annyinál is), a feladat képe két torta a mostani koruk számgyertyájával (a szalagon a mostani arány látszott, és félrevitt; a producer, 12-28)
    Egy lépés a végigvezetésben: { l: lapozni kell (cel: meddig) · e: ezt a számot várja · kul: a piros gyertyákat számolja ·
      egys: a négyzet alatti szó · hint: ha téved · vege }; az ⑤ táblázatában t: melyik évet mutatja a szalag · elozo: a már ismert sor · sor: [felirat, a kisebb, a nagyobb]; „?”: ide ír (egy szám: a két oszlop közepén) · szam: a szalag részein a szám is látszik · dob: a ⑧ dobozai: [mi áll bennük, honnan tart a kapocs (1: a pirosak, 0: mind), a felirata, lüktet-e a piros] */
@@ -107,7 +109,14 @@ function lepEgyutt(f) {
   L.push({ vege: 1, sz: N > 2 ? "Add össze otthon három ember korát! Jövőre hárommal több lesz, mert mindenki egy évvel idősebb lesz." : "Add össze a korodat egy barátodéval! Jövőre kettővel több lesz, mert mindketten egy évvel idősebbek lesztek." });
   return L;
 }
-/* ⑤: három kérdés egy táblázatban, a születéstől indulva. A sorok maguktól gyűlnek, a szalag a kérdezett évre áll */
+/* a végigvezetés záró mondata maga az állítás (SZABALYOK-mini-vilag.md 12.) */
+var RESZET = ["", "", "", "felét", "harmadát", "negyedét"];
+function allitas(f) {
+  var A = nev(f.ki[0]), B = nev(f.ki[1]), igy = f.cel > 0 ? "lesz" : "volt";
+  return f.szor > 2 ? "Akkor " + igy + " így, amikor " + A + " megélte " + B + " előnyének a " + RESZET[f.szor] + "."
+    : nev(f.ki[1], 1) + " akkor " + igy + " kétszer annyi idős, mint " + A + ", amikor " + A + " is megélt annyi évet, amennyi " + B + " előnye.";
+}
+/* ⑤: három kérdés egy táblázatban, a születéstől indulva: mennyi az előny → mikor egyforma a két rész (ezt a gyerek mondja ki) → hány év múlva. A sorok maguktól gyűlnek, a szalag a kérdezett évre áll */
 function lepSzor(f) {
   var A = nev(f.ki[0]), AN = nev(f.ki[0], 1), k = f.most[0], d = f.kul, elore = f.cel > 0, n = Math.abs(f.cel), L = [], a = f.szor, sz = SZOR[a];
   if (f.fajta === "dupla") {
@@ -118,27 +127,26 @@ function lepSzor(f) {
   }
   var B = nev(f.ki[1]), BN = nev(f.ki[1], 1), szul = "amikor " + A + " született", akkor = "amikor " + A + " " + d + " éves", ketszer = d + " és " + 2 * d + ": ez kétszer annyi!";
   if (f.fajta === "szulo") {
-    L.push({ t: 0, elozo: [szul, 0, d], sor: ["ennyit öregszenek", d, "?"], e: d, sz: AN + " " + d + " évet öregszik. Hány évet öregszik közben " + B + "?", hint: "Mindenki egyszerre öregszik. Ha " + A + " " + d + " évet, akkor " + B + " is." });
+    L.push({ t: 0, elozo: [szul, 0, d], sor: ["ennyit öregszenek", d, "?"], e: d, sz: BN + " " + d + " év előnnyel indult. Amíg " + A + " " + d + " évet öregszik, hány évet öregszik " + B + "?", hint: "Mindenki egyszerre öregszik. Ha " + A + " " + d + " évet, akkor " + B + " is." });
     L.push({ t: d, sor: [akkor, d, "?"], e: f.e, sz: BN + " " + d + " éves volt, és eltelt " + d + " év. Hány éves lett?", hint: d + " meg még " + d + " mennyi?" });
-    L.push({ vege: 1, szam: 1, t: d, sz: "Igaz! " + d + " és " + 2 * d + ": kétszer annyi." });
+    L.push({ vege: 1, szam: 1, t: d, sz: "Igaz! " + allitas(f) });
     return L;
   }
   L.push({ t: -k, elozo: ["most", k, f.most[1]], sor: [szul, 0, "?"], e: d, sz: "Hány éves volt " + B + ", amikor " + A + " született?", hint: AN + " most " + k + " éves. " + k + " évvel ezelőtt " + B + " is " + k + " évvel volt fiatalabb." });
-  L.push({ t: f.cel, sor: [akkor, d, "?"], e: 2 * d, sz: elore ? "Amikor " + A + " lesz " + d + " éves, hány éves lesz " + B + "?" : "Amikor " + A + " " + d + " éves volt, hány éves volt " + B + "?", hint: BN + " " + d + " éves volt, amikor " + A + " született. Azóta ő is " + d + " évvel lett idősebb." });
-  L.push(f.fajta === "kora" ? { t: f.cel, szam: 1, sor: ["hány éves " + A + "?", "?"], e: f.e, sz: ketszer + " Hány éves ekkor " + A + "?", hint: "Nézd az utolsó sort! " + A + " a fiatalabb." }
-    : { t: f.cel, szam: 1, sor: [elore ? "hány év múlva?" : "hány éve?", "?"], e: f.e, sz: ketszer + " " + AN + " most " + k + " éves. " + (elore ? "Hány év múlva lesz " + d + "?" : "Hány évvel ezelőtt volt " + d + "?"), hint: elore ? "Most " + k + ", akkor " + d + ". Hány év telik el közben?" : "Akkor " + d + ", most " + k + ". Hány év telt el közben?" });
-  L.push({ vege: 1, szam: 1, t: f.cel, sz: "Igaz! " + BN + " akkor " + (elore ? "" : "volt ") + "kétszer annyi idős, amikor " + A + " is annyi éves" + (elore ? "" : " volt") + ", amennyi " + B + " volt a születésekor." });
+  L.push({ t: f.cel, sor: ["két egyforma rész", "?", ""], tele: ["két egyforma rész", d, 2 * d], e: d, sz: BN + " " + d + " év előnnyel indult, és ennyi is marad, mert egyszerre öregszenek. Hány éves " + (elore ? "legyen " : "volt ") + A + ", " + (elore ? "hogy " : "amikor ") + B + " évei két egyforma részből " + (elore ? "álljanak?" : "álltak?"), hint: "A piros rész az előny: " + d + " év. A sárga is ugyanekkora: ezek " + A + " évei. Mennyi az?" });
+  if (f.fajta !== "kora") L.push({ t: f.cel, szam: 1, sor: [elore ? "hány év múlva?" : "hány éve?", "?"], e: f.e, sz: ketszer + " " + AN + " most " + k + " éves. " + (elore ? "Hány év múlva lesz " + d + "?" : "Hány évvel ezelőtt volt " + d + "?"), hint: elore ? "Most " + k + ", akkor " + d + ". Hány év telik el közben?" : "Akkor " + d + ", most " + k + ". Hány év telt el közben?" });
+  L.push({ vege: 1, szam: 1, t: f.cel, sz: "Igaz! " + allitas(f) });
   return L;
 }
-/* ⑧: a kép a KERESETT évet rajzolja, a mostani korok csak a táblázatban állnak. A végén kimondja, miért pont annyi év múlva */
+/* ⑧: a kép a KERESETT évet rajzolja, a mostani korok csak a táblázatban állnak. A piros dobozok az előny: ennyi éves volt a nagyobbik a kisebbik születésekor */
 function lepDoboz(f) {
   var A = nev(f.ki[0]), AN = nev(f.ki[0], 1), B = nev(f.ki[1]), k = f.most[0], k1 = f.most[1], d = f.kul, a = f.szor, r = d / (a - 1), n = Math.abs(f.cel), elore = f.cel > 0, kora = f.fajta === "kora", sz = SZOR[a], T = RESZ[a - 1], lesz = elore ? "lesz" : "volt", L = [];
   var mikor = n + (elore ? " év múlva" : " évvel ezelőtt");
   L.push({ elozo: ["most", k, k1], sor: ["hány dobozzal több?", "?"], e: a - 1, dob: ["?"], sz: "Amikor " + sz + " annyi idős" + (elore ? "" : " volt") + ", " + B + " " + RESZ[a] + " doboz, " + A + " egy ugyanekkora. Hány dobozzal több " + B + "?", hint: "Számold meg a piros dobozokat!" });
-  L.push({ sor: ["hány évvel idősebb?", "?"], e: d, dob: ["?", 1, "? év", 1], sz: "Most " + k + " és " + k1 + " évesek. Hány évvel idősebb " + B + "?", hint: k1 + " mínusz " + k + " mennyi?" });
-  L.push({ sor: ["egy doboz hány év?", "?"], e: r, jo: kora ? 1 : 0, dob: ["?", 1, d + " év", 1], sz: "Ez mindig ennyi marad. A " + T + " piros doboz együtt " + d + " év. Hány év egy doboz?" + (kora ? " Ennyi éves lesz akkor " + A + "." : ""), hint: "Oszd el " + ekA(d) + "-" + ekRagVeg(d, "t") + " " + T + " egyenlő részre!" });
+  L.push({ sor: ["amikor " + A + " született", 0, "?"], e: d, dob: ["?", 1, "? év", 1], sz: "A piros dobozok: " + B + " előnye. Hány éves volt, amikor " + A + " született?", hint: AN + " most " + k + " éves. " + k + " évvel ezelőtt " + B + " is " + k + " évvel volt fiatalabb." });
+  L.push({ sor: ["egy doboz hány év?", "?"], e: r, jo: kora ? 1 : 0, dob: ["?", 1, d + " év", 1], sz: "Az előny mindig " + d + " év marad, mert egyszerre öregszenek. " + nagy(T) + " egyforma dobozba fér. Hány év jut egybe?" + (kora ? " Ennyi éves lesz akkor " + A + "." : ""), hint: "Oszd el " + ekA(d) + "-" + ekRagVeg(d, "t") + " " + T + " egyenlő részre!" });
   if (!kora) L.push({ sor: [elore ? "hány év múlva?" : "hány éve?", "?"], tele: [mikor, r, a * r], e: f.e, jo: 1, dob: [String(r), 1, d + " év"], sz: AN + " egy doboz: ekkor " + r + " éves " + lesz + ". Most " + k + ". " + (elore ? "Hány év múlva lesz " + r + "?" : "Hány évvel ezelőtt volt " + r + "?"), hint: elore ? "Most " + k + ", akkor " + r + ". Hány év telik el közben?" : "Akkor " + r + ", most " + k + ". Hány év telt el közben?" });
-  L.push({ vege: 1, dob: [String(r), 0, a * r + " éves"], sz: "Igaz! " + nagy(mikor) + " " + A + " " + r + ", " + B + " " + a * r + " éves " + lesz + ". " + ekA(a * r, 1) + " " + sz + " annyi, mint " + ekA(r) + "." });
+  L.push({ vege: 1, dob: [String(r), 0, a * r + " éves"], sz: "Igaz! " + r + " és " + a * r + ": " + sz + " annyi. " + allitas(f) });
   return L;
 }
 return { feladat: feladat, sug: sug, sugOszt: sugOszt, lepesek: lepesek, ossz: ossz, sorKul: sorKul, tippEv: tippEv };
