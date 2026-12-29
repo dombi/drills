@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Célbadobó — stílusminta (a mini liget látképe és a tábla)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{font-family:"Fredoka","Segoe UI",sans-serif;background:#fbf7f1;color:#3a2f4e;margin:0;padding:24px;line-height:1.5}
+main{max-width:1100px;margin:0 auto}
+h1{font-size:28px;margin:0 0 4px;line-height:1.25} h2{font-size:21px;margin:36px 0 6px} .al{color:#6b5f80;margin:0 0 14px;max-width:820px}
+.dontes{background:#fff;border:3px solid #c9a8e6;border-radius:16px;padding:14px 20px;margin:16px 0}
+.dontes ol{margin:6px 0 0;padding-left:22px} .dontes li{margin:8px 0}
+.kartya{background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 8px rgba(60,42,80,.08);margin:0 0 14px}
+.kartya p{margin:8px 6px 4px;font-size:14.5px;color:#6b5f80}
+svg{display:block} .kep{width:100%;height:auto;border-radius:10px}
+.gombok{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 6px 10px}
+.gombok button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid #c9a8e6;background:#fff;color:#3a2f4e;cursor:pointer}
+.gombok button[aria-pressed=true]{background:#6a55b8;border-color:#6a55b8;color:#fff} .gombok button:focus-visible{outline:3px solid #f3bf45;outline-offset:2px}
+.ketto{display:grid;grid-template-columns:393px 1fr;gap:20px;align-items:start} .tel{border:9px solid #3a3148;border-radius:34px;overflow:hidden;max-width:393px} .tel svg{width:100%;height:auto}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;font-size:14.5px} td,th{padding:8px 10px;border-bottom:1px solid #efe6f6;text-align:left;vertical-align:top} th{background:#f3ecfb}
+img{display:block;width:100%;height:auto;border-radius:10px}
+@media (max-width:760px){body{padding:16px}.ketto{grid-template-columns:1fr}}
+/* ── a rajzok mozgása (a kódkörben a style.css-be) ── */
+.cb-csillan{animation:cbCsillan 2.6s ease-in-out infinite} @keyframes cbCsillan{0%,100%{transform:scale(.55);opacity:.4}50%{transform:scale(1.1);opacity:1}}
+.cb-lukt{animation:cbLukt 3.6s ease-in-out infinite} @keyframes cbLukt{0%,100%{opacity:.6}50%{opacity:1}}
+.cb-leng{animation:cbLeng 3.4s ease-in-out infinite} @keyframes cbLeng{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.cb-lobog{animation:cbLobog 2.2s ease-in-out infinite} @keyframes cbLobog{0%,100%{transform:skewY(0)}50%{transform:skewY(8deg)}}
+.cb-uszik{animation:cbUszik 34s ease-in-out infinite} @keyframes cbUszik{0%,100%{transform:translateX(0)}50%{transform:translateX(60px)}}
+.cb-lebeg{animation:cbLebeg 9s ease-in-out infinite} @keyframes cbLebeg{0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,16px)}}
+.cb-repul{animation:cbRepul 9s ease-in-out infinite} @keyframes cbRepul{0%,100%{transform:translate(0,0)}30%{transform:translate(40px,-30px)}65%{transform:translate(-26px,-46px)}}
+.cb-szarny{animation:cbSzarny .5s ease-in-out infinite alternate} @keyframes cbSzarny{to{transform:scaleX(.45)}}
+.cb-kh-emel{animation:cbEmel 2.7s ease-in-out infinite} @keyframes cbEmel{0%,100%{transform:translateY(-7px)}50%{transform:translateY(7px)}}
+.cb-kh-elol{animation:cbElol 24s infinite} .cb-kh-hatul{animation:cbHatul 24s infinite}
+@keyframes cbElol{0%{transform:translateX(-158px);visibility:visible;animation-timing-function:cubic-bezier(.37,0,.63,1)}50%{transform:translateX(158px);visibility:visible}50.01%,100%{transform:translateX(158px);visibility:hidden}}
+@keyframes cbHatul{0%,49.99%{transform:translateX(158px) scale(-.84,.84);visibility:hidden}50%{transform:translateX(158px) scale(-.84,.84);visibility:visible;animation-timing-function:cubic-bezier(.37,0,.63,1)}100%{transform:translateX(-158px) scale(-.84,.84);visibility:visible}}
+.cb-szamok text{font-family:"Fredoka","Segoe UI",sans-serif;font-weight:700;fill:#3b2a56;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff7e6;stroke-width:6px;stroke-linejoin:round;pointer-events:none}
+.kreta{font-family:"Fredoka","Segoe UI",sans-serif;font-weight:600;fill:#fdf8ea;text-anchor:middle;dominant-baseline:central}
+.uz{font-family:"Fredoka","Segoe UI",sans-serif;font-weight:600;fill:#4a2f4c;text-anchor:middle;dominant-baseline:central}
+.kurzor{animation:kurz 1.1s steps(2,jump-none) infinite} @keyframes kurz{0%{opacity:1}100%{opacity:0}}
+.hiv{opacity:.45;animation:hiv 1.7s ease-in-out infinite} @keyframes hiv{0%,100%{opacity:.12}50%{opacity:.72}}
+.cimke{cursor:pointer} .cimke text{font-family:"Fredoka","Segoe UI",sans-serif;font-weight:700;font-size:19.5px;fill:#4a2f4c;text-anchor:middle;dominant-baseline:central}
+.valaszt .mezo{cursor:pointer}
+.sark-kar{transition:transform .28s cubic-bezier(.4,0,.3,1.4)}
+.leleg{animation:leleg 4.2s ease-in-out infinite} @keyframes leleg{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.erme text{font-family:"Fredoka","Segoe UI",sans-serif;font-weight:700;fill:#4a2f4c;text-anchor:middle;dominant-baseline:central}
+@media (prefers-reduced-motion:reduce){svg *{animation:none!important;transition:none!important}.cb-kh-hatul{visibility:hidden}}
+</style></head><body><main>
+<h1>🎯 Célbadobó: stílusminta</h1>
+<p class="al">2026-12-29. A mini liget látképe és a tábla. Előbb a stílust nézd meg. Ha jó, ebben rajzolom meg a 16 tárgyat.</p>
+<div class="dontes"><b>Ezekről kérek döntést</b>
+<ol>
+<li><b>A mini liget:</b> A) jó így · B) jó irány, de változtatnál rajta (min?).</li>
+<li><b>A bódé kívülről:</b> A) kívül is megszépül, ahogy a gyerek bent épít: az első tárgy után csíkos ponyvát kap (a kép fölötti gombbal megnézheted) · B) kívülről az elejétől kész, és nem változik.</li>
+<li><b>A tábla:</b> A) jó így: lila és krém mezők, rózsaszín és menta gyűrűk · B) az igazi darts színei legyenek: fekete, krém, piros, zöld.</li>
+<li><b>A dobás képe:</b> A) jó így: a kissárkány balról dob, az unikornis jobbról · B) változtatnál rajta (min?).</li>
+</ol></div>
+
+<h2>1. A mini liget</h2>
+<p class="al">Ezt látja a gyerek, amikor a Nagyfa térről átmegy a kapun. Forog a körhinta, lebeg a hőlégballon, úsznak a felhők. Bal oldalt a kapun át visszalátni a Nagyfára.</p>
+<div class="kartya"><div class="gombok" id="lg"><button type="button" data-p="0" aria-pressed="true">Amikor először belép</button><button type="button" data-p="1" aria-pressed="false">Az első tárgy után</button></div>
+<svg class="kep" id="liget" viewBox="0 0 1600 900" role="img" aria-label="A Célbadobó mini liget látképe"></svg>
+<p>Csak a Dupla kiszálló bódéja van nyitva. A két zárt sátor a későbbi pályák helye: név és szám nincs rajtuk, a szív alakú lakat mutatja, hogy még nem nyílnak. A körhinta és a hőlégballon díszlet.</p></div>
+
+<h2>2. A tábla</h2>
+<p class="al">Ide jut, amikor a bódéra koppint. A gombokkal végignézheted egy feladat képeit.</p>
+<div class="kartya"><div class="gombok" id="dg"><button type="button" data-a="sark">1. A kissárkány dob</button><button type="button" data-a="gyuru">2. A gyerek gyűrűt választ</button><button type="button" data-a="uni">3. Az unikornis kiszáll</button><button type="button" data-a="harom">Három nyíl egyszerre</button></div>
+<svg class="kep" id="dob" viewBox="0 0 1600 900" role="img" aria-label="A dartstábla a bódéban, balról a kissárkány, jobbról az unikornis"></svg>
+<p id="dm"></p></div>
+
+<h2>3. Telefonon</h2>
+<div class="ketto"><div class="tel"><svg id="tel" viewBox="0 0 390 760" role="img" aria-label="A dartstábla telefonon"></svg></div>
+<div><p class="al">Álló telefonon a krétatábla felülre kerül, alatta a dartstábla teljes szélességben. Amikor a gyerek a számot írja, a billentyűzet csak a két figurát takarja el, a tábla végig látszik.</p>
+<table><tr><th>Ami új rajz</th><th>Ami már megvolt</th></tr>
+<tr><td>dartstábla, két nyíl, bódé, zárt sátor, körhinta, hőlégballon, kapu, fák, virágok, krétatábla, felirat-szalag</td><td>az unikornis és a kissárkány (a kissárkány dobó mozdulata új)</td></tr></table></div></div>
+
+<h2>4. A két nyíl</h2>
+<p class="al">Messziről is látszik, kié: a kissárkányé parázsló láng, az unikornisé csavart szarv, csillagos tollal.</p>
+<div class="kartya"><svg class="kep" id="nyilak" viewBox="0 0 1000 210" role="img" aria-label="A kissárkány és az unikornis nyila"></svg></div>
+
+<h2>5. A mérce mellett</h2>
+<p class="al">A Matekász-kastély csarnoka. Ugyanaz a rajzolt vonal, hogy a két hely egy világnak látszódjon.</p>
+<div class="kartya"><img src="__CSARNOK__" alt="A Matekász-kastély csarnoka"></div>
+</main>
+<script type="text/plain" id="uni-rajz">__UNI__</script>
+<script>
+/*__SARKANY__*/
+/*__CB__*/
+(function () {
+"use strict";
+var $ = function (i) { return document.getElementById(i); }, NYUGI = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+var UNI = $("uni-rajz").textContent, H = CB.H, R = CB.R;
+/* a kissárkány dobó mozdulata: a karja külön csoport, benne a nyíl */
+var regiKar = saKar; saKar = function (g, t) { return t ? regiKar(g, t) : '<g class="sark-kar" style="transform-origin:352px 304px;transform:rotate(-58deg)"><g class="sark-nyil">' + H(524, 423, 203, 2.5, CB.nyil("s")) + "</g>" + regiKar(g, t) + "</g>"; };
+function sark() { return '<g class="leleg"><g transform="scale(.21) translate(-320 -500)">' + saSarkany("smaragd", {}) + "</g></g>"; }
+function uni(id) { return UNI.split("u1").join(id); }
+function defs() { var d = $("cb-defs"); if (!d) { d = document.createElementNS("http://www.w3.org/2000/svg", "svg"); d.setAttribute("width", 0); d.setAttribute("height", 0); d.style.position = "absolute"; d.innerHTML = '<defs id="cb-defs"></defs>'; document.body.insertBefore(d, document.body.firstChild); d = $("cb-defs"); } d.innerHTML = CB.defs(); }
+
+/* ── 1. a liget ── */
+function liget(p) { $("liget").innerHTML = CB.liget({ ponyva: p, uni: uni("ua") }); defs(); [].forEach.call($("lg").children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.p === (p ? 1 : 0))); }); }
+$("lg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) liget(b.dataset.p === "1"); });
+
+/* ── 2. a dobás ── */
+var GYN = { S: "szimpla", D: "dupla", T: "tripla" }, TR = CB.TR;
+function Kep(svg, nez, id) {
+  var K = { nez: nez, id: id, el: $(svg), t: nez === "telefon" }, g = function (n) { return $(id + "-" + n); };
+  K.el.innerHTML = CB.dobas(nez, id, { uni: uni("ub" + id), sark: sark() });
+  K.pala = function (a, gy, be) {   /* a: a felső sor · gy: „dupla” · be: a beírt szám */
+    var k = K.t ? { x1: 104, y1: 43, m: a.length > 4 ? 25 : 34, x2: 254, y2: 43, f: 25, w: 58, h: 42 } : { x1: 149, y1: a.length > 4 ? 80 : 92, m: a.length > 4 ? 46 : 78, x2: 113, y2: 176, f: 37, w: 92, h: 62 }, s = "";
+    if (a.length <= 4 && !K.t) s += '<text class="kreta" x="149" y="38" font-size="24" opacity=".85">Maradt</text>'; if (a.length <= 4 && K.t) { s += '<text class="kreta" x="68" y="43" font-size="20" opacity=".85">Maradt</text>'; k.x1 = 136; }
+    s += '<text class="kreta" x="' + k.x1 + '" y="' + k.y1 + '" font-size="' + k.m + '">' + a + "</text>";
+    if (gy) { var bx = k.x2 + (K.t ? 28 : 58); s += '<text class="kreta" x="' + (k.x2 - (K.t ? 12 : 30)) + '" y="' + k.y2 + '" font-size="' + k.f + '">' + gy + '</text><rect x="' + bx + '" y="' + (k.y2 - k.h / 2) + '" width="' + k.w + '" height="' + k.h + '" rx="9" fill="#fffaf0" stroke="#f3bf45" stroke-width="' + (K.t ? 3 : 4) + '"/>' +
+      (be ? '<text class="uz" x="' + (bx + k.w / 2) + '" y="' + (k.y2 + 1) + '" font-size="' + k.f * 1.05 + '">' + be + "</text>" : '<rect class="kurzor" x="' + (bx + k.w / 2 - 1.5) + '" y="' + (k.y2 - k.h * .3) + '" width="3" height="' + k.h * .6 + '" fill="#6a55b8"/>'); }
+    g("pala").innerHTML = s;
+  };
+  K.uz = function (l) { g("uz").innerHTML = K.t && l.length > 1 ? l.map(function (x, i) { return '<text class="uz" y="' + (i * 21 - 13) + '" font-size="17">' + x + "</text>"; }).join("") : '<text class="uz" font-size="' + (K.t ? 19 : 29) + '" y="-2">' + l.join(" ") + "</text>"; };
+  function gyuru(gy, st, cls) { return CB.GYURU[gy].map(function (x) { return '<circle r="' + x[0] + '" stroke-width="' + x[1] + '" fill="none" ' + st + (cls ? ' class="' + cls + '"' : "") + ' pointer-events="none"/>'; }).join(""); }
+  function perem(gy) { return CB.GYURU[gy].map(function (x) { return [x[0] - x[1] / 2, x[0] + x[1] / 2].map(function (r) { return '<circle r="' + r + '" fill="none" stroke="#fff3b0" stroke-width="5" pointer-events="none"/><circle r="' + r + '" fill="none" stroke="#e0a021" stroke-width="2" pointer-events="none"/>'; }).join(""); }).join(""); }
+  K.hiv = function (l) { g("hiv").innerHTML = (l || []).map(function (gy, i) { return gyuru(gy, 'stroke="#fffbd6" style="animation-delay:-' + i * .55 + 's"', "hiv") + perem(gy); }).join(""); };
+  K.gyuru = function (gy) { var s = ""; if (gy) { ["S", "D", "T"].forEach(function (x) { if (x !== gy) s += gyuru(x, 'stroke="#33234f" opacity=".42"'); }); s += '<circle r="' + (gy === "D" ? 0 : TR.bull) + '" fill="#33234f" opacity=".42" pointer-events="none"/>' + perem(gy) + (gy === "D" ? '<circle r="' + TR.bull + '" fill="none" stroke="#fff3b0" stroke-width="5" pointer-events="none"/>' : ""); } g("gy").innerHTML = s; };
+  K.cimkek = function (l) { g("cim").innerHTML = (l || []).map(function (gy) { var y = { D: -(TR.d0 + TR.d1) / 2, T: -(TR.t0 + TR.t1) / 2, S: (TR.t1 + TR.d0) / 2 }[gy]; return '<g class="cimke" data-gy="' + gy + '" transform="translate(0 ' + y + ')"><rect x="' + (gy === "D" ? -49 : -61) + '" y="-15.5" width="' + (gy === "D" ? 98 : 122) + '" height="31" rx="15.5" fill="#fffaf0" stroke="#e0a021" stroke-width="3"/><text>' + GYN[gy] + " " + { S: 1, D: 2, T: 3 }[gy] + "×</text></g>"; }).join(""); K.el.classList.toggle("valaszt", !!l); };
+  function arny() { return '<path d="M4 6L92 10L96 -4L10 2Z" transform="translate(5 9)" fill="#3b2a56" opacity=".2"/>'; }
+  function szog(ki) { return ki === "s" ? 142 : 38; }
+  K.hol = {}; K.nyilNelkul = function () { g("nyil").innerHTML = ""; K.hol = {}; };
+  K.beall = function (ki, gy, n) {   /* ha ott már áll nyíl, a következő mellé kerül */
+    var k = gy + n, d = K.hol[k] || 0, p = CB.hova(gy, n), h = [0, 1, -1][d % 3] * (n === 25 ? 9 : 12), l = Math.hypot(p[0], p[1]) || 1; K.hol[k] = d + 1;
+    p = n === 25 && gy === "D" ? [h, 0] : [p[0] - p[1] / l * h, p[1] + p[0] / l * h];
+    g("nyil").insertAdjacentHTML("beforeend", '<g transform="translate(' + R(p[0]) + " " + R(p[1]) + ") rotate(" + (szog(ki) + [0, -15, 15][d % 3]) + ') scale(.86)">' + arny() + CB.nyil(ki) + "</g>"); return p;
+  };
+  K.repit = function (ki, gy, n, utana) {
+    var N = CB.DOB[nez], p = CB.hova(gy, n), a = ki === "s" ? N.sark : N.uni, x1 = N.t[0] + p[0] * N.t[2], y1 = N.t[1] + p[1] * N.t[2], m = N.t[2] * .86;
+    var x0 = ki === "s" ? a[0] + 50 * a[2] : a[0] - (K.t ? 141 : 98) * a[2], y0 = ki === "s" ? a[1] - 56 * a[2] : a[1] - (K.t ? 155 : 176) * a[2];
+    if (NYUGI || !K.el.animate) { K.beall(ki, gy, n); utana(); return; }
+    var e = document.createElementNS("http://www.w3.org/2000/svg", "g"); e.innerHTML = CB.nyil(ki); g("repul").appendChild(e);
+    var w = szog(ki), kf = [], i, u, q = 1.45; for (i = 0; i <= 12; i++) { u = i / 12; kf.push({ transform: "translate(" + R(x0 + (x1 - x0) * u) + "px," + R(y0 + (y1 - y0) * u - Math.sin(Math.PI * u) * (K.t ? 26 : 70)) + "px) rotate(" + w + "deg) scale(" + (m * (q + (1 - q) * u)).toFixed(3) + ")" }); }
+    var jegy = K.jegy; e.animate(kf, { duration: 620, easing: "cubic-bezier(.45,.05,.75,.9)", fill: "forwards" }).onfinish = function () { e.remove(); if (jegy !== K.jegy) return; K.beall(ki, gy, n); utana(); };   /* közben új kép indult: a régi nyíl nem csapódik be */
+  };
+  K.mezo = function (gy, n) { g("hiv").innerHTML = '<path d="' + CB.mezoD(gy, n) + '" fill="#fffbd6" opacity=".55" fill-rule="evenodd" pointer-events="none"/><path d="' + CB.mezoD(gy, n) + '" fill="none" stroke="#fff3b0" stroke-width="8" stroke-linejoin="round" pointer-events="none"/><path d="' + CB.mezoD(gy, n) + '" fill="none" stroke="#e0a021" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>'; };
+  function erme(x, y, r, t) { return '<g class="erme" style="transform:translate(' + R(x) + "px," + R(y) + 'px)">' + CB.P(CB.E(0, 0, r), "#ffd45e", 2.6) + CB.P(CB.E(0, 0, r - 6), "#fff6da", 1.6, "#c98f2a") + '<text font-size="' + R(r * .92) + '" y="1">' + t + "</text></g>"; }
+  /* a mezőből annyi szám ugrik ki, ahányszor számít, aztán összeáll */
+  K.ugro = function (gy, n, db, utana) {
+    var p = CB.hova(gy, n), u = g("ugro"), i, s = "", hova = db === 2 ? [[-52, -4], [52, -4]] : db === 3 ? [[-92, -4], [0, -4], [92, -4]] : [[0, -4]];
+    for (i = 0; i < db; i++) s += erme(hova[i][0], hova[i][1], 40, n); s += db > 1 ? '<g class="erme"><text x="' + (db === 3 ? -46 : 0) + '" font-size="44" style="paint-order:stroke;stroke:#fff6da;stroke-width:9px">+</text>' + (db === 3 ? '<text x="46" font-size="44" style="paint-order:stroke;stroke:#fff6da;stroke-width:9px">+</text>' : "") + "</g>" : ""; u.innerHTML = s;
+    if (!NYUGI && db > 1) u.lastChild.animate([{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], { duration: 640 + (db - 1) * 200 });
+    if (!NYUGI) [].slice.call(u.children, 0, db).forEach(function (e, i) { e.animate([{ transform: "translate(" + R(p[0]) + "px," + R(p[1]) + "px) scale(.3)" }, { transform: "translate(" + R((p[0] + hova[i][0]) / 2) + "px," + R(Math.min(p[1], hova[i][1]) - 70) + "px) scale(1.15)", offset: .55 }, { transform: "translate(" + hova[i][0] + "px," + hova[i][1] + "px)" }], { duration: 640, delay: i * 200, fill: "backwards", easing: "ease-in-out" }); });
+    K.ido = setTimeout(utana, NYUGI ? 300 : 1300 + db * 200);
+  };
+  K.osszeg = function (t) { g("ugro").innerHTML = erme(0, -4, 60, t) + [[-84, -50, 13, 0], [80, -62, 11, .8], [92, 34, 14, 1.4], [-90, 40, 10, 2]].map(function (q) { return CB.csill(q[0], q[1], q[2], q[3], "#fff6b8"); }).join(""); };
+  K.tarto = function (ki, n) { var e = g("tarto"), s = "", i; if (!e) return; g("lec").style.display = n < 0 ? "none" : ""; for (i = 0; i < n; i++) s += H((i - (n - 1) / 2) * 46, 38, 90, 1.02, CB.nyil(ki)); e.innerHTML = s; };
+  K.kar = function (f, van) { var k = K.el.querySelector(".sark-kar"); k.style.transform = "rotate(" + f + "deg)"; k.querySelector(".sark-nyil").style.display = van ? "" : "none"; };
+  K.lebeg = function (van) {   /* a szarvvarázzsal lebegő nyíl */
+    var u = CB.DOB[nez].uni, e = K.t ? [141, 155] : [98, 176]; g("repul").innerHTML = van ? H(u[0] - e[0] * u[2], u[1] - e[1] * u[2], 0, 1, CB.feny(46 * u[2], 12 * u[2], 62 * u[2], .95, "cb-lukt") + '<g class="leleg">' + H(0, 0, 14, u[2] * .66, CB.nyil("u")) + "</g>" + CB.csill(14 * u[2], -12 * u[2], 6 * u[2], 0, "#fff6b8") + CB.csill(64 * u[2], 34 * u[2], 5 * u[2], 1.2, "#ffffff") + CB.csill(78 * u[2], -4 * u[2], 4 * u[2], .6, "#fff6b8")) : "";
+  };
+  K.jegy = 0; K.torol = function () { K.jegy++; clearTimeout(K.ido); K.hiv(); K.gyuru(); K.cimkek(); K.nyilNelkul(); g("ugro").innerHTML = ""; g("repul").innerHTML = ""; K.tarto("u", -1); K.kar(-58, true); };
+  return K;
+}
+var D = Kep("dob", "laptop", "d"), M = Kep("tel", "telefon", "m"), fut = 0;
+var SZ = { sark: "A kissárkány beállít: 52-ről szimpla 20-at dob. A maradékot a gyerek számolja ki, ezért van ott a kérdőjel.", gyuru: "A 8. lépcsőtől a gyerek választ gyűrűt. Koppints te is a táblára, bármelyik gyűrűre!", uni: "A beírt 16-osból kettő ugrik ki, mert a dupla kétszer számít: 16 + 16 = 32.", harom: "A legnagyobb kiszálló: 170. Ha két nyíl ugyanabba a mezőbe megy, egymás mellé állnak, és a szám mindig a nyíl fölött marad." };
+function jelol(a) { [].forEach.call($("dg").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.a === a)); }); $("dm").textContent = SZ[a]; }
+function utanSark(K) { K.hiv(["D"]); K.pala("52 − 20 = ?", "dupla"); K.uz(["Szállj ki! Melyik szám", "dupláját dobod?"]); K.lebeg(true); }
+function allas(K) { K.torol(); K.beall("s", "S", 20); K.kar(-22, false); utanSark(K); }   /* mozdulat nélkül: a sárkány dobása után */
+function mutat(a) {
+  var f = ++fut, el = function () { return f === fut; }; jelol(a);
+  if (a === "sark") { D.torol(); D.pala("52"); D.uz(["A kissárkány dob…"]); D.ido = setTimeout(function () { if (!el()) return; D.kar(-22, false); D.repit("s", "S", 20, function () { if (!el()) return; D.mezo("S", 20); D.ido = setTimeout(function () { if (el()) utanSark(D); }, 900); }); }, NYUGI ? 0 : 700); }
+  if (a === "gyuru") { D.torol(); D.pala("76"); D.tarto("u", 1); D.kar(30, false); D.lebeg(true); D.hiv(["S", "D"]); D.cimkek(["D", "S"]); D.uz(["Melyik gyűrűbe dobod a nyilat? Koppints rá!"]); }
+  if (a === "uni") { allas(D); D.pala("52 − 20 = ?", "dupla", "16"); D.hiv(); D.gyuru("D"); D.uz(["Repül a nyíl…"]); D.ido = setTimeout(function () { if (!el()) return; D.lebeg(false); D.repit("u", "D", 16, function () { if (!el()) return; D.gyuru(); D.mezo("D", 16); D.ugro("D", 16, 2, function () { if (!el()) return; D.osszeg(32); D.pala("0"); D.uz(["Igaz!"]); }); }); }, NYUGI ? 0 : 800); }
+  if (a === "harom") { D.torol(); D.kar(30, false); D.tarto("u", 0); D.beall("u", "T", 20); D.beall("u", "T", 20); D.beall("u", "D", 25); D.pala("0"); D.uz(["Igaz!"]); }
+}
+$("dg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) mutat(b.dataset.a); });
+$("dob").addEventListener("click", function (e) {   /* gyűrűválasztás */
+  var m = e.target.closest(".mezo,.cimke"), gy = m && m.dataset.gy; if (!m || !D.el.classList.contains("valaszt")) return; if (gy === "T") return;   /* ezen a lépcsőn tripla még nincs */
+  D.hiv(); D.cimkek([]); D.gyuru(gy); D.pala("76", GYN[gy]); D.uz(gy === "D" ? ["Dupla. Melyik számba?"] : ["Szimpla. Melyik számba?"]);
+});
+liget(false); allas(D); jelol(""); $("dm").textContent = "A kissárkány már dobott, a gyerek jön. A villogó gyűrű mutatja, hova kell dobni."; allas(M);
+$("nyilak").innerHTML = '<rect width="1000" height="210" fill="#fff6e6" rx="10"/>' + H(60, 105, 0, 3.6, CB.nyil("s")) + H(560, 105, 0, 3.6, CB.nyil("u")); defs();
+window.CBP = { D: D, M: M, mutat: mutat, liget: liget };   /* csak a próbához */
+})();
+</script></body></html>
