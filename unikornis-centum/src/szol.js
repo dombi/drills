@@ -29,7 +29,9 @@ var SZOL_UJ = [
   { id: "U3", nap: "2026-12-27", hely: "odu", kell: function () { return !nyitasMenet() && !szolBarmelyik(function (p) { return !!(p.bemutatva || {}).nevtabla; }); }, nyit: szolOdu,
     szoveg: "Van már névtáblám az odúban. Koppints rá, ha új nevet adnál nekem!" },
   { id: "U4", nap: "2026-12-28", resz: "kepcsarnok", kell: function () { return szolLakott(P()) === 8 && !szolBarmelyik(function (p) { return szolLakott(p) > 8; }); },
-    szoveg: "A Képcsarnok aranyajtaja mögött megnyílt az esti díszterem. Rendezzük be a születésnapra!" }
+    szoveg: "A Képcsarnok aranyajtaja mögött megnyílt az esti díszterem. Rendezzük be a születésnapra!" },
+  { id: "U5", nap: "2026-12-29", hely: "odu", kell: function () { return saUjE(); }, nyit: function () { saTukorhoz(); },   /* 🐉✨ sarkany-varazs.js; amíg meg nem nézte a tükörnél (szolJart) */
+    szoveg: "A varázstükörnél már a kissárkányod is átváltozhat. Nézzük meg!" }
 ];
 function szolLakott(p) { return ((p.lakas || {})[TA_HAZ.kepcsarnok] || {}).lakott || 0; }   /* hány tárgyat épített már a Képcsarnokban */
 

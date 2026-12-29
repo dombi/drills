@@ -340,6 +340,7 @@ var SA_KM_POZ = { koszon: { kar: -25, szarny: 4 }, orul: { kar: -28, szarny: 10 
 function saItthon() { return ["fioka", "otthon", "kolyok"].indexOf(lenyOduMod()) >= 0; }
 function saTukorSor(host) {
   if (!saElerheto() || !saItthon()) return;
+  szolJart("U5");   /* 🦄 látta, hogy választhat: az unikornis már nem szól róla, és az odú fénye kialszik (szol.js) */
   var l = lenyTar(), most = saForma(l), nev = l.nev || "a kissárkány", regi = lenyRegiPal(), sor = el("div", "uf-tukor-sor sa-tukor-sor");
   host.appendChild(el("div", "uf-tukor-cim sa-tukor-cim", "🐉 És " + nev + "? Koppints arra, amelyik legyen!"));
   [["regi", "Eredeti alakja", regi], ["varazs", "✨ Varázsalakja", saPal(regi, lenyPalNev(), l.vszin)]].forEach(function (a) {
@@ -358,6 +359,15 @@ function saTukorSor(host) {
   });
   host.appendChild(sor);
   host.appendChild(el("div", "uf-tukor-al", "Bármikor visszaváltozhat, itt, a tükörnél."));
+}
+/* 🦄 az újdonság mondatához (szol.js U5): itthon van a kissárkánya, a tükör a falon, és még egyik unikornisánál sem váltott */
+function saUjE() { return saElerheto() && ufTukorLatszik() && saItthon() && !szolBarmelyik(function (p) { return !!(p.leny2 || {}).forma; }); }
+/* a mondatra koppintott: az odúban a tükör lüktet, és felirat mondja, mit tegyen */
+function saTukorhoz() {
+  szolOdu();
+  var t = document.getElementById("odu-t-tukor"); if (!t || document.querySelector(".leny-fedo")) return;
+  t.classList.add("bemutat-ragyog"); setTimeout(function () { t.classList.remove("bemutat-ragyog"); }, 8000);
+  ufHivo("🪞 Koppints a tükörre!", 9000);
 }
 /* 🎨 a színválasztó: hat szín, ruha nélkül, hogy a színe látsszon. Koppintás = kijelöli és kimondja; a gomb véglegesíti.
    Csak egyszer jön fel: a szín a sárkányé marad (átfesteni a fodrászatában lehet majd). */
