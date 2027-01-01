@@ -88,11 +88,20 @@ def fuzet_tolt(l, dupla=False):
         if dupla or not l.js("__KK.fuzetKesz()"): l.gombok("Enter")
 
 
+# 🚶 sétál-e még egy kártya a helyére (dobogo.js dobSetal: 0,65 mp; a TEMPO ezt nem gyorsítja, mert CSS-mozgás)
+DOBOGO_ALL = ("!document.getAnimations().some(function (a) { return a.transitionProperty === 'transform' && a.playState === 'running'"
+              " && a.effect && a.effect.target && a.effect.target.matches('.dob-d'); })")
+
+
 def dobogo_rak(l, h, lepesek):
-    """🏆 dobogó: tiszta tábla (↺), aztán szereplőnként két koppintás — a szereplő, majd a helye."""
+    """🏆 dobogó: tiszta tábla (↺), aztán szereplőnként két koppintás — a szereplő, majd a helye.
+    Koppintás előtt megvárja a sétáló kártyákat, mint a gyerek: különben a hely fölött épp átsétálót találná el (2027-01-01, sz-kotott-gomb téves 🔴)."""
     l.katt(h["ujra"]); l.pihen(0.15)
     for tok, hely in lepesek:
-        l.katt(tok); l.katt(hely); l.pihen(0.1)
+        for s in (tok, hely):
+            l.varj(DOBOGO_ALL, 2); l.katt(s)
+        l.pihen(0.1)
+    l.varj(DOBOGO_ALL, 2)
 
 
 def rossz_bevitelek(h):
