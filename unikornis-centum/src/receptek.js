@@ -343,7 +343,7 @@ RECEPT({
 /* ══ 🎯 DUPLA KISZÁLLÓ — a Célbadobó mini liget első pályája (Nagyfa tér): darts, a maradék felét keresi (kép + menet: dobas.js · számolás: kiszallo.js ·
    mini világ: celbadobo.js · hang: dobo-hang.js · terv: terv/dupla-kiszallo-tervlap.html, ✅ mind) ══
    Egy játék = 5 darab × 4 feladat (ösvényhossz-szabály: 20); a két nyilas lépcsőkön egy darab 3 feladat (dobas.js TA_DARAB). A lépcsőt a visszatérés-modul adja;
-   1. kód-kör: 1–5. lépcső (egy nyíl) · 2. kód-kör: 6–9. lépcső (két nyíl, méhecske), 3. kód-kör: 10–13. lépcső (előre bemondott dobások, „Ki lehet szállni három nyíllal?”), a producer élő megnézéséig csak MRZS-nek (kiszallo.js LEP_NYITVA).
+   1. kód-kör: 1–5. lépcső (egy nyíl) · 2. kód-kör: 6–9. lépcső (két nyíl, méhecske), 3. kód-kör: 10–13. lépcső (előre bemondott dobások, „Ki lehet szállni három nyíllal?”). Mind nyitva a gyerekeknek 2027-01-01 óta (kiszallo.js LEP_NYITVA).
    ✅ A gyerekeknek nyitva 2026-12-29-től (a producer élőben megnézte). Egy lépcső megnézéséhez: ?kastelyproba=1 … =13 → arról jönnek a feladatok. */
 RECEPT({
   id: "kiszallo", nev: "Dupla kiszálló", ikon: "🎯", regio: "celbadobo",

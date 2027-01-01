@@ -9,7 +9,7 @@
    ELŐRE BEMONDVA (a producer, 2027-01-01: „az a matek, hogy előre meg kell mondani az összes dobást”): 10. két nyíl, a 7. lépcső számaival · 11. három nyíl, 61–110 ·
    12. három nyíl, 111–170 · 13. „Ki lehet szállni három nyíllal?”: bemondja az utat, vagy „Nem lehet”. Semmi nem repül, amíg az utolsó dobás nincs meg. A lépcső-léptetés: visszater.js (három egymás utáni kiszálló a megadott nyilakból). */
 var KISZALLO = (function () {
-var LEP_KESZ = 13, LEP_NYITVA = 5, SORBAN = 3;   /* ennyi lépcső kész · ennyi nyílik a gyerekeknek (a többi a producer élő megnézésére vár) · ennyi egymás utáni kiszálló nyitja a következőt */
+var LEP_KESZ = 13, LEP_NYITVA = 13, SORBAN = 3;   /* ennyi lépcső kész · ennyi nyílik a gyerekeknek (2027-01-01 óta mind; ha új lépcső készül, az a producer élő megnézésére vár) · ennyi egymás utáni kiszálló nyitja a következőt */
 function lepMax() { return kastelyProba() ? LEP_KESZ : LEP_NYITVA; }
 var GYN = { S: "szimpla", D: "dupla", T: "tripla" }, GYJE = { D: "duplája", T: "triplája" };
 function egyik(l) { return l[veletlen(0, l.length - 1)]; }

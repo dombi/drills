@@ -949,7 +949,7 @@ RECEPT({
 /* ══ 🎯 DUPLA KISZÁLLÓ — a Célbadobó mini liget első pályája (Nagyfa tér): darts, a maradék felét keresi (kép + menet: dobas.js · számolás: kiszallo.js ·
    mini világ: celbadobo.js · hang: dobo-hang.js · terv: terv/dupla-kiszallo-tervlap.html, ✅ mind) ══
    Egy játék = 5 darab × 4 feladat (ösvényhossz-szabály: 20); a két nyilas lépcsőkön egy darab 3 feladat (dobas.js TA_DARAB). A lépcsőt a visszatérés-modul adja;
-   1. kód-kör: 1–5. lépcső (egy nyíl) · 2. kód-kör: 6–9. lépcső (két nyíl, méhecske), 3. kód-kör: 10–13. lépcső (előre bemondott dobások, „Ki lehet szállni három nyíllal?”), a producer élő megnézéséig csak MRZS-nek (kiszallo.js LEP_NYITVA).
+   1. kód-kör: 1–5. lépcső (egy nyíl) · 2. kód-kör: 6–9. lépcső (két nyíl, méhecske), 3. kód-kör: 10–13. lépcső (előre bemondott dobások, „Ki lehet szállni három nyíllal?”). Mind nyitva a gyerekeknek 2027-01-01 óta (kiszallo.js LEP_NYITVA).
    ✅ A gyerekeknek nyitva 2026-12-29-től (a producer élőben megnézte). Egy lépcső megnézéséhez: ?kastelyproba=1 … =13 → arról jönnek a feladatok. */
 RECEPT({
   id: "kiszallo", nev: "Dupla kiszálló", ikon: "🎯", regio: "celbadobo",
@@ -45880,7 +45880,7 @@ return { kesz: kesz,
    ELŐRE BEMONDVA (a producer, 2027-01-01: „az a matek, hogy előre meg kell mondani az összes dobást”): 10. két nyíl, a 7. lépcső számaival · 11. három nyíl, 61–110 ·
    12. három nyíl, 111–170 · 13. „Ki lehet szállni három nyíllal?”: bemondja az utat, vagy „Nem lehet”. Semmi nem repül, amíg az utolsó dobás nincs meg. A lépcső-léptetés: visszater.js (három egymás utáni kiszálló a megadott nyilakból). */
 var KISZALLO = (function () {
-var LEP_KESZ = 13, LEP_NYITVA = 5, SORBAN = 3;   /* ennyi lépcső kész · ennyi nyílik a gyerekeknek (a többi a producer élő megnézésére vár) · ennyi egymás utáni kiszálló nyitja a következőt */
+var LEP_KESZ = 13, LEP_NYITVA = 13, SORBAN = 3;   /* ennyi lépcső kész · ennyi nyílik a gyerekeknek (2027-01-01 óta mind; ha új lépcső készül, az a producer élő megnézésére vár) · ennyi egymás utáni kiszálló nyitja a következőt */
 function lepMax() { return kastelyProba() ? LEP_KESZ : LEP_NYITVA; }
 var GYN = { S: "szimpla", D: "dupla", T: "tripla" }, GYJE = { D: "duplája", T: "triplája" };
 function egyik(l) { return l[veletlen(0, l.length - 1)]; }
