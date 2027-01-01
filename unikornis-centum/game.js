@@ -36319,19 +36319,22 @@ var SZOL_UJ = [
     szoveg: "A kastélyban kinyílt a Képcsarnok. Találjuk ki, ki hány éves a királyi családban!" },
   { id: "U3", nap: "2026-12-27", hely: "odu", kell: function () { return !nyitasMenet() && !szolBarmelyik(function (p) { return !!(p.bemutatva || {}).nevtabla; }); }, nyit: szolOdu,
     szoveg: "Van már névtáblám az odúban. Koppints rá, ha új nevet adnál nekem!" },
-  { id: "U4", nap: "2026-12-28", resz: "kepcsarnok", kell: function () { return szolLakott(P()) === 8 && !szolBarmelyik(function (p) { return szolLakott(p) > 8; }); },
+  { id: "U4", nap: "2026-12-28", resz: "kepcsarnok", kell: function () { return szolMasikResz("kepcsarnok"); },
     szoveg: "A Képcsarnok aranyajtaja mögött megnyílt az esti díszterem. Rendezzük be a születésnapra!" },
   { id: "U5", nap: "2026-12-29", hely: "odu", kell: function () { return saUjE(); }, nyit: function () { saTukorhoz(); },   /* 🐉✨ sarkany-varazs.js; amíg meg nem nézte a tükörnél (szolJart) */
     szoveg: "A varázstükörnél már a kissárkányod is átváltozhat. Nézzük meg!" },
   { id: "U6", nap: "2026-12-29", palya: "kiszallo",
     szoveg: "A Nagyfa téren megnyílt a Célbadobó. Dobjunk nyilakat a táblára!" },
   { id: "U7", nap: "2027-01-01", resz: "kiszallo", kell: function () { return szolDartsKesz(P()) && !szolBarmelyik(szolDartsKetnyil); },
-    szoveg: "A Célbadobóban már két és három nyíllal is dobhatunk. Próbáljuk ki!" }
+    szoveg: "A Célbadobóban már két és három nyíllal is dobhatunk. Próbáljuk ki!" },
+  { id: "U8", nap: "2027-01-01", resz: "kiszallo", kell: function () { return szolMasikResz("kiszallo"); },
+    szoveg: "A Célbadobó fénykapuja mögött megnyílt az esti búcsú. Építsünk hajóhintát!" }
 ];
 /* 🎯 megvan-e neki az egynyilas rész (a következő darabnál jön a két nyíl) · dobott-e már két nyíllal */
 function szolDartsKesz(p) { var t = (p.visszater || {}).kiszallo; return !!t && (t.lep === 5 && (!!t.var || t.sor >= KISZALLO.SORBAN) || t.lep === 6); }
 function szolDartsKetnyil(p) { var t = (p.visszater || {}).kiszallo; return !!t && (t.lep > 6 || !!((t.l || {})[6] || {}).ut); }
-function szolLakott(p) { return ((p.lakas || {})[TA_HAZ.kepcsarnok] || {}).lakott || 0; }   /* hány tárgyat épített már a Képcsarnokban */
+function szolLakott(p, pid) { return ((p.lakas || {})[TA_HAZ[pid]] || {}).lakott || 0; }   /* hány tárgyat épített már a pálya termében */
+function szolMasikResz(pid) { return szolLakott(P(), pid) === 8 && !szolBarmelyik(function (p) { return szolLakott(p, pid) > 8; }); }   /* most nyílt ki a 2. rész, és még egyik unikornisával sem épített ott */
 
 /* ── PÁLYÁK: ház → mondat (a ház pályái a helyek.js-ből jönnek, itt nincs belőlük másolat) ── */
 var SZOL_PALYA = [
