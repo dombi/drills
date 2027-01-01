@@ -191,7 +191,7 @@ function nyilak(L) {   /* x.ny: [a nyíl fajtája, gyűrű, szám, honnan]; ha o
 }
 function erme(x, y, r, t) { return '<g class="cb-erme" style="transform:translate(' + R(x) + "px," + R(y) + 'px)">' + CB.P(CB.E(0, 0, r), "#ffd45e", 2.6) + CB.P(CB.E(0, 0, r - 6), "#fff6da", 1.6, "#c98f2a") + '<text font-size="' + R(r * (String(t).length > 2 ? .74 : .92)) + '" y="1">' + t + "</text></g>"; }
 /* a dobás eredménye a tábla JOBB oldalán, hogy a táblát ne takarja (a producer, 12-29): laptopon kártya a falon, telefonon a krétatábla jobb fele.
-   x.er: null | { d: [gyűrű, szám], fok: 0 csak a neve · 1 a számok · 2 az összeg is, titok: csak a neve látszik, az értékét a gyerek számolja ki, kerd: a számok látszanak, de az összeg helyén „?” áll (a producer, 2027-01-01: „a gyereknek kell kiszámolnia”), u: ő dobta } */
+   x.er: null | { d: [gyűrű, szám], fok: 0 csak a neve · 1 a számok · 2 az összeg is, titok: csak a neve látszik („tripla 19”), az értékét a gyerek számolja ki (a producer, 2027-01-01), u: ő dobta } */
 var ER = { laptop: { x: 1297, y: 176, w: 294, ny: 38, sor: 108, r: [44, 40, 34], koz: [0, 56, 92] }, telefon: { x: 260, y: 10, w: 204, ny: 27, sor: 59, r: [15, 15, 15], koz: [0, 26, 50] } };
 function erE(L) { var E = ER[L.db.nez], k, F; if (L.db.t || L.f.ki.db < 2) return E; F = {}; for (k in E) F[k] = E[k]; F.y += 24; return F; }   /* a nyíltartó léc alatt egy kicsit lejjebb */
 function erNev(d) { return d[0] === "D" && d[1] === 25 ? "bull" : KI.GYN[d[0]] + " " + d[1]; }
@@ -201,7 +201,7 @@ function ered(L) {
   if (!e || t && !x.bem && (x.d || x.w)) { ird(L, "ered", ""); return; }   /* telefonon a „Szállj ki!” ugyanitt áll */
   k = KI.szorzo(e.d[0]); v = KI.ertek(e.d); o = erNev(e.d);
   if (t) {
-    s = szoveg("cb-kreta", E.x, E.y + (e.titok ? 43 : E.ny), fer(o, 25, E.w), o); w = new Array(k + 1).join(" + " + e.d[1]).slice(3) + " = " + (e.kerd ? "?" : v);
+    s = szoveg("cb-kreta", E.x, E.y + (e.titok ? 43 : E.ny), fer(o, 25, E.w), o); w = new Array(k + 1).join(" + " + e.d[1]).slice(3) + " = " + v;
     if (!e.titok && e.fok === 2 && k > 1) s += szoveg("cb-kreta", E.x, E.y + E.sor, fer(w, 24, E.w), w);
   } else {
     h = e.titok ? 76 : k === 1 ? 170 : 238; w = E.w / 2;
@@ -210,7 +210,7 @@ function ered(L) {
   if (!e.titok && e.fok && !(t && e.fok === 2 && k > 1)) {
     var P0 = erHely(E, k); s += P0.map(function (p) { return erme(p[0], p[1], E.r[k - 1], e.d[1]); }).join("");
     s += P0.slice(1).map(function (p, i) { return '<g class="cb-plusz">' + szoveg(t ? "cb-kreta" : "cb-uz", (p[0] + P0[i][0]) / 2, p[1], t ? 17 : 32, "+") + "</g>"; }).join("");
-    if (e.fok === 2 && k > 1) s += '<g class="cb-ossz">' + szoveg("cb-uz", E.x - 66, E.y + 190, 40, "=") + erme(E.x, E.y + 190, 38, e.kerd ? "?" : v) + CB.csill(E.x + 62, E.y + 168, 10, 0, "#ffd45e") + CB.csill(E.x + 78, E.y + 204, 7, 1.2, "#ffd45e") + "</g>";
+    if (e.fok === 2 && k > 1) s += '<g class="cb-ossz">' + szoveg("cb-uz", E.x - 66, E.y + 190, 40, "=") + erme(E.x, E.y + 190, 38, v) + CB.csill(E.x + 62, E.y + 168, 10, 0, "#ffd45e") + CB.csill(E.x + 78, E.y + 204, 7, 1.2, "#ffd45e") + "</g>";
   }
   ird(L, "ered", s);
 }
@@ -228,7 +228,7 @@ function ugrik(L, d, utana) {
     [].forEach.call(u.querySelectorAll(".cb-erme"), function (e, i) { var h = hova[i]; e.animate([{ transform: "translate(" + R(x0) + "px," + R(y0) + "px) scale(.3)" }, { transform: "translate(" + R((x0 + h[0]) / 2) + "px," + R(Math.min(y0, h[1]) - fel) + "px) scale(1.15)", offset: .55 }, { transform: "translate(" + R(h[0]) + "px," + R(h[1]) + "px)" }], { duration: 640, delay: i * 170, fill: "backwards", easing: "ease-in-out" }); });
     [].forEach.call(u.querySelectorAll(".cb-plusz"), function (e) { e.animate([{ opacity: 0 }, { opacity: 0, offset: .85 }, { opacity: 1 }], { duration: 640 + (db - 1) * 170 }); });
   }
-  varj(L, 1050 + db * 170, function () {
+  varj(L, x.er.titok ? 500 : 1050 + db * 170, function () {
     x.er.fok = 2; pala(L); var o = q(L, "ered").querySelector(".cb-ossz"); if (o && !lkCsokkent()) o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
     utana();
   });
@@ -347,7 +347,7 @@ function dobKopp(L, gy, n) {
 }
 function jonMeg(x, r) { return KI.LEP[x.m.lep].gy.length > 1 || KI.egyNyil(r, x.m.meh); }   /* két nyíl: az első után dob-e tovább, vagy új kör jön (6–7. lépcső: ha innen egy nyíllal nem lehet kiszállni) */
 function repulj(L, d, e) {
-  var x = L.f.ki; x.fazis = "repul"; x.d = ""; x.er = { d: d, fok: 0, u: 1, kerd: x.db > 1 && x.nyil > 1 && e.f === "marad" && d[0] !== "S" && !(x.vez && x.cel) && jonMeg(x, e.marad) };   /* a végigvezetésnél már kiszámolta, mennyit dob */ pala(L); gombok(L); jelol(L, null); koppMezok(L, null); x.pont = 0; ermek(L);
+  var x = L.f.ki; x.fazis = "repul"; x.d = ""; x.er = { d: d, fok: 0, u: 1, titok: x.db > 1 && x.nyil > 1 && e.f === "marad" && d[0] !== "S" && !(x.vez && x.cel) && jonMeg(x, e.marad) };   /* a végigvezetésnél már kiszámolta, mennyit dob */ pala(L); gombok(L); jelol(L, null); koppMezok(L, null); x.pont = 0; ermek(L);
   repit(L, "u", d, function () { ugrik(L, d, function () { if (x.db > 1) tobb(L, d, e); else talalt(L, d[1], e); }); });
 }
 /* két nyíl: mi lett a dobásból */
