@@ -1,5 +1,7 @@
 /* ============ 6j5d1) 🎯 DUPLA KISZÁLLÓ — a feladat maga: lépcsők, minták, elbírálás, segítség, bemutató (csak számol és mond; 1. kód-kör, 2026-12-29 · 2. kód-kör, 2027-01-01) ============
    Terv: terv/dupla-kiszallo-tervlap.html (✅ mind). A kép: dobas.js, a hang: dobo-hang.js, a mini liget: celbadobo.js.
+   ⭐ PÁLYACÉL (a producer, 2027-01-01): a FEJSZÁMOLÁS legyen természetes, mint egy igazi játékosnál, és a 0-ig többféleképpen lehet eljutni. Ezért a lehető legkevesebb szám van kiírva,
+   ami nem a dobást mutatja: a krétatáblán az áll, honnan indul a kör, a dobásnak csak a neve látszik („tripla 19”). Művelet, részeredmény, „= ?” játék közben nincs; kivétel a bemutató és a „Segíts!”.
    Egy dobás = [gyűrű, szám]: "S" szimpla · "D" dupla · "T" tripla; 25: S = külső közép, D = bull (50).
    LÉPCSŐK: egy nyíl, mindig dupla: 1. 2–20 · 2. huszas + páros · 3. harmincas + bull · 4–5. a sárkány dobása után a maradékot is ő számolja ki.
    KÉT NYÍL: 6. páratlan számok 39-ig · 7. 41–70 · 8. 70 fölött a párosak, itt a szimpla már kevés · 9. páratlanok és 100 fölött, itt tripla kell. Mindegyiken bármelyik gyűrűbe
@@ -108,9 +110,7 @@ function dob(r, gy, n) {
   var v = ertek([gy, n]), m = r - v;
   return { f: m === 0 && gy === "D" ? "ki" : m < 2 ? "sok" : "marad", ertek: v, marad: m };
 }
-function sokMondat(x, kor) { return (x.marad === 0 ? "Nullára értél, de kiszállni csak duplával lehet." : x.marad < 0 ? "Besokallt! A dobás " + x.ertek + ", az több, mint ami maradt." : "Besokallt! 1 maradna, onnan nem lehet kiszállni.") + " Újra " + rol(kor) + " indulsz."; }
-/* a több nyílból összejött kiszálló egyben: „14 + 2 = 16. Egy nyíllal: dupla 16.” */
-function egyben(l, ered) { return l.length > 1 ? " " + l.join(" + ") + " = " + ered / 2 + ". Egy nyíllal: " + (ered === 50 ? "bull" : "dupla " + ered / 2) + "." : ""; }
+function sokMondat(x) { return (x.marad === 0 ? "Nullára értél, de kiszállni csak duplával lehet." : x.marad < 0 ? "Besokallt! Többet dobtál, mint ami maradt." : "Besokallt! 1 maradna, onnan nem lehet kiszállni.") + " Újra innen indulsz."; }
 
 /* ── segítség: előbb egy kérdés, aztán a közös végigvezetés ── */
 function kerdes(r) {
@@ -192,5 +192,5 @@ function bemNem(te) { return te === "B" ? "Nem az. A bull a tábla legközepén 
 
 return { LEP: LEP, lepMax: lepMax, LEP_KESZ: LEP_KESZ, SORBAN: SORBAN, nyilDb: nyilDb, darab: darab, GYN: GYN, GYJE: GYJE, egyNyil: egyNyil, eler: eler, terv: terv, kovDobas: kovDobas, segitoDobas: segitoDobas,
   kerdes2: kerdes2, lepesek2: lepesek2, kiLep: kiLep, allitas: allitas, BEMUT: BEMUT, BEM_NEV: BEM_NEV, uj: uj, testver: testver, dob: dob, ertek: ertek, szorzo: szorzo, nev: nev, nagy: nagy, nevelo: nevelo, rol: rol, kisz: kisz,
-  sokMondat: sokMondat, egyben: egyben, kerdes: kerdes, elsoKerdes: elsoKerdes, lepesek: lepesek, bemutatoja: bemutatoja, bemKinal: bemKinal, bemJo: bemJo, bemNem: bemNem };
+  sokMondat: sokMondat, kerdes: kerdes, elsoKerdes: elsoKerdes, lepesek: lepesek, bemutatoja: bemutatoja, bemKinal: bemKinal, bemJo: bemJo, bemNem: bemNem };
 })();
