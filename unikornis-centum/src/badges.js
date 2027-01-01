@@ -123,10 +123,12 @@ var JELVENYEK = [
     teljesul: function (p) { return mkLepcsok(p, function (l) { return l.napok.length >= 1; }, "kepcsarnok", ELETKOR.OSSZ); } },
   { id: "mk-kep-nagy", csalad: "E", palya: "kepcsarnok", ikon: "tortagyertya", nev: "A Képcsarnok őre", felt: "Sok napon át biztosan ment.", szin: "#f3bf45", meret: 1.08, arany: true,
     teljesul: function (p) { return mkLepcsok(p, function (l, t, i) { return vtAllapot(t, i) === "stabil"; }, "kepcsarnok", ELETKOR.OSSZ); } },
-  /* F · Célbadobó — a kastélyéhoz hasonló három fokozat (kicsi · közepes · nagy). A közepes („Kétnyilas mester”, 1–9. lépcső) és a nagy
-     („A Célbadobó bajnoka”, mind a 12 lépcső) akkor kerül ide, amikor a lépcsői elkészültek (2–3. kód-kör) */
+  /* F · Célbadobó — a kastélyéhoz hasonló három fokozat (kicsi · közepes · nagy). A közepeshez az 1–9. lépcső mindegyikén kell egy
+     segítség nélküli kiszálló; amíg a 6–9. nincs nyitva a gyerekeknek, nekik nem látszik (kell). A nagy („A Célbadobó bajnoka”, mind a 12 lépcső) a 3. kód-körben kerül ide */
   { id: "cb-kicsi", csalad: "F", palya: "kiszallo", ikon: "darts", nev: "Első kiszálló", felt: "Segítség nélkül eltaláltad a jó duplát.", szin: "#f3bf45", meret: 0.72,
-    teljesul: function (p) { return !!((p.visszater || {}).kiszallo || {}).elso; } }
+    teljesul: function (p) { return !!((p.visszater || {}).kiszallo || {}).elso; } },
+  { id: "cb-kozepes", csalad: "F", palya: "kiszallo", ikon: "darts", nev: "Kétnyilas mester", felt: "Egy és két nyíllal is mindenféle számból kiszálltál.", szin: "#f3bf45", meret: 0.88,
+    kell: function () { return KISZALLO.lepMax() >= 9; }, teljesul: function (p) { return mkLepcsok(p, function (l) { return l.napok.length >= 1; }, "kiszallo", 9); } }
 ];
 /* a terem (alap: Zászlóterem) minden lépcsőjére igaz-e jo(l, t, i); csak olvas, a mentésbe nem ír */
 function mkLepcsok(p, jo, terem, db) {
@@ -193,8 +195,8 @@ function jelvIkon(n, x, y, s, van) {
   }
   return "";
 }
-/* egy még rejtett pálya jelvénye nem látszik, amíg nincs meg */
-function jelvLatszik(j) { return !j.palya || !!P().jelvenyek[j.id] || !palyaRejtve(palyaKeres(j.palya)); }
+/* egy még rejtett pálya jelvénye nem látszik, amíg nincs meg; a kell: amíg ez nem igaz, még nem szerezhető meg */
+function jelvLatszik(j) { return !j.palya || !!P().jelvenyek[j.id] || (!palyaRejtve(palyaKeres(j.palya)) && (!j.kell || j.kell())); }
 function renderJelveny() {
   $("odu-lap-cim").textContent = "🏅 Jelvények";
   var host = $("odu-lap-tartalom"); host.innerHTML = "";

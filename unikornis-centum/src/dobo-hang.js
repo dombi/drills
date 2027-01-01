@@ -19,6 +19,7 @@ var H = {
   S: function (c, k, t) { H.koppan(c, k, t); H.csenget(c, k, t, 1); }, D: function (c, k, t) { H.koppan(c, k, t); H.csenget(c, k, t, 2); }, T: function (c, k, t) { H.koppan(c, k, t); H.csenget(c, k, t, 3); },
   bull: function (c, k, t) { H.koppan(c, k, t); [62, 69, 74, 78, 86].forEach(function (m, i) { osz(c, burok(c, k, t + .05, .008, 1.3 - i * .15, .2), "sine", hz(m), t + .05, 1.4); }); },
   jo: function (c, k, t) { [[74, 0], [81, .1]].forEach(function (x) { osz(c, burok(c, k, t + x[1], .006, .2, .24), "triangle", hz(x[0]), t + x[1], .22); }); },
+  zug: function (c, k, t) { [0, .2].forEach(function (d) { var o = osz(c, burok(c, k, t + d, .03, .15, .11), "sawtooth", 196, t + d, .2); o.frequency.linearRampToValueAtTime(232, t + d + .08); o.frequency.linearRampToValueAtTime(190, t + d + .18); }); },   /* 🐝 */
   sok: function (c, k, t) { var o = osz(c, burok(c, k, t, .02, .55, .32), "triangle", 460, t, .6); [330, 390, 230, 270, 120].forEach(function (f, i) { o.frequency.exponentialRampToValueAtTime(f, t + .11 * (i + 1)); }); },
   veg: function (c, k, t) { [[74, 0], [78, .12], [81, .24], [86, .36]].forEach(function (x) { var d = x[0] === 86 ? .8 : .16; [-7, 7].forEach(function (q) { osz(c, burok(c, k, t + x[1], .01, d, .13), "sawtooth", hz(x[0]), t + x[1], d, q); }); }); zajos(c, burok(c, k, t + .36, .01, .8, .12), t + .36, .85, "highpass", 6000); }
 };

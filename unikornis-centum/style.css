@@ -3839,6 +3839,10 @@ img.kbub-kep{ object-fit:contain; }
 #kepernyo-jatek.ta-celbadobo .valaszter{ z-index:6; }
 #kepernyo-jatek.ta-celbadobo #halld-ujra{ position:relative; z-index:1; }
 #kepernyo-jatek.ta-celbadobo.bk-be .bagoly-buborek{ left:.5vw; transform:none; width:99vw; max-width:none; }
+#kepernyo-jatek.ta-celbadobo.bk-be .jatekter.fuzet-nyitva .bagoly-buborek{ left:0; width:100%; max-width:none; }   /* 📓 nyitott füzetnél a kép a maradék helyre húzódik (2027-01-01: kilógott) */
+@media (min-aspect-ratio:3/2){ #kepernyo-jatek.ta-celbadobo.bk-be .jatekter.fuzet-nyitva .bagoly-buborek{ top:clamp(4px, calc((var(--mag) - 560px) * .4), 110px); } }   /* alacsonyabb a helyénél: lejjebb áll, a fal és a padló folytatódik */
+#kepernyo-jatek.ta-celbadobo.sf-keskeny .jatekter.fuzet-nyitva .bagoly-buborek{ top:0; margin:0; transform:none; padding:0; max-height:100%; }   /* 📱 a krétatábla és a tábla teteje látszik a füzet fölött; dobáshoz a füzet elrakható */
+#kepernyo-jatek.ta-celbadobo.sf-keskeny .jatekter.fuzet-nyitva #halld-ujra{ display:none; }
 #kepernyo-jatek.ta-celbadobo .jl-panel{ width:100%; }
 #kepernyo-jatek.ta-celbadobo .jl-kep{ width:min(100%, calc((var(--mag) - 168px) * var(--jl-arany, 1.78))); max-width:none; margin:0 auto; }   /* a kép a fejléc és az alsó sáv közé fér: görgetni sose kell */
 @media (max-width:600px){   /* 📱 a kép alatt egyetlen keskeny sáv: pöttyök, alatta egy sorban a füzet, a „Halld újra” és a kerülőút */
@@ -3847,9 +3851,14 @@ img.kbub-kep{ object-fit:contain; }
   #kepernyo-jatek.ta-celbadobo.bk-be .valaszter{ padding:0 6px 6px; gap:5px; }
   #kepernyo-jatek.ta-celbadobo.bk-be .kerulo-gomb{ align-self:flex-end; font-size:10.5px; padding:6px 9px; margin:0; width:auto; }
 }
+@media (max-width:380px){   /* 📱 kis telefon: a két gomb ne érjen össze */
+  #kepernyo-jatek.ta-celbadobo.bk-be #halld-ujra{ left:68px; font-size:10px; padding:5px 6px; }
+  #kepernyo-jatek.ta-celbadobo.bk-be .kerulo-gomb{ font-size:9.5px; padding:6px 7px; }
+}
 #kepernyo-jatek.ta-celbadobo #jl-svg text{ font-family:Fredoka,sans-serif; font-weight:600; text-anchor:middle; dominant-baseline:central; }
 #kepernyo-jatek.ta-celbadobo .cb-kreta{ fill:#fdf8ec; } #kepernyo-jatek.ta-celbadobo .cb-kreta.halk{ opacity:.72; }
 #kepernyo-jatek.ta-celbadobo .cb-uz, #kepernyo-jatek.ta-celbadobo .cb-erme text{ fill:#5a3350; }
+#kepernyo-jatek.ta-celbadobo .cb-gynev{ fill:#3b2149; stroke:#fff8e6; stroke-width:5px; paint-order:stroke; stroke-linejoin:round; pointer-events:none; }
 .cb-gomb-fo{ animation:cb-gomb 1.7s ease-in-out infinite; } @keyframes cb-gomb{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.13); } }
 .cb-gszo{ pointer-events:none; }
 .cb-kurzor{ animation:cb-kurzor 1s steps(2,start) infinite; } @keyframes cb-kurzor{ to{ visibility:hidden; } }

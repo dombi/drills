@@ -20,7 +20,7 @@ var ATUGRAS_KEP = {
   kepcsarnok: function (f) { atugrasTerem("kepcsarnok", f.torta.m, "tortaJatek", ELETKOR.lepMax()); },
   kiszallo: function (f) {   /* 🎯 mint a dobas.js igaz ága */
     var t = vtTar("kiszallo"); if (!J.kiJatek) { J.kiJatek = true; t.jatek++; }
-    vtKonyvel(t, { lep: f.ki.m.lep, elsore: true, vezetett: false, sor: KISZALLO.SORBAN, varj: true }, KISZALLO.LEP_MAX);
+    vtKonyvel(t, { lep: f.ki.m.lep, elsore: true, vezetett: false, sor: KISZALLO.SORBAN, varj: true }, KISZALLO.lepMax());
     delete t.testver; (J.kiVolt || (J.kiVolt = [])).push(f.ki.m.r);
   },
   ketarcu: function (f) {   /* 💎 mint a kcValasz jó ága */

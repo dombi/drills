@@ -122,7 +122,7 @@ function kovAllomas() {
     J.allomasHibatlan = true;                 /* jelvény: „Hibátlan állomás" – egy hibás válasz kikapcsolja */
     J.allomasKerult = false; J.pottyLila = {};   /* volt-e kerülő ezen az állomáson (akkor nincs állomás-jutalom, lila a pipa); melyik pötty lila */
     var felmondosE = (a.tipus === "szambontas" || a.tipus === "szorzotabla-felmondas");
-    J.feladatDb = felmondosE ? 1 : (a.darab || 5);
+    J.feladatDb = felmondosE ? 1 : TA_DARAB[J.palya.id] ? TA_DARAB[J.palya.id]() : (a.darab || 5);
     /* állomás-szintű sorsolás: a „nehéz" állomás egy fókusz-számot kap az egész állomásra */
     J.allomasSzorzo = a.szorzo_keszlet ? veletlenElem(a.szorzo_keszlet) : null;
     J.lancKov = null;                         /* mérés: a félbemaradt kérdés-lánc nem folytatódik a következő állomáson */
