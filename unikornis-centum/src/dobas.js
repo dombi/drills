@@ -15,7 +15,7 @@ function saj(s) { return CB.sajat(s, "jl-"); }   /* a színátmenetek a képen s
 
 /* ═════════════════ A FELADAT ═════════════════ */
 GEN.kiszallo = function () {
-  var t = vtTar(PALYA), max = KI.LEP_MAX, terv = J.kiTerv || (J.kiTerv = vtTerv(t, 5, +palyaFelulir(PALYA).regi || 0)), all = J.allomasIdx || 1;
+  var t = vtTar(PALYA), max = KI.LEP_MAX, regi = +palyaFelulir(PALYA).regi || 0, terv = J.kiTerv || (J.kiTerv = vtTerv(t, 5, regi, regi >= 2 ? 2 : 1)), all = J.allomasIdx || 1;
   if (!J.kiLep || J.kiLep.all !== all) { vtLepjen(t); var rg = terv[Math.max(0, all - 1)] || 0; J.kiLep = { all: all, lep: rg && rg < t.lep ? rg : Math.min(t.lep, max) }; }   /* új lépcső csak új darabnál, egyszerre egy */
   var T = t.testver && t.testver.r ? t.testver : null, pr = T ? 0 : Math.min(KZ.probaLep(), max), lep = pr || J.kiLep.lep;
   var m = T || KI.uj(lep, J.kiVolt || [], lep === 3 && !(t.bem && t.bem.b) ? 50 : 0, J.kiMit !== all && J.feladatKesz > 0);

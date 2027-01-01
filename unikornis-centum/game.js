@@ -5007,7 +5007,7 @@ function vtLep(t, i) {
 }
 function vtAllapot(t, i) { var l = vtLep(t, i); return l.ing ? "ingadozik" : l.napok.length >= VT.nap ? "stabil" : "friss"; }
 /* egy játék terve: db hely; 0 = a mostani lépcső, különben a régi lépcső száma. A régi soha nem elöl van, és kettő nem egymás mellett. */
-function vtTerv(t, db, surun) {   /* surun: a pult kérése — ennyi régi jöjjön, ha van miből */
+function vtTerv(t, db, surun, legf) {   /* surun: a pult kérése — ennyi régi jöjjön, ha van miből · legf: legfeljebb ennyi (ha nem VT.regiMax) */
   var terv = [], regi = [], i;
   var csak = function (fn) { var r = []; for (var k = 1; k < t.lep; k++) if (fn(k)) r.push(k); return r.sort(function (a, b) { return vtLep(t, a).ut - vtLep(t, b).ut; }); };
   for (i = 0; i < db; i++) terv.push(0);
@@ -5019,7 +5019,7 @@ function vtTerv(t, db, surun) {   /* surun: a pult kérése — ennyi régi jöj
     if (st.length && t.jatek > t.regi && regi.indexOf(st[0]) < 0) regi.push(st[0]);   /* a legutóbbi játékban nem volt régi: most jön */
   }
   if (surun >= 2 && regi.length === 1) regi.push(csak(function (k) { return k !== regi[0]; })[0] || regi[0]);
-  regi = regi.slice(0, Math.min(VT.regiMax, db - 3));   /* legalább 3 a mostani lépcsőről */
+  regi = regi.slice(0, Math.min(legf || VT.regiMax, db - 3));   /* legalább 3 a mostani lépcsőről */
   var hely = regi.length === 2 ? [[1, 3], [2, 4], [1, 4]][veletlen(0, 2)] : [veletlen(1, db - 1)];
   regi.forEach(function (l, k) { terv[hely[k]] = l; });
   return terv;
@@ -5046,8 +5046,8 @@ function vtKonyvel(t, e, max, nap) {
   if (e.kicsi) return false;                     /* a kicsi feladat bevezet, nem léptet */
   t.sor++;
   if (t.sor < (e.sor || VT.sor) || t.lep >= max) return false;
+  if (e.varj) { t.var = true; return false; }   /* 🎯 a darts: három egymás utáni jó után mindig feljebb; egy régi botlás nem tartja vissza (2027-01-01) */
   for (var i = 1; i < t.lep; i++) if (vtAllapot(t, i) === "ingadozik") return false;
-  if (e.varj) { t.var = true; return false; }
   t.lep++; t.sor = 0; return true;
 }
 /* 🎯 a varj-os pálya új darabnál kéri a megérdemelt új lépcsőt (egy darab közepén nem változik a feladat); egyszerre egyet */
@@ -45997,7 +45997,7 @@ function saj(s) { return CB.sajat(s, "jl-"); }   /* a színátmenetek a képen s
 
 /* ═════════════════ A FELADAT ═════════════════ */
 GEN.kiszallo = function () {
-  var t = vtTar(PALYA), max = KI.LEP_MAX, terv = J.kiTerv || (J.kiTerv = vtTerv(t, 5, +palyaFelulir(PALYA).regi || 0)), all = J.allomasIdx || 1;
+  var t = vtTar(PALYA), max = KI.LEP_MAX, regi = +palyaFelulir(PALYA).regi || 0, terv = J.kiTerv || (J.kiTerv = vtTerv(t, 5, regi, regi >= 2 ? 2 : 1)), all = J.allomasIdx || 1;
   if (!J.kiLep || J.kiLep.all !== all) { vtLepjen(t); var rg = terv[Math.max(0, all - 1)] || 0; J.kiLep = { all: all, lep: rg && rg < t.lep ? rg : Math.min(t.lep, max) }; }   /* új lépcső csak új darabnál, egyszerre egy */
   var T = t.testver && t.testver.r ? t.testver : null, pr = T ? 0 : Math.min(KZ.probaLep(), max), lep = pr || J.kiLep.lep;
   var m = T || KI.uj(lep, J.kiVolt || [], lep === 3 && !(t.bem && t.bem.b) ? 50 : 0, J.kiMit !== all && J.feladatKesz > 0);
