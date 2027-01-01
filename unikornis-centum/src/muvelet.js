@@ -12,7 +12,7 @@
 var MV_LEP_KESZ = 7, MV_LEP_NYITVA = 7, MV_LEP_OSSZ = 7;   /* kész lépcsők · ennyi nyílik a gyerekeknek (a többi a producer élő megnézésére vár) · ennyi lesz (a közepes és a nagy jelvényhez mind kell) */
 function mvLepMax() { return kastelyProba() ? MV_LEP_KESZ : MV_LEP_NYITVA; }
 /* 🔍 megnézéshez: ?kastelyproba=4 → a feladatok a 4. lépcsőről jönnek (a gyerek saját lépcsője nem változik) */
-function mvProbaLep() { var r = /[?&]kastelyproba=([1-9])/.exec(location.search); return r ? +r[1] : 0; }
+function mvProbaLep() { var r = /[?&]kastelyproba=([1-9]\d?)/.exec(location.search); return r ? +r[1] : 0; }
 var MV_LEPCSO = {
   1: { kicsi: [["kalapmaszk", 2, 3], ["ruhacipo", 2, 3]], rendes: [["ruhacipo", 3, 4], ["harmas", 3, 2, 4], ["ruhacipo", 4, 3], ["harmas", 2, 3, 3], ["kalapmaszk", 3, 3], ["harmas", 2, 2, 4]] },
   2: { kicsi: [["sor", 3]], rendes: [["futok", 5, 3], ["torony", 3, 3], ["sor", 4], ["futok", 4, 2], ["torony", 2, 3], ["futok", 6, 2], ["torony", 4, 2]] },

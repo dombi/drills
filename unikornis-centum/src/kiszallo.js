@@ -1,4 +1,4 @@
-/* ============ 6j5d1) 🎯 DUPLA KISZÁLLÓ — a feladat maga: lépcsők, minták, elbírálás, segítség, bemutató (csak számol és mond; 1. kód-kör, 2026-12-29 · 2. kód-kör, 2027-01-01) ============
+/* ============ 6j5d1) 🎯 DUPLA KISZÁLLÓ — a feladat maga: lépcsők, minták, elbírálás, segítség, bemutató (csak számol és mond; 1. kód-kör, 2026-12-29 · 2. és 3. kód-kör, 2027-01-01) ============
    Terv: terv/dupla-kiszallo-tervlap.html (✅ mind). A kép: dobas.js, a hang: dobo-hang.js, a mini liget: celbadobo.js.
    ⭐ PÁLYACÉL (a producer, 2027-01-01): a FEJSZÁMOLÁS legyen természetes, mint egy igazi játékosnál, és a 0-ig többféleképpen lehet eljutni. Ezért a lehető legkevesebb szám van kiírva,
    ami nem a dobást mutatja: a krétatáblán az áll, honnan indul a kör, a dobásnak csak a neve látszik („tripla 19”). Művelet, részeredmény, „= ?” játék közben nincs; kivétel a bemutató és a „Segíts!”.
@@ -6,9 +6,10 @@
    LÉPCSŐK: egy nyíl, mindig dupla: 1. 2–20 · 2. huszas + páros · 3. harmincas + bull · 4–5. a sárkány dobása után a maradékot is ő számolja ki.
    KÉT NYÍL: 6. páratlan számok 39-ig · 7. 41–70 · 8. 70 fölött a párosak, itt a szimpla már kevés · 9. páratlanok és 100 fölött, itt tripla kell. Mindegyiken bármelyik gyűrűbe
    dobhat (a producer, 2027-01-01); az utolsó nyíl a dupla. 🐝 A 7-től néha méhecske ül a 20-ason: az a szelet foglalt.
-   (3. kör: 10–12. három nyíl.) A lépcső-léptetés: visszater.js (három egymás utáni kiszálló a megadott nyilakból). */
+   ELŐRE BEMONDVA (a producer, 2027-01-01: „az a matek, hogy előre meg kell mondani az összes dobást”): 10. két nyíl, a 7. lépcső számaival · 11. három nyíl, 61–110 ·
+   12. három nyíl, 111–170 · 13. „Ki lehet szállni három nyíllal?”: bemondja az utat, vagy „Nem lehet”. Semmi nem repül, amíg az utolsó dobás nincs meg. A lépcső-léptetés: visszater.js (három egymás utáni kiszálló a megadott nyilakból). */
 var KISZALLO = (function () {
-var LEP_KESZ = 9, LEP_NYITVA = 5, SORBAN = 3;   /* ennyi lépcső kész · ennyi nyílik a gyerekeknek (a többi a producer élő megnézésére vár) · ennyi egymás utáni kiszálló nyitja a következőt */
+var LEP_KESZ = 13, LEP_NYITVA = 5, SORBAN = 3;   /* ennyi lépcső kész · ennyi nyílik a gyerekeknek (a többi a producer élő megnézésére vár) · ennyi egymás utáni kiszálló nyitja a következőt */
 function lepMax() { return kastelyProba() ? LEP_KESZ : LEP_NYITVA; }
 var GYN = { S: "szimpla", D: "dupla", T: "tripla" }, GYJE = { D: "duplája", T: "triplája" };
 function egyik(l) { return l[veletlen(0, l.length - 1)]; }
@@ -18,13 +19,19 @@ function ertek(d) { return d[1] * szorzo(d[0]); }
 function van(gy, n) { return n === 25 ? gy !== "T" : n >= 1 && n <= 20; }
 function kisz(r) { return r === 50 || (r >= 2 && r <= 40 && r % 2 === 0); }
 var KISZ = sor(2, 50, kisz);
+var NEMLEHET = [159, 162, 163, 165, 166, 168, 169];   /* 170-ig csak ezekről nem lehet kiszállni három nyíllal */
 var LEP = [null, { sz: sor(2, 20, kisz) }, { sz: [22, 24, 26, 28, 40] }, { sz: [30, 32, 34, 36, 38, 50] }, { sz: KISZ, ir: true }, { sz: KISZ, ir: true },   /* ir: a maradékot a gyerek számolja ki */
   /* ny: ennyi nyila van · gy: ezekkel a gyűrűkkel biztosan megoldható, és a segítség is ezeket ajánlja (dobni mindháromba lehet) · meh: ide jöhet a méhecske */
   { ny: 2, gy: ["S"], sz: sor(3, 39, function (x) { return x % 2; }) }, { ny: 2, gy: ["S"], meh: true, sz: sor(41, 70, function (x) { return x !== 50; }) },
   { ny: 2, gy: ["S", "D"], meh: true, sz: sor(72, 90, function (x) { return x % 2 === 0; }).concat(100) },
-  { ny: 2, gy: ["S", "D", "T"], meh: true, sz: sor(71, 97, function (x) { return x % 2 && x !== 75; }).concat(101, 104, 107, 110) }];
+  { ny: 2, gy: ["S", "D", "T"], meh: true, sz: sor(71, 97, function (x) { return x % 2 && x !== 75; }).concat(101, 104, 107, 110) },
+  /* elore: előre mondja be az összes dobást · nem: innen három nyíllal sem lehet kiszállni (13. lépcső) */
+  { ny: 2, gy: ["S"], meh: true, elore: true, sz: sor(41, 70, function (x) { return x !== 50; }) },
+  { ny: 3, gy: ["S", "D", "T"], meh: true, elore: true, sz: sor(61, 110) },
+  { ny: 3, gy: ["S", "D", "T"], elore: true, sz: sor(111, 170, function (x) { return NEMLEHET.indexOf(x) < 0; }) },
+  { ny: 3, gy: ["S", "D", "T"], elore: true, sz: [157, 158, 160, 161, 164, 167, 170], nem: NEMLEHET }];
 function nyilDb(lep) { return LEP[lep].ny || 1; }
-function darab(lep) { return nyilDb(lep) > 1 ? 3 : 4; }   /* feladat egy tárgy egy darabjáért */
+function darab(lep) { return 5 - nyilDb(lep); }   /* feladat egy tárgy egy darabjáért */
 function nev(d) { return d[0] === "S" ? String(d[1]) : d[0] === "D" && d[1] === 25 ? "bull" : GYN[d[0]] + " " + d[1]; }
 
 /* ── ragok (a teljes tartományra ellenőrizve: 1–170) ── */
@@ -38,7 +45,7 @@ function targyE(n) { var e = n % 10; return n + "-" + (e ? targy(e) : { 10: "et"
 function nevelo(n) { return n === 1 || n === 5 || (n >= 50 && n < 60) ? "az" : "a"; }
 function nagy(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-/* ── egy feladat: { lep, r: innen kell kiszállni, d: a sárkány beállító dobása, kezd: r + d, ir, meh } ── */
+/* ── egy feladat: { lep, r: innen kell kiszállni, d: a sárkány beállító dobása, kezd: r + d, ir, meh, nem: nem lehet kiszállni } ── */
 function beallito(lep, r) {
   var d, i;
   if (lep === 5) { for (i = 0; i < 200; i++) { d = [egyik(["D", "T"]), veletlen(6, 20)]; if (r + ertek(d) <= 110) return d; } return ["D", 10]; }
@@ -46,18 +53,19 @@ function beallito(lep, r) {
 }
 /* volt: a játékban már volt számok (nem ismétlődnek, amíg van más) · r: ha megvan, melyik szám legyen · mehLehet: jöhet-e méhecske (true: néha, 1: biztosan) */
 function uj(lep, volt, r, mehLehet) {
-  var l = LEP[lep].sz, meh = !!(mehLehet && LEP[lep].meh && (mehLehet === 1 || veletlen(1, 5) === 1)), szabad; if (meh) l = l.filter(function (x) { return eler(lep, x, 2, true); });
+  var l = LEP[lep].sz, nem = LEP[lep].nem && !r && veletlen(1, 5) < 3, meh = !!(mehLehet && LEP[lep].meh && (mehLehet === 1 || veletlen(1, 5) === 1)), szabad; if (nem) l = LEP[lep].nem; if (meh) l = l.filter(function (x) { return eler(lep, x, nyilDb(lep), true); });
   if (meh && r && l.indexOf(r) < 0) meh = false;
   szabad = l.filter(function (x) { return (volt || []).indexOf(x) < 0; });
   if (!r) r = egyik(szabad.length ? szabad : l.filter(function (x) { return x !== volt[volt.length - 1]; }));
   var d = beallito(lep, r); if (meh) while (d[1] === 20) d = beallito(lep, r);
-  return { lep: lep, r: r, d: d, kezd: r + ertek(d), ir: !!LEP[lep].ir, meh: meh };
+  return { lep: lep, r: r, d: d, kezd: r + ertek(d), ir: !!LEP[lep].ir, meh: meh, nem: !!nem };
 }
 /* a végigvezetés után: ugyanolyan feladat más számmal (ugyanaz a lépcső, és ugyanúgy felezhető: a tízes fele kerek-e; két nyílnál: ugyanaz a kiszálló és ugyanaz a gyűrű) */
 function testver(m) {
   if (nyilDb(m.lep) > 1) {
+    if (LEP[m.lep].nem) return uj(m.lep, [m.r]);
     var k = function (r) { var T = terv(m.lep, r, m.meh); return T && T.d ? T.cel + T.d[0] : ""; };
-    var j = LEP[m.lep].sz.filter(function (x) { return x !== m.r && (!m.meh || eler(m.lep, x, 2, true)); }), e = j.filter(function (x) { return k(x) === k(m.r); });
+    var j = LEP[m.lep].sz.filter(function (x) { return x !== m.r && (!m.meh || eler(m.lep, x, nyilDb(m.lep), true)); }), e = j.filter(function (x) { return k(x) === k(m.r); });
     return uj(m.lep, [], egyik(e.length ? e : j), m.meh ? 1 : false);
   }
   var g = function (r) { return r === 50 ? "bull" : r <= 10 ? "kicsi" : Math.floor(r / 10) % 2 ? "tizes" : "huszas"; };
@@ -69,9 +77,9 @@ function testver(m) {
 /* ── két nyíl: honnan lehet kiszállni? meh: a 20-as szelet foglalt ── */
 function egyNyil(r, meh) { return kisz(r) && !(meh && r === 40); }
 var MIND = ["S", "D", "T"];
-function eler(lep, r, k, meh, mind) {   /* ki lehet-e szállni r-ről k nyíllal (1 vagy 2), ennek a lépcsőnek a gyűrűivel, vagy (mind) bármelyikkel (a szimpla 25-re nem építünk: azt nem tanítjuk) */
+function eler(lep, r, k, meh, mind) {   /* ki lehet-e szállni r-ről k nyíllal (1–3), ennek a lépcsőnek a gyűrűivel, vagy (mind) bármelyikkel (a szimpla 25-re nem építünk: azt nem tanítjuk) */
   if (egyNyil(r, meh)) return true; if (k < 2) return false;
-  return (mind ? MIND : LEP[lep].gy).some(function (g) { for (var n = 1; n <= 25; n++) if (van(g, n) && !(g === "S" && n === 25) && !(meh && n === 20) && egyNyil(r - ertek([g, n]), meh)) return true; return false; });
+  return (mind ? MIND : LEP[lep].gy).some(function (g) { for (var n = 1; n <= 25; n++) if (van(g, n) && !(g === "S" && n === 25) && !(meh && n === 20) && r - ertek([g, n]) > 1 && eler(lep, r - ertek([g, n]), k - 1, meh, mind)) return true; return false; });
 }
 /* melyik mező ér ennyit az első nyílnak (a külső közepet, a szimpla 25-öt, nem ajánljuk) */
 function mezo(v, gy, meh) {
@@ -98,6 +106,19 @@ function tervGy(gy, r, meh) {
 }
 /* a következő jó dobás (a gépi próbának): az első nyílnál a terv szerinti, a másodiknál a kiszálló */
 function kovDobas(lep, r, meh) { var T = nyilDb(lep) > 1 ? terv(lep, r, meh) : { ki: true }; return !T ? ["S", 1] : T.ki ? ["D", r / 2] : T.paros ? ["S", T.e] : T.d; }
+/* ── előre bemondva ── el: a bemondott dobások helyei, [gyűrű, szám] vagy null (még üres) */
+function elNez(r, el) {   /* hova visz, ami az első üres helyig be van mondva? f: "ki" | "sok" | "marad" · db: ennyi dobásig számolt · marad */
+  for (var i = 0, e; i < el.length && el[i]; i++) { e = dob(r, el[i][0], el[i][1]); if (e.f !== "marad") return { f: e.f, db: i + 1, marad: e.marad }; r = e.marad; }
+  return { f: "marad", db: i, marad: r };
+}
+function elTart(m, el) {   /* a bemondott dobásokból annyi, amennyi után még ki lehet szállni a többi nyíllal */
+  for (var c = el.indexOf(null) < 0 ? el.length : el.indexOf(null), e; c >= 0; c--) { e = elNez(m.r, el.slice(0, c)); if (e.f === "marad" && c < el.length && eler(m.lep, e.marad, el.length - c, m.meh, true)) return el.slice(0, c); }
+  return [];
+}
+function nagyDob(meh) { return ["T", meh ? 19 : 20]; }   /* ha két nyíl kevés: ezzel mindig elég közel jut (61–170-ig ellenőrizve) */
+function elKov(m, el) {   /* a következő jó dobás (a gépi próbának) */
+  var t = elTart(m, el), r = elNez(m.r, t).marad, T = egyNyil(r, m.meh) ? { ki: true } : el.length - t.length > 1 && terv(m.lep, r, m.meh); return !T ? nagyDob(m.meh) : T.ki ? ["D", r / 2] : T.paros ? ["S", T.e] : T.d;
+}
 /* ha két nyíl is kevés: a sárkány dobása, ami után már elég (lehetőleg a lépcső saját számainak egyikére érkezik) */
 function segitoDobas(lep, r, meh) {
   var jo = [], sajat; ["S", "D", "T"].forEach(function (g) { for (var n = 1; n <= 20; n++) if (!(meh && n === 20) && r - ertek([g, n]) > 1 && eler(lep, r - ertek([g, n]), 2, meh, true)) jo.push([g, n]); });
@@ -140,8 +161,44 @@ function lepesek(m, r, maradKell) {
   }
   return l;
 }
+/* ── segítség az előre bemondott dobásoknál ── */
+function elKerdes(m, el) {
+  var db = el.indexOf(null) < 0 ? el.length : el.indexOf(null), t = elTart(m, el); if (LEP[m.lep].nem && !db) return "Kezdd a legnagyobb kiszállóval! Ha a bull-lal szállsz ki, mennyi marad két nyílra?";
+  if (t.length && t.length < db) return t.length > 1 ? "Az első két dobásod jó. Számold ki, mennyi marad utánuk, és az utolsót tervezd újra!" : "Az első dobásod jó. Számold ki, mennyi marad utána, és onnan tervezd újra!";
+  return t.length ? "Számold ki, mennyi marad " + (db > 1 ? "ezek" : "ez") + " után! Onnan tervezz tovább!" : (db ? "Tervezd újra az elejétől! " : "") + (terv(m.lep, m.r, m.meh) ? kerdes2(m, m.r, null) : ALLIT.nagy);
+}
+function elMondat(e, nemE) {   /* elrepültek a nyilak, de nem lett belőle kiszálló. k: a kulcsa · t: az egész mondat · r: a rövid felirat. Hogy mennyi maradt, azt ő számolja ki */
+  var J = nemE ? " Tervezd újra, vagy döntsd el, hogy nem lehet!" : " Tervezd újra!", k = e.f === "marad" ? "elm" : e.marad < 0 ? "els" : e.marad ? "el1" : "el0";
+  return { k: k, t: { elm: "Nem értél nullára, maradt még belőle.", els: "Besokallt! Többet dobtál, mint ami maradt.", el1: "Besokallt! 1 maradna, onnan nem lehet kiszállni.", el0: "Nullára értél, de az utolsó nyílnak duplába kell mennie." }[k] + J,
+    r: { elm: "Maradt még belőle.", els: "Besokallt!", el1: "Besokallt!", el0: "Az utolsó dupla legyen!" }[k] + (k === "el0" ? "" : " Tervezd újra!") };
+}
+/* a végigvezetés a következő dobásig. r: innen megy tovább · bal: ennyi nyíl van még · elo: a dobás, amelyik után a maradékot még nem számolta ki ({ kezd, d } vagy null) · tudja: a maradékot ő tervezte ki */
+function elLepesek(m, r, bal, elo, tudja) {
+  var l = [], e, N = nagyDob(m.meh);
+  if (elo) { l = lepesek(elo, r, true); l.length = elo.d[0] === "S" ? 1 : 2; e = l[l.length - 1]; e.t = "Mennyi marad?"; e.c = "marad"; }
+  if (egyNyil(r, m.meh)) l.push(kiLep(r, tudja ? r + " marad, ahogy terveztük. " : ""));
+  else if (bal > 1 && terv(m.lep, r, m.meh)) l = l.concat(lepesek2(m, r, null));
+  else l.push({ nagy: true, t: "Ez két nyílnak sok. Előbb dobj nagyot: tripla " + N[1] + "-" + targyR(N[1]) + "!", a: String(r), e: N[1], gy: "T", h: ["A tripla gyűrű a belső, keskeny sáv.", "Koppints a tripla " + ra(N[1]) + "!"], dob: true });
+  return l;
+}
+function targyR(n) { return n === 19 ? "et" : "at"; }
+function elAllit(m, r) { return LEP[m.lep].nem ? ALLIT.sorban : terv(m.lep, r, m.meh) ? allitas(m.lep, r, m.meh) : ALLIT.nagy; }
+/* 13. lépcső: végignézi a kiszállókat; a végén ő dönt. veg: amit utána mond */
+function vanLepesek(r) {
+  var l = [{ t: "Mennyi a legtöbb, amit két nyíllal dobhatsz?", a: "Két nyíl", c: "legtöbb", e: 120, h: ["A legnagyobb mező a tripla 20. Mennyit ér?", "60 + 60 mennyi?"] }], van = false;
+  [[50, "a bull-lal"], [40, "dupla 20-szal"]].forEach(function (K, i) {
+    var X = r - K[0]; if (van || X > 120) return;
+    l.push({ t: (i ? "És ha " : "Kezdd a legnagyobb kiszállóval! Ha ") + K[1] + " szállsz ki, mennyit kell előtte dobni két nyíllal?", a: r + " − " + K[0], c: "előtte", e: X, h: ["Mennyi " + r + " − " + K[0] + "?", "Mennyit kell " + nevelo(K[0]) + " " + K[0] + " mellé tenni, hogy " + r + " legyen?"] });
+    [20, 19].forEach(function (n) {
+      var v = 3 * n, y = X - v; if (van || v < y || y > 60) return;
+      l.push({ t: (n === 20 ? "Az egyik nyíl legyen tripla 20! Mennyi kell a másikkal?" : "És ha az egyik tripla 19? Mennyi kell a másikkal?"), a: X + " − tripla " + n, c: "másik", e: y, h: ["Mennyit ér a tripla " + n + "? Azt vedd el!", "Mennyi " + X + " − " + v + "?"] });
+      van = !!mezo(y, MIND);
+    });
+  });
+  return { l: l, veg: (r > 160 ? "Van ilyen mező? Kisebb kiszálló előtt már több kellene, mint 120. Te döntesz!" : "Van ilyen mező a táblán? Te döntesz!") };
+}
 /* ── segítség két nyílnál ── elo: null (az első nyíl jön) vagy { kezd, d } (a gyerek első dobása már bent van) */
-var ALLIT = { paros: "Páratlan számból csak páratlan dobás után lesz páros.", hatul: "Előbb válaszd ki, honnan szállsz ki, és a különbséget dobd meg!", harom: "Próbáld sorban: 40, 38, 36. Az egyik mindig beválik!" };   /* a végigvezetés végén ez hangzik el */
+var ALLIT = { paros: "Páratlan számból csak páratlan dobás után lesz páros.", hatul: "Előbb válaszd ki, honnan szállsz ki, és a különbséget dobd meg!", harom: "Próbáld sorban: 40, 38, 36. Az egyik mindig beválik!", nagy: "Előbb dobj nagyot, hogy két nyíl elég legyen!", sorban: "Nézd végig sorban a kiszállókat, a legnagyobbal kezdve!" };   /* a végigvezetés végén ez hangzik el */
 function allitas(lep, r, meh) { var T = terv(lep, r, meh); return !T || T.ki ? "" : T.paros ? ALLIT.paros : !meh && lep === 9 && r < 98 && T.probak.length > 1 && T.cel < 50 ? ALLIT.harom : ALLIT.hatul; }
 function kerdes2(m, r, elo) {
   var T = terv(m.lep, r, m.meh);
@@ -186,11 +243,11 @@ var BEMUT = {
 };
 var BEM_NEV = { d: "Mi a dupla?", b: "Mi a bull?", t: "Mi a tripla?" };
 function bemutatoja(lep) { return lep === 1 ? "d" : lep === 3 ? "b" : lep === 5 ? "t" : null; }   /* melyik jön magától a lépcső első feladata előtt */
-function bemKinal(m) { return m.lep === 5 || m.lep === 9 ? "t" : m.r === 50 && m.lep !== 4 ? "b" : "d"; }   /* a „Segíts!” ezt kínálja újra */
+function bemKinal(m) { return m.lep === 5 || m.lep > 8 ? "t" : m.r === 50 && m.lep !== 4 ? "b" : "d"; }   /* a „Segíts!” ezt kínálja újra */
 function bemJo(te, gy, n) { return te === "B" ? gy === "D" && n === 25 : gy === te && n !== 25; }
 function bemNem(te) { return te === "B" ? "Nem az. A bull a tábla legközepén a piros kör." : "Nem az. A villogó, keskeny gyűrűre koppints!"; }
 
 return { LEP: LEP, lepMax: lepMax, LEP_KESZ: LEP_KESZ, SORBAN: SORBAN, nyilDb: nyilDb, darab: darab, GYN: GYN, egyNyil: egyNyil, eler: eler, terv: terv, kovDobas: kovDobas, segitoDobas: segitoDobas,
   kerdes2: kerdes2, lepesek2: lepesek2, kiLep: kiLep, allitas: allitas, BEMUT: BEMUT, BEM_NEV: BEM_NEV, uj: uj, testver: testver, dob: dob, ertek: ertek, szorzo: szorzo, nev: nev, nagy: nagy, nevelo: nevelo, rol: rol, kisz: kisz,
-  sokMondat: sokMondat, kerdes: kerdes, elsoKerdes: elsoKerdes, lepesek: lepesek, bemutatoja: bemutatoja, bemKinal: bemKinal, bemJo: bemJo, bemNem: bemNem };
+  sokMondat: sokMondat, elNez: elNez, elTart: elTart, elKov: elKov, elKerdes: elKerdes, elMondat: elMondat, elLepesek: elLepesek, elAllit: elAllit, vanLepesek: vanLepesek, kerdes: kerdes, elsoKerdes: elsoKerdes, lepesek: lepesek, bemutatoja: bemutatoja, bemKinal: bemKinal, bemJo: bemJo, bemNem: bemNem };
 })();

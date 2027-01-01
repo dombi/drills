@@ -3866,6 +3866,9 @@ img.kbub-kep{ object-fit:contain; }
 .cb-mezo{ fill:#fff; opacity:0; cursor:pointer; } @media (hover:hover){ .cb-mezo:hover{ opacity:.24; } }
 .cb-mezo.cb-zona, .cb-mezo.cb-zona:hover{ opacity:0; } .cb-feny{ fill:#fff; opacity:0; pointer-events:none; } @media (hover:hover){ .cb-cel:hover .cb-feny{ opacity:.55; } }
 .cb-tabla{ fill:transparent; }
+.cb-sor[role]{ cursor:pointer; } @media (hover:hover){ .cb-sor[role]:hover rect{ fill:rgba(255,255,255,.14); } }   /* 🎯 előre bemondott dobás a krétatáblán: innen újratervezheti */
+.cb-sor-var{ animation:cb-sor 1.3s ease-in-out infinite; } @keyframes cb-sor{ 0%,100%{ opacity:1; } 50%{ opacity:.42; } }
+#kepernyo-jatek.ta-celbadobo .cb-cimke{ opacity:.72; }
 .cb-leleg{ animation:cb-leleg 4.2s ease-in-out infinite; } @keyframes cb-leleg{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
 /* a mini liget mozgásai: a cb-… a bódéé és a dobásé, a cbt-… a tárgyaké */
 .cb-csillan{animation:cbCsillan 2.6s ease-in-out infinite} @keyframes cbCsillan{0%,100%{transform:scale(.55);opacity:.4}50%{transform:scale(1.1);opacity:1}}

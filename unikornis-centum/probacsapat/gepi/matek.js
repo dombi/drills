@@ -186,9 +186,13 @@
       var dm = (f.ki || {}).m || {}, dd = dm.d || [], dr = dm.kezd, di, dv = null;
       for (di = 0; di < (dd[0] === "T" ? 3 : dd[0] === "D" ? 2 : 1); di++) for (var dj = 0; dj < dd[1]; dj++) dr--;
       for (di = 1; di <= 25; di++) if ((di <= 20 || di === 25) && di + di === dr) dv = di;
-      if (dm.lep > 5) {   /* két nyíl: végigpróbálja az összes mezőt; ezekkel a gyűrűkkel biztosan meg kell lennie: 6–7. szimpla, 8. dupla is, 9. tripla is (dobni bármelyikbe lehet); a méhecske 20-asa kimarad */
+      if (dm.lep > 10) {   /* három nyíl, előre bemondva: végigpróbálja az összes mezőt. A 11–12. lépcsőn mindig lehet, a 13.-on pontosan akkor nem, amikor a játék is azt mondja (dm.nem) */
+        var dt = [], du = {}, dq, dw = false; for (di = 1; di <= 25; di++) for (dq = 1; dq <= 3; dq++) { if ((di > 20 && di < 25) || (di === 25 && dq === 3) || (dm.meh && di === 20)) continue; dt.push(di * dq); if (dq === 2) du[di * dq] = 1; }
+        dt.forEach(function (a) { dt.forEach(function (b) { if (du[dr - a - b]) dw = true; if (du[dr - a]) dw = true; }); });
+        dv = (dw === !dm.nem && (dm.lep === 13 || !dm.nem) && dr >= [61, 111, 157][dm.lep - 11] && dr <= [110, 170, 170][dm.lep - 11] && !(dm.meh && dd[1] === 20)) ? dr : null;
+      } else if (dm.lep > 5) {   /* két nyíl: végigpróbálja az összes mezőt; ezekkel a gyűrűkkel biztosan meg kell lennie: 6–7. szimpla, 8. dupla is, 9. tripla is (dobni bármelyikbe lehet), 10. szimpla; a méhecske 20-asa kimarad */
         dv = null;
-        for (var dk = 1; dk <= (dm.lep > 8 ? 3 : dm.lep > 7 ? 2 : 1); dk++) for (di = 1; di <= 25; di++) for (var dl = 1; dl <= 25; dl++) {
+        for (var dk = 1; dk <= (dm.lep === 9 ? 3 : dm.lep === 8 ? 2 : 1); dk++) for (di = 1; di <= 25; di++) for (var dl = 1; dl <= 25; dl++) {
           if ((di > 20 && di < 25) || (dl > 20 && dl < 25) || (di === 25 && dk === 3) || (dm.meh && (di === 20 || dl === 20))) continue;
           if (dk * di + dl + dl === dr) dv = dr;
         }
