@@ -3858,7 +3858,6 @@ img.kbub-kep{ object-fit:contain; }
 #kepernyo-jatek.ta-celbadobo #jl-svg text{ font-family:Fredoka,sans-serif; font-weight:600; text-anchor:middle; dominant-baseline:central; }
 #kepernyo-jatek.ta-celbadobo .cb-kreta{ fill:#fdf8ec; } #kepernyo-jatek.ta-celbadobo .cb-kreta.halk{ opacity:.72; }
 #kepernyo-jatek.ta-celbadobo .cb-uz, #kepernyo-jatek.ta-celbadobo .cb-erme text{ fill:#5a3350; }
-#kepernyo-jatek.ta-celbadobo .cb-gynev{ fill:#3b2149; stroke:#fff8e6; stroke-width:5px; paint-order:stroke; stroke-linejoin:round; pointer-events:none; }
 .cb-gomb-fo{ animation:cb-gomb 1.7s ease-in-out infinite; } @keyframes cb-gomb{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.13); } }
 .cb-gszo{ pointer-events:none; }
 .cb-kurzor{ animation:cb-kurzor 1s steps(2,start) infinite; } @keyframes cb-kurzor{ to{ visibility:hidden; } }
