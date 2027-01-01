@@ -341,7 +341,7 @@ function dobasHat(nez, ki) {   /* a mozdulatlan rész: ebből a játékban egysz
   var tx = N.t[0], ty = N.t[1], m = N.t[2], top = ty - 236 * m;
   if (!t) s += L("M" + (tx - 88) + " " + (Y0 - 6) + "L" + (tx - 70) + " " + R(top + 26) + "M" + (tx + 88) + " " + (Y0 - 6) + "L" + (tx + 70) + " " + R(top + 26), "#54324a", 9, 1) + L("M" + (tx - 88) + " " + (Y0 - 6) + "L" + (tx - 70) + " " + R(top + 26) + "M" + (tx + 88) + " " + (Y0 - 6) + "L" + (tx + 70) + " " + R(top + 26), "#e6c78e", 5, 1);
   s += H(tx, ty, 0, m, '<circle cx="9" cy="17" r="' + (TR.keret + 2) + '" fill="#4a2f4c" opacity=".22"/>' + tabla());
-  if (t) s += H(12, 10, 0, 1, pala(366, 84)); else s += L("M222 " + (Y0 - 4) + "L256 86M388 " + (Y0 - 4) + "L354 86", "#54324a", 5.5, 1) + L("M222 " + (Y0 - 4) + "L256 86M388 " + (Y0 - 4) + "L354 86", "#e6c78e", 2.8, 1) + H(156, 84, 0, 1, pala(298, 236));
+  if (t) s += H(12, 10, 0, 1, pala(366, 84)); else s += L("M1214 " + (Y0 - 4) + "L1248 114M1380 " + (Y0 - 4) + "L1346 114", "#54324a", 5.5, 1) + L("M1214 " + (Y0 - 4) + "L1248 114M1380 " + (Y0 - 4) + "L1346 114", "#e6c78e", 2.8, 1) + H(1148, 112, 0, 1, pala(298, 290));   /* a krétatábla a jobb oldalon, minden adattal (a producer, 2027-01-01) */
   if (!t) s += H(N.sark[0], N.sark[1] + 82, 0, 1, hordo()); else s += H(N.sark[0], N.sark[1] + 36, 0, .44, hordo());
   s += H(N.uni[0], N.uni[1] + 2, 0, 1, arnyek(74 * N.uni[2], 9 * N.uni[2]));
   return s;
@@ -349,9 +349,9 @@ function dobasHat(nez, ki) {   /* a mozdulatlan rész: ebből a játékban egysz
 /* az élő réteg: üres csoportok, a pálya tölti ki őket. o.lec: kell-e a nyíltartó léc (egynyilas lépcsőn nem) · o.uni, o.sark: a két figura rajza */
 function dobasElo(nez, id, o) {
   var N = DOB[nez], t = nez === "telefon", g = function (n, b) { return '<g id="' + id + "-" + n + '">' + (b || "") + "</g>"; }, s = "";
-  s += H(t ? 12 : 156, t ? 10 : 84, 0, 1, g("pala")) + H(N.t[0], N.t[1], 0, N.t[2], g("hiv") + g("gy") + g("nyil") + szamok(27) + g("cim") + g("ugro") + g("kopp"));
+  s += H(t ? 12 : 1148, t ? 10 : 112, 0, 1, g("pala")) + H(N.t[0], N.t[1], 0, N.t[2], g("hiv") + g("gy") + g("nyil") + szamok(27) + g("cim") + g("ugro") + g("kopp"));
   /* nyíltartó léc: ennyi nyila van MÉG a gyereknek (a soron lévő a szarvánál lebeg) */
-  if (o.lec && !t) s += g("lec", L("M1219 -420V-50L1241 68M1375 -420V-50L1353 68", "#54324a", 5.5, 1) + L("M1219 -420V-50L1241 68M1375 -420V-50L1353 68", "#e6c78e", 2.8, 1) + H(1297, 68, 0, 1, '<path d="M-82 8H92V46H-82Z" fill="#4a2f4c" opacity=".18"/>' + P("M-88 0C-30 -4 30 -4 88 0V34C30 38 -30 38 -88 34Z", FA, 2.6) + F("M-80 6C-30 3 30 3 60 5", 2.2, .55) + gomb(-74, 17, 5) + gomb(74, 17, 5) + g("tarto")));
+  if (o.lec && !t) s += g("lec", L("M227 -420V-50L249 68M383 -420V-50L361 68", "#54324a", 5.5, 1) + L("M227 -420V-50L249 68M383 -420V-50L361 68", "#e6c78e", 2.8, 1) + H(305, 68, 0, 1, '<path d="M-82 8H92V46H-82Z" fill="#4a2f4c" opacity=".18"/>' + P("M-88 0C-30 -4 30 -4 88 0V34C30 38 -30 38 -88 34Z", FA, 2.6) + F("M-80 6C-30 3 30 3 60 5", 2.2, .55) + gomb(-74, 17, 5) + gomb(74, 17, 5) + g("tarto")));
   else if (o.lec) s += g("lec", H(349, 97, 0, .46, L("M-34 -12V6M34 -12V6", "#54324a", 6, 1) + P("M-56 0C-20 -4 20 -4 56 0V34C20 38 -20 38 -56 34Z", FA, 3.4) + F("M-48 7C-20 4 20 4 36 6", 3, .55) + g("tarto")));   /* telefonon a jobb felső sarokban, a kerek tábla mellett */
   s += g("sark", o.sark ? H(N.sark[0], N.sark[1], 0, N.sark[2], o.sark) : "") + g("uni", o.uni ? H(N.uni[0], N.uni[1], 0, 1, H(0, 0, 0, -N.uni[2], o.uni, N.uni[2])) : "") + g("ered") + g("leb") + g("repul");   /* ered: a dobás eredménye, a tábla jobb oldalán */
   return s + g("szalag", t ? szalag(195, 529, 334, 30, 1) : szalag(800, 828, 720, 39)) + H(t ? 195 : 800, t ? 527 : 825, 0, 1, g("uz")) + g("gomb");

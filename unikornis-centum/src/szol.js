@@ -33,8 +33,13 @@ var SZOL_UJ = [
   { id: "U5", nap: "2026-12-29", hely: "odu", kell: function () { return saUjE(); }, nyit: function () { saTukorhoz(); },   /* 🐉✨ sarkany-varazs.js; amíg meg nem nézte a tükörnél (szolJart) */
     szoveg: "A varázstükörnél már a kissárkányod is átváltozhat. Nézzük meg!" },
   { id: "U6", nap: "2026-12-29", palya: "kiszallo",
-    szoveg: "A Nagyfa téren megnyílt a Célbadobó. Dobjunk nyilakat a táblára!" }
+    szoveg: "A Nagyfa téren megnyílt a Célbadobó. Dobjunk nyilakat a táblára!" },
+  { id: "U7", nap: "2027-01-01", resz: "kiszallo", kell: function () { return szolDartsKesz(P()) && !szolBarmelyik(szolDartsKetnyil); },
+    szoveg: "A Célbadobóban már két és három nyíllal is dobhatunk. Próbáljuk ki!" }
 ];
+/* 🎯 megvan-e neki az egynyilas rész (a következő darabnál jön a két nyíl) · dobott-e már két nyíllal */
+function szolDartsKesz(p) { var t = (p.visszater || {}).kiszallo; return !!t && (t.lep === 5 && (!!t.var || t.sor >= KISZALLO.SORBAN) || t.lep === 6); }
+function szolDartsKetnyil(p) { var t = (p.visszater || {}).kiszallo; return !!t && (t.lep > 6 || !!((t.l || {})[6] || {}).ut); }
 function szolLakott(p) { return ((p.lakas || {})[TA_HAZ.kepcsarnok] || {}).lakott || 0; }   /* hány tárgyat épített már a Képcsarnokban */
 
 /* ── PÁLYÁK: ház → mondat (a ház pályái a helyek.js-ből jönnek, itt nincs belőlük másolat) ── */
