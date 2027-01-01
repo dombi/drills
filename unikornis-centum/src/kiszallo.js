@@ -124,7 +124,7 @@ function elsoKerdes(m) { return "Előbb számold ki: mennyi maradt?" + (m.d[0] =
 function lepesek(m, r, maradKell) {
   var l = [], v = ertek(m.d), felez = function (x, a) { return { t: "Mennyi " + nevelo(x) + " " + x + " fele?", a: a, c: x + " fele", e: x / 2, h: ["Két egyforma szám összege " + x + ". Melyik az?", "Itt van " + x + " pont két egyforma sorban. Hány van egy sorban?"], pont: x }; };
   if (maradKell) {
-    if (m.d[0] !== "S" && !m.tudja) {
+    if (m.d[0] !== "S") {
       var k = szorzo(m.d[0]), n = m.d[1], sz = k === 2 ? "kétszer" : "háromszor";
       l.push({ t: "Mennyit ér a " + nev(m.d) + "?", a: m.kezd + " − " + nev(m.d), c: nev(m.d), e: v, h: [nagy(nev(m.d)) + ": " + sz + " számít " + nevelo(n) + " " + n + ".", n > 10 && n < 20 ? "Mennyi " + k + " × 10, és mennyi " + k + " × " + (n - 10) + "?" : new Array(k + 1).join(" + " + n).slice(3) + " mennyi?"] });
     }
@@ -140,19 +140,19 @@ function lepesek(m, r, maradKell) {
   }
   return l;
 }
-/* ── segítség két nyílnál ── elo: null (az első nyíl jön) vagy { kezd, d, tudja } (a gyerek első dobása már bent van) */
+/* ── segítség két nyílnál ── elo: null (az első nyíl jön) vagy { kezd, d } (a gyerek első dobása már bent van) */
 var ALLIT = { paros: "Páratlan számból csak páratlan dobás után lesz páros.", hatul: "Előbb válaszd ki, honnan szállsz ki, és a különbséget dobd meg!", harom: "Próbáld sorban: 40, 38, 36. Az egyik mindig beválik!" };   /* a végigvezetés végén ez hangzik el */
 function allitas(lep, r, meh) { var T = terv(lep, r, meh); return !T || T.ki ? "" : T.paros ? ALLIT.paros : !meh && lep === 9 && r < 98 && T.probak.length > 1 && T.cel < 50 ? ALLIT.harom : ALLIT.hatul; }
 function kerdes2(m, r, elo) {
   var T = terv(m.lep, r, m.meh);
-  if (elo) return T && T.ki ? "Előbb számold ki: mennyi maradt?" : "Innen egy nyíllal nem lehet kiszállni. Dobj egyet, utána új nyilakat kapsz!";
+  if (elo) return T && T.ki ? elsoKerdes(elo) : "Innen egy nyíllal nem lehet kiszállni. Dobj egyet, utána új nyilakat kapsz!";
   if (!T.ki && !T.paros && T.cel < 50 && T.probak.length > 1) { var l = m.meh ? [38, 36, 34] : [40, 38, 36]; return "Próbálj " + rol(l[0]) + " kiszállni! Ha nem jön ki, próbáld " + rol(l[1]) + " vagy " + rol(l[2]) + "!"; }
   return T.ki ? kerdes(r) : T.paros ? nagy(nevelo(r)) + " " + r + " páratlan. Milyen számot dobj, hogy páros maradjon?" : "Szállj ki " + rol(T.cel) + "! Mennyit kell előtte dobni?";
 }
 function kiLep(r, elol) { return { t: (elol || "") + (r === 50 ? "50-ről a bull visz nullára. Koppints a tábla közepére!" : "Melyik szám duplája " + nevelo(r) + " " + r + "?"), a: String(r), e: r / 2, gy: "D", h: [r === 50 ? "A bull a dupla 25. Koppints a tábla közepére!" : kerdes(r), r === 50 ? "Koppints a tábla közepére!" : "Koppints a dupla " + ra(r / 2) + "!"], dob: true }; }
 function lepesek2(m, r, elo) {   /* csak a következő dobásig vezet; utána a pálya újra megkérdezi. Vissza: null, ha innen egy nyíllal nem lehet kiszállni */
   var T = terv(m.lep, r, m.meh), l = [];
-  if (elo) { if (!T || !T.ki) return null; l = lepesek(elo, r, true); l.length = elo.d[0] === "S" || elo.tudja ? 1 : 2; l.push(kiLep(r)); return l; }
+  if (elo) { if (!T || !T.ki) return null; l = lepesek(elo, r, true); l.length = elo.d[0] === "S" ? 1 : 2; l.push(kiLep(r)); return l; }
   if (T.ki) return [kiLep(r)];
   if (T.paros) return [{ t: nagy(nevelo(r)) + " " + r + " páratlan, kiszállni pedig csak párosból lehet. Milyen számot dobj, hogy páros maradjon?", a: r + " − ? = páros", paros: true, e: T.e, gy: "S", h: ["", "Dobj például " + targyE(T.e) + "!"], dob: true }];
   T.probak.forEach(function (c, i) {
