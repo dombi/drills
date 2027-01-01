@@ -186,7 +186,7 @@
       var dm = (f.ki || {}).m || {}, dd = dm.d || [], dr = dm.kezd, di, dv = null;
       for (di = 0; di < (dd[0] === "T" ? 3 : dd[0] === "D" ? 2 : 1); di++) for (var dj = 0; dj < dd[1]; dj++) dr--;
       for (di = 1; di <= 25; di++) if ((di <= 20 || di === 25) && di + di === dr) dv = di;
-      if (dm.lep > 5) {   /* két nyíl: végigpróbálja az összes mezőt; az első nyíl gyűrűi: 6–7. szimpla, 8. dupla is, 9. tripla is; a méhecske 20-asa kimarad */
+      if (dm.lep > 5) {   /* két nyíl: végigpróbálja az összes mezőt; ezekkel a gyűrűkkel biztosan meg kell lennie: 6–7. szimpla, 8. dupla is, 9. tripla is (dobni bármelyikbe lehet); a méhecske 20-asa kimarad */
         dv = null;
         for (var dk = 1; dk <= (dm.lep > 8 ? 3 : dm.lep > 7 ? 2 : 1); dk++) for (di = 1; di <= 25; di++) for (var dl = 1; dl <= 25; dl++) {
           if ((di > 20 && di < 25) || (dl > 20 && dl < 25) || (di === 25 && dk === 3) || (dm.meh && (di === 20 || dl === 20))) continue;
