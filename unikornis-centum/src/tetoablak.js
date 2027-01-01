@@ -77,7 +77,7 @@ function taVarialt(pid) { return taLakott(pid) >= 8; }
    kerülő, t: a pálya terve, p: 🎯 a megkezdett állomásból mi van kész }. Szöveg, hogy a két gép közti szinkron egyben vigye át: két félkész állás ne keveredjen össze (sync.js levelenként
    fésül). Ha a lak már nem a mostani szám (a tárgyat egy másik gépen befejezték), a félkész állás nem számít.
    TA_FEL_TERV: ami a J-n él, és az egész pályára szól (melyik állomáson jön régi lépcső, mi volt már) — új teremnél ide kerül a neve. */
-var TA_FEL_TERV = ["kiTerv", "kiLep", "kiJatek", "kiVolt", "kiMit", "kiMeh", "zfTerv", "zfKicsi", "zfVolt", "zfSzamVolt", "zfEgySor", "zfSzin", "kaTerv", "kaJatek", "kaVolt", "tortaTerv", "tortaJatek", "taTorta", "taEllen",
+var TA_FEL_TERV = ["kiTerv", "kiLep", "kiJatek", "kiVolt", "kiMeh", "zfTerv", "zfKicsi", "zfVolt", "zfSzamVolt", "zfEgySor", "zfSzin", "kaTerv", "kaJatek", "kaVolt", "tortaTerv", "tortaJatek", "taTorta", "taEllen",
                    "rcGyujt", "rcVolt", "kcVolt", "kcForma"];
 /* 🎯 itt a megkezdett állomás sem indul elölről (2027-01-01; a producer a dartsról: „mintha nem jegyezné meg, hol tart”): minden kész feladat
    után mentünk, akkor is, ha már minden tárgy áll. Csak olyan pálya kerülhet ide, amelynek a képe az állomáson belül nem gyűjt semmit (L.st). */

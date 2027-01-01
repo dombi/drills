@@ -38,27 +38,27 @@ function targyE(n) { var e = n % 10; return n + "-" + (e ? targy(e) : { 10: "et"
 function nevelo(n) { return n === 1 || n === 5 || (n >= 50 && n < 60) ? "az" : "a"; }
 function nagy(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-/* ── egy feladat: { lep, r: innen kell kiszállni, d: a sárkány beállító dobása, kezd: r + d, ir, mit: 🔍 „Mit dobott?” } ── */
+/* ── egy feladat: { lep, r: innen kell kiszállni, d: a sárkány beállító dobása, kezd: r + d, ir, meh } ── */
 function beallito(lep, r) {
   var d, i;
   if (lep === 5) { for (i = 0; i < 200; i++) { d = [egyik(["D", "T"]), veletlen(6, 20)]; if (r + ertek(d) <= 110) return d; } return ["D", 10]; }
   return ["S", lep === 4 ? veletlen(5, 20) : veletlen(1, 20)];
 }
 /* volt: a játékban már volt számok (nem ismétlődnek, amíg van más) · r: ha megvan, melyik szám legyen · mehLehet: jöhet-e méhecske (true: néha, 1: biztosan) */
-function uj(lep, volt, r, mitLehet, mehLehet) {
+function uj(lep, volt, r, mehLehet) {
   var l = LEP[lep].sz, meh = !!(mehLehet && LEP[lep].meh && (mehLehet === 1 || veletlen(1, 5) === 1)), szabad; if (meh) l = l.filter(function (x) { return eler(lep, x, 2, true); });
   if (meh && r && l.indexOf(r) < 0) meh = false;
   szabad = l.filter(function (x) { return (volt || []).indexOf(x) < 0; });
   if (!r) r = egyik(szabad.length ? szabad : l.filter(function (x) { return x !== volt[volt.length - 1]; }));
   var d = beallito(lep, r); if (meh) while (d[1] === 20) d = beallito(lep, r);
-  return { lep: lep, r: r, d: d, kezd: r + ertek(d), ir: !!LEP[lep].ir, mit: !meh && !!mitLehet && lep > 3 && veletlen(1, 4) === 1, meh: meh };
+  return { lep: lep, r: r, d: d, kezd: r + ertek(d), ir: !!LEP[lep].ir, meh: meh };
 }
 /* a végigvezetés után: ugyanolyan feladat más számmal (ugyanaz a lépcső, és ugyanúgy felezhető: a tízes fele kerek-e; két nyílnál: ugyanaz a kiszálló és ugyanaz a gyűrű) */
 function testver(m) {
   if (nyilDb(m.lep) > 1) {
     var k = function (r) { var T = terv(m.lep, r, m.meh); return T && T.d ? T.cel + T.d[0] : ""; };
     var j = LEP[m.lep].sz.filter(function (x) { return x !== m.r && (!m.meh || eler(m.lep, x, 2, true)); }), e = j.filter(function (x) { return k(x) === k(m.r); });
-    return uj(m.lep, [], egyik(e.length ? e : j), false, m.meh ? 1 : false);
+    return uj(m.lep, [], egyik(e.length ? e : j), m.meh ? 1 : false);
   }
   var g = function (r) { return r === 50 ? "bull" : r <= 10 ? "kicsi" : Math.floor(r / 10) % 2 ? "tizes" : "huszas"; };
   var l = LEP[m.lep].sz.filter(function (x) { return x !== m.r && g(x) === g(m.r); });
@@ -190,7 +190,7 @@ function bemKinal(m) { return m.lep === 5 || m.lep === 9 ? "t" : m.r === 50 && m
 function bemJo(te, gy, n) { return te === "B" ? gy === "D" && n === 25 : gy === te && n !== 25; }
 function bemNem(te) { return te === "B" ? "Nem az. A bull a tábla legközepén a piros kör." : "Nem az. A villogó, keskeny gyűrűre koppints!"; }
 
-return { LEP: LEP, lepMax: lepMax, LEP_KESZ: LEP_KESZ, SORBAN: SORBAN, nyilDb: nyilDb, darab: darab, GYN: GYN, GYJE: GYJE, egyNyil: egyNyil, eler: eler, terv: terv, kovDobas: kovDobas, segitoDobas: segitoDobas,
+return { LEP: LEP, lepMax: lepMax, LEP_KESZ: LEP_KESZ, SORBAN: SORBAN, nyilDb: nyilDb, darab: darab, GYN: GYN, egyNyil: egyNyil, eler: eler, terv: terv, kovDobas: kovDobas, segitoDobas: segitoDobas,
   kerdes2: kerdes2, lepesek2: lepesek2, kiLep: kiLep, allitas: allitas, BEMUT: BEMUT, BEM_NEV: BEM_NEV, uj: uj, testver: testver, dob: dob, ertek: ertek, szorzo: szorzo, nev: nev, nagy: nagy, nevelo: nevelo, rol: rol, kisz: kisz,
   sokMondat: sokMondat, kerdes: kerdes, elsoKerdes: elsoKerdes, lepesek: lepesek, bemutatoja: bemutatoja, bemKinal: bemKinal, bemJo: bemJo, bemNem: bemNem };
 })();
