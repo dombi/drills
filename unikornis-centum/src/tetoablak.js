@@ -74,27 +74,38 @@ function taVarialt(pid) { return taLakott(pid) >= 8; }
    Minden kész állomás után beíródik, hol tart a tárgy, és a pálya legközelebb onnan folytatódik, lejárat nélkül. A megkezdett állomás elölről
    indul. A számlálók is vele mennek, különben a rekord és a „teljes ösvény” hamis lenne.
    P().lakas[ház].fel = SZÖVEG (JSON): { lak: hányadik tárgy, all: kész állomások = lerakott darabok, o: feladat, e: elsőre jó, cs: ✨, k: volt-e
-   kerülő, t: a pálya terve }. Szöveg, hogy a két gép közti szinkron egyben vigye át: két félkész állás ne keveredjen össze (sync.js levelenként
+   kerülő, t: a pálya terve, p: 🎯 a megkezdett állomásból mi van kész }. Szöveg, hogy a két gép közti szinkron egyben vigye át: két félkész állás ne keveredjen össze (sync.js levelenként
    fésül). Ha a lak már nem a mostani szám (a tárgyat egy másik gépen befejezték), a félkész állás nem számít.
    TA_FEL_TERV: ami a J-n él, és az egész pályára szól (melyik állomáson jön régi lépcső, mi volt már) — új teremnél ide kerül a neve. */
 var TA_FEL_TERV = ["kiTerv", "kiLep", "kiJatek", "kiVolt", "kiMit", "zfTerv", "zfKicsi", "zfVolt", "zfSzamVolt", "zfEgySor", "zfSzin", "kaTerv", "kaJatek", "kaVolt", "tortaTerv", "tortaJatek", "taTorta", "taEllen",
                    "rcGyujt", "rcVolt", "kcVolt", "kcForma"];
-function taFelMent() {   /* az allomasKonyvel hívja (engine-logic.js) */
+/* 🎯 itt a megkezdett állomás sem indul elölről (2027-01-01; a producer a dartsról: „mintha nem jegyezné meg, hol tart”): minden kész feladat
+   után mentünk, akkor is, ha már minden tárgy áll. Csak olyan pálya kerülhet ide, amelynek a képe az állomáson belül nem gyűjt semmit (L.st). */
+var TA_POTTYONKENT = { kiszallo: 1 };
+function taPottyonkent() { return !!(J && J.palya && TA_POTTYONKENT[J.palya.id]); }
+function taFelMent(kozben) {   /* az allomasKonyvel hívja (engine-logic.js); kozben: az állomásnak még van hátra feladata (fel.p = hol tart benne) */
   var pid = J.palya.id, h = TA_HAZ[pid]; if (!h) return;
-  var L = taLakas(pid), t = {}; if (L.lakott >= bhMax({ bhHaz: h })) return;   /* már minden áll: nincs mit félbehagyni */
+  var L = taLakas(pid), t = {}; if (L.lakott >= bhMax({ bhHaz: h }) && !taPottyonkent()) return;   /* már minden áll: nincs mit félbehagyni */
   TA_FEL_TERV.forEach(function (k) { if (J[k] != null) t[k] = J[k]; });
-  L.fel = JSON.stringify({ lak: L.lakott, all: J.allomasIdx, o: J.futoOssz, e: J.futoElsore, cs: J.futoCsilla, k: J.keruloVolt ? 1 : 0, t: t });
+  L.fel = JSON.stringify({ lak: L.lakott, all: J.allomasIdx - (kozben ? 1 : 0), o: J.futoOssz, e: J.futoElsore, cs: J.futoCsilla, k: J.keruloVolt ? 1 : 0, t: t,
+    p: kozben ? { k: J.feladatKesz, h: J.allomasHibatlan ? 1 : 0, u: J.allomasKerult ? 1 : 0, l: J.pottyLila || {} } : undefined });
 }
+function taPottyMent() { if (taPottyonkent() && J.feladatKesz < J.feladatDb) taFelMent(true); }   /* egy feladat kész (vagy a hosszú úton kimaradt): beíródik, hányadiknál tart */
 function taFel(pid) {   /* az érvényes félkész állás, vagy null */
   var h = TA_HAZ[pid], L = h && taLakas(pid), F = null; if (!L || typeof L.fel !== "string") return null;
   try { F = JSON.parse(L.fel); } catch (e) { elnyelt("mentes:felkesz", e); return null; }
-  return F && F.lak === L.lakott && F.all >= 1 && F.all % 1 === 0 && L.lakott < bhMax({ bhHaz: h }) ? F : null;
+  return F && F.lak === L.lakott && F.all >= (F.p ? 0 : 1) && F.all % 1 === 0 && (L.lakott < bhMax({ bhHaz: h }) || TA_POTTYONKENT[pid]) ? F : null;
 }
 function taFelVissza() {   /* a palyaInditas hívja: a J a félkész állásra áll, a következő állomás jön */
   var F = taFel(J.palya.id); if (!F) return;
-  J.allomasIdx = J.folytat = Math.min(F.all, J.allomasok.length - 2);
+  J.allomasIdx = Math.min(F.all, J.allomasok.length - 2); J.folytat = true; J.folytP = F.p || null;
   J.futoOssz = J.folytatOssz = +F.o || 0; J.futoElsore = Math.min(+F.e || 0, J.futoOssz); J.futoCsilla = +F.cs || 0; J.keruloVolt = !!F.k;
   TA_FEL_TERV.forEach(function (k) { if (F.t && F.t[k] != null) J[k] = F.t[k]; });
+}
+function taPottyVissza() {   /* a kovAllomas hívja: a megkezdett állomás kész feladatai */
+  var p = J.folytP; if (!p) return;
+  J.folytP = null; J.feladatKesz = Math.min(+p.k || 0, J.feladatDb - 1);
+  J.allomasHibatlan = !!p.h; J.allomasKerult = !!p.u; J.pottyLila = p.l || {};
 }
 
 /* ── az állomás vége / a pálya vége (a jó válasz pillanatában, az ertekel előtt: a J.feladatKesz még a régi) ── */

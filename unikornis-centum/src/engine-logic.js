@@ -126,6 +126,7 @@ function kovAllomas() {
     /* állomás-szintű sorsolás: a „nehéz" állomás egy fókusz-számot kap az egész állomásra */
     J.allomasSzorzo = a.szorzo_keszlet ? veletlenElem(a.szorzo_keszlet) : null;
     J.lancKov = null;                         /* mérés: a félbemaradt kérdés-lánc nem folytatódik a következő állomáson */
+    taPottyVissza();                          /* 🎯 a darts a megkezdett darabot is onnan folytatja, ahol abbamaradt (tetoablak.js) */
     if (J.palya.polc) polcFolytat();          /* 📚 olvasó-polc: kilépés után ugyanazon a napon ott folytatja (olvaso-polc.js) */
     $("kerulo-gomb").style.display = "block";
     ujFeladat();
@@ -455,16 +456,16 @@ function joSzamlal(f, elsore) {   /* jelvény-számlálók */
    állomáson az egész pályavég (kész tárgy, 💧, 🧱). A jelenet és a kiírások a régi helyükön maradnak: az ertekel, az allomasKesz és a
    palyaVege ilyenkor már csak mutat, és semmi nem könyvelődik kétszer (J.elore · J.allKonyvelt · J.vegeK). */
 function eloreKonyvel(f) {
-  if (!taModE() || !taAllomasVege() || (f.lanc && f.lanc.length) || J.joVolt === f) return;
+  var vege = taAllomasVege();   /* 🎯 a dartsnál az állomás közben is: minden feladat a jó válasz pillanatában íródik be (taPottyonkent, tetoablak.js) */
+  if (!taModE() || (!vege && !taPottyonkent()) || (f.lanc && f.lanc.length) || J.joVolt === f) return;
   var E = { f: f, elsore: J.probak === 0 && !f.vezet, jelv: [] };
   J.joVolt = f; J.elore = E; J.jelvVar = E.jelv;   /* jelvVar: az új jelvény beíródik, de csak a jelenet után szólunk róla (badges.js) */
   try {
     E.jar = joKonyvel(f, E.elsore, f.helyes);
-    pottyKesz(f); joSzamlal(f, E.elsore);
+    pottyKesz(f); taPottyMent(); joSzamlal(f, E.elsore);
     E.drop = dropProbal(0.15);
     jelvenyEllenoriz();
-    allomasKonyvel();
-    if (J.allomasok[J.allomasIdx].cel) palyaKonyvel();
+    if (vege) { allomasKonyvel(); if (J.allomasok[J.allomasIdx].cel) palyaKonyvel(); }
   } finally { J.jelvVar = null; ment(); }
 }
 /* a talált tárgy és az új jelvény híre, egyszer: a jelenet után, a pálya végén, vagy ha közben kilép */
@@ -503,7 +504,7 @@ function ertekel(valasz) {
       J.lancKov = f.lanc[0];
       if (f.lanc.length > 1) J.lancKov.lanc = f.lanc.slice(1);
     } else {
-      pottyKesz(f); if (f.ek) ekPottyKesz();
+      pottyKesz(f); taPottyMent(); if (f.ek) ekPottyKesz();
       if (J.palya.belso) belsoBogar(J.feladatKesz);   /* 🍄 egy szentjánosbogár beröppen (belso.js) */
     }   /* 📚 könyvtár: a pötty kész (elsőre jó-e → kocka-nap) */
     if (!elo) { joSzamlal(f, elsore); dropUnnepel(dropProbal(0.15)); jelvenyEllenoriz(); }
@@ -833,7 +834,7 @@ function keruloUt() {
     jelvenyEllenoriz();
     (J.bktP || (J.bktP = [])).push(false); J.pottyHibas = false;   /* 📚 a pötty „segítséggel” (lila) */
     (J.pottyLila || (J.pottyLila = {}))[J.feladatKesz] = true;
-    J.feladatKesz++;
+    J.feladatKesz++; if (taPottyonkent()) { taPottyMent(); ment(); }
     if (J.palya.belso) belsoBogar(J.feladatKesz, true);   /* 🍄 lilás bogár a következő helyre */
     renderPottyok();
     setTimeout(function () {

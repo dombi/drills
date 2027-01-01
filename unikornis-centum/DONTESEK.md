@@ -1071,3 +1071,8 @@ asztalt `translate(115,0)`-val rajzolja), ezért a „hova kerül" tábla is a s
 - **Állított tableten a magas (telefonos) elrendezés** (`allo: true` a jelenet leírásában, `jlKeskenyE`, jelenet.js): nagyobb tábla és gombok. — *Csak ennél a pályánál; a többi jelenet változatlan.*
 
 - **Segítségek: előbb az egy egyszerű állítás, és tanáros mondatok** (2026-12-29, a producer döntése): minden segítség előtt ki kell mondani az állítást, ami a tananyag lényege, és a mondatok egy Róka Sándort példaképének tekintő matektanáré legyenek. `terv/SZABALYOK-mini-vilag.md` 12–13. pont. Első alkalmazás: Képcsarnok ⑤ és ⑧, az „előny” (`terv/kastely-rendszerterv.md` 11. pont vége).
+
+## 2027-01-01
+
+- **A darts a megkezdett darabot is megjegyzi** (Dupla kiszálló, `TA_POTTYONKENT`, tetoablak.js): minden kész feladat után mentődik, hányadiknál tart a négyből (`lakas.celbadobo.fel.p`), akkor is, ha már mind a 8 tárgy áll; a feladat a jó válasz pillanatában könyvelődik. A megkezdett, még meg nem oldott feladat helyett kilépés után itt is másik szám jön, tiszta lappal (a producer 12-28-i döntése, „Maradjon így”). — *A producer: „mintha nem jegyezné meg, hogy hol tart”. Felülírja a 12-28-i „félbehagyott feladatcsoport elölről indul” szabályt, de csak ennél a pályánál; a többi mini világban az marad.*
+- **A félkész ponyvatető kívülről is látszik** (`felkesz`, celbadobo.js; `bode` `db`, celbadobo-rajz.js): gerenda → csíkos ponyva → szegély → zászlók. Addig kívülről a régi vászon állt ott, amíg mind az 5 darab el nem készült. — *A producer: „a sátor mindig az alapra lép vissza”.*

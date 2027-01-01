@@ -47,6 +47,7 @@ BH_HAZ.celbadobo = kastelyTerem({
 });
 
 /* ── kívülről: a bódé és a kapu a térképen ── */
+function felkesz() { var F = taLakott("kiszallo") ? null : taFel("kiszallo"); return F ? F.all : 0; }   /* a félkész ponyvatető kívülről is a fent lévő darabjaival látszik (2027-01-01) */
 function kesz() { var l = taLakott("kiszallo"), k = [], i; for (i = 1; i <= l; i++) k.push(i); return k; }
 HELY_KAPU.celbadobo = function (L) {   /* nyitva, ha a pályája látszik a gyereknek (a pult dönti el) */
   if (!L || !L.regiok) return false;
@@ -55,5 +56,5 @@ HELY_KAPU.celbadobo = function (L) {   /* nyitva, ha a pályája látszik a gyer
 /* a rajz a hely rk-jához mérve (helyek.js: kapu 2, bódé 3): ahhoz igazodik a fénykör és az unikornis újdonság-képe is */
 return { kesz: kesz,
   kapu: function () { return sajat(CB.H(0, 0, 0, .94 / 2, CBK.kapu())); },
-  bode: function () { var r = CB.H(0, 0, 0, .98 / 3, CBK.bode({ kesz: kesz() })); return CB.sajat(r + "<defs>" + CB.defs() + "</defs>", "cbh-"); } };
+  bode: function () { var r = CB.H(0, 0, 0, .98 / 3, CBK.bode({ kesz: kesz(), db: felkesz() })); return CB.sajat(r + "<defs>" + CB.defs() + "</defs>", "cbh-"); } };
 })();

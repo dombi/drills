@@ -19,7 +19,7 @@ function diszek(o) {
   return d;
 }
 /* a bódé egymagában, a kész tárgyak szerint; (0,0) = a talpa közepe (a mini liget képén) */
-function bode(o) { return C.bode({ ponyva: o.kesz.indexOf(1) >= 0, disz: diszek(o) }) + (o.kesz.indexOf(7) >= 0 ? H(-264 / .98, 44 / .98, 0, .46 / .98, T.rajz(T.TARGY[7], 5, "")) : ""); }
+function bode(o) { return C.bode({ ponyva: o.kesz.indexOf(1) >= 0, db: o.db, disz: diszek(o) }) + (o.kesz.indexOf(7) >= 0 ? H(-264 / .98, 44 / .98, 0, .46 / .98, T.rajz(T.TARGY[7], 5, "")) : ""); }
 function liget(o) {
   var van = function (k) { return o.kesz.indexOf(k) >= 0; }, d = diszek(o);
   var hat = van(15) ? H(300, 486, 0, .66, T.rajz(Es.TARGY[7], 5, o.uni)) : "";
