@@ -124,11 +124,13 @@ var JELVENYEK = [
   { id: "mk-kep-nagy", csalad: "E", palya: "kepcsarnok", ikon: "tortagyertya", nev: "A Képcsarnok őre", felt: "Sok napon át biztosan ment.", szin: "#f3bf45", meret: 1.08, arany: true,
     teljesul: function (p) { return mkLepcsok(p, function (l, t, i) { return vtAllapot(t, i) === "stabil"; }, "kepcsarnok", ELETKOR.OSSZ); } },
   /* F · Célbadobó — a kastélyéhoz hasonló három fokozat (kicsi · közepes · nagy). A közepeshez az 1–9. lépcső mindegyikén kell egy
-     segítség nélküli kiszálló; amíg a 6–9. nincs nyitva a gyerekeknek, nekik nem látszik (kell). A nagy („A Célbadobó bajnoka”, mind a 12 lépcső) a 3. kód-körben kerül ide */
+     segítség nélküli kiszálló, a nagyhoz mind a 13 lépcsőnek biztosnak kell lennie. Amíg egy lépcső nincs nyitva a gyerekeknek, a jelvénye nem látszik (kell) */
   { id: "cb-kicsi", csalad: "F", palya: "kiszallo", ikon: "darts", nev: "Első kiszálló", felt: "Segítség nélkül eltaláltad a jó duplát.", szin: "#f3bf45", meret: 0.72,
     teljesul: function (p) { return !!((p.visszater || {}).kiszallo || {}).elso; } },
   { id: "cb-kozepes", csalad: "F", palya: "kiszallo", ikon: "darts", nev: "Kétnyilas mester", felt: "Egy és két nyíllal is mindenféle számból kiszálltál.", szin: "#f3bf45", meret: 0.88,
-    kell: function () { return KISZALLO.lepMax() >= 9; }, teljesul: function (p) { return mkLepcsok(p, function (l) { return l.napok.length >= 1; }, "kiszallo", 9); } }
+    kell: function () { return KISZALLO.lepMax() >= 9; }, teljesul: function (p) { return mkLepcsok(p, function (l) { return l.napok.length >= 1; }, "kiszallo", 9); } },
+  { id: "cb-nagy", csalad: "F", palya: "kiszallo", ikon: "darts", nev: "A Célbadobó bajnoka", felt: "Sok napon át biztosan ment.", szin: "#f3bf45", meret: 1.08, arany: true,
+    kell: function () { return KISZALLO.lepMax() >= 13; }, teljesul: function (p) { return mkLepcsok(p, function (l, t, i) { return vtAllapot(t, i) === "stabil"; }, "kiszallo", 13); } }
 ];
 /* a terem (alap: Zászlóterem) minden lépcsőjére igaz-e jo(l, t, i); csak olvas, a mentésbe nem ír */
 function mkLepcsok(p, jo, terem, db) {

@@ -26,6 +26,12 @@ function liget(o) {
   var el = van(7) ? H(252, 846, 0, .46, T.rajz(T.TARGY[7], 5, o.uni)) : "";
   return C.liget({ ponyva: van(1), uni: o.uni, hatul: hat, elol: el, disz: d });
 }
+/* 🎡 az óriáskerék a játék térképén: a háttér ott egyetlen kép, ezért a kereket a domb vonala vágja le, és a kép előtte álló jegenyéi és zászlófüzére újra elé kerülnek.
+   (0,0) = a mini liget képének bal felső sarka */
+function kerek() {
+  return '<clipPath id="cbk-domb"><path d="M-30 -300H700V461C672 458 646 455 620 452C380 424 160 428 -30 492Z"/></clipPath><g clip-path="url(#cbk-domb)">' + H(300, 486, 0, .66, T.rajz(Es.TARGY[7], 5, "")) + "</g>" +
+    H(300, 530, 0, .82, C.nyarfa("#8cc79a")) + H(352, 536, 0, .62, C.nyarfa()) + C.fuzer(204, 548, 372, 418, 24, 6);
+}
 /* 🐝 a foglalt mező őre: kövér, mosolygós méhecske; (0,0) = a potroha közepe, ~64 × 56 */
 function meh() {
   var SZ = "#7a4a2c", s = "";
@@ -53,5 +59,5 @@ function kapu() {
   s += [-1, 1].map(function (k) { return '<g transform="translate(' + k * 112 + ' 2)"><path d="M-15 0L-12 -15H12L15 0Z" fill="#c98f6e" stroke-width="1.8"/><ellipse cy="-18" rx="16" ry="8" fill="#8cc685" stroke-width="1.6"/><circle cx="-7" cy="-21" r="3.6" fill="#f6a5c0" stroke-width="1.1"/><circle cx="2" cy="-24" r="3.6" fill="#fce49a" stroke-width="1.1"/><circle cx="9" cy="-20" r="3.6" fill="#fff" stroke-width="1.1"/></g>'; }).join("");
   return '<filter id="cbk-firka" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>' + s + "</g>";
 }
-return { liget: liget, bode: bode, LEPCSO: LEPCSO, serleg: serleg, meh: meh, kosar: kosar, kapu: kapu };
-})(CB, CBT, typeof CBE === "undefined" ? null : CBE);   /* az esti készlet (15–16. tárgy) a 3. kód-körben jön */
+return { liget: liget, bode: bode, kerek: kerek, LEPCSO: LEPCSO, serleg: serleg, meh: meh, kosar: kosar, kapu: kapu };
+})(CB, CBT, CBE);

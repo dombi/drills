@@ -162,6 +162,7 @@ MODULES = [
     "kottaallvany.js",    # 6j5e) 🎼 Bálterem: a számolós képernyő és menete (GEN.balterem, JELENETEK.balterem)
     "celbadobo-rajz.js",  # 6j5g1) 🎯 Célbadobó-rajzkészlet (CB): dartstábla, nyilak, bódé, a mini liget és a dobás képe (a tervlapok is ebből épülnek)
     "celbadobo-targyak.js", # 6j5g2) 🎯 a Célbadobó 1–8. tárgya és udvara (CBT)
+    "celbadobo-este.js",  # 6j5g2b) 🌙 a Célbadobó 9–16. tárgya és tere: az esti búcsú (CBE)
     "celbadobo-kint.js",  # 6j5g3) 🎯 a Célbadobó kívülről: a bódé a kész tárgyak szerint, a kapu a Nagyfa téren (CBK)
     "celbadobo.js",       # 6j5c4) 🎯 Célbadobó: a mini világ (BH_HAZ.celbadobo, CELBADOBO)
     "kiszallo.js",        # 6j5d1) 🎯 Dupla kiszálló: lépcsők, minták, elbírálás, segítség, bemutató (KISZALLO; csak számol és mond)

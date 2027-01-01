@@ -1,4 +1,4 @@
-/* ============ 🎯 CÉLBADOBÓ — a 16 tárgy, 2. rész: az esti búcsú (rajzterv, 2026-12-29) ============
+/* ============ 🎯 CÉLBADOBÓ — a 16 tárgy, 2. rész: az esti búcsú (rajzterv: 2026-12-29, a játékban: 2027-01-01) ============
    A Fénykapun át jut ide. Ugyanaz a forma, mint a celbadobo-targyak.js-ben (CBT): egy tárgy = { nev, dn, vb, el, r(uni, n) → [[darab, rajz], …] }.
    Új építőkockák: kacsa, dodzsi (kisautó), kabin, tok (töklámpás), szellem, serleg. A lila esti ég pasztell, a tárgyak fényben állnak. */
 var CBE = (function (C, B) {
@@ -149,14 +149,27 @@ var TARGY = [null,
 
 /* ═════════════ AZ ESTI BÚCSÚ HELYE ═════════════ 2400 × 720 */
 var HELYE = { 1: [566, 654, 1], 2: [1806, 672, .96], 3: [190, 678, .95], 4: [1494, 654, .96], 5: [890, 642, .96], 6: [2186, 642, 1], 7: [1204, 610, .97], 8: [1204, 696, .84] };
-function raketa_(x, y, r, c, k) { var s = "", i, j; for (i = 0; i < 14; i++) { s += '<g transform="rotate(' + R(i * 360 / 14) + ')">' + L("M0 " + R(-r * .3) + "V" + R(-r * .8), c, 2.4, .85) + P(E(0, -r, 3.4), mix(c, "#ffffff", .4), .8, c) + (i % 2 ? "" : P(E(0, R(-r * .62), 2.4), "#fffbe0", .6, c)) + "</g>"; } return H(x, y, 0, 1, M("cbt-rak", feny(0, 0, r, .6) + s, "animation-delay:-" + k + "s")); }
-function hatul(o) {
-  o = o || {}; var s = "", i, x, y;
-  s += '<rect x="-20" y="-20" width="2440" height="620" fill="' + C.lin("cbt-este", [[0, "#7f7ccb"], [.38, "#a992d6"], [.66, "#e3a9c9"], [.86, "#ffcdb0"], [1, "#ffe2b8"]]) + '"/>';
-  for (i = 0; i < 46; i++) { x = vel(i * 3) * 2400; y = vel(i * 5 + 2) * 270; s += i % 4 ? T(E(R(x), R(y), 1.8 + vel(i) * 1.4), "#fff8dc", .85) : C.csill(R(x), R(y), 7, vel(i) * 3, "#fffbe8"); }
+/* egy tűzijáték-virág: a sugarak, a nagy és a kis pöttyök egy-egy közös vonal, mert mozgás közben a sok apró rajz akadozna */
+function raketa_(x, y, r, c, k) {
+  var sug = "", nagy = "", kis = "", i, q = function (t) { var p = C.pont(R(t), i * 360 / 14 - 90); return [R(p[0]), R(p[1])]; }, a;
+  for (i = 0; i < 14; i++) { sug += "M" + q(r * .3).join(" ") + "L" + q(r * .8).join(" "); a = q(r); nagy += E(a[0], a[1], 3.4); if (i % 2 === 0) { a = q(r * .62); kis += E(a[0], a[1], 2.4); } }
+  return H(x, y, 0, 1, M("cbt-rak", feny(0, 0, r, .6) + L(sug, c, 2.4, .85) + P(nagy, mix(c, "#ffffff", .4), .8, c) + P(kis, "#fffbe0", .6, c), "animation-delay:-" + k + "s"));
+}
+function rakatak() { return raketa_(700, 170, 84, "#ff9db0", 0) + raketa_(1560, 160, 96, "#ffd76e", 1.1) + raketa_(1850, 230, 66, "#a9e0ff", 2) + raketa_(980, 170, 62, "#c9a8f6", 2.6) + raketa_(1330, 56, 64, "#b6f0d0", 1.7); }   /* 🎆 ha mind a 8 tárgy kész */
+/* az ég külön: a játékban a hold és a felhők élő rajzok, mert a tér képe két oldalt tükrözve folytatódik (két hold látszana), és fent véget ér */
+function eg(ki) {
+  var s = "", d = "", i, x, y;
+  s += '<rect x="' + (ki ? -1500 : -20) + '" y="-20" width="' + (ki ? 5400 : 2440) + '" height="620" fill="' + C.lin("cbt-este", [[0, "#7f7ccb"], [.38, "#a992d6"], [.66, "#e3a9c9"], [.86, "#ffcdb0"], [1, "#ffe2b8"]]) + '"/>';
+  for (i = 0; i < 46; i++) { x = vel(i * 3) * 2400; y = vel(i * 5 + 2) * 270; if (i % 4) d += E(R(x), R(y), R(1.8 + vel(i) * 1.4)); else s += C.csill(R(x), R(y), 7, vel(i) * 3, "#fffbe8"); }
+  if (ki) for (i = 0; i < 30; i++) d += E(R(i % 2 ? -30 - vel(i + 70) * 1300 : 2430 + vel(i + 70) * 1300), R(vel(i * 5 + 3) * 270), R(1.8 + vel(i) * 1.4));
+  s += T(d, "#fff8dc", .85);
   s += feny(420, 120, 230, .85, "cb-lukt") + H(420, 120, 0, 1, P(hold(56), "#fff1c0", 2.2, "#d9a860") + T(E(-22, 14, 7, 6), "#e8c98a", .6) + T(E(-10, 36, 4.6, 4), "#e8c98a", .6));
   s += '<g opacity=".7">' + H(760, 150, 0, .5, C.felho(1, 3)) + H(1700, 110, 0, .62, C.felho(1, 8)) + H(2230, 170, 0, .42, C.felho(1, 15)) + "</g>";
-  if (o.raketa) s += raketa_(700, 170, 84, "#ff9db0", 0) + raketa_(1560, 130, 96, "#ffd76e", 1.1) + raketa_(1850, 230, 66, "#a9e0ff", 2) + raketa_(980, 90, 62, "#c9a8f6", 2.6);
+  return s;
+}
+function hatul(o) {
+  o = o || {}; var s = o.egNelkul ? "" : eg(), i, x, y;
+  if (o.raketa) s += rakatak();
   s += P("M-30 430C120 340 260 320 420 372C640 300 860 300 1040 380C1300 310 1560 320 1760 384C1960 300 2200 300 2430 372V560H-30Z", C.lin("cbt-eh", [[0, "#b9a4dc"], [1, "#d8b3d2"]]), 2, "#9482c4") + '<g opacity=".9">';
   for (i = 0; i < 20; i++) { x = 30 + i * 124 + vel(i) * 50; s += H(R(x), 444 + vel(i + 9) * 20, 0, R(.5 + vel(i + 3) * .24), i % 3 === 1 ? C.nyarfa("#7f9fb8") : C.fa(["#86a9b4", "#7c9cb4", "#93b0b0"][i % 3])); if (i % 2) s += ego(R(x - 14), 402, i, NAP, 4) + ego(R(x + 16), 414, i + 2, "#ff9db0", 4); }
   s += "</g>" + P("M-30 520C260 476 560 484 860 508C1240 532 1700 480 2430 510V760H-30Z", C.lin("cbt-ef", [[0, "#8fbfa4"], [.4, "#78ab98"], [1, "#5d8f8a"]]), 2, "#5b8a86");
@@ -172,10 +185,12 @@ function hatul(o) {
   return s;
 }
 function elol(o) {
-  var s = P("M-30 740V706C60 694 130 702 210 712C280 718 320 722 380 740Z", C.lin("cbt-eel", [[0, "#7fb79c"], [1, "#4f8480"]]), 2, "#426e70") + P("M1990 740C2060 716 2200 706 2300 704C2360 702 2400 700 2430 702V740Z", "url(#cbt-eel)", 2, "#426e70"), i, x, V = ["#f6a5c0", "#ffd76e", "#c9a8e6", "#ffffff"];
+  /* a két fűdomb a képen túl is lefut (egész búcsú, széles képernyő): csak a felső ívük kap körvonalat */
+  var s = "", i, x, V = ["#f6a5c0", "#ffd76e", "#c9a8e6", "#ffffff"];
+  [["M-620 742C-460 712 -200 700 -30 703C60 696 130 702 210 712C280 718 320 722 380 742", C.lin("cbt-eel", [[0, "#7fb79c"], [1, "#4f8480"]])], ["M1990 742C2060 716 2200 706 2300 704C2360 702 2400 701 2430 702C2620 706 2860 716 3010 742", "url(#cbt-eel)"]].forEach(function (d) { s += '<path d="' + d[0] + 'Z" fill="' + d[1] + '"/><path d="' + d[0] + '" fill="none" stroke="#426e70" stroke-width="2" stroke-linecap="round"/>'; });
   for (i = 0; i < 18; i++) { x = i % 2 ? 10 + vel(i) * 320 : 2070 + vel(i) * 320; s += H(R(x), 720 + vel(i + 5) * 6, 0, R(.7 + vel(i + 7) * .3), i % 3 ? C.virags(V[i % 4], 18 + vel(i + 5) * 10) : C.fu("#6ba88e")); }
   for (i = 0; i < 14; i++) s += M("cb-repul", C.csill(R(120 + vel(i + 4) * 2160), R(360 + vel(i + 8) * 240), 6, vel(i) * 3, "#fff6b0"), "animation-delay:-" + R(vel(i) * 8) + "s");   /* szentjánosbogarak */
   return s;
 }
-return { TARGY: TARGY, HELYE: HELYE, hatul: hatul, elol: elol, RAK: [7, 6, 5, 1, 4, 2, 3, 8], kacsa: kacsa, dodzsi: dodzsi, kabin: kabin, tok: tok, szellem: szellem, raketa: raketa_ };
+return { TARGY: TARGY, HELYE: HELYE, eg: eg, hatul: hatul, elol: elol, RAK: [7, 6, 5, 1, 4, 2, 3, 8], kacsa: kacsa, dodzsi: dodzsi, kabin: kabin, tok: tok, szellem: szellem, raketa: raketa_, rakatak: rakatak };
 })(CB, CBT);

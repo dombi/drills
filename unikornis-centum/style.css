@@ -3892,7 +3892,20 @@ img.kbub-kep{ object-fit:contain; }
 .cbt-fodor{animation:cbtFodor 3s ease-in-out infinite} @keyframes cbtFodor{0%,100%{transform:skewX(0)}50%{transform:skewX(2.4deg)}}
 .cbt-lebeg{animation:cbtLebeg 4.4s ease-in-out infinite} @keyframes cbtLebeg{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .cbt-szal{animation:cbtSzal 2s ease-in-out infinite} @keyframes cbtSzal{0%,100%{opacity:.15}50%{opacity:.95}}
-@media (prefers-reduced-motion:reduce){ .cb-gomb-fo, .cb-kurzor, .cb-hiv, .cb-leleg, .cb-csillan, .cb-kh-elol, .cb-kh-emel, .cb-kh-hatul, .cb-lebeg, .cb-leng, .cb-lobog, .cb-lukt, .cb-repul, .cb-szarny, .cb-uszik, .cbt-bolint, .cbt-csong, .cbt-ego, .cbt-fodor, .cbt-forog, .cbt-himba, .cbt-kattog, .cbt-lebeg, .cbt-porget, .cbt-szal{ animation:none; } .cb-kh-hatul{ visibility:hidden; } .cb-hiv{ opacity:.45; } }
+/* az esti búcsú tárgyai */
+.cbt-hinta{animation:cbtHinta 3.8s ease-in-out infinite} @keyframes cbtHinta{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
+.cbt-dodzsi1{animation:cbtDodzsi1 5s ease-in-out infinite} @keyframes cbtDodzsi1{0%,100%{transform:translate(-22px,0)}45%{transform:translate(26px,-6px)}50%{transform:translate(18px,-5px)}}
+.cbt-dodzsi2{animation:cbtDodzsi2 5s ease-in-out infinite} @keyframes cbtDodzsi2{0%,100%{transform:translate(20px,-6px)}45%{transform:translate(-14px,4px)}50%{transform:translate(-4px,3px)}}
+.cbt-uszo{animation:cbtUszo 4.6s ease-in-out infinite} @keyframes cbtUszo{0%,100%{transform:translate(-7px,0) rotate(-3deg)}50%{transform:translate(9px,3px) rotate(3deg)}}
+.cbt-csuszka{animation:cbtCsuszka 3.4s cubic-bezier(.2,.8,.3,1) infinite} @keyframes cbtCsuszka{0%,12%{transform:translateY(0)}42%,56%{transform:translateY(-326px)}100%{transform:translateY(0)}}
+.cbt-porget2{animation:cbtForog 16s linear infinite}
+.cbt-vonat{animation:cbtVonat 7s ease-in-out infinite} @keyframes cbtVonat{0%,100%{transform:translateX(-66px)}50%{transform:translateX(70px)}}
+.cbt-kukucs{animation:cbtKukucs 5s ease-in-out infinite} @keyframes cbtKukucs{0%,12%,100%{transform:translateY(46px)}30%,72%{transform:translateY(0)}}
+.cbt-okerek{animation:cbtForog 46s linear infinite} .cbt-okerek-v{animation:cbtForog 46s linear infinite reverse}
+.cbt-konf{animation:cbtKonf 4s linear infinite} @keyframes cbtKonf{0%{transform:translateY(-60px);opacity:0}15%,75%{opacity:1}100%{transform:translateY(90px);opacity:0}}
+.cbt-rak{animation:cbtRak 3.4s ease-out infinite} @keyframes cbtRak{0%{transform:scale(.1);opacity:0}25%{opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.1);opacity:0}}
+.hely-diszlet[data-id="oriaskerek"].el .hd-mozog{ animation:none; }   /* a kerék a háttér képéhez illesztve áll: koppintásra szól, de nem ugrik */
+@media (prefers-reduced-motion:reduce){ .cb-gomb-fo, .cb-kurzor, .cb-hiv, .cb-leleg, .cb-csillan, .cb-kh-elol, .cb-kh-emel, .cb-kh-hatul, .cb-lebeg, .cb-leng, .cb-lobog, .cb-lukt, .cb-repul, .cb-szarny, .cb-uszik, .cbt-bolint, .cbt-csong, .cbt-ego, .cbt-fodor, .cbt-forog, .cbt-himba, .cbt-kattog, .cbt-lebeg, .cbt-porget, .cbt-szal, .cbt-hinta, .cbt-dodzsi1, .cbt-dodzsi2, .cbt-uszo, .cbt-csuszka, .cbt-porget2, .cbt-vonat, .cbt-kukucs, .cbt-okerek, .cbt-okerek-v, .cbt-konf, .cbt-rak{ animation:none; } .cb-kh-hatul{ visibility:hidden; } .cb-hiv{ opacity:.45; } }
 /* 🖼️ Képcsarnok, nyitott füzet mellett: a kép alacsonyabb a képernyőnél, ezért lejjebb áll (fölötte a selyemfal folytatódik) */
 #kepernyo-jatek.ta-kepcsarnok:not(.sf-keskeny) .jatekter.fuzet-nyitva .bagoly-buborek{ top:clamp(4px, calc((var(--mag) - 560px) * .4), 110px); }
 /* 🖼️ 📱 Képcsarnok, nyitott füzettel: a torták, a négyzet és a gombok mind a füzet fölött látszanak (tortaasztal.js Q.fz) */

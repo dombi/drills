@@ -160,6 +160,8 @@ HELYEK.celbadobo = {
   utak: [["kapu", "celbadobo-bode", [[0.15, 0.955], [0.23, 0.972], [0.36, 0.965]]]],
   jarhato: [[[0.02, 0.835], [0.128, 0.825], [0.147, 0.917], [0.325, 0.935], [0.494, 0.917], [0.503, 0.742], [0.644, 0.722], [0.654, 0.902], [0.615, 0.99], [0.12, 0.99], [0.06, 0.93], [0.02, 0.92]]],
   diszlet: [
+    { id: "oriaskerek", x: 0.1875, y: 0.47, w: 0.19, h: 0.38, mondat: "Forog az óriáskerék!", csakHa: function () { return CELBADOBO.vanKerek(); },   /* 🎡 a gyerek 15. tárgya a domb mögött */
+      jsKep: function (d) { return '<g transform="translate(' + -d.x * 1600 + " " + -d.y * 900 + ')" pointer-events="none">' + CELBADOBO.kerek() + "</g>"; } },
     { id: "kapu", x: 0.076, y: 0.82, w: 0.13, h: 0.32, mondat: "Itt jöttünk be a Nagyfa térről." },
     { id: "korhinta", x: 0.5525, y: 0.69, w: 0.18, h: 0.38, mondat: "Forog a körhinta!" },
     { id: "satorzold", x: 0.76, y: 0.885, w: 0.20, h: 0.38, mondat: "Ez a sátor még zárva van." },

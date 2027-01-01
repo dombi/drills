@@ -548,7 +548,7 @@ function helyUtakRajz(M) {
 }
 function helyDiszletRajz(M, elol) {
   var H = M.H, w = H.kep.w, h = H.kep.h, fajl = !!H.kep.mappa;
-  return (H.diszlet || []).filter(function (d) { return !d.elol === !elol && !(d.kapuZar && !helyKapuZarva(H, d.kapuZar)); }).map(function (d) {   /* 🔮 kapuZar: csak zárt kapunál */   /* elol: az unikornis és a házak fölött (a pékség párkányán ülő macska) */
+  return (H.diszlet || []).filter(function (d) { return !d.elol === !elol && !(d.kapuZar && !helyKapuZarva(H, d.kapuZar)) && !(d.csakHa && !d.csakHa()); }).map(function (d) {   /* 🔮 kapuZar: csak zárt kapunál · 🎡 csakHa: csak ha a gyerek már megépítette */   /* elol: az unikornis és a házak fölött (a pékség párkányán ülő macska) */
     var x = d.x * w, y = d.y * h, b = '';
     if (fajl) {   /* a rajz a rétegekben / saját fájlban van; itt csak a felirat (betű) és a mozduló rész */
       if (d.kep) b = '<g transform="translate(' + (-x).toFixed(1) + ' ' + (-y).toFixed(1) + ')">' + helyKepElem(H, d.kep, d.doboz) +
