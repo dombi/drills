@@ -48229,7 +48229,7 @@ function igaz(L) {
   if (x.seg) t.testver = { lep: m.lep, m: SJ.testver(m.lep, m.m) }; else delete t.testver;   /* a következő feladat */
   ment();
   x.kesz = true; x.be = ""; x.erk = 2; x.ujszet = m.fajta === "szj" || m.fajta === "asztal" && !Object.keys(x.szet).length || m.fajta === "oldal" && x.seg; x.vissza = m.fajta === "tol" && x.kep;
-  x.uzen = x.seg ? "Igaz! Így megy bármilyen számokkal: " + SJ.szab(x) : "Igaz!"; KINHANG.szol("jo"); KINHANG.zene.szint(1); mondd(x.uzen);
+  x.uzen = x.seg ? "Igaz! Ez más számokkal is működik: " + SJ.szab(x) : "Igaz!"; KINHANG.szol("jo"); KINHANG.zene.szint(1); mondd(x.uzen);
   var allVege = taModE() && taAllomasVege();   /* a jó válasz pillanatában kell eldönteni (az értékelés lépteti a számlálót) */
   jlJo("Igaz!", null, function (tovabb) {
     var veg = function () {
