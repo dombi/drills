@@ -189,7 +189,8 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 | `kincstar.js` | a terem a `kastelyTerem` modulból, `max: 2` (új tárgynál emelni) |
 | `szamjegy.js` | `SZAMJEGY`: a lépcsők feladatai, testvérfeladatai, a segítség lépései (rajz nélkül) |
 | `szamasztal.js` | a számolóasztal: kép és menet (kártyák, láda, buborék, a művelet a négyzet mellett) |
-- **Lépcsők a kódban:** 1. Számjegy vagy szám? (hány számjegy · hány 2-es · hány oldalas a füzet) · 2. Szedd le, ami nem kell! Egy lépcsőn belül a feladatfajták sorban jönnek. A legelső feladat (9–12) két rövid kérdés; az első két feladat szövege hosszú, utána rövid.
+- **Lépcsők a kódban:** 1. Számjegy vagy szám? (`asztal`: elszórt kártyák, ugyanarról az asztalról három kérdés, `x.resz` 0–2: hány szám · hány számjegy · hány 2-es; a kártyák a testvérfeladatnál is látszanak) · 2. Szedd le, ami nem kell! (`tol`, `koz`). Összesen 15 lépcső lesz (`SZAMJEGY.OSSZ`).
+- **Félretéve** (`SZAMJEGY.KESOBB`, kész és ellenőrzött): `sorban` (6-tól 15-ig hány számjegy, hány 2-es) a „Hány szám van?” utáni lépcsőre, `fuzet` (hány oldalas) a felezés utánra. A képük és a segítségük a kódban megmaradt.
 - **Képlet (12/b szabály):** a művelet a négyzet mellett épül fel, a számok alatt végig látszik, hány számjegyből állnak; mellékkérdésnél nincs képlet.
 - **Egy félrekoppintás belefér** a 2. lépcsőn („A 7 kell, azt hagyd ott!”), nem számít hibának.
 - **Saját „jó válasz” hang:** a feladat `sajatHang` jelzője elhallgattatja az általános csilingelést; a kész tárgy hangja a `keszHang` horog (`babhaz.js`).

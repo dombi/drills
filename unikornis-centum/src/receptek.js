@@ -342,7 +342,7 @@ RECEPT({
 
 /* ══ 💰 KINCSTÁR — a Matekász-kastély 4. terme: számjegyek, helyiérték, hány szám van (kép + menet: szamasztal.js · feladatok: szamjegy.js · terem: kincstar.js ·
    hang: kincstar-hang.js · terv: terv/kastely-kincstar-tervlap.html, ✅) ══
-   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja. 1. kód-kör (2027-01-02): 1–2. lépcső a 13-ból, 2 tárgy a 8-ból. Próbára vár: csak a producer látja
+   Egy játék = 5 feladat, a lépcsőt a visszatérés-modul adja. 1. kód-kör (2027-01-02): 1–2. lépcső a 15-ből, 2 tárgy a 8-ból. Próbára vár: csak a producer látja
    (MRZS-kód, a pult „Látszik = igen”, vagy ?kastelyproba=1, =2 → a feladatok arról a lépcsőről jönnek). Nyitáskor: a probara sor kikerül, és szol.js. */
 RECEPT({
   id: "kincstar", nev: "Kincstár", ikon: "💰", regio: "matekasz",

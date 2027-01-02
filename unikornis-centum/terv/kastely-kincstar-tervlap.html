@@ -33,7 +33,7 @@ th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid
 <header>
 <h1>💰 Kincstár: számjegyek és számok</h1>
 <div>A Matekász-kastély következő terme. Ugyanaz a számjegy hol egy érmét ér, hol egy egész ládát: attól függ, hová kerül.</div>
-<span class="chip">tervlap · 2027-01-02 · 13 lépcső · minden döntés megvan</span>
+<span class="chip">tervlap · 2027-01-02 · 15 lépcső · minden döntés megvan</span>
 </header>
 
 <div class="panel ok" id="palyacel"><p><b>⭐ A pálya célja</b> <span class="muted">(a producer jóváhagyta, 2027-01-01)</span></p>
@@ -42,7 +42,7 @@ th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid
 
 <h2>1. Próbáld ki</h2>
 <div class="panel">
-<p>Válassz lépcsőt, és írd be a választ! Próbáld ki azt is, mi történik, ha tévedsz, vagy a „Segíts!”-re koppintasz. <span class="muted">(Csak a működést mutatja, a rajz nem ilyen lesz.)</span></p>
+<p>Válassz lépcsőt, és írd be a választ! Próbáld ki azt is, mi történik, ha tévedsz, vagy a „Segíts!”-re koppintasz. <span class="muted">(Csak a működést mutatja, a rajz nem ilyen lesz. Az 1. lépcső már a játékban van, ott próbáld ki.)</span></p>
 <div id="lepk"></div>
 <p id="kerd"></p>
 <svg id="kep" viewBox="0 0 640 270" role="img" aria-label="A feladat képe"></svg>
@@ -54,6 +54,8 @@ th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid
 
 <h2>2. Már eldöntöttük</h2>
 <div class="panel ok"><ul>
+<li><b>Az 1. lépcsőn elszórt kártyák vannak, „-tól -ig” nélkül</b> (2027-01-02, az élő megnézés után). A „12-től 25-ig hány 2-es?” olyat feltételezett, amit csak a 2. és a 3. lépcső tanít meg: hány szám van 12 és 25 között. Ezek a feladatok a 3/b lépcsőre kerültek, a füzet oldalai az 5/b-re, mert ahhoz felezni is kell.</li>
+<li><b>A kérdés csak olyanra épít, amit a pálya már megtanított,</b> és nem bonyolultabb a kelleténél. Ez minden új pályán szabály.</li>
 <li><b>A „Próbáljuk ki kicsiben” nem kerül a segítségbe,</b> mert a gyerekeknek nagyon nem tetszett. Ha egy kis feladat jól tanít, külön, korábbi lépcső lesz belőle.</li>
 <li><b>Minden lépcsőnek egy gondolata van,</b> és a segítség pontosan azt tanítja, a gyerek saját számaival. A végén a játék kimondja, hogyan megy ez bármilyen számokkal.</li>
 <li>A párosoknál előbb azt kérdezzük, hány szám van, és csak utána, hogy ebből hány páros. Külön lépcső lesz abból, amikor a felezésnél kimarad egy szám.</li>
@@ -81,14 +83,16 @@ th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid
 <p><b>Mikor nyílik ki a kép?</b> A szám mindig látszik. Az arany az 1–7. lépcsőn nem kell. A 8–12. lépcsőn a gyerek előbb gondolkodik, az arany csak tévedés vagy „Segíts!” után jön elő.</p>
 </div>
 
-<h2>4. A tizenhárom lépcső</h2>
+<h2>4. A tizenöt lépcső</h2>
 <div class="panel"><p>A „Mit értsen meg?” oszlop úgy szól, ahogy a gyerek magában kimondaná.</p><div class="tw"><table>
 <tr><th>Lépcső</th><th>Feladat</th><th>Mit értsen meg?</th><th>Hogyan segít ebben a segítség?</th></tr>
-<tr><td class="n">1. Számjegy vagy szám?</td><td>Leírom a számokat 9-től 12-ig. Hány számot írtam le? → 4. Hány számjegyet? → 7<br>6-tól 15-ig hány számjegyet? → 16<br>12-től 25-ig hány 2-es számjegyet írtam le? → 8<br>A végén visszafelé: 1-től megszámoztam egy füzet oldalait, 41 számjegyet írtam le. Hány oldalas? → 25</td><td><b>„A 22 egy szám, de két számjegyből áll.”</b><br><small>Tudásrész: szám vagy számjegy?</small></td><td>Ő koppint a 9-re: egy számjegy marad. Aztán a 10-re: kettéválik, 1 és 0 lesz belőle. „Hány számjegy lett a 10-ből?” → 2. „Hány ilyen kétjegyű szám van a sorban?” → 6. Az összeset innen ő számolja ki. A 2-eseknél a 22-re koppint, és két 2-es lesz belőle. Aztán külön nézi végig a tízesek helyét (6) és az egyesekét (2). A füzetnél ugyanígy válik szét az oldalszám: a 41-ből 9 elfogy az első 9 oldalra, a többiből oldalanként kettő kell.</td></tr>
+<tr><td class="n">1. Számjegy vagy szám?</td><td>Elszórt kártyák az asztalon: 7, 12, 30, 5, 22. Ugyanarról az öt kártyáról három rövid kérdés:<br>Hány szám van az asztalon? → 5<br>Hány számjegy van rajtuk? → 8<br>Hány 2-es számjegy van rajtuk? → 3<br>Később háromjegyű szám is jön: 205, 7, 50, 55, 4, 15.</td><td><b>„A 22 egy szám, de két számjegyből áll.”</b><br><small>Tudásrész: szám vagy számjegy?</small></td><td>Először csak fehér kártyákat lát. Ő koppint a 12-re: kettéválik, 1 és 2 lesz belőle. „Egy szám, de két számjegy!” Sorban a többire is koppint, és a négyzet mellett gyűlik az összeadás: 1 + 2 + 2 + 1 + 2. A 2-eseket is ő keresi meg a sárga számjegyek között, mindegyik sorszámot kap. Ami már kiderült, végig ott áll a kártyák alatt: 5 szám, 8 számjegy. A kártyák a hasonló feladatnál is látszanak.</td></tr>
 <tr><td class="n">2. Szedd le, ami nem kell! <small>(új)</small></td><td>Hány szám van 6-tól 13-ig? → 8<br>Hány szám nagyobb 4-nél, de kisebb 12-nél? → 7</td><td><b>„1-től 13-ig 13 szám van. Elveszem, ami nem kell, és megvan, mennyi marad.”</b><br><small>Tudásrész: rend a számok között</small></td><td>Ő szedi le a 13 kártyáról azokat, amelyek nem kellenek. Ami marad, becsúszik egy ládába, ezért nem tudja megszámolni: magának kell rájönnie, hogy 13 − 5. Jó válasznál a láda kinyílik, és látja is a 8 kártyát. Ha elakad: „Hány kártya volt az elején? Az utolsó szám elárulja!”</td></tr>
 <tr><td class="n">3. Hány szám van?</td><td>28-tól 64-ig? → 37<br>Nagyobb 17-nél, de kisebb 45-nél? → 27<br>Hány kétjegyű számból lesz háromjegyű, ha 25-öt adok hozzá? → 25</td><td><b>„Nem kell egyenként megszámolnom. 64-ig 64 szám van, és ebből a 28 előtti 27 nem kell.”</b><br><small>Tudásrész: rend a számok között</small></td><td>Egy hosszú számszalagról ollóval levágja, ami nem kell. Ha rossz helyen vágna: „Így a 28-at is levágnád, pedig az is kell!” Ami marad, a ládába kerül, mint a 2. lépcsőn: „Hány szám van a ládában?” Ha elakad: „Hány szám van 1-től 64-ig?” → „Hány számot vágtál le az elejéről?” → 64 − 27.</td></tr>
+<tr><td class="n">3/b Számjegyek sorban <small>(új)</small></td><td>6-tól 15-ig hány számjegyet írtam le? → 16<br>12-től 25-ig hány 2-es számjegyet írtam le? → 8</td><td><b>„Előbb tudom, hány szám van, aztán azt, hogy hány számjegy.”</b><br><small>Tudásrész: szám vagy számjegy? Mélyíti az 1. és a 3. lépcsőt: a számok már nincsenek kirakva.</small></td><td>Ő koppint a 9-re: egy számjegy marad. Aztán a 10-re: kettéválik, 1 és 0 lesz belőle. „Hány ilyen kétjegyű szám van a sorban?” → 6. Az összeset innen ő számolja ki. A 2-eseknél a 22-re koppint, és két 2-es lesz belőle. Aztán külön nézi végig a tízesek helyét (6) és az egyesekét (2).</td></tr>
 <tr><td class="n">4. A fele <small>(új)</small></td><td>Hány szám van 32-től 49-ig? → 18. Ebből hány páros? → 9<br>17-től 40-ig? → 24. Ebből hány páratlan? → 12</td><td><b>„Két szomszédos szám közül az egyik páros, a másik páratlan. Ha mindnek jut párja, a számok fele páros.”</b><br><small>Tudásrész: rend a számok között</small></td><td>Ő koppint a párosokra, és mindegyik magához húzza a szomszédját. Így látja, hogy minden párban egy páros van. „Hány pár lesz a 18 számból?” A 18 : 2-re ő jön rá. Ha már a számok megszámolásánál elakad, a 3. lépcső ollója és ládája segít.</td></tr>
 <tr><td class="n">5. Kimarad egy <small>(új)</small></td><td>Hány páros szám van 10-től 30-ig? → 11<br>És 11-től 31-ig? → 10. Pedig mindkettő 21 szám!<br>Hány 3-mal osztható van 12-től 49-ig? → 13</td><td><b>„Ha párokba rakok, és kimarad egy szám, azt külön meg kell néznem.”</b><br><small>Tudásrész: rend a számok között</small></td><td>Ő koppint a párosokra, mint a 4. lépcsőn, de a 30-nak már nem jut pár. „Hány pár lesz a 21 számból?” → 10. „Akkor hány páros szám van összesen?” A kimaradt 30 lüktet, és ő dönti el, hogy számít-e: 11. Utána a 31 marad ki, az nem páros: 10.</td></tr>
+<tr><td class="n">5/b A füzet oldalai <small>(új)</small></td><td>1-től megszámoztam egy füzet oldalait, 41 számjegyet írtam le. Hány oldalas? → 25</td><td><b>„Az első 9 oldal egy-egy számjegy, utána minden oldal kettő.”</b><br><small>Tudásrész: szám vagy számjegy? Mélyíti a 3/b-t: visszafelé, a számjegyekből az oldalak.</small></td><td>A 9. és a 10. oldal sarkában is szétválik az oldalszám. A 41-ből 9 elfogy az első 9 oldalra, a többiből oldalanként kettő kell. Ehhez felezni kell, ezért jön az 5. lépcső után.</td></tr>
 <tr><td class="n">6. Legkisebb, legnagyobb</td><td>Melyik a legkisebb kétjegyű páratlan szám? → 11<br>A legnagyobb háromjegyű szám, amelynek a számjegyei különbözők, és az összegük 12? → 930<br>A legkisebb, ha az összegük 14? → 149<br>Letakart számjegy: 5▢2 nagyobb, mint 49▢? → biztos. És 5▢2 nagyobb, mint 53▢? → lehet</td><td><b>„Az első számjegy ér a legtöbbet, ezért azzal kezdem.”</b><br><small>Tudásrész: a helye számít</small></td><td>„Tudsz nagyobbat?” Beír egy bármilyen jó számot, például az 543-at, és a jobb szám mindig a torony tetejére kerül. Ha elakad: „Melyik számjegyet érdemes növelni? Koppints rá!” → az elsőt, az nő a legtöbbet. „Mi a legnagyobb számjegy, ami ide kerülhet?” → 9. „Mennyi marad a másik kettőre?” → 3. A 930-at ő rakja össze. A letakart számjegynél ő ír a letakart helyekre, és megpróbálja, hogy a második legyen a nagyobb. Ha nem megy: „Nézd a százasokat!”</td></tr>
 <tr><td class="n">7. Írd fel mindet!</td><td>Kétjegyű számok, a számjegyek összege 4. → 13, 22, 31, 40<br>Háromjegyű számok, a számjegyek összege 3. → 102, 111, 120, 201, 210, 300<br>Kétjegyű számok, a tízes 5-tel nagyobb az egyesnél. → 50, 61, 72, 83, 94</td><td><b>„Ha sorban haladok, látom, ha kimarad valami, és tudom, mikor van meg mind.”</b><br><small>Tudásrész: rend a számok között</small></td><td>A polcon helyek vannak az első számjegy szerint: 1▢, 2▢, 3▢… A megtalált szám a saját helyére kerül, és ő keresi meg, mi hiányzik. Ha elakad, az üres hely villog: „Az első számjegy 1. Mi kell mellé?” → 3. Az 5▢-nél ő veszi észre, hogy nincs tovább.</td></tr>
 <tr><td class="n">8. Sok tízes, sok egyes</td><td>2 tízes és 11 egyes → 31<br>45 tízes és 23 egyes → 473<br>Később keverve is: 4 tízes, 3 százas és 23 egyes → 363</td><td><b>„10 zacskó annyi, mint 1 láda. Ezért ha valamiből 10 vagy több van, átpakolom.”</b><br><small>Tudásrész: a helye számít</small></td><td>Ő pakolja a tízet egybe, és utána olvassa le a számot.</td></tr>
@@ -115,13 +119,13 @@ th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid
 <h2>6. A füzet</h2>
 <div class="panel"><div class="tw"><table>
 <tr><td class="n">1., 2. és 7. lépcső</td><td>A füzet a sarokban fekszik. A 7. lépcsőn a polc a lista.</td></tr>
-<tr><td class="n">3–6. és 8–13. lépcső</td><td><b>A füzet magától bejön.</b> A gyerek elrakhatja, ha nem kell.</td></tr>
+<tr><td class="n">a többi lépcső</td><td><b>A füzet magától bejön.</b> A gyerek elrakhatja, ha nem kell.</td></tr>
 <tr><td class="n">A válasz</td><td>Billentyűzetről, a feladat mellett lévő üres négyzetbe. A füzetet nem ellenőrizzük.</td></tr>
 </table></div></div>
 
 <h2>7. Ha elakad</h2>
 <div class="panel"><div class="tw"><table>
-<tr><td class="n">1. tévedés</td><td>Egy kérdés a saját hibájához. Például ha 6-tól 15-ig 10 számjegyet ír: „Ennyi számot írtam le. Hány számjegy van a 10-ben?”</td></tr>
+<tr><td class="n">1. tévedés</td><td>Egy kérdés a saját hibájához. Például ha a 7, 12, 30, 5, 22 kártyáknál 5 számjegyet ír: „Ennyi szám van. Hány számjegy van a 12-ben?”</td></tr>
 <tr><td class="n">2. tévedés vagy „Segíts!”</td><td>Végigvezetés, lépésről lépésre. A számokat akkor is ő írja be.</td></tr>
 <tr><td class="n">Utána</td><td>Ugyanilyen feladat más számokkal, kép nélkül.</td></tr>
 </table></div>
@@ -134,8 +138,8 @@ th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid
 <p><b>Végig a saját feladatában marad.</b> A segítség nem vált át egy másik, kisebb feladatra. A végén egy kiemelt mezőben ott áll: <b>„Így megy bármilyen számokkal: …”</b></p>
 <div class="tw"><table>
 <tr><th>Fogás</th><th>Melyik feladatnál?</th><th>Hogyan vezet rá?</th></tr>
-<tr><td class="n">Az egyjegyű egy számjegy, a kétjegyű kettő</td><td>Hány számjegy? Hány oldalas?<br><small>1. lépcső</small></td><td>A fehér kártya egy szám, a sárga egy számjegy. Ő koppint a 9-re és a 10-re, és látja, hogy a 10 két sárga kártyára válik szét. „Hány ilyen kétjegyű szám van a sorban?” → 6. Ha elakad, a kétjegyűek alá sorszám kerül, végül minden szám szétválik, és megszámolhatja. Utána egy ugyanilyen: 8-tól 21-ig → 26. A füzetnél az oldalszám válik szét: „Hány számjegy kellett az első 9 oldalra?” → 9. „Hány maradt?” → 32. „Hány kétjegyű oldalra elég?” → 16. A 16-ra a játék visszakérdez, hogy az első 9 oldal hol marad.</td></tr>
-<tr><td class="n">Az egyesek helyén és a tízesek helyén is keresd!</td><td>Hány 2-es?<br><small>1. lépcső</small></td><td>Ő koppint a 22-re, és két 2-es lesz belőle. Utána minden szám szétválik, és előbb csak a tízesek helye sárga: „Hány 2-es áll a tízesek helyén?” → 6. Aztán csak az egyeseké: → 2. Az összeset ő mondja ki: 8. A számok úgy állnak egymás alatt, hogy a 2-esek egy sorban és egy oszlopban vannak. Aki 7-et ír, azt kérdezi a játék: „Hány 2-es van a 22-ben?” Utána ugyanilyen, 3-asokkal: 23-tól 42-ig → 12.<br><small>A 20-tól 30-ig feladat kimaradt: ott 11 szám van, és éppen 11 darab 2-es, ezért rossz gondolattal is jó válasz jönne ki.</small></td></tr>
+<tr><td class="n">Az egyjegyű egy számjegy, a kétjegyű kettő</td><td>Hány számjegy? Hány oldalas?<br><small>3/b és 5/b lépcső</small></td><td>A fehér kártya egy szám, a sárga egy számjegy. Ő koppint a 9-re és a 10-re, és látja, hogy a 10 két sárga kártyára válik szét. „Hány ilyen kétjegyű szám van a sorban?” → 6. Ha elakad, a kétjegyűek alá sorszám kerül, végül minden szám szétválik, és megszámolhatja. Utána egy ugyanilyen: 8-tól 21-ig → 26. A füzetnél az oldalszám válik szét: „Hány számjegy kellett az első 9 oldalra?” → 9. „Hány maradt?” → 32. „Hány kétjegyű oldalra elég?” → 16. A 16-ra a játék visszakérdez, hogy az első 9 oldal hol marad.</td></tr>
+<tr><td class="n">Az egyesek helyén és a tízesek helyén is keresd!</td><td>Hány 2-es?<br><small>3/b és 5/b lépcső</small></td><td>Ő koppint a 22-re, és két 2-es lesz belőle. Utána minden szám szétválik, és előbb csak a tízesek helye sárga: „Hány 2-es áll a tízesek helyén?” → 6. Aztán csak az egyeseké: → 2. Az összeset ő mondja ki: 8. A számok úgy állnak egymás alatt, hogy a 2-esek egy sorban és egy oszlopban vannak. Aki 7-et ír, azt kérdezi a játék: „Hány 2-es van a 22-ben?” Utána ugyanilyen, 3-asokkal: 23-tól 42-ig → 12.<br><small>A 20-tól 30-ig feladat kimaradt: ott 11 szám van, és éppen 11 darab 2-es, ezért rossz gondolattal is jó válasz jönne ki.</small></td></tr>
 <tr><td class="n">Az utolsóból vedd el, ami nem kell az elején</td><td>Hány szám van ettől eddig?<br><small>3. lépcső</small></td><td>Ott az egész szalag 1-től 64-ig, kinagyítva a 28 környéke, három ollóval. Ő vágja le az elejét, a maradék a ládába kerül. „Hány szám van a ládában?” → 37. A kivonásra ő jön rá. Jó válasznál a szalag visszajön, tízesekre osztva: 10, 10, 10 és 7. Utána egy ugyanilyen feladat, majd egy olyan, ahol a két vége nem kell: „nagyobb 17-nél, de kisebb 45-nél”. Ott előbb a végéről vágja le a 45-öt, aztán az elejét: 44 − 17.<br><small>Azért ez a szabály, és nem az „eggyel több, mint a különbség”, mert a felvételin az egyik vége néha nem számít: „455-nél nagyobb, de 473-nál nem nagyobb”.</small></td></tr>
 <tr><td class="n">Egy hellyel balra 10-szer annyi</td><td>Lefordított kártya<br><small>11. lépcső</small></td><td>Ő lépteti a lefordított kártyát helyről helyre, és mellette nő, amennyit ér: először csak a számjegy, aztán mögötte egy 0, végül két 0. „Hányszor annyit ér most, mint az elején?” → 100. „Egy kerek százasból elvettünk egy számjegyet, és 693 maradt. Melyik kerek százas volt?” → 700. Ebből látja, hogy a kártyán 7 van. Aki elakad, számegyenest kap, végül táblázatot: csak 9 számjegy lehet, végig is próbálhatja. Utána egy ugyanilyen feladat, majd egy olyan, ahol a kártya a tízesek helyéről indul: ott derül ki, hogy a szabályt tanulta-e meg.</td></tr>
 <tr><td class="n">Minden párban egy páros</td><td>Ebből hány páros? Hány páratlan?<br><small>4. lépcső</small></td><td>Előbb azt kérdezi, hány szám van 32-től 49-ig: 18. Aztán ő koppint a párosokra: mindegyik sárga lesz, és magához húzza a szomszédját. „Hány pár lesz a 18 számból?” → 9. Jó válasznál mind a 9 pár megjelenik. Utána ugyanez a páratlanokkal.</td></tr>
@@ -156,7 +160,7 @@ th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid
 <li>Ugyanígy telik meg a láda: 9 zacskó után a tizediket ő teszi be. A szám 90-ről 100-ra vált.</li>
 <li>Az egyesek fölött soha nem áll 10, mert a tizedik érme már egy zacskó.</li></ul>
 <p><b>A kincs nem változik át.</b> A pakolásnál megtanulta, hogy egy ládában 10 zacskó van. Ezért a radírnál, a kártyánál és a cserénél a régi arany fent marad, és lent látszik, mennyit ér ugyanaz a számjegy az új helyén.</p>
-<p><b>A mérce:</b> egy segítség egy kép és két-három rövid kérdés. Mind a 13 lépcső ilyen.</p>
+<p><b>A mérce:</b> egy segítség egy kép és két-három rövid kérdés. Mind a 15 lépcső ilyen.</p>
 <p><b>A próbálgatás jó dolog, de a szabály fontosabb.</b> Ha kevés szám jöhet szóba, a játék ki is mondja: „végig is próbálhatod”. Ilyenkor a nem talált számra nem azt mondja, hogy rossz, hanem azt, hogy „Jó próba! Ez még kevés.” A próba segítségnél nem számít tévedésnek. A szabályt viszont ilyenkor is megtanítja.</p>
 <p><b>Akiktől az elv jön:</b> Pólya György: kezdd kicsiben (nálunk ez külön, korábbi lépcső), próbálgass és nézz vissza · Pósa Lajos: a szabályt a gyerek vegye észre · Varga Tamás: biztos, lehet, lehetetlen · Dienes Zoltán: ugyanaz a gondolat más ruhában, ezért kell a testvérfeladat. <small>Az elveiket használom, nem a feladataikat.</small></p>
 </div>
@@ -173,7 +177,8 @@ th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid
 <p><b>Szöveg:</b> az első két feladat teljes mondatot ír és mond. Utána a kép vezet, és csak ennyi marad:</p>
 <div class="tw"><table>
 <tr><th>Lépcső</th><th>Az első két feladatnál</th><th>Utána</th></tr>
-<tr><td class="n">1. Számjegy vagy szám?</td><td>Leírom a számokat 6-tól 15-ig. Hány számjegyet írtam le?</td><td><b>6-tól 15-ig. Hány számjegy?</b></td></tr>
+<tr><td class="n">1. Számjegy vagy szám?</td><td>Hány szám van az asztalon?</td><td><b>Ugyanaz, mert eleve öt szó.</b></td></tr>
+<tr><td class="n">3/b Számjegyek sorban</td><td>Leírom a számokat 6-tól 15-ig. Hány számjegyet írtam le?</td><td><b>6-tól 15-ig. Hány számjegy?</b></td></tr>
 <tr><td class="n">2–3. Hány szám van?</td><td>Hány szám van 28-tól 64-ig, a két végét is beleszámolva?</td><td><b>28-tól 64-ig. Hány szám?</b></td></tr>
 <tr><td class="n">4–5. Párosok</td><td>Hány páros szám van 10-től 30-ig?</td><td><b>10-től 30-ig. Hány páros?</b></td></tr>
 <tr><td class="n">6. Legkisebb, legnagyobb</td><td>Melyik a legnagyobb háromjegyű szám, amelynek a számjegyei különbözők, és az összegük 12?</td><td><b>Háromjegyű, különböző számjegyek, összeg: 12. Melyik a legnagyobb?</b></td></tr>
@@ -207,8 +212,8 @@ th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid
 <div class="panel"><div class="tw"><table>
 <tr><th>Méret</th><th>Név</th><th>Mikor jár?</th></tr>
 <tr><td class="n">kicsi</td><td>Éremgyűjtő</td><td>az első jó válasz segítség nélkül</td></tr>
-<tr><td class="n">közepes</td><td>Kincstárnok</td><td>mind a 13 lépcsőn volt segítség nélküli jó válasz</td></tr>
-<tr><td class="n">nagy</td><td>A Kincstár őre</td><td>mind a 13 lépcső több napon át biztosan megy</td></tr>
+<tr><td class="n">közepes</td><td>Kincstárnok</td><td>mind a 15 lépcsőn volt segítség nélküli jó válasz</td></tr>
+<tr><td class="n">nagy</td><td>A Kincstár őre</td><td>mind a 15 lépcső több napon át biztosan megy</td></tr>
 </table></div></div>
 
 <h2>10. Honnan jön?</h2>
@@ -246,7 +251,8 @@ th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid
 <div class="panel"><ol>
 <li><b>Stílusminta</b> (<a href="kastely-kincstar-stilusminta.html" style="color:var(--violet)">✅ jóváhagyva 2027-01-02, a zenével, a hangokkal és a kevés szöveggel együtt</a>): a kincstár fala, az arany négy alakja és a számkártyák, álló telefonon is. Telefonon a mostani minta kártyái túl kicsik az ujjnak, ott nagyobb kártya és több sor kell.</li>
 <li><b>Rajzterv</b> (<a href="kastely-kincstar-rajzterv.html" style="color:var(--violet)">✅ jóváhagyva 2027-01-02</a>): a két terem fala és 8 + 8 tárgya.</li>
-<li><b>Kód, 1. kör:</b> a közös hangkészlet, az 1–2. lépcső, a Kincstár fala és az első tárgyak.</li>
+<li><b>Kód, 1. kör:</b> ✅ a közös hangkészlet, az 1–2. lépcső, a Kincstár fala és az első két tárgy (2027-01-02). Az 1. lépcső az élő megnézés után átírva.</li>
+<li><b>Kód, 2. kör:</b> a 3., 3/b, 4., 5. és 5/b lépcső, és a következő tárgyak. A lépcsők itt kapnak végleges, folyamatos számozást.</li>
 </ol><p class="muted">Gyereknek zárva marad, amíg élőben meg nem nézted.</p></div>
 </div>
 <script>
@@ -595,7 +601,7 @@ function szetvalik(n,m){var e=$('kep').querySelector('.kk[data-n="'+n+'"]'),c=e?
 function szamjegy(v){var P=SJ[v],E=10-P.p,K=P.u-9,N=E+K,D=E+2*K,S=0,h=0,maj=0,mell=0,kesz=false,szet=[],egy=0,ket_=0,o;
  function kerdez(t){rajz();$('be').value='';uz(t)}
  function lep(s,t){S=s;h=0;kerdez(t)}
- return o={n:'1. Számjegy',h:'f',v0:v,uj:szamjegy,a:D,k:'Leírom a számokat '+P.p+'-tól '+P.u+'-ig, a két végét is. Hány számjegyet írtam le?',
+ return o={n:'3/b Számjegy',h:'f',v0:v,uj:szamjegy,a:D,k:'Leírom a számokat '+P.p+'-tól '+P.u+'-ig, a két végét is. Hány számjegyet írtam le?',
  segits:function(){if(kesz||fut)return;o.segult=1;
   if(S<2){S=1;kerdez(!egy?'Koppints a 9-re'+(ket_?'!':', aztán a 10-re!'):'Most koppints a 10-re!');return}
   h++;
@@ -631,7 +637,7 @@ function hanyas(v){var P=KE[v],J=P.j,DD=11*J,N=P.u-P.p+1,T=0,O=0,n0,S=0,h=0,maj=
  for(n0=P.p;n0<=P.u;n0++){if(Math.floor(n0/10)===J)T++;if(n0%10===J)O++}var D=T+O;
  function kerdez(t){rajz();$('be').value='';uz(t)}
  function lep(s,t){S=s;h=0;mell=0;kerdez(t)}
- return o={n:'1. Hány 2-es?',h:'f',v0:v,uj:hanyas,a:D,k:'Leírom a számokat '+P.tol+', a két végét is. Hány '+P.as+' számjegyet írtam le?',
+ return o={n:'3/b Hány 2-es?',h:'f',v0:v,uj:hanyas,a:D,k:'Leírom a számokat '+P.tol+', a két végét is. Hány '+P.as+' számjegyet írtam le?',
  segits:function(){if(kesz||fut)return;o.segult=1;if(S<2){S=1;kerdez('Koppints a '+P.re+'!');return}h++;
   if(S<4){kerdez(h===1?'Csak a sárga kártyákat nézd! Hány '+P.as+' van köztük?':'Megszámoztam őket. Hány van?');return}
   kerdez(h===1?'A tízesek helyén '+T+' van, az egyesek helyén '+O+'.':'Megszámoztam mindet. Hány van?')},
@@ -660,7 +666,7 @@ var OL=[{D:41,ben:'32-ben'},{D:57,ben:'48-ban'}];
 function oldalak(v){var P=OL[v],D=P.D,M=D-9,K=M/2,A=9+K,S=0,h=0,maj=0,kesz=false,szet=[],egy=0,ket_=0,o;
  function kerdez(t){rajz();$('be').value='';uz(t)}
  function lep(s,t){S=s;h=0;kerdez(t)}
- return o={n:'1. Oldalak',h:'f',v0:v,uj:oldalak,a:A,k:'1-től kezdve megszámoztam egy füzet oldalait. Összesen '+D+' számjegyet írtam le. Hány oldalas a füzet?',
+ return o={n:'5/b Oldalak',h:'f',v0:v,uj:oldalak,a:A,k:'1-től kezdve megszámoztam egy füzet oldalait. Összesen '+D+' számjegyet írtam le. Hány oldalas a füzet?',
  segits:function(){if(kesz||fut)return;o.segult=1;
   if(S<2){S=1;kerdez(!egy?'Koppints a 9. oldalra'+(ket_?'!':', aztán a 10-re!'):'Most koppints a 10. oldalra!');return}
   h++;
@@ -954,13 +960,13 @@ function torol(){if(fut)return;fut=1;var f=F[i],K=$('kep'),g=K.querySelector('#g
  kesobb(1500,function(){K.querySelector('#megy').style.transform='translate(210px,0)'});
  kesobb(2550,function(){fut=0;kint=true;rajz();uz(f.lepes[st][0])})}
 var F=[
-szamjegy(0),
-hanyas(0),
-oldalak(0),
 leszed(0),
 ollo(0),
+szamjegy(0),
+hanyas(0),
 fele(0),
 marad(0),
+oldalak(0),
 letakart(0),
 legnagyobb(0),
 mindet(0),
@@ -985,7 +991,7 @@ function rajz(){var f=F[i];$('ur').style.visibility='';$('kep').innerHTML=f.r();
  [].forEach.call($('lepk').children,function(b,q){b.setAttribute('aria-pressed',q===i)})}
 function segit(v){var f=F[i];if(f.h){hsegit(f);return}if(f.v&&seg&&st>1){uz(f.vegen);return}if(f.d&&!kint){if(!seg){seg=true;st=0;rajz()}if(!fut)uz('Koppints a '+f.esre+', és radírozd ki!');return}if(f.b&&seg&&st&&!kint){if(!fut)uz(KOPP);return}if(f.lepes){if(f.sorozat){seg=true;rajz();uz(f.lepes[st][2]);return}var e=!seg&&v!==undefined&&f.rossz?f.rossz(v):'';if(!seg){seg=true;st=0;rajz()}uz((e?e+' ':'')+f.lepes[st][0]);return}seg=true;if(!kor)kor=1;var t=F[i].rossz(v);rajz();uz(t)}
 F.forEach(function(f,q){var b=document.createElement('button');b.className='mb';b.textContent=f.n;b.onclick=function(){fk++;fut=0;if(F[q].d)F[q]=radir(['7','4','5'],'745-ből','4-est','4-esre',75,670);if(F[q].b)F[q]=bevalto([2,15,4]);i=q;st=0;seg=kint=false;kor=0;if(F[q].h)F[q]=F[q].uj(0);$('be').value='';uz('');rajz()};$('lepk').appendChild(b)});
-var UGRAS={'#szamjegy':'1. Számjegy','#hany-kettes':'1. Hány 2-es?','#oldalak':'1. Oldalak','#szedd-le':'2. Szedd le!','#hany-szam':'3. Hány szám?','#a-fele':'4. A fele','#kimarad':'5. Kimarad egy','#letakart':'6. Letakart','#legnagyobb':'6. Legnagyobb','#ird-fel':'7. Írd fel mindet!','#sok-tizes':'8. Sok tízes','#radir':'9. Radír','#atkerul':'10. Átkerül','#csereld-meg':'10. Cseréld meg!','#kartya':'11. Kártya','#csere':'11. Csere','#melyik-lehet':'12. Melyik lehet?','#vegyesen':'13. Vegyesen'};
+var UGRAS={'#szamjegy':'3/b Számjegy','#hany-kettes':'3/b Hány 2-es?','#oldalak':'5/b Oldalak','#szedd-le':'2. Szedd le!','#hany-szam':'3. Hány szám?','#a-fele':'4. A fele','#kimarad':'5. Kimarad egy','#letakart':'6. Letakart','#legnagyobb':'6. Legnagyobb','#ird-fel':'7. Írd fel mindet!','#sok-tizes':'8. Sok tízes','#radir':'9. Radír','#atkerul':'10. Átkerül','#csereld-meg':'10. Cseréld meg!','#kartya':'11. Kártya','#csere':'11. Csere','#melyik-lehet':'12. Melyik lehet?','#vegyesen':'13. Vegyesen'};
 F.forEach(function(f,q){if(f.n===UGRAS[location.hash])i=q});
 $('seg').onclick=function(){segit()};
 $('ur').onsubmit=function(e){e.preventDefault();var f=F[i],v=$('be').value.trim();if(f.v&&!seg)return;if(f.valaszt){f.ellenor();return}if(!/^\d+$/.test(v)){uz('Írj be egy számot!');return}v=+v;if(f.h){hvalasz(f,v);return}

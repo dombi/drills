@@ -123,7 +123,7 @@ var JELVENYEK = [
     teljesul: function (p) { return mkLepcsok(p, function (l) { return l.napok.length >= 1; }, "kepcsarnok", ELETKOR.OSSZ); } },
   { id: "mk-kep-nagy", csalad: "E", palya: "kepcsarnok", ikon: "tortagyertya", nev: "A Képcsarnok őre", felt: "Sok napon át biztosan ment.", szin: "#f3bf45", meret: 1.08, arany: true,
     teljesul: function (p) { return mkLepcsok(p, function (l, t, i) { return vtAllapot(t, i) === "stabil"; }, "kepcsarnok", ELETKOR.OSSZ); } },
-  /* 💰 Kincstár: a közepeshez és a nagyhoz mind a 13 lépcső kell (SZAMJEGY.OSSZ), ezért amíg nincs kész mind, nem szerezhető meg */
+  /* 💰 Kincstár: a közepeshez és a nagyhoz mind a 15 lépcső kell (SZAMJEGY.OSSZ), ezért amíg nincs kész mind, nem szerezhető meg */
   { id: "mk-kincs-kicsi", csalad: "E", palya: "kincstar", ikon: "kincserme", nev: "Éremgyűjtő", felt: "Segítség nélkül megoldottál egy feladatot a Kincstárban.", szin: "#f3bf45", meret: 0.72,
     teljesul: function (p) { return !!((p.visszater || {}).kincstar || {}).elso; } },
   { id: "mk-kincs-kozepes", csalad: "E", palya: "kincstar", ikon: "kincserme", nev: "Kincstárnok", felt: "Mindenféle feladatot megoldottál a Kincstárban.", szin: "#f3bf45", meret: 0.88, kell: function () { return SZAMJEGY.lepMax() >= SZAMJEGY.OSSZ; },

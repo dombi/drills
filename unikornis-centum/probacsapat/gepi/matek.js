@@ -205,11 +205,18 @@
     }
     if (f.csalad === "jelenet" && f.jelenet === "kincstar") {
       /* 💰 Kincstár: csak a gyereknek szóló SZÖVEGBŐL számol, a számokat egyenként leírva (a játék saját adatait nem használja) */
-      var nt = fel, nr, nv = null, ni, nn = 0, nl = [], nm = ((f.kin || {}).m || {}).mod, nVeg = function (r) { var q = []; for (var i = +r[1]; i <= +r[2]; i++) q.push(i); return q; };
+      var nt = fel, nr, nv = null, ni, nn = 0, nl = [], nk = ((f.kin || {}).m || {}).m || [], nVeg = function (r) { var q = []; for (var i = +r[1]; i <= +r[2]; i++) q.push(i); return q; };
+      if (nk[0] === "asztal") {   /* elszórt kártyák: a számok a képen állnak, a három kérdés ugyanarról az asztalról szól; a négy szám (hány szám, hány számjegy, hány keresett, hány kártyán van) mind más legyen */
+        var nt3 = f.kin.m.kerd, nj = String(nk[1]), nsz = nk.slice(2).map(String), nbe = nsz.join("").split(""), nvj = [nsz.length, nbe.length, nbe.filter(function (q) { return q === nj; }).length], nkk = nsz.filter(function (q) { return q.indexOf(nj) >= 0; }).length;
+        var nq = nt3.map(function (q) { var r = /^Hány (\d)-[a-zöő]+ számjegy van rajtuk\?$/.exec(q); return r ? (r[1] === nj ? 2 : -1) : q === "Hány számjegy van rajtuk?" ? 1 : q === "Hány szám van az asztalon?" ? 0 : -1; });
+        if (nq.join() !== "0,1,2" || nt3.indexOf(nt) < 0 || nvj.join() !== f.kin.m.r.join() || nvj[2] !== h) hiba("piros", "matek:kincstar:" + pid, "Rossz válasz a Kincstárban — " + pid, pelda + " [" + nsz.join(", ") + "] → " + nvj.join(", ") + " · a játéké: " + f.kin.m.r.join(", ") + " / " + h);
+        if ([nvj[0], nvj[1], nvj[2], nkk].some(function (q, i, t) { return t.indexOf(q) !== i; }) || nsz.some(function (q, i) { return nsz.indexOf(q) !== i; })) hiba("piros", "matek:kincstar:egyezik", "Két különböző kérdésnek ugyanaz a válasza — " + pid, pelda + " [" + nsz.join(", ") + "]");
+        return f;
+      }
       if ((nr = /(\d+)-t[óő]l (\d+)-ig/.exec(nt))) nl = nVeg(nr);
       else if ((nr = /[Nn]agyobb (\d+)-n[áé]l, (?:de )?kisebb (\d+)-n[áé]l/.exec(nt))) nl = nVeg(nr).filter(function (q) { return q > +nr[1] && q < +nr[2]; });
       if ((nr = /Hány (\d)-[a-zöő]+ számjegye?t?/.exec(nt))) nv = nl.join("").split("").filter(function (q) { return q === nr[1]; }).length;
-      else if (/Hány számjegy/.test(nt) || nm === "ket") nv = nl.join("").length;   /* a legelső feladatnál előbb a számokat, aztán a számjegyeket kérdezi: a válasz a számjegyek száma */
+      else if (/Hány számjegy/.test(nt)) nv = nl.join("").length;
       else if ((nr = /(\d+) számjegy/.exec(nt)) && /Hány oldalas/.test(nt)) { for (ni = 0; nn < +nr[1]; ) nn += String(++ni).length; nv = nn === +nr[1] ? ni : "nem jön ki egész oldal"; }
       else if (/Hány (?:egész )?szám/.test(nt)) nv = nl.length;
       if (nv !== h) hiba("piros", "matek:kincstar:" + pid, "Rossz válasz a Kincstárban — " + pid, pelda + " → " + nv + " · a játéké: " + h);
@@ -362,9 +369,14 @@
     var L = UC.SZAMJEGY.LEPCSO[l]; L.kicsi.concat(L.rendes).forEach(function (par) {
       par.forEach(function (M) {
         var m = UC.SZAMJEGY.feladat(+l, false, M); if (!UC.SZAMJEGY.testver(+l, M)) hiba("piros", "matek:kincstar:testver", "Nincs testvérfeladata", M.join(" "));
-        [m.hosszu, m.rovid].forEach(function (s) { ellenoriz({ csalad: "jelenet", jelenet: "kincstar", kin: { m: m }, helyes: m.e, felolvas: s.join(" ").replace(/-ig (Hány)/, "-ig. $1") }, {}, "kincstar", M.join("-")); });
+        (m.kerd ? m.kerd.slice(0, 1).map(function (q) { return [q]; }) : [m.hosszu, m.rovid]).forEach(function (s) { ellenoriz({ csalad: "jelenet", jelenet: "kincstar", kin: { m: m }, helyes: m.e, felolvas: s.join(" ").replace(/-ig (Hány)/, "-ig. $1") }, {}, "kincstar", M.join("-")); });
       });
     });
+  });
+  if (UC.SZAMJEGY) Object.keys(UC.SZAMJEGY.KESOBB).forEach(function (k) {   /* a későbbi lépcsőre félretett feladatok is maradjanak jók */
+    UC.SZAMJEGY.KESOBB[k].forEach(function (par) { par.forEach(function (M) {
+      var m = UC.SZAMJEGY.feladat(1, false, M); [m.hosszu, m.rovid].forEach(function (s) { ellenoriz({ csalad: "jelenet", jelenet: "kincstar", kin: { m: m }, helyes: m.e, felolvas: s.join(" ").replace(/-ig (Hány)/, "-ig. $1") }, {}, "kincstar", M.join("-")); });
+    }); });
   });
   var palyak = UC.PALYAK.filter(function (p) { return !p.hamarosan; });
   for (var pi = 0; pi < palyak.length; pi++) {
