@@ -7,6 +7,7 @@
 """
 import importlib.util, os, re, subprocess
 
+import recept
 import szol
 
 OR = "verzió"
@@ -72,3 +73,6 @@ def futtat(uc, jelentes):
 
     # 5) 🦄 az unikornis szól: új pálya, ház vagy hely ne maradhasson mondat nélkül (gepi/szol.py)
     szol.futtat(uc, jelentes)
+
+    # 6) 🧱 új pálya csak pályacéllal, hanggal és a „hány feladat beszélhet” mezővel mehet ki (gepi/recept.py)
+    recept.futtat(uc, jelentes)

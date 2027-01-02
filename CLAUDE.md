@@ -29,6 +29,8 @@ Mindketten Claude Code-dal dolgozunk (Gergő: Mac, Gabi: Windows).
 - A kánon a `dombi/drills` repo, `main` ág. Kód előtt `git fetch`, utána
   commit + push.
 - Tervek a játék mappájában, `<jatek>/terv/` alatt (pl. `unikornis-centum/terv/`).
+- Unikornis Centum: minden új pálya, tervlap, rajzterv és kódkör előtt olvasd el az általános
+  szabályokat: `unikornis-centum/terv/SZABALYOK-mini-vilag.md`.
 - A stúdió-skill (`.claude/skills/studio/`) írja le a producer-módú
   játékfejlesztés menetét.
 
