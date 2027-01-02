@@ -46,7 +46,15 @@ function felho(x, y, s, o) { return Fo(x, y, 0, s, T('M-62 14 C-78 10 -72 -10 -5
 function bezP(p, t) { var u = 1 - t, c = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t], x = 0, y = 0, j; for (j = 0; j < 4; j++) { x += c[j] * p[j * 2]; y += c[j] * p[j * 2 + 1]; } return [x, y]; }
 function lampion(x, y, s, c, k) { return Fo(x, y, 0, s, '<circle class="zt-lukt" style="animation-delay:-' + (k || 0) + 's" r="40" fill="url(#ta-zt-feny)"/>' + P('M-7 -19 H7 V-14 H-7Z M-7 14 H7 V19 H-7Z', ARANY, 1.2) + P('M-7 -15 C-22 -11 -22 11 -7 15 H7 C22 11 22 -11 7 -15Z', c, 1.7) + L('M-3 -14 C-10 -6 -10 6 -3 14 M3 -14 C10 -6 10 6 3 14', K(c), 1.1, .4) + F('M-13 -5 C-14 0 -13 4 -11 7', 2)); }
 function level(x, y, r, s, c) { return Fo(R(x), R(y), R(r), s, P('M0 0 C5 -12 20 -14 32 -3 C22 9 8 9 0 0Z', c || '#8ecb93', 1.6) + L('M4 -1 C12 -4 20 -4 26 -3', K(c || '#8ecb93'), 1.1, .5)); }
-return { szalag: szalag, iv: iv, balLang: balLang, damaszt: damaszt, pilaszter: pilaszter, rozsa: rozsa, fuzer: fuzer, falikar: falikar, felho: felho, bezP: bezP, lampion: lampion, level: level };
+function gyongysor(x0, y0, x1, y1, d, n) {   /* belógó kristályfüzér */
+  var p = [x0, y0, x0 + (x1 - x0) * .25, y0 + d, x0 + (x1 - x0) * .7, y1 + d, x1, y1], s = L(iv(p), '#8d93b8', 1.3, .8), i;
+  for (i = 1; i < n; i++) {
+    var t = i / n, u = 1 - t, x = u * u * u * p[0] + 3 * u * u * t * p[2] + 3 * u * t * t * p[4] + t * t * t * p[6], y = u * u * u * p[1] + 3 * u * u * t * p[3] + 3 * u * t * t * p[5] + t * t * t * p[7], r = i % 3 ? 3.6 : 5.4;
+    s += P(El(R(x), R(y), r, r), i % 3 ? '#d6e8f8' : '#f3c3d4', 1.1, '#7d83ac') + T(El(R(x - r * .3), R(y - r * .35), R(r * .34), R(r * .34)), '#ffffff', .95);
+  }
+  return s;
+}
+return { gyongysor: gyongysor, szalag: szalag, iv: iv, balLang: balLang, damaszt: damaszt, pilaszter: pilaszter, rozsa: rozsa, fuzer: fuzer, falikar: falikar, felho: felho, bezP: bezP, lampion: lampion, level: level };
 })(ZT_RAJZ.eszkoz);
 /* A kastély képernyőinek közös apróságai. A gazdájuk ma még más fájlban áll (zaszlofal.js, magyar-ketarcu.js, muvelet.js); új terem csak innen veszi, így a
    kód-rendrakáskor elég ezt az egy sort átírni: tabla = szöveg krém szalagon · tor / ketSor = sorokra tördelés · varj = ms múlva vagy koppintásra tovább ·

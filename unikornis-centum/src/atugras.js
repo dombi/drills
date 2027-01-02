@@ -18,6 +18,7 @@ var ATUGRAS_KEP = {
   zaszlofal: function (f) { atugrasTerem("zaszlofal", f.zf.fal, "zfVolt", MK_LEP_MAX); J.zfKicsi = 0; },
   balterem: function (f) { atugrasTerem("balterem", f.ka.m, "kaJatek", mvLepMax()); },
   kepcsarnok: function (f) { atugrasTerem("kepcsarnok", f.torta.m, "tortaJatek", ELETKOR.lepMax()); },
+  kincstar: function (f) { atugrasTerem("kincstar", f.kin.m, "kinJatek", SZAMJEGY.lepMax()); },
   kiszallo: function (f) {   /* 🎯 mint a dobas.js igaz ága */
     var t = vtTar("kiszallo"); if (!J.kiJatek) { J.kiJatek = true; t.jatek++; }
     vtKonyvel(t, { lep: f.ki.m.lep, elsore: true, vezetett: false, sor: KISZALLO.SORBAN, varj: true }, KISZALLO.lepMax());

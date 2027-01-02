@@ -203,6 +203,18 @@
         hiba("piros", "matek:kiszallo:" + pid, "Rossz kiszálló — " + pid, pelda + " → " + dm.kezd + " − " + dd.join("") + " = " + dr + ", a duplája: " + dv + " · a játéké: " + h);
       return f;
     }
+    if (f.csalad === "jelenet" && f.jelenet === "kincstar") {
+      /* 💰 Kincstár: csak a gyereknek szóló SZÖVEGBŐL számol, a számokat egyenként leírva (a játék saját adatait nem használja) */
+      var nt = fel, nr, nv = null, ni, nn = 0, nl = [], nm = ((f.kin || {}).m || {}).mod, nVeg = function (r) { var q = []; for (var i = +r[1]; i <= +r[2]; i++) q.push(i); return q; };
+      if ((nr = /(\d+)-t[óő]l (\d+)-ig/.exec(nt))) nl = nVeg(nr);
+      else if ((nr = /[Nn]agyobb (\d+)-n[áé]l, (?:de )?kisebb (\d+)-n[áé]l/.exec(nt))) nl = nVeg(nr).filter(function (q) { return q > +nr[1] && q < +nr[2]; });
+      if ((nr = /Hány (\d)-[a-zöő]+ számjegye?t?/.exec(nt))) nv = nl.join("").split("").filter(function (q) { return q === nr[1]; }).length;
+      else if (/Hány számjegy/.test(nt) || nm === "ket") nv = nl.join("").length;   /* a legelső feladatnál előbb a számokat, aztán a számjegyeket kérdezi: a válasz a számjegyek száma */
+      else if ((nr = /(\d+) számjegy/.exec(nt)) && /Hány oldalas/.test(nt)) { for (ni = 0; nn < +nr[1]; ) nn += String(++ni).length; nv = nn === +nr[1] ? ni : "nem jön ki egész oldal"; }
+      else if (/Hány (?:egész )?szám/.test(nt)) nv = nl.length;
+      if (nv !== h) hiba("piros", "matek:kincstar:" + pid, "Rossz válasz a Kincstárban — " + pid, pelda + " → " + nv + " · a játéké: " + h);
+      return f;
+    }
     if (f.csalad === "jelenet" && f.jelenet === "kepcsarnok") {
       /* 🖼️ Képcsarnok: csak a gyereknek szóló SZÖVEGBŐL számol (a játék saját adatait nem használja), évenként lépkedve */
       var kt = fel, km = (f.torta || {}).m || {}, kn = {}, kv = null, kr, ks, kSzul = /született\?/.test(kt);
@@ -345,6 +357,14 @@
   });
   if (UC.eletkorMind) UC.eletkorMind().forEach(function (m) {   /* 🖼️ a Képcsarnok minden mintája és testvére */
     ellenoriz({ csalad: "jelenet", jelenet: "kepcsarnok", torta: { m: m }, helyes: m.e, felolvas: m.sorok.join(" ") }, {}, "kepcsarnok", m.m.join("-"));
+  });
+  if (UC.SZAMJEGY) Object.keys(UC.SZAMJEGY.LEPCSO).forEach(function (l) {   /* 💰 a Kincstár minden mintája és testvére, hosszú és rövid szöveggel */
+    var L = UC.SZAMJEGY.LEPCSO[l]; L.kicsi.concat(L.rendes).forEach(function (par) {
+      par.forEach(function (M) {
+        var m = UC.SZAMJEGY.feladat(+l, false, M); if (!UC.SZAMJEGY.testver(+l, M)) hiba("piros", "matek:kincstar:testver", "Nincs testvérfeladata", M.join(" "));
+        [m.hosszu, m.rovid].forEach(function (s) { ellenoriz({ csalad: "jelenet", jelenet: "kincstar", kin: { m: m }, helyes: m.e, felolvas: s.join(" ").replace(/-ig (Hány)/, "-ig. $1") }, {}, "kincstar", M.join("-")); });
+      });
+    });
   });
   var palyak = UC.PALYAK.filter(function (p) { return !p.hamarosan; });
   for (var pi = 0; pi < palyak.length; pi++) {

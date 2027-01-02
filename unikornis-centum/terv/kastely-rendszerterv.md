@@ -178,3 +178,20 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **Az állítás** (`allitas`, SZABALYOK 12–13.): ahány éves a nagyobbik volt a kisebbik születésekor, az az előnye, és soha nem változik, mert egyszerre öregszenek. Kétszer annyi akkor, amikor a kisebbik is megélt annyi évet, amennyi az előny; háromszor annyi, amikor az előny felét (négyszer: a harmadát, ötször: a negyedét). Ez a záró mondat is.
 - **⑤** (`lepSzor`): hány éves volt a nagyobbik a kisebbik születésekor → „Hanna 6 év előnnyel indult, és ennyi is marad, mert egyszerre öregszenek. Hány éves legyen Róza, hogy Hanna évei két egyforma részből álljanak?” (ezt a gyerek mondja ki, a sor utána kiegészül: 6 | 12) → hány év múlva. A `kora` fajtánál a 2. kérdés maga a válasz, ott két kérdés van.
 - **⑧** (`lepDoboz`): a piros dobozok az előny; a 2. kérdés a születéskori kor (eddig: „hány évvel idősebb”), a 3.: hány év jut egy dobozba. A rajz és a lépések száma nem változott.
+
+## 12. Kincstár (1. kód-kör, 2027-01-02; tervlap, stílusminta, rajzterv: `terv/kastely-kincstar-*.html`, ✅)
+**Állapot:** próbára vár (`RECEPT.kincstar.probara: true`): csak a producer MRZS-kódja, a pult „Látszik = igen” vagy a `?kastelyproba=1`, `=2` mutatja. A gyerekek az előcsarnokban egy lobogót és egy padot látnak az ajtó helyén, a Kincstár neve sehol nem jelenik meg. Nyitáskor: a `probara` sor kikerül, és a `szol.js`-ben (SZOL_KIHAGY) dönteni kell, szóljon-e róla az unikornis.
+| fájl | mi van benne |
+|---|---|
+| `hangkeszlet.js` | a közös hangmotor (hangszerek, zene-lejátszó, mérés); a `dobo-hang.js` is erre épül |
+| `kincstar-hang.js` | `KINHANG`: a terem zenéje és hangjai (kártya, érme, láda, jó válasz, kész tárgy) |
+| `kincstar-rajz.js`, `kincstar-targyak.js` | rajzkészlet · fal (kő, csillagos ívek) és a tárgyak: 1. kincsesláda, 2. aranymérleg, 5-5 elem |
+| `kincstar.js` | a terem a `kastelyTerem` modulból, `max: 2` (új tárgynál emelni) |
+| `szamjegy.js` | `SZAMJEGY`: a lépcsők feladatai, testvérfeladatai, a segítség lépései (rajz nélkül) |
+| `szamasztal.js` | a számolóasztal: kép és menet (kártyák, láda, buborék, a művelet a négyzet mellett) |
+- **Lépcsők a kódban:** 1. Számjegy vagy szám? (hány számjegy · hány 2-es · hány oldalas a füzet) · 2. Szedd le, ami nem kell! Egy lépcsőn belül a feladatfajták sorban jönnek. A legelső feladat (9–12) két rövid kérdés; az első két feladat szövege hosszú, utána rövid.
+- **Képlet (12/b szabály):** a művelet a négyzet mellett épül fel, a számok alatt végig látszik, hány számjegyből állnak; mellékkérdésnél nincs képlet.
+- **Egy félrekoppintás belefér** a 2. lépcsőn („A 7 kell, azt hagyd ott!”), nem számít hibának.
+- **Saját „jó válasz” hang:** a feladat `sajatHang` jelzője elhallgattatja az általános csilingelést; a kész tárgy hangja a `keszHang` horog (`babhaz.js`).
+- **Ellenőrzés:** `probacsapat/gepi/matek.js`, `jelenet: "kincstar"`: minden feladatot és testvért a gyereknek szóló szövegből számol újra.
+- **Még nincs:** 3–13. lépcső, 3–8. tárgy, a királyi ékszerműhely (2. rész).

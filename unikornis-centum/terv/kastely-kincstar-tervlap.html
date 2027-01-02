@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kincstár — tervlap (Matekász-kastély, számjegyek)</title>
+<style>
+:root{--bg:#f4f2fb;--panel:#fff;--ink:#22213a;--muted:#66637f;--violet:#6a55b8;--violet-soft:#ece8fa;--green:#2f8757;--green-soft:#dff3e7;--line:#e4e0f2;--warn-soft:#fff3dc}
+@media (prefers-color-scheme:dark){:root{--bg:#17162a;--panel:#211f38;--ink:#eeecfb;--muted:#b0acc9;--violet:#b3a2f0;--violet-soft:#2e2950;--green:#7fd3a2;--green-soft:#1f3a2b;--line:#34314f;--warn-soft:#3d2f14}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;padding:22px 16px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header{background:linear-gradient(120deg,#4a3a86,#8a4f8f 60%,#b8703a);color:#fff;border-radius:20px;padding:20px 22px}
+header h1{margin:0 0 4px;font-size:25px}
+.chip{display:inline-block;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;margin:8px 6px 0 0}
+h2{font-size:18px;margin:26px 0 8px;padding-left:10px;border-left:5px solid var(--violet)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.ok{background:var(--green-soft)}.warn{background:var(--warn-soft)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.n{font-weight:800;color:var(--violet)}td.n{min-width:92px}
+.opt{margin:4px 0 12px;padding-left:18px}.jav{font-weight:700;color:var(--green)}.muted,small{color:var(--muted)}
+.mb{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:2px solid #8a6a4a;padding:6px 14px;cursor:pointer;margin:3px;color:#33261c;background:#fff3dc}
+.mb[aria-pressed=true]{background:#f2c14e}.mb:disabled{opacity:.4;cursor:default}
+#kep{display:block;width:100%;background:#fffaf0;border-radius:14px;margin:8px 0}
+.kozep{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+#be{font:inherit;font-size:20px;font-weight:700;width:96px;min-height:44px;text-align:center;border:2px solid #8a6a4a;border-radius:12px;background:#fff;color:#33261c}
+#szab:not(:empty){margin:10px auto 0;max-width:560px;padding:10px 14px;border-radius:12px;background:#fff3dc;border:2px solid #f2c14e;color:#33261c}#kerd{font-weight:700;margin:10px 0 4px}#uz{font-weight:700;min-height:1.6em;text-align:center;margin:8px 0 0}
+@keyframes esik{from{opacity:0;transform:translateY(-16px)}}.esik{animation:esik .35s both}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+<h1>💰 Kincstár: számjegyek és számok</h1>
+<div>A Matekász-kastély következő terme. Ugyanaz a számjegy hol egy érmét ér, hol egy egész ládát: attól függ, hová kerül.</div>
+<span class="chip">tervlap · 2027-01-02 · 13 lépcső · minden döntés megvan</span>
+</header>
+
+<div class="panel ok" id="palyacel"><p><b>⭐ A pálya célja</b> <span class="muted">(a producer jóváhagyta, 2027-01-01)</span></p>
+<p>A gyerek értse meg, hogy ugyanaz a számjegy máshol mást ér, és ebből kitalálja, mennyit változik a szám, ha egy számjegy eltűnik, átkerül vagy helyet cserél. Ha számokat kell megszámolnia, ne egyenként tegye, hanem keressen bennük rendet: vegye el, ami nem kell, rakja őket párokba, vagy haladjon sorban. És mindig tudja, mit számol éppen: számokat vagy számjegyeket.</p>
+<p><b>Ez három tudásrész:</b> a helye számít · rend a számok között · szám vagy számjegy? <span class="muted">A 4. pontban minden lépcsőnél ott áll, hogy a segítsége melyiket adja át.</span></p></div>
+
+<h2>1. Próbáld ki</h2>
+<div class="panel">
+<p>Válassz lépcsőt, és írd be a választ! Próbáld ki azt is, mi történik, ha tévedsz, vagy a „Segíts!”-re koppintasz. <span class="muted">(Csak a működést mutatja, a rajz nem ilyen lesz.)</span></p>
+<div id="lepk"></div>
+<p id="kerd"></p>
+<svg id="kep" viewBox="0 0 640 270" role="img" aria-label="A feladat képe"></svg>
+<div class="kozep" id="extra"></div>
+<form id="ur" class="kozep" style="margin-top:8px"><input id="be" type="text" inputmode="numeric" autocomplete="off" aria-label="A válaszod"><button class="mb">Kész</button><button class="mb" type="button" id="seg">Segíts!</button></form>
+<p id="uz" role="status"></p>
+<div id="szab"></div>
+</div>
+
+<h2>2. Már eldöntöttük</h2>
+<div class="panel ok"><ul>
+<li><b>A „Próbáljuk ki kicsiben” nem kerül a segítségbe,</b> mert a gyerekeknek nagyon nem tetszett. Ha egy kis feladat jól tanít, külön, korábbi lépcső lesz belőle.</li>
+<li><b>Minden lépcsőnek egy gondolata van,</b> és a segítség pontosan azt tanítja, a gyerek saját számaival. A végén a játék kimondja, hogyan megy ez bármilyen számokkal.</li>
+<li>A párosoknál előbb azt kérdezzük, hány szám van, és csak utána, hogy ebből hány páros. Külön lépcső lesz abból, amikor a felezésnél kimarad egy szám.</li>
+<li>Saját lépcsőt kap a „Hány páros szám van ettől eddig?” és az „Írd fel mindet, amire igaz!”.</li>
+<li>Új lépcső a „Sok tízes, sok egyes”, a „Radír” előtt.</li>
+<li>Új lépcső a „Cseréld meg!”, rejtély nélkül, a „Visszafelé” előtt. Előbb látja, mit csinál a csere, és csak utána kell visszafelé gondolkodnia.</li>
+<li>Új lépcső a „Melyik lehet?”, egy Tudásbajnokság-feladat gondolatából, saját szöveggel.</li>
+<li>Az 1. lépcső segítsége: a szám koppintásra számjegyekre válik szét. A fehér kártya szám, a sárga számjegy.</li>
+<li>A letakart számjegy a 6. lépcső része marad.</li>
+<li>A „Sok tízes, sok egyes” segítsége a pakolás: a 10. érmével telik meg a zacskó, a 10. zacskóval a láda.</li>
+<li>A radír segítsége: fent ott marad az eredeti szám az aranyával, alatta látszik, mi maradt.</li>
+<li>A „Hány szám van?” segítsége: az utolsó számból azt vesszük el, ami nem kell az elején. Ez a felvételin is működik, amikor az egyik vége nem számít.</li>
+<li>A lefordított kártya segítsége a szabályt tanítja: egy hellyel balra 10-szer annyit ér a számjegy.</li>
+<li>A felcserélt számjegyek segítsége is a szabályt tanítja: egy zacskó helyett egy érme mindig 9-cel kevesebb.</li>
+<li>Az alaki, helyi és valódi érték szavakat a játék használja, de nem kérdezi ki.</li>
+<li>Ami minden kastélyteremben közös: mindenki az 1. lépcsőről indul, két elsőre jó válasz után feljebb lép, és a régi lépcsők időnként visszatérnek.</li>
+</ul></div>
+
+<h2>3. Mit csinál a gyerek a képen?</h2>
+<div class="panel">
+<p><b>Arannyal rakja ki a számot.</b> Egy érme 1-et ér, egy zacskó 10-et, egy láda 100-at, egy szekér 1000-et. A 745 tehát 7 láda, 4 zacskó és 5 érme.</p>
+<p><b>Pakol.</b> A 10. érmével megtelik a zacskó, a 10. zacskóval megtelik a láda. Így 11 zacskóból 1 láda és 1 zacskó lesz.</p>
+<p><b>Kiradíroz vagy áttesz egy számjegyet,</b> és látja, mennyi arany marad. Ha a 7-es a százasok helyéről a tízesekére csúszik, már nem 7 ládát ér, csak 7 zacskót.</p>
+<p><b>Mellette ott a szó is:</b> „A 7 alaki értéke ugyanúgy 7, de a valódi értéke már csak 70.”</p>
+<p><b>Mikor nyílik ki a kép?</b> A szám mindig látszik. Az arany az 1–7. lépcsőn nem kell. A 8–12. lépcsőn a gyerek előbb gondolkodik, az arany csak tévedés vagy „Segíts!” után jön elő.</p>
+</div>
+
+<h2>4. A tizenhárom lépcső</h2>
+<div class="panel"><p>A „Mit értsen meg?” oszlop úgy szól, ahogy a gyerek magában kimondaná.</p><div class="tw"><table>
+<tr><th>Lépcső</th><th>Feladat</th><th>Mit értsen meg?</th><th>Hogyan segít ebben a segítség?</th></tr>
+<tr><td class="n">1. Számjegy vagy szám?</td><td>Leírom a számokat 9-től 12-ig. Hány számot írtam le? → 4. Hány számjegyet? → 7<br>6-tól 15-ig hány számjegyet? → 16<br>12-től 25-ig hány 2-es számjegyet írtam le? → 8<br>A végén visszafelé: 1-től megszámoztam egy füzet oldalait, 41 számjegyet írtam le. Hány oldalas? → 25</td><td><b>„A 22 egy szám, de két számjegyből áll.”</b><br><small>Tudásrész: szám vagy számjegy?</small></td><td>Ő koppint a 9-re: egy számjegy marad. Aztán a 10-re: kettéválik, 1 és 0 lesz belőle. „Hány számjegy lett a 10-ből?” → 2. „Hány ilyen kétjegyű szám van a sorban?” → 6. Az összeset innen ő számolja ki. A 2-eseknél a 22-re koppint, és két 2-es lesz belőle. Aztán külön nézi végig a tízesek helyét (6) és az egyesekét (2). A füzetnél ugyanígy válik szét az oldalszám: a 41-ből 9 elfogy az első 9 oldalra, a többiből oldalanként kettő kell.</td></tr>
+<tr><td class="n">2. Szedd le, ami nem kell! <small>(új)</small></td><td>Hány szám van 6-tól 13-ig? → 8<br>Hány szám nagyobb 4-nél, de kisebb 12-nél? → 7</td><td><b>„1-től 13-ig 13 szám van. Elveszem, ami nem kell, és megvan, mennyi marad.”</b><br><small>Tudásrész: rend a számok között</small></td><td>Ő szedi le a 13 kártyáról azokat, amelyek nem kellenek. Ami marad, becsúszik egy ládába, ezért nem tudja megszámolni: magának kell rájönnie, hogy 13 − 5. Jó válasznál a láda kinyílik, és látja is a 8 kártyát. Ha elakad: „Hány kártya volt az elején? Az utolsó szám elárulja!”</td></tr>
+<tr><td class="n">3. Hány szám van?</td><td>28-tól 64-ig? → 37<br>Nagyobb 17-nél, de kisebb 45-nél? → 27<br>Hány kétjegyű számból lesz háromjegyű, ha 25-öt adok hozzá? → 25</td><td><b>„Nem kell egyenként megszámolnom. 64-ig 64 szám van, és ebből a 28 előtti 27 nem kell.”</b><br><small>Tudásrész: rend a számok között</small></td><td>Egy hosszú számszalagról ollóval levágja, ami nem kell. Ha rossz helyen vágna: „Így a 28-at is levágnád, pedig az is kell!” Ami marad, a ládába kerül, mint a 2. lépcsőn: „Hány szám van a ládában?” Ha elakad: „Hány szám van 1-től 64-ig?” → „Hány számot vágtál le az elejéről?” → 64 − 27.</td></tr>
+<tr><td class="n">4. A fele <small>(új)</small></td><td>Hány szám van 32-től 49-ig? → 18. Ebből hány páros? → 9<br>17-től 40-ig? → 24. Ebből hány páratlan? → 12</td><td><b>„Két szomszédos szám közül az egyik páros, a másik páratlan. Ha mindnek jut párja, a számok fele páros.”</b><br><small>Tudásrész: rend a számok között</small></td><td>Ő koppint a párosokra, és mindegyik magához húzza a szomszédját. Így látja, hogy minden párban egy páros van. „Hány pár lesz a 18 számból?” A 18 : 2-re ő jön rá. Ha már a számok megszámolásánál elakad, a 3. lépcső ollója és ládája segít.</td></tr>
+<tr><td class="n">5. Kimarad egy <small>(új)</small></td><td>Hány páros szám van 10-től 30-ig? → 11<br>És 11-től 31-ig? → 10. Pedig mindkettő 21 szám!<br>Hány 3-mal osztható van 12-től 49-ig? → 13</td><td><b>„Ha párokba rakok, és kimarad egy szám, azt külön meg kell néznem.”</b><br><small>Tudásrész: rend a számok között</small></td><td>Ő koppint a párosokra, mint a 4. lépcsőn, de a 30-nak már nem jut pár. „Hány pár lesz a 21 számból?” → 10. „Akkor hány páros szám van összesen?” A kimaradt 30 lüktet, és ő dönti el, hogy számít-e: 11. Utána a 31 marad ki, az nem páros: 10.</td></tr>
+<tr><td class="n">6. Legkisebb, legnagyobb</td><td>Melyik a legkisebb kétjegyű páratlan szám? → 11<br>A legnagyobb háromjegyű szám, amelynek a számjegyei különbözők, és az összegük 12? → 930<br>A legkisebb, ha az összegük 14? → 149<br>Letakart számjegy: 5▢2 nagyobb, mint 49▢? → biztos. És 5▢2 nagyobb, mint 53▢? → lehet</td><td><b>„Az első számjegy ér a legtöbbet, ezért azzal kezdem.”</b><br><small>Tudásrész: a helye számít</small></td><td>„Tudsz nagyobbat?” Beír egy bármilyen jó számot, például az 543-at, és a jobb szám mindig a torony tetejére kerül. Ha elakad: „Melyik számjegyet érdemes növelni? Koppints rá!” → az elsőt, az nő a legtöbbet. „Mi a legnagyobb számjegy, ami ide kerülhet?” → 9. „Mennyi marad a másik kettőre?” → 3. A 930-at ő rakja össze. A letakart számjegynél ő ír a letakart helyekre, és megpróbálja, hogy a második legyen a nagyobb. Ha nem megy: „Nézd a százasokat!”</td></tr>
+<tr><td class="n">7. Írd fel mindet!</td><td>Kétjegyű számok, a számjegyek összege 4. → 13, 22, 31, 40<br>Háromjegyű számok, a számjegyek összege 3. → 102, 111, 120, 201, 210, 300<br>Kétjegyű számok, a tízes 5-tel nagyobb az egyesnél. → 50, 61, 72, 83, 94</td><td><b>„Ha sorban haladok, látom, ha kimarad valami, és tudom, mikor van meg mind.”</b><br><small>Tudásrész: rend a számok között</small></td><td>A polcon helyek vannak az első számjegy szerint: 1▢, 2▢, 3▢… A megtalált szám a saját helyére kerül, és ő keresi meg, mi hiányzik. Ha elakad, az üres hely villog: „Az első számjegy 1. Mi kell mellé?” → 3. Az 5▢-nél ő veszi észre, hogy nincs tovább.</td></tr>
+<tr><td class="n">8. Sok tízes, sok egyes</td><td>2 tízes és 11 egyes → 31<br>45 tízes és 23 egyes → 473<br>Később keverve is: 4 tízes, 3 százas és 23 egyes → 363</td><td><b>„10 zacskó annyi, mint 1 láda. Ezért ha valamiből 10 vagy több van, átpakolom.”</b><br><small>Tudásrész: a helye számít</small></td><td>Ő pakolja a tízet egybe, és utána olvassa le a számot.</td></tr>
+<tr><td class="n">9. Radír</td><td>Az 58-ból kiradírozom a 8-ast. Mennyivel lett kisebb? → 53<br>A 745-ből a 4-est? → 670</td><td><b>„Ha egy számjegy eltűnik, az előtte állók is mást érnek.”</b><br><small>Tudásrész: a helye számít</small></td><td>Fent ott marad a régi szám az aranyával, lent látszik, mennyit ér most.</td></tr>
+<tr><td class="n">10. Cseréld meg! <small>(új)</small></td><td>A 3-as kártya az egyesek helyéről a százasokéra kerül. Mennyivel ér többet? → 297<br>Cseréld fel a 21 két számjegyét! Melyik szám lesz belőle? → 12. Mennyivel lett kisebb? → 9. Utána 31, 41, végül az 51 → 36<br>A 482-ben a tízes és az egyes cserél → 428, a százas és az egyes → 284, a százas és a tízes → 842<br>Írj olyan kétjegyű számot, amelyik a cserétől nem változik! → 11, 22, …, 99</td><td><b>„Ugyanaz a számjegy máshol mást ér. Egy zacskó helyett egy érme mindig 9-cel kevesebb.”</b><br><small>Tudásrész: a helye számít</small></td><td>Itt még nincs rejtély: ő cserél, és a táblázat megtelik. „3 zacskó helyett 3 érme lett. Mennyivel kevesebb ez?” Az 51-nél az utolsó oszlop segít: 9, 18, 27.</td></tr>
+<tr><td class="n">11. Visszafelé <small>(külön lépcső)</small></td><td>Egy lefordított kártya az egyesek helyéről a százasokéra került, és 693-mal többet ér. Mi van rajta? → 7<br>Egy kétjegyű szám számjegyeinek összege 9. Ha felcserélem őket, 27-tel kisebb számot kapok. Melyik ez? → 63</td><td><b>„Abból, hogy mennyit változott, kitalálom, melyik számjegy volt az.”</b><br><small>Tudásrész: a helye számít</small></td><td>A lefordított kártyát lépteti, és közben látja, hogy a végére 0, aztán 00 kerül: 10-szer, 100-szor annyit ér. A cserénél zacskókat vált érmére, mindegyik 9-cel kevesebb, amíg el nem éri a 27-et.</td></tr>
+<tr><td class="n">12. Melyik lehet? <small>(új)</small></td><td>Felcseréltem egy kétjegyű szám két számjegyét, és 18-cal kisebb kétjegyű számot kaptam. Írd fel mindet! → 31, 42, 53, 64, 75, 86, 97<br>Márti néni 27 évvel idősebb Áronnál, és Áron kora visszafelé olvasva Márti nénié. Melyik nem lehet Márti néni kora: 41, 25, 63, 54, 85? → 25 és 54</td><td><b>„A különbség csak azt árulja el, mennyivel nagyobb az egyik számjegy a másiknál. Ilyen számból több van, ezért sorban keresem.”</b><br><small>Tudásrész: rend a számok között</small></td><td>„Hány zacskó helyett lett érme?” → 2. „Ha a második számjegy 1, mi az első?” → 31. Innen a második számjegy lép sorban: 1, 2, 3… A 8-nál ő veszi észre, hogy nincs tovább.</td></tr>
+<tr><td class="n">13. Vegyesen</td><td>Leírom a számokat 7-től 18-ig. Hány páros van köztük? → 6<br>Hány számjegyet írtam le? → 21<br>Hány 1-es számjegyet? → 10<br>Utána az 1–12. lépcső feladatai keverve.</td><td><b>„Először eldöntöm, mit kell megszámolnom: számot vagy számjegyet.”</b><br><small>Tudásrész: szám vagy számjegy?</small></td><td>Az első kérdés mindig ez: „Számokat vagy számjegyeket kell számolnod?” Ő választ a két kép közül: egy fehér kártya, vagy ugyanaz két sárga számjegyre válva. Utána annak a lépcsőnek a segítsége jön, amelyikből a feladat való.</td></tr>
+</table></div>
+<p class="muted">A példák válaszait géppel is ellenőriztem. A 3. és az 5. lépcső párban tér vissza, ha valamelyik ingadozik, mert mindkettő a két végén múlik. A feladat mindig kimondja, hogy a két vége is számít.</p>
+<p class="muted">A példák a nehézséget mutatják. Van köztük olyan, amelyiknek a számai könyvben vagy felvételin is szerepelnek (45 tízes és 23 egyes, 693). A játékba ezek helyett saját számok kerülnek.</p></div>
+
+<h2>5. „Írd fel mindet!”</h2>
+<div class="panel">
+<p>A gyerek egyenként írja be a számokat, és mindegyik felkerül egy polcra. Ő mondja ki: <b>„Nincs több!”</b> Ha kimaradt valami, a polc az első számjegy szerint sorba rendeződik, és ő keresi meg, mi hiányzik. Azt nem írjuk ki, hány szám van még hátra.</p>
+<p><b>Figyelmeztetés minden ilyen feladatnál:</b></p>
+<ul><li>A feladat szövegében ott áll: „Haladj sorban, hogy egy se maradjon ki!”</li>
+<li>Ha a gyerek összevissza ír, a jó szám felkerül a polcra, de a játék szól: „Ez is jó! De haladj sorban: a rendből látod, ha kimarad valami.”</li>
+<li>Ha a végén minden megvan, csak nem sorban, a játék elfogadja, és a polc a szeme előtt rendeződik sorba.</li>
+<li>Növekvő és csökkenő sorrend is jó.</li></ul>
+<p class="muted">Ugyanaz a gondolat, mint a Zászlóteremben, csak itt a feltételt is neki kell ellenőriznie.</p>
+</div>
+
+<h2>6. A füzet</h2>
+<div class="panel"><div class="tw"><table>
+<tr><td class="n">1., 2. és 7. lépcső</td><td>A füzet a sarokban fekszik. A 7. lépcsőn a polc a lista.</td></tr>
+<tr><td class="n">3–6. és 8–13. lépcső</td><td><b>A füzet magától bejön.</b> A gyerek elrakhatja, ha nem kell.</td></tr>
+<tr><td class="n">A válasz</td><td>Billentyűzetről, a feladat mellett lévő üres négyzetbe. A füzetet nem ellenőrizzük.</td></tr>
+</table></div></div>
+
+<h2>7. Ha elakad</h2>
+<div class="panel"><div class="tw"><table>
+<tr><td class="n">1. tévedés</td><td>Egy kérdés a saját hibájához. Például ha 6-tól 15-ig 10 számjegyet ír: „Ennyi számot írtam le. Hány számjegy van a 10-ben?”</td></tr>
+<tr><td class="n">2. tévedés vagy „Segíts!”</td><td>Végigvezetés, lépésről lépésre. A számokat akkor is ő írja be.</td></tr>
+<tr><td class="n">Utána</td><td>Ugyanilyen feladat más számokkal, kép nélkül.</td></tr>
+</table></div>
+<p><b>Felismert hibák:</b> számokat számol számjegyek helyett · a 22-ben csak egy 2-est lát · kihagyja az egyik végét · a páros számoknál felez, de nem nézi meg, melyik szám maradt ki · egymás mellé írja a számokat: a 16 tízes és 5 egyes nála 1605 · a kiradírozott számjegyet vonja ki (4) vagy a valódi értékét (40), és nem veszi észre, hogy a többi is elcsúszott.</p>
+<p><b>Kiskapu zárva:</b> a korai „Nincs több!” nem ad jutalmat. A „biztos, lehet, lehetetlen” három válaszát találgatni is lehet, ezért ez önmagában nem visz feljebb. A 8. lépcsőn mindig olyan számok jönnek, amelyeket egymás mellé írva rossz szám lesz: a 2 tízes és 11 egyes így 211, nem 31. A 16 tízes és 5 egyes viszont nem jó oda, mert a 16 és az 5 egymás mellett éppen 165. Ha segítséggel jön ki, az épülő elem jár érte, de a feljebb lépésbe és a jelvénybe nem számít bele.</p></div>
+
+<h2>7/b. A segítség módszert tanít</h2>
+<div class="panel">
+<p><b>Az elv:</b> a segítség nem ezt az egy feladatot oldja meg, hanem egy fogást mutat, ami más számokkal is működik. Ha van szabály, azt a gyerek fedezi fel, és a játék ki is mondja. Utána jön a testvérfeladat kép nélkül: ott derül ki, hogy a fogás megmaradt-e.</p>
+<p><b>Végig a saját feladatában marad.</b> A segítség nem vált át egy másik, kisebb feladatra. A végén egy kiemelt mezőben ott áll: <b>„Így megy bármilyen számokkal: …”</b></p>
+<div class="tw"><table>
+<tr><th>Fogás</th><th>Melyik feladatnál?</th><th>Hogyan vezet rá?</th></tr>
+<tr><td class="n">Az egyjegyű egy számjegy, a kétjegyű kettő</td><td>Hány számjegy? Hány oldalas?<br><small>1. lépcső</small></td><td>A fehér kártya egy szám, a sárga egy számjegy. Ő koppint a 9-re és a 10-re, és látja, hogy a 10 két sárga kártyára válik szét. „Hány ilyen kétjegyű szám van a sorban?” → 6. Ha elakad, a kétjegyűek alá sorszám kerül, végül minden szám szétválik, és megszámolhatja. Utána egy ugyanilyen: 8-tól 21-ig → 26. A füzetnél az oldalszám válik szét: „Hány számjegy kellett az első 9 oldalra?” → 9. „Hány maradt?” → 32. „Hány kétjegyű oldalra elég?” → 16. A 16-ra a játék visszakérdez, hogy az első 9 oldal hol marad.</td></tr>
+<tr><td class="n">Az egyesek helyén és a tízesek helyén is keresd!</td><td>Hány 2-es?<br><small>1. lépcső</small></td><td>Ő koppint a 22-re, és két 2-es lesz belőle. Utána minden szám szétválik, és előbb csak a tízesek helye sárga: „Hány 2-es áll a tízesek helyén?” → 6. Aztán csak az egyeseké: → 2. Az összeset ő mondja ki: 8. A számok úgy állnak egymás alatt, hogy a 2-esek egy sorban és egy oszlopban vannak. Aki 7-et ír, azt kérdezi a játék: „Hány 2-es van a 22-ben?” Utána ugyanilyen, 3-asokkal: 23-tól 42-ig → 12.<br><small>A 20-tól 30-ig feladat kimaradt: ott 11 szám van, és éppen 11 darab 2-es, ezért rossz gondolattal is jó válasz jönne ki.</small></td></tr>
+<tr><td class="n">Az utolsóból vedd el, ami nem kell az elején</td><td>Hány szám van ettől eddig?<br><small>3. lépcső</small></td><td>Ott az egész szalag 1-től 64-ig, kinagyítva a 28 környéke, három ollóval. Ő vágja le az elejét, a maradék a ládába kerül. „Hány szám van a ládában?” → 37. A kivonásra ő jön rá. Jó válasznál a szalag visszajön, tízesekre osztva: 10, 10, 10 és 7. Utána egy ugyanilyen feladat, majd egy olyan, ahol a két vége nem kell: „nagyobb 17-nél, de kisebb 45-nél”. Ott előbb a végéről vágja le a 45-öt, aztán az elejét: 44 − 17.<br><small>Azért ez a szabály, és nem az „eggyel több, mint a különbség”, mert a felvételin az egyik vége néha nem számít: „455-nél nagyobb, de 473-nál nem nagyobb”.</small></td></tr>
+<tr><td class="n">Egy hellyel balra 10-szer annyi</td><td>Lefordított kártya<br><small>11. lépcső</small></td><td>Ő lépteti a lefordított kártyát helyről helyre, és mellette nő, amennyit ér: először csak a számjegy, aztán mögötte egy 0, végül két 0. „Hányszor annyit ér most, mint az elején?” → 100. „Egy kerek százasból elvettünk egy számjegyet, és 693 maradt. Melyik kerek százas volt?” → 700. Ebből látja, hogy a kártyán 7 van. Aki elakad, számegyenest kap, végül táblázatot: csak 9 számjegy lehet, végig is próbálhatja. Utána egy ugyanilyen feladat, majd egy olyan, ahol a kártya a tízesek helyéről indul: ott derül ki, hogy a szabályt tanulta-e meg.</td></tr>
+<tr><td class="n">Minden párban egy páros</td><td>Ebből hány páros? Hány páratlan?<br><small>4. lépcső</small></td><td>Előbb azt kérdezi, hány szám van 32-től 49-ig: 18. Aztán ő koppint a párosokra: mindegyik sárga lesz, és magához húzza a szomszédját. „Hány pár lesz a 18 számból?” → 9. Jó válasznál mind a 9 pár megjelenik. Utána ugyanez a páratlanokkal.</td></tr>
+<tr><td class="n">Ami kimarad, azt külön nézd meg</td><td>Hány páros? Hány 3-mal vagy 5-tel osztható?<br><small>5. lépcső</small></td><td>10-től 30-ig 21 szám van. Ő koppint a párosokra, és a 30 egyedül marad. „Hány pár lesz a 21 számból?” → 10. „Akkor hány páros szám van összesen?” → 11. Rögtön utána 11-től 31-ig: ez is 21 szám, de most a 31 marad ki, az nem páros, ezért 10. Végül a 3-mal oszthatók: ott mindegyik két szomszédot húz magához, és két szám marad ki.</td></tr>
+<tr><td class="n">Az első számjegy dönt; ha egyforma, a következő</td><td>Letakart számjegy<br><small>6. lépcső</small></td><td>„Tudsz olyan számjegyeket írni a letakart helyekre, hogy a második legyen a nagyobb?” Két tábla mutatja, mit talált már: „az első a nagyobb” és „a második a nagyobb”. Aki a „lehet” gombot nyomja, annak példát kell mutatnia. Sok próba után: „Nézd a százasokat! Segíthet itt bármelyik letakart számjegy?” Ha csak az egyik tábla telik meg, a másikra a végén az kerül: „ilyen nincs”. Utána az 5▢2 és az 53▢, ahol mindkét tábla megtelik (lehet), végül a 68▢ és a 7▢1 (lehetetlen).</td></tr>
+<tr><td class="n">Az első számjegy ér a legtöbbet, azzal kezdd!</td><td>Legnagyobb, legkisebb szám<br><small>6. lépcső</small></td><td>Egy saját számból indul, és azt javítja: 543 → 723 → 921. Nem baj, ha elsőre nem a legnagyobb, a játék annyit mond: „Ez jó szám. Tudsz nagyobbat?” Ha kétszer is ugyanaz marad az első számjegy, jön a kérdés: „Melyik számjegyet érdemes növelni?” A tízesre koppintva: „Így a szám csak 10-zel nő. Van jobb hely?” Ha az első már 9, csak a maradék a kérdés: 12 − 9 = 3, és megint balról kezdi. Utána egy ugyanilyen (az összeg 15 → 960), végül a legkisebb (az összeg 14 → 149). Ott derül ki, hogy a szabályt tanulta-e meg.</td></tr>
+<tr><td class="n">Haladj sorban!</td><td>Írd fel mindet!<br><small>7. lépcső</small></td><td>Ha korán nyomja meg a „Nincs több!” gombot, a megtalált számok az első számjegyük szerinti helyre kerülnek: „Van még! Mi hiányzik?” Ha nem látja, az üres hely villog: „Az első számjegy 1. Mi kell mellé?” Jó válasznál továbblép: „Mi jön utána?” Az 5▢-nél nem megy tovább, mert az 5 magában is több, mint 4. Itt tudja, hogy megvan mind. Utána egy olyan, ahol nem az 1-gyel kezdődik a sor (az első számjegy 5-tel nagyobb: „Mi lehet a legkisebb első számjegy?” → 5), végül háromjegyűek, soronként az első, azon belül a második számjegy szerint.</td></tr>
+<tr><td class="n">10 már egy nagyobb</td><td>Sok tízes, sok egyes</td><td>A szám arannyal jelenik meg: 2 láda, 15 zacskó, 4 érme. „Hány zacskó ér annyit, mint egy láda?” Ő pakol be 10 zacskót egy ládába, aztán: „Melyik szám ez?” Sok aranynál a zacskók tízesével állnak, és egy koppintás tízet pakol be. Az érmékkel ugyanígy megy. Utána egy ugyanilyen feladat kép nélkül.</td></tr>
+<tr><td class="n">Mi marad?</td><td>Radír</td><td>Fent végig ott marad az eredeti szám az aranyával. Alatta a gyerek kiradírozza a 4-est, a 7-es a tízesek helyére csúszik, és alá új arany kerül: 7 zacskó. „Melyik szám marad?”, aztán „Mennyivel kisebb ez?”. Utána egy ugyanilyen feladat kép nélkül.</td></tr>
+<tr><td class="n">Egy zacskó helyett egy érme mindig 9-cel kevesebb</td><td>Cseréld meg!<br><small>10. lépcső</small></td><td>Ő koppint a két kártyára, és azok helyet cserélnek. „Melyik szám ez?” → 14. „3 zacskó helyett 3 érme lett. Mennyivel kevesebb ez?” Ha nem látja: „Egy zacskó helyett egy érme 9-cel kevesebb. Mennyi 3 ilyen?” → 27. A táblázatban egymás alatt marad a 9, a 18 és a 27, ezért az 51-nél már számolás nélkül is kitalálhatja a 36-ot. A háromjegyűnél ugyanez ládával: ott 90 vagy 99 a lépés.</td></tr>
+<tr><td class="n">Több jó szám van, ezért sorban keresem</td><td>Melyik lehet?<br><small>12. lépcső</small></td><td>„Hány zacskó helyett lett érme?” → 2. „Ha a második számjegy 1, mi az első?” → 3, ez a 31. Utána a második számjegy lép sorban, és ő írja mellé az elsőt. A 8-nál 10 kellene, ilyen számjegy nincs: itt tudja, hogy megvan mind. A „Melyik nem lehet?” feladatnál csak Áron kora jelenik meg Márti néni kora alatt, a kivonás az övé.</td></tr>
+<tr><td class="n">Cserénél annyiszor 9, amennyi a két számjegy különbsége</td><td>Felcserélt számjegyek<br><small>11. lépcső</small></td><td>„Mennyivel ér kevesebbet egy érme, mint egy zacskó?” → 9. „A szám 27-tel kisebb lett. Hány zacskó helyett lett érme?” → 3. Ha elakad, ő koppint a zacskókra: mindegyikből érme lesz, és látja, hol tart: 9, 18, 27. Az elején tehát 3-mal több volt a zacskó, mint az érme, és összesen 9 volt: ez a 63. Aki ezt nem látja, végigpróbálja: csak 5 szám jöhet szóba. Utána egy ugyanilyen feladat, majd egy olyan, ahol a szám nagyobb lesz.</td></tr>
+<tr><td class="n">Először döntsd el, mit számolsz!</td><td>Vegyesen<br><small>13. lépcső</small></td><td>Ugyanarról a számsorról három kérdés jön. Ha téved, előbb ezt kell eldöntenie: „Számokat vagy számjegyeket kell számolnod?” Rossz választásnál újraolvassa a kérdést: „Olvasd el újra: hány páros SZÁM van köztük?” Jó választásnál a már ismert segítség jön: a párosoknál a párok (4. lépcső), a számjegyeknél a szétváló kártyák (1. lépcső).</td></tr>
+</table></div>
+<p><b>Ha még nem tudja, mi fér a zacskóba.</b> Ez a te ötleted. Akkor jön, ha a „Hány zacskó ér annyit, mint egy láda?” kérdésre rosszul válaszol, vagy a „Mutasd meg!” gombra koppint.</p>
+<ul><li>Az érmék egyenként esnek egy tízrekeszes zacskóba, a szám fölöttük nő: 1, 2, 3 … 9.</li>
+<li>Kilencnél megáll, egy rekesz üres. A tizediket a gyerek teszi be: a zacskó megtelik, és átmegy a tízesekhez. A szám 9-ről 10-re vált.</li>
+<li>Ugyanígy telik meg a láda: 9 zacskó után a tizediket ő teszi be. A szám 90-ről 100-ra vált.</li>
+<li>Az egyesek fölött soha nem áll 10, mert a tizedik érme már egy zacskó.</li></ul>
+<p><b>A kincs nem változik át.</b> A pakolásnál megtanulta, hogy egy ládában 10 zacskó van. Ezért a radírnál, a kártyánál és a cserénél a régi arany fent marad, és lent látszik, mennyit ér ugyanaz a számjegy az új helyén.</p>
+<p><b>A mérce:</b> egy segítség egy kép és két-három rövid kérdés. Mind a 13 lépcső ilyen.</p>
+<p><b>A próbálgatás jó dolog, de a szabály fontosabb.</b> Ha kevés szám jöhet szóba, a játék ki is mondja: „végig is próbálhatod”. Ilyenkor a nem talált számra nem azt mondja, hogy rossz, hanem azt, hogy „Jó próba! Ez még kevés.” A próba segítségnél nem számít tévedésnek. A szabályt viszont ilyenkor is megtanítja.</p>
+<p><b>Akiktől az elv jön:</b> Pólya György: kezdd kicsiben (nálunk ez külön, korábbi lépcső), próbálgass és nézz vissza · Pósa Lajos: a szabályt a gyerek vegye észre · Varga Tamás: biztos, lehet, lehetetlen · Dienes Zoltán: ugyanaz a gondolat más ruhában, ezért kell a testvérfeladat. <small>Az elveiket használom, nem a feladataikat.</small></p>
+</div>
+
+<h2>7/c. Hangok és kevés szöveg</h2>
+<div class="panel"><p>Ez két általános szabály a játékban (szabálylista 15–16. pont). Kipróbálható a <a href="kastely-kincstar-stilusminta.html" style="color:var(--violet)">stílusminta</a> tetején.</p>
+<div class="tw"><table>
+<tr><th>Hang</th><th>Mikor szól?</th></tr>
+<tr><td class="n">Zene</td><td>Erdei, középkori hangulat (Robin Hood stílusa), saját dallammal: lant, furulya, kézidob. Számolás közben halkabb, felolvasás alatt elhalkul, külön kikapcsolható.</td></tr>
+<tr><td class="n">Mozdulat</td><td>A kártya suhog, amikor érkezik vagy elmegy. A szám halk pendüléssel válik szét. Az érme csendül, a zacskó zörren, a láda koppan.</td></tr>
+<tr><td class="n">Jó megoldás</td><td>Felfutó lanthang, rövid furulyával.</td></tr>
+<tr><td class="n">Elkészült tárgy</td><td>Vadászkürt, lant és csengő érmék.</td></tr>
+</table></div>
+<p><b>Szöveg:</b> az első két feladat teljes mondatot ír és mond. Utána a kép vezet, és csak ennyi marad:</p>
+<div class="tw"><table>
+<tr><th>Lépcső</th><th>Az első két feladatnál</th><th>Utána</th></tr>
+<tr><td class="n">1. Számjegy vagy szám?</td><td>Leírom a számokat 6-tól 15-ig. Hány számjegyet írtam le?</td><td><b>6-tól 15-ig. Hány számjegy?</b></td></tr>
+<tr><td class="n">2–3. Hány szám van?</td><td>Hány szám van 28-tól 64-ig, a két végét is beleszámolva?</td><td><b>28-tól 64-ig. Hány szám?</b></td></tr>
+<tr><td class="n">4–5. Párosok</td><td>Hány páros szám van 10-től 30-ig?</td><td><b>10-től 30-ig. Hány páros?</b></td></tr>
+<tr><td class="n">6. Legkisebb, legnagyobb</td><td>Melyik a legnagyobb háromjegyű szám, amelynek a számjegyei különbözők, és az összegük 12?</td><td><b>Háromjegyű, különböző számjegyek, összeg: 12. Melyik a legnagyobb?</b></td></tr>
+<tr><td class="n">6. Letakart számjegy</td><td>Melyik szám a nagyobb? Biztos, vagy csak lehet?</td><td><b>Csak a két letakart kártya. Melyik a nagyobb?</b></td></tr>
+<tr><td class="n">7. Írd fel mindet!</td><td>Írd fel az összes kétjegyű számot, amelyben a számjegyek összege 4! Haladj sorban!</td><td><b>Kétjegyű, összeg: 4. Írd fel mindet!</b></td></tr>
+<tr><td class="n">8. Sok tízes, sok egyes</td><td>Melyik szám ez: 45 tízes és 23 egyes?</td><td><b>45 tízes, 23 egyes. Melyik szám?</b></td></tr>
+<tr><td class="n">9. Radír</td><td>A 745-ből kiradírozom a 4-est. Mennyivel lesz kisebb a szám?</td><td><b>A radír elviszi a 4-est. Mennyivel kisebb?</b></td></tr>
+<tr><td class="n">10. Cseréld meg!</td><td>A 3-as kártya az egyesek helyéről a százasokéra kerül. Mennyivel ér többet?</td><td><b>A kártya átugrik. Mennyivel ér többet?</b></td></tr>
+<tr><td class="n">11. Visszafelé</td><td>Egy lefordított kártya az egyesek helyéről a százasokéra került, és 693-mal többet ér. Mi van rajta?</td><td><b>A lefordított kártya átugrik: +693. Mi van rajta?</b></td></tr>
+<tr><td class="n">12. Melyik lehet?</td><td>Felcseréltem a két számjegyet, és 18-cal kisebb számot kaptam. Írd fel mindet!</td><td><b>Csere: 18-cal kisebb. Írd fel mindet!</b></td></tr>
+<tr><td class="n">13. Vegyesen</td><td>Leírom a számokat 7-től 18-ig. Hány páros szám van köztük?</td><td><b>7-től 18-ig. Hány páros?</b></td></tr>
+</table></div>
+<p>A 12. lépcső életkoros feladatánál a szöveg maga a feladat, az megmarad. A kért segítség bármikor szólhat, de az is röviden.</p></div>
+
+<h2>8. A két terem tárgyai</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th></th><th>Kincstár, gyertyafényben</th><th>Királyi ékszerműhely, reggel</th></tr>
+<tr><td class="n">1.</td><td>Óriás számzáras kincsesláda</td><td>Izzó olvasztókemence</td></tr>
+<tr><td class="n">2.</td><td>Aranymérleg</td><td>Ékszerészasztal nagyítóval</td></tr>
+<tr><td class="n">3.</td><td>Koronás üvegvitrin</td><td>Gyöngyfüzér-állvány</td></tr>
+<tr><td class="n">4.</td><td>Drágakőfa</td><td>Csiszolókerék szikrákkal</td></tr>
+<tr><td class="n">5.</td><td>Pénzverő gép</td><td>Fiókos drágakőszekrény</td></tr>
+<tr><td class="n">6.</td><td>Alvó aranysárkány-szobor</td><td>Szivárványprizma az ablakban</td></tr>
+<tr><td class="n">7.</td><td>Zenélő ékszerdoboz</td><td>Unikornisos aranyhintó</td></tr>
+<tr><td class="n">8.</td><td>Kerek páncélajtó, ez nyílik a műhelybe</td><td>Az új királyi korona a párnán</td></tr>
+</table></div>
+<p><b>Megrajzolva:</b> <a href="kastely-kincstar-rajzterv.html" style="color:var(--violet)">a rajzterv</a>, ✅ jóváhagyva (2027-01-02).</p>
+<p>Minden tárgy 5 elemből épül, és megmarad. Egyik sem ismétli a Zászlóterem, a Bálterem vagy a Képcsarnok tárgyait. A második rész új terem új tárgyakkal, ahogy a Képcsarnoknál kérted.</p></div>
+
+<h2>9. Jelvények</h2>
+<div class="panel"><div class="tw"><table>
+<tr><th>Méret</th><th>Név</th><th>Mikor jár?</th></tr>
+<tr><td class="n">kicsi</td><td>Éremgyűjtő</td><td>az első jó válasz segítség nélkül</td></tr>
+<tr><td class="n">közepes</td><td>Kincstárnok</td><td>mind a 13 lépcsőn volt segítség nélküli jó válasz</td></tr>
+<tr><td class="n">nagy</td><td>A Kincstár őre</td><td>mind a 13 lépcső több napon át biztosan megy</td></tr>
+</table></div></div>
+
+<h2>10. Honnan jön?</h2>
+<div class="panel">
+<p><b>Könyvekből:</b> hány szám és hány számjegy (5TB 10.) · oldalszámozás visszafelé (3TB 83.) · 0-tól vagy 1-től (4TC 236.) · páros számok 200 és 299 között (4TB 11.) · kincsesláda (3TB 100.) · összegre keresés (2MC 64., 3TB 166., 5MB 10.) · sok tízes, sok egyes (3TC 10., 3TB 71., 3MB 45.) · pénzbeváltás (4TB 33., 5TB 7.) · lefordított és felcserélt kártyák (5MB 10., 5TB 12.) · letakart számjegy (5MB 9., 3TB 83.) <small>Az oldalszám a PDF oldala.</small></p>
+<p><b>Matekász és Tudásbajnokság:</b> nagyjából 32 számjegyes feladat az 1–5. osztályból. A kiradírozás a könyvekben nincs benne, csak a versenylapokon.</p>
+<p><b>Kalmár, Zrínyi és felvételi, lépcsőnként:</b></p>
+<div class="tw"><table>
+<tr><th>Lépcső</th><th>Kalmár, Zrínyi</th><th>Felvételi</th></tr>
+<tr><td class="n">1. Számjegy vagy szám?</td><td>3-tól 2013-ig hány számjegy? És visszafelé: a számjegyek árából mi az utolsó szám? <small>Kalmár 2013, 5. o.</small></td><td>Hány számban van 5-ös 1-től 99-ig? <small>6.-os 2013</small><br>Oldalszámok 5-től 174-ig: hány számjegy? <small>6.-os 2016</small></td></tr>
+<tr><td class="n">2–3. Hány szám van?</td><td class="muted">nem találtam</td><td>455-nél nagyobb, de 473-nál nem nagyobb: hány szám? <small>4.-es 2019; hasonló: 6.-os 2021</small></td></tr>
+<tr><td class="n">4–5. Hány páros szám van?</td><td>Háromjegyűek, amelyekben páros és páratlan számjegy is van <small>Kalmár 2014, 5. o.</small></td><td>Hány kétjegyű páratlan szám van? <small>6.-os 2014</small><br>Hány kétjegyű osztható 3-mal? <small>6.-os 2005</small></td></tr>
+<tr><td class="n">6. Legkisebb, legnagyobb</td><td>Legnagyobb és legkisebb háromjegyű, különböző számjegyekből <small>Zrínyi 2021 és 2023, 3. o.</small><br>A legnagyobb és a legkisebb összege adott <small>Kalmár 2022, 3. o.</small></td><td>Számkártyákból a legkisebb és a legnagyobb <small>4.-es 2017 és 2022</small><br>Letakart számjegy: biztos, lehet, lehetetlen? <small>4.-es 2026</small></td></tr>
+<tr><td class="n">7. Írd fel mindet!</td><td>Számzár két számjegyből <small>Kalmár 2024, 3. o.</small><br>Háromjegyűek két feltétellel <small>Kalmár 2023, 3. o.</small></td><td>Az összes háromjegyű a 0, 7, 3 kártyákból <small>4.-es 2025</small><br>A két számjegy különbsége 3 <small>4.-es 2004</small></td></tr>
+<tr><td class="n">8. Sok tízes, sok egyes</td><td class="muted">nem találtam</td><td>Hat lapon is ott van: <small>4.-es 2019, 2021, 2025, 2026; 6.-os 2017, 2021</small>. A 6.-osoknál keverve, például a tízesek a százasok előtt.</td></tr>
+<tr><td class="n">9–12. Radír, csere, visszafelé, melyik lehet</td><td>Számjegycsere <small>Zrínyi 2020 és Kalmár 2022, 3. o.</small><br>Egy számjegy elé vagy mögé írva <small>Kalmár 2025, 3. o.</small><br>A középső számjegy elhagyva <small>Kalmár 2015, 5. o.</small></td><td>Két kártya cseréje, négy egyre nehezebb kérdéssel <small>4.-es 2012, pótlap</small></td></tr>
+<tr><td class="n">12. Melyik lehet?</td><td>Két életkor, egymás fordítottja: melyik nem lehet? <small>Tudásbajnokság 2026/27, 3. o.</small></td><td class="muted">nem kerestem</td></tr>
+<tr><td class="n">13. Vegyesen</td><td class="muted">nem találtam</td><td>Ugyanarról a számsorról több kérdés: hány számjegy, hány páratlan, hány 1-es? <small>6.-os 2006</small></td></tr>
+</table></div>
+<p>A 4. és az 5. lépcsőhöz kevés a versenyfeladat, oda főleg sajátok kellenek. A gondolatok jönnek ezekről a lapokról, a feladatok sajátok. A pontos helyek a <a href="tudasbazis/szamjegyek.html" style="color:var(--violet)">közös lapon</a> vannak.</p>
+<p><b>Saját hozzáadás:</b> az aranyas kép, az ollós számszalag, és az 5. lépcsőn a kimaradó szám.</p>
+<p><b>Kimarad:</b> a szakszavak kikérdezése, kerekítés, római számok, kettes számrendszer, hiányzó számjegyek írásbeli műveletben, és a „0 és 100 között” megfogalmazás, mert nem egyértelmű, hogy a két vége beleszámít-e.</p>
+</div>
+
+<h2>11. Szabálylista</h2>
+<div class="panel"><p>Mini világ, ösvény nincs · 5 elem egy tárgy, a tárgy megmarad · a hátralévő nem látszik · szépen rajzolt belső · hang nélkül is érthető · jó válasznál csak „Igaz!” · nincs képernyős számgomb · a terem zárt kóddal készül.</p>
+<p><b>Eltérés:</b> a 2. rész nem a régi tárgyak változata, hanem új terem.</p>
+<p><b>Figyelni kell rá:</b> a kincs itt díszlet és szemléltetés, nem költhető. A feladat aranya ne hasonlítson a játék valódi fizetőeszközeire, nehogy a gyerek azt higgye, megkapja.</p></div>
+
+<h2>12. Döntések</h2>
+<div class="panel"><p><b>✅ Mind a négy eldőlt (2027-01-02).</b></p>
+<ul class="opt"><li><b>A kép:</b> érme, zacskó, láda, szekér.</li><li><b>A letakart számjegy:</b> a 6. lépcső része.</li><li><b>A füzet:</b> magától bejön, kivéve az 1., a 2. és a 7. lépcsőt. A gyerek bármikor elrakhatja.</li><li><b>A két terem:</b> kincstár, utána királyi ékszerműhely, a 8. pont 8 + 8 tárgyával.</li></ul></div>
+
+<h2>13. Utána</h2>
+<div class="panel"><ol>
+<li><b>Stílusminta</b> (<a href="kastely-kincstar-stilusminta.html" style="color:var(--violet)">✅ jóváhagyva 2027-01-02, a zenével, a hangokkal és a kevés szöveggel együtt</a>): a kincstár fala, az arany négy alakja és a számkártyák, álló telefonon is. Telefonon a mostani minta kártyái túl kicsik az ujjnak, ott nagyobb kártya és több sor kell.</li>
+<li><b>Rajzterv</b> (<a href="kastely-kincstar-rajzterv.html" style="color:var(--violet)">✅ jóváhagyva 2027-01-02</a>): a két terem fala és 8 + 8 tárgya.</li>
+<li><b>Kód, 1. kör:</b> a közös hangkészlet, az 1–2. lépcső, a Kincstár fala és az első tárgyak.</li>
+</ol><p class="muted">Gyereknek zárva marad, amíg élőben meg nem nézted.</p></div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var SOTET='#33261c',T=SOTET,B='#7a5a3a';
+function sz(x,y,t,m,c){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+(m||18)+'" font-weight="700" fill="'+(c||T)+'">'+t+'</text>'}
+function kartya(x,y,w,h,t,m,c){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="7" fill="'+(c||'#fff')+'" stroke="'+B+'" stroke-width="2"/>'+sz(x+w/2,y+h/2+m*.36,t,m)}
+function kincs(f,x,y){
+ if(f===2)return '<path d="M'+(x-18)+' '+(y-2)+'q0 -14 18 -14t18 14z" fill="#b9793f" stroke="'+B+'" stroke-width="2"/><rect x="'+(x-18)+'" y="'+(y-2)+'" width="36" height="17" rx="2" fill="#a0642f" stroke="'+B+'" stroke-width="2"/><rect x="'+(x-4)+'" y="'+(y-5)+'" width="8" height="10" rx="2" fill="#ffd866" stroke="'+B+'"/>';
+ if(f===1)return '<path d="M'+(x-5)+' '+(y-7)+'q-13 9 -10 18q2 5 15 5t15 -5q3 -9 -10 -18z" fill="#c86f7d" stroke="'+B+'" stroke-width="2"/><path d="M'+(x-9)+' '+(y-15)+'q9 5 18 0l-4 8h-10z" fill="#c86f7d" stroke="'+B+'" stroke-width="2"/><circle cx="'+x+'" cy="'+(y+5)+'" r="4" fill="#ffd866"/>';
+ return '<circle cx="'+x+'" cy="'+y+'" r="11" fill="#ffd866" stroke="'+B+'" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="6.5" fill="none" stroke="#c9952b" stroke-width="1.5"/>'}
+var NEV=['százas','tízes','egyes'];
+function kincsek(f,db,x,y,esik){var s='',q;for(q=0;q<+db;q++)s+='<g'+(esik?' class="esik" style="animation-delay:'+q*90+'ms"':'')+'><g transform="translate('+(x-(Math.min(+db,5)-1)*15+(q%5)*30)+' '+(y+Math.floor(q/5)*26)+') scale(.75)">'+kincs(f,0,0)+'</g></g>';return s}
+var st=0,kor=0,kint=false,seg=false,i=0;
+function radir(d,bol,est,esre,m,k,testv){return {n:'9. Radír',d:d,esre:esre,testv:testv,k:'A '+bol+' kiradírozom a '+est+'. Mennyivel lett kisebb a szám?',a:k,
+ r:function(){if(!seg)return [0,1,2].map(function(j){return kartya(200+j*85,85,72,96,d[j],50)}).join('');
+  var L='#8b5fd0',s=NEV.map(function(n,j){return sz(110+j*210,18,n,15)+kartya(88+j*210,26,44,44,d[j],30)+kincsek(2-j,d[j],110+j*210,90)}).join('')+'<path d="M16 142H624" stroke="#c9b79f" stroke-width="2" stroke-dasharray="6 6"/>'+sz(38,54,'volt',17,B);
+  if(kint)return s+sz(38,177,'maradt',17,B)+sz(160,56,d[0]+'00',22,L)+sz(364,179,d[0]+'0',22,L)+kartya(298,149,44,44,d[0],30)+kartya(508,149,44,44,d[2],30)+kincsek(1,d[0],320,213,!st)+kincsek(0,d[2],530,213,!st);
+  return s+kartya(508,149,44,44,d[2],30)+'<g id="tunik" style="transition:opacity .7s;cursor:pointer"><rect x="262" y="146" width="150" height="110" fill="transparent"/>'+kartya(298,149,44,44,d[1],30,'#ffd866')+'<rect id="ker" x="293" y="144" width="54" height="54" rx="10" fill="none" stroke="'+L+'" stroke-width="4"><animate attributeName="stroke-width" values="3;8;3" dur="1.4s" repeatCount="indefinite"/></rect></g><g id="megy" style="transition:transform .9s ease-in-out">'+kartya(88,149,44,44,d[0],30)+'</g><g id="gumi" style="transition:transform .2s,opacity .3s;pointer-events:none"><g transform="rotate(-25 376 176)"><rect x="354" y="165" width="44" height="22" rx="5" fill="#f29bb0" stroke="'+B+'" stroke-width="2"/><rect x="380" y="165" width="18" height="22" rx="5" fill="#7d9bd8" stroke="'+B+'" stroke-width="2"/></g></g>'},
+ fogas:'előbb nézd meg, melyik szám marad!',
+ lepes:[['Melyik szám marad?',m,'Olvasd le a megmaradt két számjegyet!'],['Mennyivel kisebb ez, mint a '+d.join('')+'?',k,'Vond ki a füzetedben!']]}}
+/* 11. lépcső, kártya: a lefordított kártya maga lép balra, végig a feladat számaival.
+   ÁLLÍTÁS: egy hellyel balra 10-szer annyit ér a számjegy; a változás = amennyit most ér, mínusz amennyit az elején ért. */
+var KART=[{n:7,a:2,hon:'az egyesek',mi:'693-mal'},{n:4,a:2,hon:'az egyesek',mi:'396-tal'},{n:5,a:1,hon:'a tízesek',mi:'450-nel'}],LV='#ddcdf7';
+/* a számjegy és mögötte a nullák: ennyit ér */
+function ertek(x,y,nulla,jegy,m){var w=m*.95,h=m*1.25,sz0=nulla*m*.6,b=x-(w+sz0)/2;return kartya_(b,y-h/2,w,h,jegy,m)+(nulla?'<text x="'+(b+w+3)+'" y="'+(y+m*.36)+'" font-size="'+m+'" font-weight="700" fill="'+T+'">'+(nulla>1?'00':'0')+'</text>':'')}
+function kartya_(x,y,w,h,jegy,m){return jegy?kartya(x,y,w,h,jegy,m,LV):kartya(x,y,w,h,'?',m,LILA).replace('fill="'+T+'"','fill="#fff"')}
+function lepesKep(C,a,lep,jegy,megy){var pos=a-lep,s,j;
+  s=NEV.map(function(h,j){return sz(C[j],18,h,15)+[26,134].map(function(y){return '<rect x="'+(C[j]-22)+'" y="'+y+'" width="44" height="44" rx="7" fill="none"'+SZAG+'/>'}).join('')}).join('')+'<path d="M16 124H624"'+SZAG+'/>'+sz(40,54,'volt',17,B)+sz(40,162,'lett',17,B)+sz(40,103,'ennyit ér',14,B)+sz(40,213,'ennyit ér',14,B);
+  s+=kartya_(C[a]-22,26,44,44,jegy,30)+ertek(C[a],98,2-a,jegy,26);
+  for(j=a;j>=pos;j--)s+='<g opacity="'+(j===pos?1:.45)+'">'+ertek(C[j],208,2-j,jegy,26)+'</g>'+(j<a?'<path d="M'+(C[j+1]-34)+' 160H'+(C[j]+34)+'m9 -7l-9 7l9 7" fill="none" stroke="'+B+'" stroke-width="2.5"/>'+sz((C[j]+C[j+1])/2,149,'10-szer annyi',15,B):'');
+  return s+'<g'+(megy?' class="kk" data-n="0" style="cursor:pointer"':'')+'>'+kartya_(C[pos]-22,134,44,44,jegy,30)+(megy?'<rect x="'+(C[pos]-27)+'" y="129" width="54" height="54" rx="10" fill="transparent" stroke="'+LILA+'" stroke-width="4"><animate attributeName="stroke-width" values="3;8;3" dur="1.4s" repeatCount="indefinite"/></rect>':'')+'</g>'}
+function kartyas(v){var P=KART[v],n=P.n,a=P.a,E=a===2?1:10,D=n*(100-E),C=[130,330,530],S=0,lep=0,kesz=false,vonal=false,tabl=false,prob=[],o;
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function kivonas(){var jo=kesz?n:'',also='',q,x,volt,w=57,lo=(n-1)*100,px=80+480*(D-lo)/100;
+  if(tabl){for(q=1;q<10;q++){x=111+(q-1)*w;volt=prob.indexOf(q)>=0||kesz&&q===n;also+='<rect x="'+x+'" y="136" width="'+w+'" height="114" fill="'+(kesz&&q===n?'#bfe8cd':volt?SA:'none')+'" stroke="#c9b79f"/>'+sz(x+w/2,171,q,24)+(volt?sz(x+w/2,226,q*(100-E),19):'')}
+   also+='<path d="M8 136H624M8 190H624M8 250H624M8 136V250" stroke="#c9b79f" fill="none"/>'+sz(60,169,'számjegy',16,B)+sz(60,225,'többet ér',16,B)}
+  else if(kesz)also=kincsek(2,n,130,150,1)+kincsek(2-a,n,330,150,1);
+  else if(vonal)also='<path d="M50 200H600" stroke="'+B+'" stroke-width="3"/><path d="M80 190v20M560 190v20" stroke="'+B+'" stroke-width="3"/><circle cx="'+px+'" cy="200" r="7" fill="'+ARANY+'" stroke="'+B+'" stroke-width="2"/>'+sz(80,236,lo,22)+sz(Math.min(px,505),236,D,22)+sz(560,236,S>3?n*100:'?',24,LILA)+'<path d="M560 184Q'+(px+560)/2+' 140 '+px+' 188m2 -11l-2 11l10 -4" fill="none" stroke="'+LILA+'" stroke-width="2.5"/>'+sz(Math.min((px+560)/2-26,500),152,'−',24,LILA)+ertek(Math.min((px+560)/2+6,532),144,2-a,'',20);
+  return ertek(130,46,2,S>3||kesz?n:'',40)+sz(235,60,'−',40)+ertek(330,46,2-a,jo,40)+sz(425,60,'=',40)+sz(525,60,D,40,kesz?ZOLD:T)+sz(130,98,'most ennyit ér',15,B)+sz(330,98,'az elején ennyit ért',15,B)+sz(525,98,'ennyivel többet',15,B)+also}
+ function proba(x){tabl=true;if(prob.indexOf(x)<0)prob.push(x);kerdez('Jó próba! '+x+'00 − '+x*E+' = '+x*(100-E)+'. Ez '+(x<n?'még kevés.':'már sok.'))}
+ return o={n:'11. Kártya',h:'f',v0:v,uj:kartyas,a:n,k:'Egy lefordított számkártya '+P.hon+' helyéről a százasokéra került. Most '+P.mi+' többet ér. Mi van rajta?',
+ segits:function(){if(kesz||fut)return;o.segult=1;
+  if(S<2){S=1;kerdez(lep?'Még egyet balra!':'Koppints a kártyára, és vidd a százasok helyére!');return}
+  if(S===2){uz(a===2?'Kétszer lett 10-szer annyi. Mennyi 10 · 10?':'Nézd a nyilat!');return}
+  if(S===3&&!vonal&&!tabl){vonal=true;kerdez('Kevesebbet vettünk el 100-nál. Melyik kerek százas jön '+nevk(D)+' után?');return}
+  if(S===4&&!tabl&&!o.h4){o.h4=1;uz('Mennyit vettünk el '+nevk(n*100)+'-ból, hogy '+D+' maradjon?');return}
+  tabl=true;kerdez('Csak 9 számjegy lehet. Próbálj ki egyet!')},
+ valasz:function(x){if(kesz){uz(x===n?'Igaz!':'Ez már kész.');return}
+  if(x===n){if(o.segult){kesz=true;rajz();$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> egy hellyel balra 10-szer annyit ér a számjegy, két hellyel balra 100-szor annyit. Vedd el belőle, amennyit az elején ért, és megkapod, mennyivel ér többet!'}$('be').value='';uz('Igaz!');kovetkezo(o,['Most egy ugyanilyen ▶','Most más helyről indul ▶']);return}
+  if(S===2&&x===100/E){S=3;kerdez('Igaz! Egy kerek százasból elvettünk egy '+(a===2?'számjegyet':'kerek tízest')+', és '+D+' maradt. Melyik kerek százas volt?');return}
+  if(S===3&&x===n*100){S=4;kerdez('Igaz! Akkor mi van a kártyán?');return}
+  if(S>2&&x>0&&x<10){proba(x);return}
+  o.segits()},
+ parba:function(q,e){if(fut||S!==1)return;fut=1;uz('');e.animate([{transform:'translate(0,0)'},{transform:'translate(-200px,0)'}],{duration:800,easing:'ease-in-out',fill:'forwards'});
+  kesobb(850,function(){fut=0;lep++;if(lep===a)S=2;kerdez(S===2?'Hányszor annyit ér most, mint az elején?':'Még egyet balra!')})},
+ r:function(){if(S>2||kesz)return kivonas();if(S)return lepesKep(C,a,lep,'',S===1);
+  return NEV.map(function(h,j){return sz(C[j],18,h,15)+[26,149].map(function(y){return '<rect x="'+(C[j]-22)+'" y="'+y+'" width="44" height="44" rx="7" fill="none"'+SZAG+'/>'}).join('')}).join('')+'<path d="M16 142H624"'+SZAG+'/>'+sz(40,54,'volt',17,B)+sz(40,177,'lett',17,B)+kartya_(C[a]-22,26,44,44,'',30)+kartya_(C[0]-22,149,44,44,'',30)}}}
+/* 10. lépcső, átkerül: ismert számjegy kerül máshová. ÁLLÍTÁS: egy hellyel balra 10-szer annyit ér. */
+var ATK=[{n:3,a:2,nev:'3-as',hon:'az egyesek',ert:'3-at'},{n:6,a:1,nev:'6-os',hon:'a tízesek',ert:'60-at'}],HC=[130,330,530];
+function atkerul(v){var P=ATK[v],n=P.n,a=P.a,volt=n*(a===2?1:10),most=n*100,D=most-volt,S=0,lep=0,h=0,kesz=false,maj=0,o;
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ return o={n:'10. Átkerül',h:'f',v0:v,uj:atkerul,a:D,k:'A '+P.nev+' kártya '+P.hon+' helyéről a százasokéra kerül. Mennyivel ér többet?',
+ segits:function(){if(kesz||fut)return;o.segult=1;
+  if(S<2){S=1;kerdez(lep?'Még egyet balra!':'Koppints a kártyára, és vidd a százasok helyére!');return}
+  if(S===2){uz('Nézd meg a kártya alatt!');return}
+  h++;kerdez(h===1?'Az elején csak '+P.ert+' ért. Mennyivel több ennél '+nevk(most)+'?':'Vond ki: '+most+' − '+volt+'!')},
+ valasz:function(x){if(kesz){uz(x===D?'Igaz!':'Ez már kész.');return}
+  if(x===D){if(o.segult){kesz=true;lep=a;rajz();$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> egy hellyel balra 10-szer annyit ér a számjegy, két hellyel balra 100-szor annyit. Ebből vedd el, amennyit az elején ért!'}$('be').value='';uz('Igaz!');kovetkezo(o,['Most más helyről indul ▶']);return}
+  if(S===2&&x===most){S=3;kerdez('Igaz! Mennyivel több ez, mint amennyit az elején ért?');return}
+  if(x===most&&!maj){maj=1;uz('Majdnem! Ennyit ér most. De mennyit ért az elején?');return}
+  o.segits()},
+ parba:function(q,e){if(fut||S!==1)return;fut=1;uz('');e.animate([{transform:'translate(0,0)'},{transform:'translate(-200px,0)'}],{duration:800,easing:'ease-in-out',fill:'forwards'});
+  kesobb(850,function(){fut=0;lep++;if(lep===a)S=2;kerdez(S===2?'Mennyit ér most?':'Még egyet balra!')})},
+ r:function(){return lepesKep(HC,a,lep,n,S===1)+(kesz||h>1?sz(320,258,most+' − '+volt+' = '+(kesz?D:'?'),28,kesz?ZOLD:T):'')}}}
+/* 10. lépcső, cseréld meg: rejtély nélkül mutatja meg, mit csinál a csere.
+   ÁLLÍTÁS: egy zacskó helyett egy érme mindig 9-cel kevesebb; ahánnyal nagyobb az egyik számjegy, annyiszor 9. */
+var CSM=[[{n:21,i:1,j:2},{n:31,i:1,j:2},{n:41,i:1,j:2},{n:51,i:1,j:2,josol:1}],
+[{n:482,i:1,j:2,c:'tízes ↔ egyes',mit:'a tízest és az egyest'},{n:482,i:0,j:2,c:'százas ↔ egyes',mit:'a százast és az egyest'},{n:482,i:0,j:1,c:'százas ↔ tízes',mit:'a százast és a tízest'}]],
+EGY=['láda','zacskó','érme'],ERT=[100,10,1],CEL={9:'9-cel',90:'90-nel',99:'99-cel'};
+function csereld(v){if(v===2)return tukor();var R=CSM[v],sor=0,p=0,h=0,cs=false,kesz=false,o;
+ function jegyek(n){return v?[Math.floor(n/100),Math.floor(n/10)%10,n%10]:[0,Math.floor(n/10),n%10]}
+ function adat(q){var P=R[q],d=jegyek(P.n),e=d.slice(),U,K,x;e[P.i]=d[P.j];e[P.j]=d[P.i];x=e[0]*100+e[1]*10+e[2];U=ERT[P.i]-ERT[P.j];K=Math.abs(d[P.i]-d[P.j]);return {P:P,d:d,e:e,uj:x,D:Math.abs(x-P.n),no:x>P.n,U:U,K:K,mibol:x>P.n?P.j:P.i,mi:x>P.n?P.i:P.j}}
+ function kerdes(){var A=adat(sor),P=A.P;return P.josol?'Mennyivel lesz kisebb '+nevk(P.n)+', ha felcseréled a két számjegyét?':p?'Mennyivel lett '+(A.no?'nagyobb':'kisebb')+' a szám?':v?'Cseréld fel a 482-ben '+P.mit+'! Melyik szám lesz belőle?':'Cseréld fel '+nevk(P.n)+' két számjegyét! Melyik szám lesz belőle?'}
+ function kerdez(t){o.k=kerdes();rajz();$('be').value='';uz(t)}
+ function indul(){p=R[sor].josol?1:0;h=0;cs=false}
+ function oszlop(j){return v?48+j*78:20+j*78}
+ function cserel(utana){var A=adat(sor),K=$('kep'),e=K.querySelectorAll('.kk'),q=v?0:1,d=(A.P.j-A.P.i)*78;fut=1;uz('');
+  e[A.P.i-q].animate([{transform:'translate(0,0)'},{transform:'translate('+d/2+'px,-24px)'},{transform:'translate('+d+'px,0)'}],{duration:800,easing:'ease-in-out',fill:'forwards'});
+  e[A.P.j-q].animate([{transform:'translate(0,0)'},{transform:'translate('+-d/2+'px,24px)'},{transform:'translate('+-d+'px,0)'}],{duration:800,easing:'ease-in-out',fill:'forwards'});
+  kesobb(900,function(){fut=0;cs=true;utana()})}
+ function kovetk(){if(sor===R.length-1){kesz=true;cs=true;rajz();$('be').value='';uz('Igaz!');
+   if(o.segult)$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> '+(v?'nézd meg, melyik két hely cserél! Zacskó és érme: 9 a lépés. Láda és zacskó: 90. Láda és érme: 99. Ahánnyal nagyobb az egyik számjegy, annyiszor ennyi.':'egy zacskó helyett egy érme mindig 9-cel kevesebb. Ahánnyal nagyobb az egyik számjegy a másiknál, annyiszor 9.');
+   kovetkezo(o,['Most háromjegyű ▶','Most egy csavar ▶']);return}
+  sor++;indul();kerdez('Igaz!')}
+ function tabla(){var w=v?[152,86,112]:[88,122,140],fej=v?['csere','ez lett','változás']:['szám','felcserélve','ennyivel kisebb'],x0=284,y0=14,s='',q,A,x,y,ir,kit=!v&&R[sor].josol&&h===1&&!kesz;
+  fej.forEach(function(t,k){x=x0+w.slice(0,k).reduce(function(a,b){return a+b},0);s+=sz(x+w[k]/2,y0+20,t,15,B)});
+  for(q=0;q<R.length;q++){A=adat(q);y=y0+32+q*50;ir=q<sor||kesz;
+   if(q===sor&&!kesz)s+='<rect x="'+x0+'" y="'+y+'" width="350" height="50" fill="'+SA+'"/>';
+   s+='<path d="M'+x0+' '+y+'H'+(x0+350)+'" stroke="#c9b79f"/>'+sz(x0+w[0]/2,y+33,v?A.P.c:A.P.n,v?17:24)+(ir||q===sor&&p&&!A.P.josol?sz(x0+w[0]+w[1]/2,y+33,A.uj,24):q===sor?sz(x0+w[0]+w[1]/2,y+33,A.P.josol?'':'?',24,LILA):'')
+    +(ir?sz(x0+w[0]+w[1]+w[2]/2,y+33,(v?A.no?'+ ':'− ':'')+A.D,24,ZOLD):q===sor&&p?sz(x0+w[0]+w[1]+w[2]/2,y+33,'?',24,LILA):'')}
+  y=y0+32+R.length*50;s+='<path d="M'+x0+' '+y+'H'+(x0+350)+'M'+x0+' '+(y0+32)+'V'+y+'M'+(x0+350)+' '+(y0+32)+'V'+y+'M'+(x0+w[0])+' '+(y0+32)+'V'+y+'M'+(x0+w[0]+w[1])+' '+(y0+32)+'V'+y+'" stroke="#c9b79f" fill="none"/>';
+  return s+(kit?jelez(x0+w[0]+w[1]+4,y0+36,w[2]-8,sor*50-8):'')}
+ return o={n:'10. Cseréld meg!',h:'f',v0:v,uj:csereld,k:'',
+ segits:function(){if(kesz||fut)return;o.segult=1;h++;var A=adat(sor),M=EGY[A.mibol],N=EGY[A.mi],kt=A.no?'több':'kevesebb',l=R[sor].josol?h-1:h;
+  if(!p){kerdez(cs?'Olvasd le a két kártyát!':'Koppints a két kártyára, és cseréld fel őket!');return}
+  if(!l){kerdez('Nézd az utolsó oszlopot! Hogyan nő?');return}
+  if(l===1){kerdez(A.K+' '+M+' helyett '+A.K+' '+N+(R[sor].josol?' lesz':' lett')+'. Mennyivel '+kt+' ez?');return}
+  if(l===2&&A.K>1){kerdez('Egy '+M+' helyett egy '+N+' '+CEL[A.U]+' '+kt+'. Mennyi '+A.K+' ilyen?');return}
+  kerdez('Számold ki: '+Math.max(A.P.n,A.uj)+' − '+Math.min(A.P.n,A.uj)+'!')},
+ valasz:function(x){var A=adat(sor),q,B2;if(kesz){uz('Ez már kész.');return}
+  if(!p){if(x===A.uj){$('be').value='';if(cs){p=1;h=0;kerdez('Igaz!')}else cserel(function(){p=1;h=0;kerdez('Igaz!')});return}
+   if(v)for(q=0;q<R.length;q++){B2=adat(q);if(q!==sor&&x===B2.uj){uz('Majdnem! Ott '+B2.P.mit+' cserélted. Most '+A.P.mit+' kell!');return}}
+   o.segits();return}
+  if(x===A.D){kovetk();return}
+  if(x===A.uj&&h<1){uz('Ez maga az új szám. Mennyivel '+(A.no?'nagyobb':'kisebb')+' ez, mint '+nevk(A.P.n)+'?');return}
+  o.segits()},
+ parba:function(q,e){var A=adat(sor);if(fut||p||cs||kesz)return;if(q!==A.P.i&&q!==A.P.j){raz(e);uz('Most '+A.P.mit+' cseréld!');return}
+  cserel(function(){kerdez('Melyik szám ez?')})},
+ r:function(){var A=adat(sor),d=cs?A.e:A.d,s='',j,q,x;
+  for(j=v?0:1;j<3;j++){x=oszlop(j);s+=sz(x,22,NEV[j],15,B)+'<g class="kk" data-n="'+j+'"'+(!p&&!cs&&!kesz?' style="cursor:pointer"':'')+'>'+kartya(x-30,34,60,72,d[j],38,j===A.P.i||j===A.P.j?LV:'#fff')+(!p&&!cs&&h&&(j===A.P.i||j===A.P.j)?jelez(x-34,30,68,80):'')+'</g>'}
+  if(p&&!kesz&&h>(R[sor].josol?1:0)){x=126-(A.K-1)*17;for(q=0;q<A.K;q++)s+=kincs(2-A.mibol,x+q*34,150)+kincs(2-A.mi,x+q*34,232);s+='<path d="M126 176v28m-7 -9l7 9l7 -9" fill="none" stroke="'+B+'" stroke-width="3"/>'+sz(182,196,'helyette',15,B)}
+  return s+tabla()}},o.k=kerdes(),o}
+/* a csavar: melyik szám nem változik? */
+function tukor(){var h=0,szolt=false,kesz=0,o;
+ return o={n:'10. Cseréld meg!',h:'f',v0:2,uj:csereld,k:'Írj olyan kétjegyű számot, amelyik nem változik, ha felcseréled a két számjegyét!',
+ segits:function(){if(kesz)return;h++;rajz();$('be').value='';uz(h===1?'Mikor nem venné észre senki, hogy két kártya helyet cserélt?':'Az egyik kártyán 4 van. Mi legyen a másikon, hogy ne látsszon a csere?')},
+ valasz:function(x){if(h>1&&x===4)x=44;if(x<10||x>99){uz('Kétjegyű számot írj!');return}$('be').value='';
+  if(x%11===0){kesz=x;rajz();uz('Igaz!');return}if(kesz){uz('Ez már kész.');return}
+  if(!szolt&&!h){szolt=true;uz(nev(x)+' felcserélve '+ket(ford(x))+'. Ez más szám!');return}o.segits()},
+ parba:function(){},
+ r:function(){var e=kesz?Math.floor(kesz/10):h>1?4:'',m=kesz?kesz%10:'';return kartya_(110,80,66,84,e,42)+kartya_(184,80,66,84,m,42)+'<path d="M282 122H358m-10 -8l10 8l-10 8M292 114l-10 8l10 8" fill="none" stroke="'+B+'" stroke-width="3"/>'+kartya_(390,80,66,84,m,42)+kartya_(464,80,66,84,e,42)}}}
+/* 12. lépcső, melyik lehet: csak a különbség ismert, ezért több megoldás van.
+   ÁLLÍTÁS: a különbség csak azt árulja el, mennyivel nagyobb az egyik számjegy a másiknál; ilyen számból több van, sorban kell keresni. */
+var RAG=['','9-cel','18-cal','27-tel','36-tal','45-tel','54-gyel','63-mal','72-vel','81-gyel'];
+function melyik(v){return v?nemlehet():lehet()}
+function lehet(){var D=18,K=2,JOK=[31,42,53,64,75,86,97],van=[],rendben=false,S=0,h=0,kesz=false,o;
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function hiany(){for(var q=0;q<JOK.length;q++)if(van.indexOf(JOK[q])<0)return q+1;return 0}
+ function vege(){kesz=true;S=3;rajz();uz('Igaz!');if(o.segult)$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> a különbség csak azt árulja el, mennyivel nagyobb az egyik számjegy a másiknál. Ilyen számból több is van: haladj sorban, hogy egy se maradjon ki!';kovetkezo(o,['Most: melyik nem lehet? ▶'])}
+ return o={n:'12. Melyik lehet?',h:'f',v0:0,uj:melyik,k:'Felcseréltem egy kétjegyű szám két számjegyét, és 18-cal kisebb kétjegyű számot kaptam. Melyik szám lehetett? Írd fel mindet!',
+ gombok:function(){if(!kesz&&S!==1&&S!==2)gomb('Nincs több!',function(){if(!van.length){uz('Van ilyen szám! Keress egyet!');return}if(!hiany()){vege();return}if(rendben||S===3){o.segits();return}o.segult=1;rendben=true;kerdez('Van még! Sorba raktam őket. Melyik hiányzik?')})},
+ segits:function(){if(kesz)return;o.segult=1;
+  if(van.length||S===3){S=3;h=hiany();kerdez(h?'A második számjegy '+h+'. Mi legyen az első?':'Ha a második 8, az első 10 lenne. Van ilyen számjegy?');return}
+  if(!S){S=1;kerdez('A szám 18-cal kisebb lett. Hány zacskó helyett lett érme?');return}
+  kerdez(S===1?'Egy zacskó helyett egy érme 9-cel kevesebb. Hányszor van meg a 18-ban a 9?':'A második számjegy 1. Az első 2-vel nagyobb nála.')},
+ valasz:function(x){var q,d;if(kesz){uz('Ez már kész.');return}
+  if(x<10){if(S===1&&x===K){S=2;kerdez('Igaz! Az első számjegy tehát 2-vel nagyobb a másodiknál. Ha a második 1, mi az első?');return}
+   if(S===2&&x===3)x=31;else if(S===3&&(q=hiany())&&x===q+K)x=JOK[q-1];else if(S){o.segits();return}else{uz('Kétjegyű számot írj!');return}}
+  $('be').value='';if(x>99){uz('Ez nem kétjegyű szám.');return}if(x===20){uz('A 20 felcserélve 02, és az nem kétjegyű.');return}
+  d=x-ford(x);if(van.indexOf(x)>=0){uz('Ez már megvan.');return}
+  if(d===D){van.push(x);if(S===1||S===2)S=3;rajz();uz(van.length===1?'Igaz! Van még ilyen?':'Igaz!');return}
+  uz(d===0?nev(x)+' felcserélve ugyanannyi marad.':d<0?nev(x)+' felcserélve '+ford(x)+'. Az nagyobb, nem kisebb!':nev(x)+' felcserélve '+ket(ford(x))+'. Ez nem 18-cal kisebb, hanem '+RAG[d/9]+'!')},
+ parba:function(){},
+ r:function(){var s='',q,x,a=van.slice(),jo;
+  if(S===1||S===2)return '<g transform="translate(200 90) scale(2.1)">'+kincs(1,0,0)+'</g><path d="M262 90H342m-10 -8l10 8l-10 8" fill="none" stroke="'+B+'" stroke-width="3"/>'+sz(302,78,'helyette',15,B)+'<g transform="translate(404 90) scale(2.1)">'+kincs(0,0,0)+'</g>'+sz(500,98,'− 9',28,LILA)+(S===2?kartya_(262,170,54,66,'',34)+kartya(322,170,54,66,1,34):sz(320,215,'? · 9 = 18',32));
+  if(S===3){for(q=1;q<10;q++){x=8+(q-1)*70;jo=q<8&&van.indexOf(JOK[q-1])>=0;s+=(jo?kartya(x,70,30,44,q+K,24,LV):q>7&&kesz?kartya(x,70,30,44,'',24,SZ):kartya_(x,70,30,44,'',24))+kartya(x+32,70,30,44,q,24,q>7&&kesz?SZ:'#fff')+(jo?sz(x+31,148,'↓',20,B)+sz(x+31,180,ford(JOK[q-1]),22,Q):'')+(!kesz&&h===q&&!jo?jelez(x-4,65,70,54):'')}return s}
+  s='<rect x="20" y="150" width="600" height="14" rx="4" fill="#a0642f" stroke="'+B+'" stroke-width="2"/>';if(rendben)a.sort(function(p,q){return p-q});
+  a.forEach(function(n,k){s+=kartya(32+k*84,92,72,58,n,30,SA)+sz(68+k*84,192,ford(n),22,Q)});return s+(a.length?'':sz(320,120,'?',50,LILA))}}}
+function nemlehet(){var OPC=[41,25,63,54,85],NEM=[25,54],jel=[],h=0,kesz=false,o;
+ return o={n:'12. Melyik lehet?',h:'f',v0:1,uj:melyik,valaszt:1,k:'Márti néni 27 évvel idősebb Áronnál. Áron életkora visszafelé olvasva éppen Márti néni életkora. Hány éves NEM lehet Márti néni? Koppints mindre, amelyik nem lehet!',
+ segits:function(){if(kesz)return;h++;o.segult=1;rajz();uz(h===1?'Ha Márti néni 41 éves, hány éves Áron? Nézd meg így mindegyiket!':h===2?'Alul ott van Áron kora. Hol nem jön ki a 27 év?':h===3?'63 − 36 = 27, ez lehet. Nézd meg ugyanígy az 54-et!':'Ha Márti néni 25 éves, Áron 52. Melyikük az idősebb?')},
+ ellenor:function(){var rossz;if(kesz){uz('Igaz!');return}if(!jel.length){uz('Koppints arra, amelyik nem lehet!');return}
+  rossz=jel.filter(function(n){return NEM.indexOf(n)<0})[0];if(rossz){o.segult=1;uz(nev(rossz)+' lehet: '+rossz+' − '+ford(rossz)+' = 27.');return}
+  if(jel.length<NEM.length){o.segult=1;uz('Ez tényleg nem lehet. De van még egy!');return}
+  kesz=true;rajz();uz('Igaz!');if(o.segult)$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> olvasd vissza a számot, és nézd meg a különbséget! Figyelj arra is, hogy melyikük az idősebb!'},
+ parba:function(n,e){if(kesz)return;var q=jel.indexOf(n);if(q<0)jel.push(n);else jel.splice(q,1);rajz();uz('')},
+ r:function(){var lat=h>1||kesz;return sz(50,96,'Márti néni',15,B)+(lat?sz(50,190,'Áron',15,B):'')+OPC.map(function(n,q){var x=108+q*105,y=46,be=jel.indexOf(n)>=0,d=n-ford(n);return '<g class="kk" data-n="'+n+'" style="cursor:pointer">'+kartya(x,y,88,88,n,38,be?SZ:kesz?'#bfe8cd':'#fff')+(be?'<path d="M'+(x+10)+' '+(y+10)+'l68 68m0 -68l-68 68" stroke="#c0574f" stroke-width="6" stroke-linecap="round" opacity=".75"/>':'')+'</g>'+(lat?sz(x+44,192,ford(n),28,Q):'')+(kesz?sz(x+44,234,d===27?'27 év':d>0?'csak '+d+' év':'fiatalabb!',17,d===27?ZOLD:'#c0574f'):'')}).join('')}}}
+/* 6. lépcső, „Tudsz nagyobbat?”: bármelyik jó számból indul, és azt javítja; a jobb szám mindig a torony fölé kerül.
+   ÁLLÍTÁS: az első számjegy ér a legtöbbet, ezért azzal kell kezdeni; utána ugyanígy balról jobbra. */
+var LN=[{O:12,a:930,e:9,bol:'12-ből',mt:'3-at'},{O:15,a:960,e:9,bol:'15-ből',mt:'6-ot'},{O:14,a:149,e:1,bol:'14-ből',mt:'13-at',kicsi:1}];
+function legnagyobb(v){var P=LN[v],M=P.O-P.e,ki=P.kicsi,nb=ki?'kisebb':'nagyobb',nbt=ki?'kisebbet':'nagyobbat',top=0,volt=[],S=0,h=0,all=0,kesz=false,o;
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function lep(s,t){S=s;h=0;kerdez(t)}
+ function jobb(a,b){return ki?a<b:a>b}
+ function jegyek(n){return String(n).split('').map(Number)}
+ function melyiket(){lep(2,'Melyik számjegyet érdemes '+(ki?'csökkenteni':'növelni')+'? Koppints rá!')}
+ function maradek(t){lep(4,t+'Mennyi marad a '+P.bol+' a másik két számjegyre?')}
+ function tovabb(){if(jegyek(top)[0]===P.e)maradek('Az első már '+P.e+', annál '+nb+' nem lehet. ');else melyiket()}
+ return o={n:'6. Legnagyobb',h:'f',v0:v,uj:legnagyobb,a:P.a,k:'Melyik a leg'+nb+' háromjegyű szám, amelynek a számjegyei különbözők, és az összegük '+P.O+'?',
+ segits:function(){if(kesz||fut)return;o.segult=1;
+  if(!top){S=1;kerdez('Írj egy ilyen számot, bármelyiket! Utána javíthatsz rajta.');return}
+  if(S<2){tovabb();return}
+  h++;
+  if(S===2){kerdez('Melyik helyen '+(ki?'csökken':'nő')+' a legtöbbet a szám, ha 1-gyel '+(ki?'csökkented':'növeled')+' a számjegyet?');return}
+  if(S===3){kerdez(ki?'0-val nem kezdődhet háromjegyű szám. Melyik a következő?':'0, 1, 2, 3… Melyik az utolsó számjegy?');return}
+  if(S===4){kerdez('Mennyi a '+P.O+' − '+P.e+'?');return}
+  kerdez(h===1?'Megint balról kezdd: a tízesek helyére a lehető leg'+(ki?'kevesebb':'több')+' kerüljön!':ki?'Az egyesek helyére legfeljebb 9 fér. Mennyi jut a tízesek helyére?':'Ha a tízesek helyére mind a '+M+' odakerül, mi jut az egyesekére?')},
+ valasz:function(x){var d,q,e;if(kesz){uz(x===P.a?'Igaz!':'Ez már kész.');return}
+  if(x===P.a){if(o.segult){kesz=true;if(top)volt.push(top);top=x;rajz();$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> az első számjegy ér a legtöbbet, ezért azzal kezdd! Aztán nézd meg, mennyi marad, és haladj tovább balról jobbra.'}$('be').value='';uz('Igaz!');kovetkezo(o,['Most egy ugyanilyen ▶','Most a legkisebb ▶']);return}
+  if(S===3&&x===P.e){maradek('Igaz! ');return}
+  if(S===4&&x===M){lep(5,'Igaz! Oszd el a '+P.mt+' a két hely között! Melyik lesz ez a szám?');return}
+  if(S===5&&h>1&&x===(ki?4:0)){kerdez('Igaz! Akkor melyik ez a szám?');return}
+  if(S===2&&x<10){$('be').value='';uz('Koppints arra a számjegyre, amelyiket '+(ki?'csökkentenéd':'növelnéd')+'!');return}
+  if(S===3&&!ki&&x<100){$('be').value='';uz(x<9?'Van ennél nagyobb számjegy is.':'Egy helyre csak egy számjegy fér!');return}
+  if(x<100||x>999){if(S===3||S===4){o.segits();return}uz('Háromjegyű számot írj!');return}
+  d=jegyek(x);$('be').value='';for(q=0;q<3;q++)if(d.indexOf(d[q])!==q){uz('Ebben két '+d[q]+'-'+['ás','es','es','as','es','ös','os','es','as','es'][d[q]]+' van. Különböző számjegyek kellenek!');return}
+  e=d[0]+d[1]+d[2];if(e!==P.O){uz(d.join(' + ')+' = '+e+'. Az összeg '+P.O+' legyen!');return}
+  o.segult=1;if(x===top||volt.indexOf(x)>=0){uz('Ez már megvan. Tudsz '+nbt+'?');return}
+  if(top&&!jobb(x,top)){all++;if(all>1&&S<2){tovabb();return}uz('Ez is jó szám, de '+(ki?'nagyobb':'kisebb')+', mint '+nevk(top)+'. Tudsz '+nbt+'?');return}
+  if(top&&jegyek(x)[0]===jegyek(top)[0])all++;
+  if(top)volt.push(top);top=x;
+  if(S===5){kerdez('Ez már '+nb+'! Tudsz még '+nbt+'?');return}
+  S=1;h=0;if(all>1){tovabb();return}
+  kerdez(volt.length?'Ez '+nb+'! Tudsz még '+nbt+'?':'Ez jó szám. Tudsz '+nbt+'?')},
+ parba:function(n,e){if(S!==2||fut)return;if(!n){lep(3,'Igaz! Mi a leg'+nb+' számjegy, ami ide kerülhet?');return}
+  raz(e);uz('Így a szám csak '+(n===1?'10-zel':'1-gyel')+' '+(ki?'csökken':'nő')+'. Van jobb hely?')},
+ r:function(){var s='',d=top?jegyek(top):['','',''],q,x,t,c,n,a=volt.slice(-4);
+  for(q=0;q<3;q++){x=36+q*104;t=kesz?d[q]:S>3?q?'':P.e:S===3?q?'':'?':d[q];c=kesz||S>3&&!q?LV:'#fff';s+=sz(x+44,38,NEV[q],16,B)+'<g class="kk" data-n="'+q+'"'+(S===2?' style="cursor:pointer"':'')+'>'+kartya(x,52,88,108,t,56,c)+'</g>'+(S===2||S===3&&!q?jelez(x-5,47,98,118):'')}
+  if(kesz)s+=sz(184,212,d.join(' + ')+' = '+P.O,30,ZOLD);else if(S===4&&h)s+=sz(184,212,P.O+' − '+P.e+' = ?',30);else if(S===5)s+=sz(236,212,M+' jut a két helyre',20,B)+'<path d="M144 170v10h184v-10" fill="none" stroke="'+B+'" stroke-width="2.5"/>';
+  else if(S===2&&h)s+=[100,10,1].map(function(m,g){return sz(80+g*104,196,(ki?'− ':'+ ')+m,24,LILA)}).join('');
+  s+='<rect x="420" y="244" width="180" height="12" rx="4" fill="#a0642f" stroke="'+B+'" stroke-width="2"/>';
+  if(top&&(kesz||S>2))a=volt.concat(top).slice(-4);
+  for(n=0;n<a.length;n++)s+=kartya(450,200-n*46,120,42,a[n],24,n===a.length-1&&(kesz||S>2)?kesz?'#bfe8cd':SA:'#fff');
+  return s}}}
+/* 6. lépcső, letakart számjegy: a gyerek maga ír a letakart helyekre, és megpróbálja megfordítani a sorrendet.
+   ÁLLÍTÁS: ha két szám ugyanannyi jegyű, az első számjegy dönt; ha az egyforma, a következő. */
+var LT=[{p:[[5,'',2],[4,9,'']],ig:'biztos',pl:[[5,1,2],[4,9,6]]},{p:[[5,'',2],[5,3,'']],ig:'lehet, de nem biztos',pl:[[5,7,2],[5,3,8]],pl2:[[5,0,2],[5,3,8]]},{p:[[6,8,''],[7,'',1]],ig:'lehetetlen',pl2:[[6,8,4],[7,2,1]]}];
+function letakart(v){var P=LT[v],ig=P.ig,biz=ig==='biztos',nem=ig==='lehetetlen',hol=P.p.map(function(a){return a.indexOf('')}),be=['',''],akt=0,S=0,cel=0,proba=0,szazas=false,van=['',''],kesz=false,o;
+ var KI=['az első','a második'];
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function szam(a){return a.join('')}
+ function jegyek(k){return P.p[k].map(function(d,j){return j===hol[k]?be[k]:d})}
+ function kerd(){return 'Tudsz olyan számjegyeket írni a letakart helyekre, hogy '+KI[cel]+' szám legyen a nagyobb?'}
+ function jel(a,b){return +a>+b?'>':+a<+b?'<':'='}
+ function biztat(){
+  if(be[0]===''||be[1]==='')return 'Írj egy számjegyet a villogó kártyára!';
+  if(+szam(jegyek(0))===+szam(jegyek(1)))return 'Most egyformák. Koppints arra a kártyára, amelyiket átírnád!';
+  if(proba<2)return 'Most '+KI[1-cel]+' a nagyobb. Írj mást! Koppints arra a kártyára, amelyiket átírnád!';
+  if(proba<3)return 'Még mindig '+KI[1-cel]+' a nagyobb. Hogyan lenne '+KI[cel]+' a lehető legnagyobb?';
+  if(!biz&&!nem)return 'Legyen '+KI[cel]+' a lehető legnagyobb, '+KI[1-cel]+' pedig a lehető legkisebb!';
+  szazas=true;return 'Nézd a százasokat! Segíthet itt bármelyik letakart számjegy?'}
+ function valaszt(t){if(kesz||fut)return;
+  if(t===ig&&!S){kesz=true;uz('Igaz!');kovetkezo(o,LTT);return}
+  if(t===ig&&proba){kesz=true;szazas=true;[0,1].forEach(function(k){var e=k?P.pl2:P.pl;if(!van[k]&&e)van[k]=szam(e[0])+' '+(k?'<':'>')+' '+szam(e[1])});rajz();uz('Igaz!');
+   $('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> ha két szám ugyanannyi jegyű, az első számjegy dönt. Ha az egyforma, nézd a következőt!';kovetkezo(o,LTT);return}
+  o.segult=1;if(t===ig){kerdez('Próbáld ki! Írj számjegyeket a letakart helyekre!');return}
+  var c=t==='lehetetlen'?0:nem?0:1;
+  if(van[c]){kerdez('Nézd: '+van[c]+'. Itt '+KI[c]+' a nagyobb!');return}
+  if(!S||c!==cel||!proba){S=1;cel=c;kerdez(kerd());return}
+  kerdez('Akkor mutass olyat, ahol '+KI[c]+' a nagyobb!')}
+ return o={n:'6. Letakart',h:'f',v0:v,uj:letakart,k:'Két számban egy-egy számjegyet letakartunk. Az első szám a nagyobb?',
+ gombok:function(){var d=S&&!kesz?'':'none';$('be').style.display=d;$('ur').querySelector('button').style.display=d;if(!kesz)['biztos','lehet, de nem biztos','lehetetlen'].forEach(function(t){gomb(t,function(){valaszt(t)})})},
+ segits:function(){if(kesz)return;o.segult=1;if(!S){S=1;cel=nem?0:1;kerdez(kerd());return}if(van[0]&&van[1]){kerdez('Ilyen is van, olyan is. Mi a válasz?');return}if(be[0]!==''&&be[1]!=='')proba++;kerdez(biztat())},
+ valasz:function(x){var a,b,k;if(kesz||!S)return;if(x>9){$('be').value='';uz('Egy helyre csak egy számjegy fér!');return}
+  be[akt]=x;akt=1-akt;if(be[0]===''||be[1]===''){kerdez('Most a másik letakart helyre!');return}
+  a=szam(jegyek(0));b=szam(jegyek(1));proba++;
+  if(+a===+b){kerdez('Most egyformák. Írj mást!');return}
+  k=+a>+b?0:1;if(!van[k])van[k]=a+' '+jel(a,b)+' '+b;
+  if(van[0]&&van[1]){kerdez('Ilyen is van, olyan is. Mi a válasz?');return}
+  if(k===cel){cel=1-cel;proba=1;kerdez('Igaz! És olyat tudsz, hogy '+KI[cel]+' legyen a nagyobb?');return}
+  kerdez(biztat())},
+ parba:function(n){if(!S||kesz)return;akt=n;szazas=false;rajz();$('be').value='';uz('Mit írsz ide?')},
+ r:function(){var s='',k,j,x,d,tele=be[0]!==''&&be[1]!=='',hely;
+  for(k=0;k<2;k++)for(j=0;j<3;j++){x=42+k*322+j*80;hely=j===hol[k];d=hely?be[k]:P.p[k][j];
+   s+=hely?'<g class="kk" data-n="'+k+'"'+(S&&!kesz?' style="cursor:pointer"':'')+'>'+kartya(x,24,72,92,d,46,d===''?LILA:LV)+'</g>'+(S&&!kesz&&akt===k&&!szazas?jelez(x-5,19,82,102):''):kartya(x,24,72,92,d,46,szazas&&(j===0||ig==='lehet, de nem biztos'&&j<2)?SA:'#fff');
+   if(szazas&&!kesz&&!j)s+=jelez(x-5,19,82,102)}
+  if(tele)s+=sz(320,86,jel(szam(jegyek(0)),szam(jegyek(1))),48,LILA);if(!S)return s;
+  for(k=0;k<2;k++){x=20+k*306;s+='<rect x="'+x+'" y="146" width="294" height="96" rx="12" fill="'+(van[k]?'#fff':SZ)+'" stroke="'+B+'" stroke-width="2"/>'+sz(x+147,174,KI[k]+' a nagyobb',17,B)+sz(x+147,218,van[k]||(kesz?'ilyen nincs':'?'),kesz&&!van[k]?24:28,van[k]?ZOLD:kesz?'#c0574f':Q)}
+  return s}}}
+var LTT=['Most egy másik ▶','Most még egy ▶'];
+/* 7. lépcső, „Írd fel mindet!”: a megtalált szám az első számjegye szerinti helyre kerül, az üres hely látszik.
+   ÁLLÍTÁS: ha sorban haladok, látom, ha kimarad valami, és tudom, mikor van meg mind. */
+var IM=[{k:'kétjegyű számot, amelyben a számjegyek összege 4',o:4,elso:1},{k:'kétjegyű számot, amelyben az első számjegy 5-tel nagyobb a másodiknál',kul:5,elso:5},{k:'háromjegyű számot, amelyben a számjegyek összege 3',o:3,elso:1,h:1}],
+IMT=['Most egy másik ▶','Most háromjegyűek ▶'];
+function mindet(v){var P=IM[v],JOK=[],van=[],rend=false,cel=0,h=0,kezd=0,kesz=false,o,n0,also=P.h?100:10;
+ for(n0=also;n0<also*10;n0++)if(!baj(n0))JOK.push(n0);
+ function jegyek(n){return String(n).split('').map(Number)}
+ function baj(n){var d=jegyek(n),e=d.reduce(function(a,b){return a+b},0);
+  if(P.o)return e===P.o?'':d.join(' + ')+' = '+e+'. Az összeg '+P.o+' legyen!';
+  return d[0]-d[1]===P.kul?'':d[0]<=d[1]?'Az első számjegy legyen a nagyobb!':d[0]+' − '+d[1]+' = '+(d[0]-d[1])+'. Az első '+P.kul+'-tel legyen nagyobb!'}
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function hiany(){return JOK.filter(function(n){return van.indexOf(n)<0})[0]||0}
+ function sorban(){var n=1,c=1,k;for(k=1;k<van.length;k++){if(van[k]<van[k-1])n=0;else c=0}return !!(n||c)}
+ function fej(n){return Math.floor(n/also)}
+ function kov(){var x=hiany();return x?fej(x):P.o?P.o+1:0}   /* a következő üres hely; a végén az első, ahová már semmi nem fér */
+ function vege(){var s=sorban();kesz=true;if(o.segult||!s){rend=true;rajz()}$('be').value='';uz(s||o.segult?'Igaz!':'Igaz! Nézd, így állnak sorban!');
+  if(o.segult)$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> haladj sorban az első számjegy szerint'+(P.h?', azon belül a második szerint':'')+'! Így látod, ha kimarad valami, és tudod, mikor van meg mind.';kovetkezo(o,IMT)}
+ function kerd(){var x=hiany(),d=jegyek(x||1),q=cel;
+  if(!q)return 'Van 9-nél nagyobb számjegy?';
+  if(!x)return h<2?'Az első számjegy '+q+'. Mi kell mellé?':nev(q)+' magában is több, mint '+P.o+'. Jöhet még nagyobb első számjegy?';
+  if(P.h)return h<2?'Nézd '+(q===1?'az 1-gyel':q===2?'a 2-vel':'a 3-mal')+' kezdődőket! Ott a második számjegy szerint haladj!':'Ha az első '+d[0]+', a második '+d[1]+', mi a harmadik?';
+  return h<2?'Az első számjegy '+q+'. Mi kell mellé?':P.o?'Mennyit kell '+(q===1?'az ':'a ')+q+'-'+['','hez','höz','hoz','hez'][q]+' adni, hogy '+P.o+' legyen?':'Melyik számjegy kisebb 5-tel, mint '+nevk(q)+'?'}
+ return o={n:'7. Írd fel mindet!',h:'f',v0:v,uj:mindet,k:'Írd fel az összes '+P.k+'! Haladj sorban, hogy egy se maradjon ki!',
+ gombok:function(){if(!kesz)gomb('Nincs több!',function(){if(!van.length){uz('Van ilyen szám! Keress egyet!');return}if(!hiany()){vege();return}
+   o.segult=1;if(rend){o.segits();return}rend=true;kerdez('Van még! Mindegyiket a helyére tettem. Mi hiányzik?')})},
+ segits:function(){if(kesz)return;o.segult=1;rend=true;if(P.kul&&!kezd&&van.indexOf(JOK[0])<0){kezd=1;kerdez('Mi lehet a legkisebb első számjegy?');return}
+  if(kezd===1){kerdez('A második számjegy a legkisebb legyen, 0. Mennyi akkor az első?');return}
+  if(cel!==kov())h=0;cel=kov();h++;kerdez(kerd())},
+ valasz:function(x){var d,b,volt=sorban();if(kesz){uz('Ez már kész.');return}$('be').value='';
+  if(kezd===1&&x<10){if(x===P.elso){kezd=2;cel=P.elso;h=1;kerdez('Igaz! Az első számjegy '+cel+'. Mi kell mellé?')}else uz('Ha az első '+x+', '+(x<5?'nincs nála 5-tel kisebb számjegy.':'a második '+(x-5)+'. Lehet még kisebb?'));return}
+  if(x<10&&cel){if(!P.h)x+=10*cel;else if(h>1&&hiany())x+=10*Math.floor(hiany()/10)}
+  if(x<also||x>=also*10){uz((P.h?'Három':'Két')+'jegyű számot írj!');return}
+  if(b=baj(x)){uz(b);return}if(van.indexOf(x)>=0){uz('Ez már megvan.');return}
+  if(kezd===1&&x===JOK[0])kezd=2;
+  van.push(x);h=0;if(rend&&cel){cel=kov();kerdez('Igaz! Mi jön utána?');return}
+  rajz();uz(rend||sorban()?'Igaz!':volt?'Ez is jó! De haladj sorban: a rendből látod, ha kimarad valami.':'Ez is jó!')},
+ parba:function(){},
+ r:function(){var s='',q,x,y,t,ki,jo;
+  if(!rend)return '<rect x="20" y="170" width="600" height="14" rx="4" fill="#a0642f" stroke="'+B+'" stroke-width="2"/>'+van.map(function(n,k){return kartya(30+k*98,112,88,58,n,30,SA)}).join('');
+  if(P.h){for(q=1;q<5;q++){y=10+(q-1)*64;ki=kesz&&q>P.o;s+='<rect x="14" y="'+y+'" width="612" height="56" rx="10" fill="'+(ki?SZ:'#fff')+'" stroke="#d8c7a8" stroke-width="2"/>'+kartya(24,y+6,34,44,q,24,ki?SZ:'#fff')+[62,100].map(function(z){return ki?kartya(z,y+6,34,44,'',24,SZ):kartya_(z,y+6,34,44,'',24)}).join('');
+    if(!kesz&&cel===q&&!(h>1&&hiany()))s+=jelez(14,y,612,56)}
+   van.forEach(function(n){var d=jegyek(n);s+='<g'+(kesz?' class="esik"':'')+'>'+kartya(158+d[1]*116,10+(d[0]-1)*64+6,100,44,n,26,LV)+'</g>'});
+   if(!kesz&&cel&&h>1&&hiany()){t=jegyek(hiany());x=158+t[1]*116;y=10+(t[0]-1)*64+6;s+=kartya(x,y,30,44,t[0],24)+kartya(x+34,y,30,44,t[1],24)+kartya_(x+68,y,30,44,'',24)+jelez(x-5,y-5,108,54)}
+   return s}
+  for(q=1;q<10;q++){x=8+(q-1)*70;jo=van.filter(function(n){return fej(n)===q})[0];ki=P.kul&&kezd===2&&q<P.elso||kesz&&!jo;
+   s+=kartya(x,96,30,52,q,26,ki?SZ:'#fff')+(jo?kartya(x+32,96,30,52,jo%10,26,LV):ki?kartya(x+32,96,30,52,'',26,SZ):kartya_(x+32,96,30,52,'',26))+(!kesz&&cel===q&&!jo?jelez(x-4,91,70,62):'')}
+  return s}}}
+/* 13. lépcső, vegyesen: ugyanarról a számsorról más-más kérdés. A segítség első kérdése mindig ugyanaz, utána a tanult lépcső segítsége jön.
+   ÁLLÍTÁS: először eldöntöm, mit kell megszámolnom: számot vagy számjegyet. */
+var VGT=['Most egy másik kérdés ▶','Most egy másik kérdés ▶'],VG=[{k:'Hány páros szám van köztük?',a:6,mi:0,uj:function(){return fele(2)},ujra:'hány páros SZÁM van köztük?'},
+{k:'Hány számjegyet írtam le?',a:21,mi:1,uj:function(){return szamjegy(2)},ujra:'hány SZÁMJEGYET írtam le?'},{k:'Hány 1-es számjegyet írtam le?',a:10,mi:1,uj:function(){return hanyas(2)},ujra:'hány 1-es SZÁMJEGYET írtam le?'}];
+function vegyes(v){var P=VG[v],S=0,maj=0,mell=0,o;
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function valaszt(m){if(m!==P.mi){uz('Olvasd el újra: '+P.ujra);return}
+  var b=P.uj();b.n=o.n;b.v0=v;b.uj=vegyes;b.k=o.k;b.cim=VGT;b.szab='először döntsd el, mit kell megszámolnod: számot vagy számjegyet!';F[i]=b;b.segits();uz('Igaz! '+$('uz').textContent)}
+ return o={n:'13. Vegyesen',h:'f',v0:v,uj:vegyes,a:P.a,k:'Leírom a számokat 7-től 18-ig, a két végét is. '+P.k,
+ gombok:function(){if(S)['Számokat','Számjegyeket'].forEach(function(t,m){gomb(t,function(){valaszt(m)})})},
+ segits:function(){o.segult=1;S=1;kerdez('Számokat vagy számjegyeket kell számolnod?')},
+ valasz:function(x){var t='';if(x===P.a){$('be').value='';uz('Igaz!');kovetkezo(o,VGT);return}
+  if(mell&&x===mell){mell=0;$('be').value='';uz('Igaz! Akkor hány 1-est írtam le összesen?');return}
+  if(!S&&!maj){if(!v)t=x===12?'Ennyi szám van összesen. De mind páros?':x===5||x===7?'Majdnem! A 8 is kell, és a 18 is.':'';
+   else if(v===1)t=x===24?'Mindegyik számban két számjegy van?':x>17&&x<21?'Majdnem! A 7 is kell, és a 18 is.':'';else if(x===9){mell=2;t='Majdnem! Hány 1-es van a 11-ben?'}}
+  if(t){maj=1;uz(t);return}o.segits()},
+ parba:function(m){if(S)valaszt(m)},
+ r:function(){var s=[[7,15],[16,18]].map(function(t,g){var s='',n,x=g?214:43,W;for(n=t[0];n<=t[1];n++){W=n<10?30:64;s+=szamKartya(x,(S?10:44)+g*68,n,0,30,52,24);x+=W+10}return s}).join('');
+  if(!S)return s;return s+[0,1].map(function(m){var x=m?352:88;return '<g class="kk" data-n="'+m+'" style="cursor:pointer"><rect x="'+x+'" y="160" width="200" height="96" rx="12" fill="#fff" stroke="'+B+'" stroke-width="2"/>'+szamKartya(x+68,172,12,m,30,48,24)+sz(x+100,244,m?'számjegyek':'szám',17,B)+'</g>'+jelez(x-5,155,210,106)}).join('')}}}
+/* a testvérfeladat gombja */
+function kovetkezo(f,cimek){$('extra').innerHTML='';if(cimek[f.v0])gomb(cimek[f.v0],function(){F[i]=f.uj(f.v0+1);seg=kint=false;st=0;$('be').value='';rajz();uz('')})}
+var LE=[{p:6,u:13,k:'Hány szám van 6-tól 13-ig, ha a két végét is számolod? Szedd le, ami nem kell!'},{p:4,u:12,ki:1,k:'Hány egész szám nagyobb 4-nél, de kisebb 12-nél? Szedd le, ami nem kell!'}],
+SZAM=[{p:28,u:64,k:'Hány szám van 28-tól 64-ig, ha a két végét is számolod?',pt:'28-at'},{p:35,u:82,k:'Hány szám van 35-től 82-ig, ha a két végét is számolod?',pt:'35-öt'},{p:17,u:45,ki:1,k:'Hány olyan egész szám van, amely nagyobb 17-nél, de kisebb 45-nél?',pt:'18-at',vt:'44-et'}];
+var levett=[],Q='#a39480',SZ='#efe6d6',SA='#ffe9a8',ARANY='#ffd866',ZOLD='#2f8757',LILA='#8b5fd0',SZAG=' stroke="#c9b79f" stroke-width="2" stroke-dasharray="6 6"';
+function nevk(n){return nev(n).toLowerCase()}
+function ketVeg(p,u){return kartya(120,100,90,60,p,32)+sz(320,142,'…',44)+kartya(430,100,90,60,u,32)}
+function jelez(x,y,w,h){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="11" fill="none" stroke="'+LILA+'" stroke-width="4"><animate attributeName="stroke-width" values="3;8;3" dur="1.4s" repeatCount="indefinite"/></rect>'}
+/* 1. lépcső: a szám a koppintásra számjegyekre válik szét (fehér kártya = szám, sárga kártya = számjegy).
+   ÁLLÍTÁS: egy szám több számjegyből is állhat; az egyjegyű egy számjegy, a kétjegyű kettő. */
+var SJ=[{p:6,u:15},{p:8,u:21},{p:7,u:18}],SJT=['Most egy ugyanilyen ▶'];
+function bol(n){return n+(/[368]$|20$/.test(n)?'-ból':'-ből')}
+/* egy szám kártyája: egyben fehér, szétszedve sárga számjegyek; m = a számjegy szélessége */
+function szamKartya(x,y,n,szet,m,h,bt){var t=String(n),w=t.length*m+(t.length-1)*4,j,s='';if(!szet)return kartya(x,y,w,h,t,bt);for(j=0;j<t.length;j++)s+=kartya(x+j*(m+4),y,m,h,t[j],bt,SA);return s}
+/* koppintásra szétválik: a két számjegy a helyére csúszik */
+function szetvalik(n,m){var e=$('kep').querySelector('.kk[data-n="'+n+'"]'),c=e?e.querySelectorAll('rect,text'):[];
+ [].forEach.call(c,function(k,q){var bal=c.length>2&&q<2?1:c.length>2?-1:0;k.animate(c.length>2?[{transform:'translate('+bal*(m/2+2)+'px,0)'},{transform:'translate(0,0)'}]:[{transform:'translate(0,0)'},{transform:'translate(0,-8px)'},{transform:'translate(0,0)'}],{duration:450,easing:'ease-out'})})}
+function szamjegy(v){var P=SJ[v],E=10-P.p,K=P.u-9,N=E+K,D=E+2*K,S=0,h=0,maj=0,mell=0,kesz=false,szet=[],egy=0,ket_=0,o;
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function lep(s,t){S=s;h=0;kerdez(t)}
+ return o={n:'1. Számjegy',h:'f',v0:v,uj:szamjegy,a:D,k:'Leírom a számokat '+P.p+'-tól '+P.u+'-ig, a két végét is. Hány számjegyet írtam le?',
+ segits:function(){if(kesz||fut)return;o.segult=1;
+  if(S<2){S=1;kerdez(!egy?'Koppints a 9-re'+(ket_?'!':', aztán a 10-re!'):'Most koppints a 10-re!');return}
+  h++;
+  if(S===2){kerdez('Számold meg a sárga kártyákat a '+ket_+' helyén!');return}
+  if(S===3){kerdez(h===1?'A 10 az első kétjegyű. Onnan számolj '+P.u+'-ig!':'Megszámoztam őket. Hány van?');return}
+  mell=h===1?E:0;kerdez(h===1?'A kétjegyűekben '+K+'-szor 2 számjegy van. És az egyjegyűekben?':'Szétszedtem mindet. Számold meg a sárga kártyákat!')},
+ valasz:function(x){if(kesz){uz(x===D?'Igaz!':'Ez már kész.');return}
+  if(x===D){if(o.segult){kesz=true;rajz();$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> '+(o.szab||'az egyjegyű szám egy számjegy, a kétjegyű kettő, a háromjegyű három. Számold meg őket külön!')}$('be').value='';uz('Igaz!');kovetkezo(o,o.cim||SJT);return}
+  /* mellékkérdésre („Hány számjegy van a 10-ben?”, „És az egyjegyűekben?”) is válaszolhat */
+  if(mell&&x===mell&&(S===0||S===4)){mell=0;kerdez('Igaz! Akkor hány számjegyet írtam le összesen?');return}
+  if(S===2&&x===2){lep(3,'Igaz! Hány ilyen kétjegyű szám van a sorban?');return}
+  if(S===3&&x===K){lep(4,'Igaz! Akkor hány számjegyet írtam le összesen?');return}
+  if(S===3&&x===N){uz('Ennyi szám van összesen. De mind kétjegyű?');return}
+  if(S===3&&x===K-1){uz('Majdnem! A 10 is kell, és '+nevk(P.u)+' is.');return}
+  if(S===4&&x===2*K){mell=E;uz('Ennyi van a kétjegyűekben. És az egyjegyűekben?');return}
+  if((!S&&!maj||S===4&&h<1)&&x===N){maj=1;mell=2;if(S)h=1;uz('Ennyi számot írtam le. Hány számjegy van a 10-ben?');return}
+  if(!S&&!maj&&x===2*N){maj=1;uz('Mindegyik számban két számjegy van?');return}
+  if(!S&&!maj&&x<D&&x>D-4){maj=1;uz('Majdnem! '+nev(P.p)+' is kell, és '+nevk(P.u)+' is.');return}
+  o.segits()},
+ parba:function(n){if(S!==1||szet.indexOf(n)>=0)return;szet.push(n);if(n<10)egy=n;else ket_=n;
+  if(egy&&ket_)lep(2,'Hány számjegy lett a '+bol(ket_)+'?');else kerdez(egy?'Most koppints a 10-re!':'Most koppints a 9-re!');szetvalik(n,30)},
+ r:function(){var s='',sorok=[[]],w=0,n,q,mind=kesz||S===4&&h>1;if(v&&!S&&!kesz)return ketVeg(P.p,P.u);
+  for(n=P.p;n<=P.u;n++){q=n<10?30:64;if(w+q>620){sorok.push([]);w=0}sorok[sorok.length-1].push(n);w+=q+10}
+  sorok.forEach(function(t,g){var x=320-(t.reduce(function(a,n){return a+(n<10?40:74)},0)-10)/2,y=(sorok.length>1?24:70)+g*92;
+   t.forEach(function(n){var W=n<10?30:64,sz_=mind||szet.indexOf(n)>=0;s+='<g class="kk'+(kesz?' esik':'')+'" data-n="'+n+'" style="'+(S===1&&!sz_?'cursor:pointer':'')+(kesz?';animation-delay:'+(n-P.p)*70+'ms':'')+'">'+szamKartya(x,y,n,sz_,30,52,24)+'</g>'
+     +(S===1&&n===(egy?10:9)?jelez(x-4,y-4,W+8,60):'')+(S===2&&h&&n===ket_?jelez(x-4,y-4,W+8,60):'')
+     +(n>9&&S===3&&h>1?sz(x+32,y+74,n-9,18,LILA):'');x+=W+10})});
+  return s+(kesz?sz(320,sorok.length>1?232:190,E+' + '+2*K+' = '+D,34,ZOLD):'')}}}
+/* 1. lépcső, hány 2-es: sorok = tízesek, oszlopok = egyesek, ezért a 2-esek egy sorban és egy oszlopban állnak.
+   ÁLLÍTÁS: egy számjegy a tízesek helyén is állhat, és az egyesek helyén is; mindkét helyet külön kell végignézni. */
+var KE=[{p:12,u:25,tol:'12-től 25-ig',j:2,ben:'22-ben',re:'22-re',as:'2-es',ast:'2-est'},{p:23,u:42,tol:'23-tól 42-ig',j:3,ben:'33-ban',re:'33-ra',as:'3-as',ast:'3-ast'},{p:7,u:18,tol:'7-től 18-ig',j:1,ben:'11-ben',re:'11-re',as:'1-es',ast:'1-est'}];
+function hanyas(v){var P=KE[v],J=P.j,DD=11*J,N=P.u-P.p+1,T=0,O=0,n0,S=0,h=0,maj=0,mell=0,kesz=false,szet=false,o;
+ for(n0=P.p;n0<=P.u;n0++){if(Math.floor(n0/10)===J)T++;if(n0%10===J)O++}var D=T+O;
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function lep(s,t){S=s;h=0;mell=0;kerdez(t)}
+ return o={n:'1. Hány 2-es?',h:'f',v0:v,uj:hanyas,a:D,k:'Leírom a számokat '+P.tol+', a két végét is. Hány '+P.as+' számjegyet írtam le?',
+ segits:function(){if(kesz||fut)return;o.segult=1;if(S<2){S=1;kerdez('Koppints a '+P.re+'!');return}h++;
+  if(S<4){kerdez(h===1?'Csak a sárga kártyákat nézd! Hány '+P.as+' van köztük?':'Megszámoztam őket. Hány van?');return}
+  kerdez(h===1?'A tízesek helyén '+T+' van, az egyesek helyén '+O+'.':'Megszámoztam mindet. Hány van?')},
+ valasz:function(x){if(kesz){uz(x===D?'Igaz!':'Ez már kész.');return}
+  if(x===D){if(o.segult){kesz=true;rajz();$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> '+(o.szab||'nézd végig a tízesek helyét, aztán az egyesek helyét! Így egy számjegy sem marad ki.')}$('be').value='';uz('Igaz!');kovetkezo(o,o.cim||SJT);return}
+  if(mell&&x===mell&&(!S||S===4)){mell=0;kerdez('Igaz! Akkor hány '+P.ast+' írtam le összesen?');return}
+  if(S===2&&x===T){lep(3,'Igaz! És hány '+P.as+' áll az egyesek helyén?');return}
+  if(S===3&&x===O){lep(4,'Igaz! Akkor hány '+P.ast+' írtam le összesen?');return}
+  if((!S&&!maj||S===4&&!h)&&x===D-1){maj=1;mell=2;if(S)h=1;uz('Majdnem! Hány '+P.as+' van a '+P.ben+'?');return}
+  if(!S&&!maj&&x===N){maj=1;uz('Ennyi számot írtam le. Mindegyikben van '+P.as+'?');return}
+  if(!S&&!maj&&x===T){maj=1;mell=O;uz('Ennyi van a tízesek helyén. És az egyesek helyén?');return}
+  if(!S&&!maj&&x===O){maj=1;mell=T;uz('Ennyi van az egyesek helyén. És a tízesek helyén?');return}
+  o.segits()},
+ parba:function(n,e){if(S!==1||szet||fut)return;if(n!==DD){raz(e);uz('Koppints a '+P.re+'!');return}
+  fut=1;szet=true;rajz();uz('');szetvalik(n,26);kesobb(1100,function(){fut=0;lep(2,'Hány '+P.as+' áll a tízesek helyén?')})},
+ r:function(){var s='',n,x,y,j,d,jo,kell,db=0,t0=Math.floor(P.p/10),sorok=Math.floor(P.u/10)-t0+1,y0=sorok>2?8:36,mind=S>1||kesz,szamoz=kesz||S>1&&h>1;if(v&&!S&&!kesz)return ketVeg(P.p,P.u);
+  for(n=P.p;n<=P.u;n++){x=20+n%10*61;y=y0+(Math.floor(n/10)-t0)*74;
+   if(!mind&&!(szet&&n===DD)){s+='<g class="kk" data-n="'+n+'"'+(S===1&&n===DD?' style="cursor:pointer"':'')+'>'+kartya(x,y,54,48,n,23)+'</g>'+(S===1&&!szet&&n===DD?jelez(x-4,y-4,62,56):'');continue}
+   d=[Math.floor(n/10),n%10];s+='<g class="kk" data-n="'+n+'">';
+   for(j=n<10?1:0;j<2;j++){jo=d[j]===J;kell=S===2&&!kesz?j===0:S===3&&!kesz?j===1:!mind||jo;
+    s+='<rect x="'+(x+j*28)+'" y="'+y+'" width="26" height="48" rx="7" fill="'+(kell?SA:SZ)+'" stroke="'+(kell?B:'#d8c7a8')+'" stroke-width="2"/>'+sz(x+j*28+13,y+32,d[j],23,kell?SOTET:Q)+(szamoz&&jo&&kell?sz(x+j*28+13,y+65,++db,16,kesz?ZOLD:LILA):'')}
+   s+='</g>'}
+  return s+(kesz||S===4&&h?sz(320,sorok>2?258:236,T+' + '+O+' = '+(kesz?D:'?'),32,kesz?ZOLD:SOTET):'')}}}
+/* 1. lépcső, visszafelé: a számjegyekből az oldalak száma. Ugyanaz a szétváló szám, csak füzetlapon. */
+var OL=[{D:41,ben:'32-ben'},{D:57,ben:'48-ban'}];
+function oldalak(v){var P=OL[v],D=P.D,M=D-9,K=M/2,A=9+K,S=0,h=0,maj=0,kesz=false,szet=[],egy=0,ket_=0,o;
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function lep(s,t){S=s;h=0;kerdez(t)}
+ return o={n:'1. Oldalak',h:'f',v0:v,uj:oldalak,a:A,k:'1-től kezdve megszámoztam egy füzet oldalait. Összesen '+D+' számjegyet írtam le. Hány oldalas a füzet?',
+ segits:function(){if(kesz||fut)return;o.segult=1;
+  if(S<2){S=1;kerdez(!egy?'Koppints a 9. oldalra'+(ket_?'!':', aztán a 10-re!'):'Most koppints a 10. oldalra!');return}
+  h++;
+  kerdez(S===2?'Mindegyiken egy számjegy áll, 1-től 9-ig.':S===3?D+' számjegyet írtam le. Ebből 9 már elfogyott.':S===4?h===1?'Nézd a 10. oldalt! Hány számjegy kell egy ilyen oldalra?':'Hányszor van meg a '+P.ben+' a 2?':'Az első 9 oldal is a füzethez tartozik!')},
+ valasz:function(x){if(kesz){uz(x===A?'Igaz!':'Ez már kész.');return}
+  if(x===A){if(o.segult){kesz=true;rajz();$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> az egyjegyű oldalak egy-egy számjegyet visznek el. Ami marad, abból minden kétjegyű oldal kettőt.'}$('be').value='';uz('Igaz!');kovetkezo(o,o.cim||SJT);return}
+  if(S===2&&x===9){lep(3,'Igaz! Hány számjegy maradt a többi oldalra?');return}
+  if(S===3&&x===M){lep(4,'Igaz! Hány kétjegyű oldalra elég a '+M+' számjegy?');return}
+  if(S===4&&x===2&&h===1){kerdez('Igaz! Akkor hány ilyen oldalra elég a '+M+' számjegy?');return}
+  if(S===4&&x===K){lep(5,'Igaz! Akkor hány oldalas a füzet?');return}
+  if(!S&&!maj&&x===D){maj=1;uz('Ennyi számjegyet írtam le. Lehet egy oldalon több számjegy is?');return}
+  if(!S&&!maj&&(x===(D-1)/2||x===(D+1)/2)){maj=1;uz('Minden oldalra két számjegy kell? Nézd meg az elejét!');return}
+  if(!S&&!maj&&x===K){maj=1;uz('Ennyi a kétjegyű oldal. És az első 9?');return}
+  o.segits()},
+ parba:function(n){if(S!==1||szet.indexOf(n)>=0)return;szet.push(n);if(n<10)egy=n;else ket_=n;
+  if(egy&&ket_)lep(2,'Hány számjegy kellett az első 9 oldalra?');else kerdez(egy?'Most koppints a 10. oldalra!':'Most koppints a 9. oldalra!');szetvalik(n,22)},
+ r:function(){var s='',n,x=14,W,y=S||kesz?26:84,sz_;
+  function sav(x,w,c,a,b){return '<rect x="'+x+'" y="126" width="'+w+'" height="86" rx="10" fill="'+c+'" stroke="'+B+'" stroke-width="2"/>'+sz(x+w/2,160,a,22)+sz(x+w/2,195,b,22)}
+  for(n=1;n<13;n++){W=n<10?36:58;sz_=szet.indexOf(n)>=0||S>1&&n<10||kesz;
+   s+='<path d="M'+x+' '+y+'h'+(W-10)+'l10 10v66h-'+W+'z" fill="#fff" stroke="'+B+'" stroke-width="2"/><path d="M'+(x+W-10)+' '+y+'v10h10" fill="none" stroke="'+B+'" stroke-width="2"/><g class="kk" data-n="'+n+'"'+(S===1&&!sz_?' style="cursor:pointer"':'')+'><path d="M'+x+' '+y+'h'+W+'v76h-'+W+'z" fill="transparent"/>'+(sz_?szamKartya(x+W/2-(n<10?11:24),y+28,n,1,22,34,20):sz(x+W/2,y+53,n,22))+'</g>'+(S===1&&n===(egy?10:9)?jelez(x-3,y-3,W+6,82):'');x+=W+6}
+  s+=sz(614,y+50,'…',30);if(S<2&&!kesz)return s;
+  s+=sav(14,372,S>2||kesz?SA:SZ,(S>2||kesz?9:'?')+' számjegy',S>2||kesz?'9 oldal':'')+sav(392,234,S>3||kesz?SA:SZ,S>3||kesz?M+' számjegy':S>2?'? számjegy':'',S>4||kesz?K+' oldal':S>3?'? oldal':'');
+  return s+(kesz||S===5&&h?sz(320,252,'9 + '+K+' = '+(kesz?A:'?'),32,kesz?ZOLD:T):'')}}}
+/* 2. lépcső: kártyákat szed le, a maradék ládába kerül. ÁLLÍTÁS: az utolsó szám elárulja, hány szám van; abból csak azt kell elvenni, ami nem kell. */
+var KY=40,VON=' stroke="'+B+'" stroke-width="2.5"';
+function ladaHat(x){return '<path d="M'+(x-90)+' 186l12 -36h156l12 36z" fill="#5f3717"'+VON+'/><rect x="'+(x-82)+'" y="140" width="164" height="14" rx="7" fill="#b9793f"'+VON+'/>'}
+function ladaElol(x,jel){return '<rect x="'+(x-94)+'" y="184" width="188" height="70" rx="7" fill="#a0642f"'+VON+'/>'+[-66,48].map(function(d){return '<rect x="'+(x+d)+'" y="184" width="18" height="70" fill="#d9a441"'+VON+'/>'}).join('')+(jel?sz(x,234,jel,40,'#fff3dc'):'')}
+function ladaFedel(x){return '<path d="M'+(x-94)+' 188v-16q0 -30 42 -30h104q42 0 42 30v16z" fill="#b9793f"'+VON+'/><rect x="'+(x-12)+'" y="176" width="24" height="26" rx="5" fill="#ffd866"'+VON+'/>'}
+function leszed(v){var P=LE[v],nem=P.ki?P.p:P.p-1,veg=P.ki?P.u-1:P.u,a=veg-nem,w=Math.floor(608/P.u),x0=320-P.u*w/2+3,cx=x0+(nem+veg)/2*w-3,nk=[],n,tev=0;levett=[];for(n=1;n<=P.u;n++)if(n<=nem||n>veg)nk.push(n);
+ return {n:'2. Szedd le!',h:'l',v0:v,uj:leszed,cim:['Most a két vége nem kell ▶'],a:a,k:P.k,nemkell:nk,cx:cx,hol:function(n){return x0+(n-1)*w+w/2-3},
+ marad:function(n){return nev(n)+(n===nem+1?' is kell, onnan indulunk!':' kell, azt hagyd ott!')},
+ nyit:function(){var m=nk.filter(function(n){return levett.indexOf(n)<0});
+  return P.ki&&m.every(function(n){return n===P.p||n===P.u})?m[0]===P.p?'Nagyobb-e '+nevk(P.p)+' önmagánál?':'Kisebb-e '+nevk(P.u)+' önmagánál?':m.length===1?'Egy még maradt, ami nem kell!':'Koppints azokra, amelyek nem kellenek!'},
+ kozel:function(x){return x===P.u-P.p?P.ki?'Majdnem! Kisebb-e '+nevk(P.u)+' önmagánál?':'Majdnem! '+nev(P.p)+' is kell, és '+nevk(P.u)+' is.':P.ki&&x===P.u-P.p+1?'Majdnem! Nagyobb-e '+nevk(P.p)+' önmagánál? És kisebb-e '+nevk(P.u)+'?':''},
+ /* ha elakad a ládánál: 1. az utolsó szám lüktet · 2. kimondja, mi volt és mit vett le · 3. kinyílik a láda, meg is számolhatja */
+ tovabb:function(){this.segult=1;tev++;rajz();$('be').value='';return tev===1?'Hány kártya volt az elején? Az utolsó szám elárulja!':tev===2?P.u+' kártya volt, '+nk.length+' kártyát levettél. Hány van a ládában?':'Kinyitottam a ládát. Számold meg őket!'},
+ r:function(){var s='',n,x,ki,kesz=kint===2,ny=kesz||kint&&tev>2,X=x0+P.u*w-6;
+  s+='<path d="M'+x0+' '+(KY+70)+'H'+X+'" stroke="#c9b79f" stroke-width="3"/>';
+  if(kint&&!kesz)s+=sz(x0+w/2-3,KY+94,1,18,Q)+sz(X-w/2+3,KY+94,P.u,18,kint&&tev?LILA:Q)+(kint&&tev===1?'<circle cx="'+(X-w/2+3)+'" cy="'+(KY+88)+'" r="17" fill="none" stroke="'+LILA+'" stroke-width="3"><animate attributeName="stroke-width" values="2;6;2" dur="1.4s" repeatCount="indefinite"/></circle>':'');
+  for(n=1;n<=P.u;n++){x=x0+(n-1)*w;ki=nk.indexOf(n)>=0;
+   if(ki)s+='<rect x="'+x+'" y="'+KY+'" width="'+(w-6)+'" height="60" rx="7" fill="'+SZ+'"'+SZAG+'/>'+sz(x+w/2-3,KY+39,n,24,Q);
+   if(ki?!kint&&levett.indexOf(n)<0:!kint||ny)s+=(kint?'<g class="esik" style="animation-delay:'+(n-nem-1)*(kesz?160:60)+'ms">':'<g class="kk" data-n="'+n+'" style="cursor:pointer">')+kartya(x,KY,w-6,60,n,24,kint?SA:'#fff')+(kesz?sz(x+w/2-3,KY+94,n-nem,20,ZOLD):'')+(!kint&&n===1&&!levett.length?jelez(x-4,KY-4,w+2,68):'')+'</g>'}
+  if(kint)s+=(ny?ladaHat(cx):'')+ladaElol(cx,ny?'':'?')+(ny?'':ladaFedel(cx));
+  return s+(kesz||kint&&tev>1?sz(Math.max(112,(cx-94)/2),230,P.u+' − '+nk.length+' = '+(kesz?a:'?'),34,kesz?ZOLD:T):'')},
+ szab:'1-től számolva az utolsó szám elárulja, hány szám van. Abból csak azt kell elvenned, ami nem kell.',
+ lepes:[['Hány kártya van a ládában?',a,'']]}}
+function levesz(n,e){var f=F[i];if(fut||kint||levett.indexOf(n)>=0)return;
+ if(f.nemkell.indexOf(n)<0){raz(e);uz(f.marad(n));return}
+ levett.push(n);uz('');e.style.pointerEvents='none';var k=e.querySelector('rect[fill=none]');if(k)k.remove();leesik(e);
+ if(f.nemkell.every(function(m){return levett.indexOf(m)>=0})){fut=1;kesobb(700,function(){ladaba(f)})}}
+function ladaba(f){var K=$('kep'),e=[].filter.call(K.querySelectorAll('.kk'),function(c){return levett.indexOf(+c.getAttribute('data-n'))<0});
+ K.insertAdjacentHTML('afterbegin','<g class="ladr">'+ladaHat(f.cx)+'</g>');K.insertAdjacentHTML('beforeend','<g class="ladr">'+ladaElol(f.cx,'')+'</g><g id="fedel" style="opacity:0;transition:opacity .35s">'+ladaFedel(f.cx)+'</g>');
+ [].forEach.call(K.querySelectorAll('.ladr'),function(g){g.animate([{opacity:0},{opacity:1}],{duration:400,fill:'both'})});
+ e.forEach(function(c,q){var d=(f.cx-f.hol(+c.getAttribute('data-n')))*.8;c.animate([{transform:'translate(0,0)'},{transform:'translate('+d+'px,40px)',offset:.45},{transform:'translate('+d+'px,150px)'}],{duration:700,delay:450+q*110,easing:'ease-in-out',fill:'forwards'})});
+ var t=450+e.length*110+650;kesobb(t,function(){e.forEach(function(c){c.style.visibility='hidden'});K.querySelector('#fedel').style.opacity=1});
+ kesobb(t+600,function(){fut=0;kint=true;$('be').value='';rajz();uz(f.lepes[0][0])})}
+function raz(e){e.animate([0,-6,6,-4,0].map(function(x){return {transform:'translate('+x+'px,0)'}}),{duration:350})}
+function leesik(e){e.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate(0,130px)',opacity:0}],{duration:650,easing:'ease-in',fill:'forwards'})}
+/* 3. lépcső: a szalagról levágja, ami nem kell (előbb a végéről, aztán az elejéről), a maradék a ládába kerül.
+   ÁLLÍTÁS: az utolsó szám, ami kell, elárulja, hány szám van 1-től odáig; abból vedd el, ahány a kezdőszám előtt van. */
+function ollo(v,PP,vissza){var P=PP||SZAM[v],ki=P.ki,nem=ki?P.p:P.p-1,veg=ki?P.u-1:P.u,a=veg-nem,w=600/P.u,L=0,X=function(n){return 20+n*w},cx=X((nem+veg)/2),
+ VS=(ki?[{mi:'vege',jo:veg,elso:P.u-2}]:[]).concat({mi:'eleje',jo:nem,elso:ki?P.p-1:P.p-2});
+ return {n:'3. Hány szám?',h:'o',v0:v,uj:vissza?function(w){return w?vissza:vissza.uj(0)}:ollo,cim:vissza?['Ebből hány '+vissza.mit+'? ▶']:['Most egy ugyanilyen ▶','Most a két vége nem kell ▶'],a:a,cx:cx,vs:VS,vk:0,k:P.k,
+ rosszul:function(n){return VS[this.vk].mi==='vege'?n>veg?'Így '+nevk(P.u)+' ott maradna. Kisebb-e '+nevk(P.u)+' önmagánál?':'Így a '+P.vt+' is levágnád, pedig az is kell!':
+  n>nem?'Így a '+P.pt+' is levágnád, pedig az is kell!':ki?'Így '+nevk(nem)+' ott maradna. Nagyobb-e '+nevk(nem)+' önmagánál?':'Így '+nevk(nem)+' ott maradna, pedig az nem kell!'},
+ nyit:function(){return VS[this.vk].mi==='vege'?'Vágd le a szalag végéről, ami nem kell! Koppints egy ollóra!':ki?'Most az elejéről vágd le, ami nem kell!':'Ez a szalag 1-től '+P.u+'-ig ér. Vágd le az elejéről, ami nem kell! Koppints egy ollóra!'},
+ kozel:function(x){return x===a-1?'Majdnem! Ha elveszed az első '+(nem+1)+' számot, melyik lesz az első, ami marad?':ki&&x===a+1?'Majdnem! Kisebb-e '+nevk(P.u)+' önmagánál? És nagyobb-e '+nevk(P.p)+'?':ki&&x===a+2?'Majdnem! Nagyobb-e '+nevk(P.p)+' önmagánál? És kisebb-e '+nevk(P.u)+'?':''},
+ /* ha elakad a ládánál: 1. hány szám van 1-től az utolsóig · 2. hányat vágott le · 3. maga vonja ki · 4. kinyílik a láda, tízesével megszámolhatja */
+ sugo:function(){this.segult=1;if(!L)L=1;else if(L===3)L=4;rajz();$('be').value='';return ['','Hány szám van 1-től '+veg+'-ig? Az utolsó szám elárulja!','A levágott rész 1-gyel kezdődik. Mi az utolsó szám rajta?','','Kinyitottam a ládát. Tízesével könnyű megszámolni!'][L]},
+ lepj:function(v){var t='';if(L===1&&v===veg){L=2;t='Igaz! Hány számot vágtál le az elejéről?'}else if(L===2&&v===nem){L=3;t='Igaz! Akkor hány szám van a ládában?'}else if(L===2&&v===nem+1&&!ki)t=nev(P.p)+' már nincs a levágott részen!';
+  if(!t)return this.sugo();rajz();$('be').value='';return t},
+ r:function(){var s='',j,n,x,kesz=kint===2,ny=kesz||kint&&L>3,V=VS[this.vk],vv=kint||this.vk>=VS.length-1,ev=!!kint,db,e;if(!seg)return ketVeg(P.p,P.u);
+  function resz(id,t,m,le){var q,r='';for(q=t+1;q<=m;q++)r+='<rect x="'+X(q-1)+'" y="28" width="'+w+'" height="44" fill="'+(le?SZ:SA)+'" stroke="#d8c7a8" stroke-width=".8"/>';return '<g id="'+id+'" style="transform-box:fill-box;transform-origin:center">'+r+(le?'':'<rect x="'+X(t)+'" y="28" width="'+(m-t)*w+'" height="44" fill="none" stroke="'+B+'" stroke-width="'+(kint?2:0)+'"/>')+'</g>'}
+  s=resz('eleje',0,nem,ev)+(kint&&!ny?'<rect x="'+X(nem)+'" y="28" width="'+(veg-nem)*w+'" height="44" rx="5" fill="none"'+SZAG+'/>':resz('kell',nem,veg,0))+(ki?resz('vege',veg,P.u,vv):'');
+  if(!kint){n=vv?veg:P.u;s+='<rect x="20" y="28" width="'+n*w+'" height="44" fill="none" stroke="'+B+'" stroke-width="2"/>'+sz(24,92,1,15,Q)+sz(X(n)-w/2,92,n,15,Q);
+   n=V.elso;db=Math.min(4,P.u-n+1);s+='<path d="M'+X(n-1)+' 74L92 132M'+X(n-1+db)+' 74L'+(174+(db-1)*124)+' 132" stroke="'+LILA+'" stroke-width="2" opacity=".5"/><rect x="'+X(n-1)+'" y="26" width="'+db*w+'" height="48" fill="none" stroke="'+LILA+'" stroke-width="3"/>'+sz(66,178,'…',34)+(db>3?sz(574,178,'…',34):'');
+   for(j=0;j<db;j++)s+=kartya(98+j*124,134,72,64,n+j,30,SA);
+   for(j=0;j<3;j++){x=196+j*124;s+='<g class="ollo" data-n="'+(n+j)+'" style="cursor:pointer"><rect x="'+(x-26)+'" y="126" width="52" height="142" fill="transparent"/><path d="M'+x+' 128V206" stroke="'+LILA+'" stroke-width="3" stroke-dasharray="6 5"/><circle cx="'+x+'" cy="238" r="23" fill="#fff" stroke="'+LILA+'" stroke-width="3"><animate attributeName="stroke-width" values="2;6;2" dur="1.4s" repeatCount="indefinite"/></circle><g fill="none" stroke="'+T+'" stroke-width="3" stroke-linecap="round"><circle cx="'+(x-6)+'" cy="247" r="4.5"/><circle cx="'+(x+6)+'" cy="247" r="4.5"/><path d="M'+(x-4)+' 243L'+(x+6)+' 225M'+(x+4)+' 243L'+(x-6)+' 225"/></g></g>'}
+   return s}
+  s+=sz(X(nem/2),96,'1 … '+nem,20,L===2&&!kesz?LILA:Q);
+  if(!ny)s+=sz(X(veg)-12,96,veg,20,L===1?LILA:Q)+(L===1?'<circle cx="'+(X(veg)-12)+'" cy="89" r="19" fill="none" stroke="'+LILA+'" stroke-width="3"><animate attributeName="stroke-width" values="2;6;2" dur="1.4s" repeatCount="indefinite"/></circle>':'');
+  else for(j=0;j<a;j+=10){e=Math.min(j+10,a);s+='<g class="esik" style="animation-delay:'+(300+j*45)+'ms"><path d="M'+(X(nem+j)+2)+' 77v7H'+(X(nem+e)-2)+'v-7" fill="none" stroke="'+ZOLD+'" stroke-width="2.5"/>'+sz((X(nem+j)+X(nem+e))/2,106,e-j,20,ZOLD)+'</g>'}
+  s+=(ny?ladaHat(cx):'')+ladaElol(cx,ny?'':'?')+(ny?'':ladaFedel(cx));
+  return s+(kesz||L>1?sz((cx-94)/2,226,veg+' − '+(kesz||L>2?nem:'?')+' = '+(kesz?a:'?'),36,kesz?ZOLD:T):'')},
+ szab:'nézd az utolsó számot, ami kell! 1-től odáig éppen annyi szám van. Ebből vedd el, ahány szám a kezdőszám előtt van! Például 100-tól 150-ig: 150 − 99.',
+ lepes:[['Hány szám van a ládában?',a,'']]}}
+function vag(n,e){if(fut||kint)return;var f=F[i],K=$('kep'),V=f.vs[f.vk];if(n!==V.jo){raz(e);uz(f.rosszul(n));return}
+ fut=1;uz('');$('be').value='';[].forEach.call(K.querySelectorAll('.ollo'),function(o){if(o!==e)o.style.opacity=0});leesik(K.querySelector('#'+V.mi));
+ kesobb(900,function(){if(f.vk<f.vs.length-1){fut=0;f.vk++;rajz();uz(f.nyit());return}szalagba(f)})}
+/* a megmaradt szalag összehúzódik, és a ládába kerül */
+function szalagba(f){var K=$('kep'),k;
+ var el=K.querySelector('#eleje').getBBox();k=K.querySelector('#kell');[].slice.call(K.children).forEach(function(c){if(c!==k)c.remove()});
+ K.insertAdjacentHTML('afterbegin','<rect class="ladr" x="'+el.x+'" y="'+el.y+'" width="'+el.width+'" height="'+el.height+'" fill="'+SZ+'" stroke="#d8c7a8" stroke-width=".8"/>');
+ K.insertAdjacentHTML('afterbegin','<g class="ladr">'+ladaHat(f.cx)+'</g>');K.insertAdjacentHTML('beforeend','<g class="ladr">'+ladaElol(f.cx,'')+'</g><g id="fedel" style="opacity:0;transition:opacity .35s">'+ladaFedel(f.cx)+'</g>');
+ [].forEach.call(K.querySelectorAll('.ladr'),function(g){g.animate([{opacity:0},{opacity:1}],{duration:400,fill:'both'})});
+ k.animate([{transform:'translate(0,0) scale(1,1)'},{transform:'translate(0,50px) scale(.38,1)',offset:.55},{transform:'translate(0,150px) scale(.3,.9)'}],{duration:1300,delay:450,easing:'ease-in-out',fill:'forwards'});
+ kesobb(1750,function(){k.style.visibility='hidden';K.querySelector('#fedel').style.opacity=1});
+ kesobb(2350,function(){fut=0;kint=true;$('be').value='';rajz();uz(f.lepes[0][0])})}
+/* 4. lépcső: a párosokra koppint, mindegyik magához húzza a szomszédját.
+   ÁLLÍTÁS: két szomszéd szám közül az egyik mindig páros, a másik páratlan; ha mindnek jut párja, a fele páros. */
+var FEL=[{p:32,u:49,t:'32-től 49-ig',pt:'32-t'},{p:17,u:40,t:'17-től 40-ig',pt:'17-et',ptl:1},{p:7,u:18,t:'7-től 18-ig',kesz:1}];
+function fele(v){var P=FEL[v],N=P.u-P.p+1,O=N/2,mit=P.ptl?'páratlan':'páros',masik=P.ptl?'páros':'páratlan',mire=P.ptl?'páratlanokra':'párosokra',q=P.kesz?1:0,S=0,kesz=false,maj=0,maj2=0,par=[],o;
+ function jo(n){return (n%2===1)===!!P.ptl}
+ function elso(g){return g<3?P.p+2*g:P.u-1}   /* a látható négy pár: az első három és az utolsó */
+ function bal(g){return 89+g*108+(g===3?42:0)}
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function nyit(){return 'Koppints a '+mire+'! Mindegyik magához húzza a szomszédját.'}
+ function mind(){var per=Math.ceil(O/2),s='',g,sorr,x,y,j,n;for(g=0;g<O;g++){sorr=Math.floor(g/per);x=320-per*50+7+(g%per)*100;y=16+sorr*86;s+='<g'+(kesz?' class="esik" style="animation-delay:'+g*130+'ms"':'')+'><rect x="'+(x-5)+'" y="'+(y-5)+'" width="96" height="54" rx="10" fill="#fff" stroke="#c9b79f" stroke-width="2"/>';
+   for(j=0;j<2;j++){n=P.p+2*g+j;s+=kartya(x+j*44,y,42,44,n,20,jo(n)?ARANY:'#fff')}s+=(kesz?sz(x+43,y+68,g+1,18,ZOLD):'')+'</g>'}return s}
+ return o={n:'4. A fele',h:'f',v0:v,uj:fele,mit:mit,a:O,k:'Hány szám van '+P.t+', ha a két végét is számolod?',k2:P.t+' '+N+' szám van. Ebből hány '+mit+'?',
+ segits:function(){if(kesz)return;o.segult=1;
+  if(!q){q=1;F[i]=ollo(0,{p:P.p,u:P.u,pt:P.pt,k:o.k},o);o.k=o.k2;F[i].segult=1;seg=true;kint=false;st=0;rajz();$('be').value='';uz(F[i].nyit());return}
+  if(S<2){S=1;kerdez(par.length?'Koppints a '+mire+'!':nyit());return}
+  S=Math.min(4,S+1);kerdez(S===3?'Egy párhoz 2 szám kell. Hányszor van meg a '+N+(N===18?'-ban':'-ben')+' a 2?':'Itt van mind. Számold meg a párokat!')},
+ valasz:function(x){if(kesz){uz(x===O?'Igaz!':'Ez már kész.');return}
+  if(!q){if(x===N){q=1;o.k=o.k2;kerdez('Igaz!')}else if(x===N-1&&!maj){maj=1;uz('Majdnem! Ha elveszed az első '+P.p+' számot, melyik lesz az első, ami marad?')}else o.segits();return}
+  if(x===O){if(S){kesz=true;rajz()}$('be').value='';uz('Igaz!');if(S)$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> '+(o.szab||'két szomszéd közül az egyik mindig páros, a másik páratlan. Ha mindnek jut párja, a számok fele páros, a fele páratlan.');
+   if(o.cim)kovetkezo(o,o.cim);else if(!v){$('extra').innerHTML='';gomb('Most a páratlanok ▶',function(){F[i]=fele(1);seg=kint=false;st=0;$('be').value='';rajz();uz('')})}return}
+  if(!S&&x===N&&!maj2){maj2=1;uz('Ennyi szám van összesen. De mind '+mit+'?');return}
+  o.segits()},
+ parba:function(n,e){var g,K=$('kep'),c,d;if(fut||S!==1)return;g=n>=P.u-1?3:Math.floor((n-P.p)/2);if(par.indexOf(g)>=0)return;
+  if(!jo(n)){raz(e);uz(nev(n)+' '+masik+'. Koppints a '+mire+'!');return}
+  fut=1;uz('');par.push(g);c=K.querySelectorAll('.kk[data-g="'+g+'"]');[5,-5].forEach(function(t,j){c[j].animate([{transform:'translate(0,0)'},{transform:'translate('+t+'px,0)'}],{duration:260,easing:'ease-out',fill:'forwards'})});
+  kesobb(300,function(){fut=0;if(par.length===4){S=2;kerdez('Hány pár lesz a '+N+' számból?')}else{rajz();uz(par.length===1?'Ez egy pár. Jöhet a következő!':'')}})},
+ r:function(){var s='',g,j,n,x,p;if(!S)return ketVeg(P.p,P.u);
+  if(kesz||S===4)return mind()+sz(320,232,N+' : 2 = '+(kesz?O:'?'),36,kesz?ZOLD:T);
+  for(g=0;g<4;g++){p=par.indexOf(g)>=0;x=bal(g);if(p)s+='<rect x="'+(x-1)+'" y="54" width="98" height="72" rx="11" fill="#fff" stroke="#c9b79f" stroke-width="2"/>'+(S>1?sz(x+48,150,g<3?g+1+'.':'?.',18,B):'');
+   for(j=0;j<2;j++){n=elso(g)+j;s+='<g class="kk" data-n="'+n+'" data-g="'+g+'"'+(p?'':' style="cursor:pointer"')+'>'+kartya(x+j*54+(p?j?-5:5:0),60,42,60,n,23,p&&jo(n)?ARANY:'#fff')+(!par.length&&jo(n)&&!g?jelez(x+j*54-4,56,50,68):'')+'</g>'}}
+  return s+sz(bal(2)+96+27,100,'…',30)+(S===3?sz(320,215,N+' : 2 = ?',36):'')}}}
+/* 5. lépcső: ugyanaz a párosítás, de a végén kimarad valami; 3-mal oszthatóknál hármasok.
+   ÁLLÍTÁS: minden párban egy páros van (minden hármasban egy 3-mal osztható); ami kimarad, azt külön kell megnézni. */
+var MAR=[{p:10,u:30,m:2,t:'10-től 30-ig',pt:'10-et',ban:'21-ben',mx:10,maj:'Majdnem! A 10-et is számoltad? És a 30-at?',nem:'A 30-nak már nem jutott pár!'},
+{p:11,u:31,m:2,t:'11-től 31-ig',ban:'21-ben',mx:11,maj:'Majdnem! Páros-e a 31?',tud:1},
+{p:12,u:49,m:3,t:'12-től 49-ig',pt:'12-t',ban:'38-ban',mx:12,maj:'Majdnem! Melyik az első és melyik az utolsó 3-mal osztható szám?',nem:'A 48-nak már nem jutott két szomszéd!'}];
+function marad(v){var P=MAR[v],m=P.m,d=m===3,N=P.u-P.p+1,O=Math.floor(N/m),R=N%m,mit=d?'3-mal osztható':'páros',cs=d?'hármas':'pár',mire=d?'3-mal oszthatókra':'párosokra',
+ nez=d?2:3,kov=d?50:54,bal0=320-((nez+1)*m*kov+R*kov+84-kov)/2,q=P.tud?2:0,S=0,kesz=false,maj=0,majN=0,par=[],ut=[],a=0,ma=[],n,o;
+ function jo(n){return n%m===0}
+ function elso(g){return P.p+m*(g<nez?g:O-1)}   /* a látható csoportok: az első néhány és az utolsó */
+ function bal(g){return bal0+g*m*kov+(g===nez?42:0)}
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function nyit(){return 'Koppints a '+mire+'! Mindegyik magához '+(d?'húz két szomszédot.':'húzza a szomszédját.')}
+ function keplet(y){return (S===3||S===4)&&!kesz?sz(320,y,N+' : '+m+' = ?',32):S>4||kesz?sz(320,y,N+' : '+m+' = '+O+', marad '+R,30)+(S>5||kesz?sz(320,y+40,O+' + '+(kesz?a-O+' = '+a:'? = ?'),32,kesz?ZOLD:T):''):''}
+ /* minden csoport egyszerre: itt meg is számolhatja */
+ function mind(){var s='',l=d?36:44,h=d?34:44,W=m*l+12,sm=d?60:84,y0=d?10:14,sorok=Math.ceil(O/5),uts=O-5*(sorok-1),b=320-Math.max(5*W-12,uts*W+R*l)/2,g,j,n,x,y,b1=kesz||S===7;
+  for(g=0;g<O;g++){x=b+g%5*W;y=y0+Math.floor(g/5)*sm;s+='<g'+(kesz?' class="esik" style="animation-delay:'+g*130+'ms"':'')+'><rect x="'+(x-5)+'" y="'+(y-5)+'" width="'+(m*l+8)+'" height="'+(h+10)+'" rx="10" fill="#fff" stroke="#c9b79f" stroke-width="2"/>';
+   for(j=0;j<m;j++){n=P.p+m*g+j;s+=kartya(x+j*l,y,l-2,h,n,d?17:20,jo(n)?ARANY:'#fff')}s+=(kesz?sz(x+m*l/2-1,y+h+(d?19:22),g+1,d?15:18,ZOLD):'')+'</g>'}
+  for(j=0;j<R;j++){n=ma[j];x=b+uts*W+j*l+3;y=y0+(sorok-1)*sm;s+='<g'+(kesz?' class="esik" style="animation-delay:'+O*130+'ms"':'')+'>'+kartya(x,y,l-2,h,n,d?17:20,jo(n)?b1||ut.indexOf(n)>=0?ARANY:'#fff':b1?SZ:'#fff')+(kesz&&jo(n)?sz(x+l/2-1,y+h+(d?19:22),O+1,d?15:18,ZOLD):'')+'</g>'}
+  return s+keplet(d?216:208)}
+ for(n=P.p;n<=P.u;n++){if(jo(n))a++;if(n>P.u-R)ma.push(n)}
+ return o={n:'5. Kimarad egy',h:'f',t:1,v0:v,uj:marad,mit:mit,a:a,k:'Hány '+mit+' szám van '+P.t+', ha a két végét is számolod?',k2:P.t+' '+N+' szám van. Ebből hány '+mit+'?',
+ segits:function(){if(kesz)return;o.segult=1;
+  if(!q){q=1;uz('Először: hány szám van '+P.t+'?');$('be').value='';return}
+  if(q===1){q=2;F[i]=ollo(0,{p:P.p,u:P.u,pt:P.pt,k:'Hány szám van '+P.t+', ha a két végét is számolod?'},o);o.k=o.k2;F[i].segult=1;seg=true;kint=false;st=0;rajz();$('be').value='';uz(F[i].nyit());return}
+  if(S<2){S=1;o.k=o.k2;kerdez(par.length?'Koppints a '+mire+'!':nyit());return}
+  if(S<5){S=Math.min(4,S+1);kerdez(S===3?(d?'Egy hármashoz 3':'Egy párhoz 2')+' szám kell. Hányszor van meg a '+P.ban+' a '+m+'?':'Itt van mind. Számold meg a '+(d?'hármasokat':'párokat')+'!');return}
+  S=Math.min(7,S+1);kerdez(S===6?'Kimaradt '+ma.map(nevk).join(' és ')+'. '+(d?'Melyik osztható 3-mal?':'Páros?'):'Itt van mind. Számold meg a sárgákat!')},
+ valasz:function(x){if(kesz){uz(x===a?'Igaz!':'Ez már kész.');return}
+  if(S>1&&S<5&&x===O){S=5;kerdez('Igaz! Akkor hány '+mit+' szám van összesen?');return}
+  if(x===a){if(o.segult){kesz=true;rajz()}$('be').value='';uz('Igaz!');
+   if(o.segult)$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> '+(d?'rakd hármasokba a számokat! Minden hármasban egy 3-mal osztható van. Ami kimarad, azt külön nézd meg! Az 5-tel oszthatóknál ötösöket rakj!':'rakd párokba a számokat! Minden párban egy páros van. Ami kimarad, azt külön nézd meg!');
+   if(v<2){$('extra').innerHTML='';gomb(v?'Most 3-mal oszthatók ▶':'Ez is 21 szám. Most mennyi? ▶',function(){F[i]=marad(v+1);if(!v)F[i].k='11-től 31-ig is 21 szám van. Ebből hány páros?';seg=kint=false;st=0;$('be').value='';rajz();uz('')})}return}
+  if(q===1){if(x===N){q=2;S=1;o.k=o.k2;kerdez('Igaz! '+nyit());return}if(x===N-1&&!majN){majN=1;uz('Majdnem! Ha elveszed az első '+P.p+' számot, melyik lesz az első, ami marad?');return}}
+  if(!S&&q!==1&&x===P.mx&&!maj){maj=1;uz(P.maj);return}
+  o.segits()},
+ parba:function(n,e){var g,c;if(fut||S!==1)return;
+  if(!jo(n)){raz(e);uz(nev(n)+(d?' nem osztható 3-mal':' páratlan')+'. Koppints a '+mire+'!');return}
+  if(ma.indexOf(n)>=0){if(ut.indexOf(n)<0){ut.push(n);rajz();uz(P.nem)}return}
+  g=n>=elso(nez)?nez:Math.floor((n-P.p)/m);if(par.indexOf(g)>=0)return;
+  fut=1;uz('');par.push(g);c=$('kep').querySelectorAll('.kk[data-g="'+g+'"]');[].forEach.call(c,function(k,j){k.animate([{transform:'translate(0,0)'},{transform:'translate('+((m-1)/2-j)*(kov-44)+'px,0)'}],{duration:260,easing:'ease-out',fill:'forwards'})});
+  kesobb(300,function(){fut=0;if(par.length>nez){S=2;kerdez('Hány '+cs+' lesz a '+N+' számból?')}else{rajz();uz(par.length===1?'Ez egy '+cs+'. Jöhet a következő!':'')}})},
+ r:function(){var s='',g,j,n,x,p;if(!S&&!kesz)return ketVeg(P.p,P.u);if(kesz||S===4||S===7)return mind();
+  for(g=0;g<=nez;g++){p=par.indexOf(g)>=0;x=bal(g);if(p)s+='<rect x="'+(x+(m-1)/2*(kov-44)-6)+'" y="54" width="'+(m*44+10)+'" height="72" rx="11" fill="#fff" stroke="#c9b79f" stroke-width="2"/>'+(S>1?sz(x+(m*kov-kov+42)/2,150,(g<nez?g+1:S>4?O:'?')+'.',18,B):'');
+   for(j=0;j<m;j++){n=elso(g)+j;s+='<g class="kk" data-n="'+n+'" data-g="'+g+'"'+(p?'':' style="cursor:pointer"')+'>'+kartya(x+j*kov+(p?((m-1)/2-j)*(kov-44):0),60,42,60,n,23,p&&jo(n)?ARANY:'#fff')+(!par.length&&!ut.length&&S===1&&jo(n)&&!g?jelez(x+j*kov-4,56,50,68):'')+'</g>'}}
+  for(j=0;j<R;j++){x=bal0+(nez+1)*m*kov+42+j*kov;s+='<g class="kk" data-n="'+ma[j]+'" data-g="-1"'+(S===1?' style="cursor:pointer"':'')+'>'+kartya(x,60,42,60,ma[j],23,ut.indexOf(ma[j])>=0?ARANY:'#fff')+(S>4?jelez(x-4,56,50,68):'')+'</g>'}
+  if(S>1)s+=sz(bal0+(nez+1)*m*kov+42+(R*kov-kov+42)/2,150,'kimaradt',15,LILA);
+  return s+sz(bal(nez-1)+m*kov+15,100,'…',30)+keplet(198)}}}
+/* a 2–5. lépcső közös vezérlése */
+function hkot(f){var K=$('kep');if(kint)return;
+ if(f.h==='f')[].forEach.call(K.querySelectorAll('.kk'),function(e){e.onclick=function(){f.parba(+e.getAttribute('data-n'),e)}});
+ if(f.h==='l')[].forEach.call(K.querySelectorAll('.kk'),function(e){e.onclick=function(){levesz(+e.getAttribute('data-n'),e)}});
+ if(f.h==='o'&&seg)[].forEach.call(K.querySelectorAll('.ollo'),function(e){e.onclick=function(){vag(+e.getAttribute('data-n'),e)}});}
+function hsegit(f){if(fut||kint===2)return;if(f.h==='f'){f.segits();return}if(f.h==='l'&&kint){uz(f.tovabb());return}if(f.h==='o'&&kint){uz(f.sugo());return}if(!seg){seg=true;f.segult=1;st=0;rajz()}
+ uz(f.nyit())}
+function hkesz(f){$('be').value='';if(f.segult||f.h==='l'){seg=true;kint=2;rajz()}uz('Igaz!');
+ if(f.segult||f.h==='l')$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> '+f.szab;
+ if(f.cim[f.v0]){$('extra').innerHTML='';gomb(f.cim[f.v0],function(){F[i]=f.uj(f.v0+1);seg=kint=false;st=0;$('be').value='';rajz();uz('')})}}
+function hvalasz(f,v){var k;if(fut)return;
+ if(f.h==='f'){f.valasz(v);return}
+ if(kint===2){uz(v===f.a?'Igaz!':'Ez már kész.');return}
+ if(v===f.a){hkesz(f);return}
+ if(!seg&&!f.maj&&(k=f.kozel(v))){f.maj=1;uz(k);return}
+ if(!seg||!kint){hsegit(f);return}
+ if(f.h==='l'){uz(f.tovabb());return}
+ uz(f.lepj(v))}
+var CSERE=[{ossz:9,D:27,mi:'27-tel',ben:'27-ben',k:'3-mal'},{ossz:10,D:36,mi:'36-tal',ben:'36-ban',k:'4-gyel'},{elso:2,D:45,mi:'45-tel',ben:'45-ben',k:'5-tel',no:1}];
+function ford(n){return n%10*10+Math.floor(n/10)}
+function ket(n){return (n<10?'0':'')+n}
+function nev(n){return (/^5|^1$|^1\d{3}$/.test(n)?'Az ':'A ')+n}
+/* 11. lépcső, csere: a zacskókat érmére váltja, amíg el nem éri a feladat számát.
+   ÁLLÍTÁS: egy zacskó helyett egy érme 9-cel kevesebb; ezért cserénél annyiszor 9 a változás, amennyivel az egyik számjegy nagyobb a másiknál. */
+function cseres(v){var P=CSERE[v],ir=P.no?-1:1,D=P.D,K=D/9,L=LILA,G='#f2c14e',GV='#ffe49a',jo=[],q,A=P.no?'érme':'zacskó',Z=P.no?'zacskó':'érme',mi=P.no?'nagyobb':'kisebb',a,S=0,kesz=false,tiz=false,maj=0,valt=[],prob=[],kell=false,o;
+ function felt(n){return P.ossz?Math.floor(n/10)+n%10===P.ossz:Math.floor(n/10)===P.elso}
+ for(q=10;q<100;q++)if(felt(q)&&(q-ford(q))*ir>0)jo.push(q);
+ a=jo.filter(function(n){return (n-ford(n))*ir===D})[0];
+ function kerdez(t){rajz();$('be').value='';uz(t)}
+ function nagyban(f,x,y,m){return '<g transform="translate('+x+' '+y+') scale('+m+')">'+kincs(f,0,0)+'</g>'}
+ function teteje(){return kartya(184,8,42,54,P.elso||'',28,P.elso?LV:L)+kartya(230,8,42,54,'',28,G)+kartya(368,8,42,54,'',28,G)+kartya(414,8,42,54,P.elso||'',28,P.elso?LV:L)+sz(320,28,(P.no?'+ ':'− ')+D,20,L)+'<path d="M286 42H352m-9 -7l9 7l-9 7" fill="none" stroke="'+B+'" stroke-width="2.5"/>'}
+ function sor9(){var s='',q,x,t,elso=true;for(q=0;q<6;q++){x=62+q*92;t=valt.indexOf(q)>=0;s+='<g class="kk" data-n="'+q+'"'+(t?'':' style="cursor:pointer"')+'><rect x="'+(x-34)+'" y="92" width="68" height="74" rx="11" fill="'+(t?LV:'#fff')+'" stroke="#c9b79f" stroke-width="2"/>'+nagyban(t===!P.no?0:1,x,129,1.5)+(kell&&!t&&elso&&valt.length<K?jelez(x-34,92,68,74):'')+'</g>'+(t?sz(x,190,(P.no?'+ ':'− ')+9,22,L):'');if(!t)elso=false}
+  return s+sz(612,138,'…',32)+(valt.length?sz(320,240,'eddig '+(P.no?'+ ':'− ')+valt.length*9,28):'')}
+ function tabla(){var e=Math.floor(a/10),m=a%10,n=jo.length,w=484/n,s,q,x,volt;
+  function p(x,y){return kesz?kartya(x,y,34,42,e,26,LV):P.elso?kartya(x,y,34,42,P.elso,26,LV):kartya(x,y,34,42,'',1,L)}
+  function g(x,y){return kesz?kartya(x,y,34,42,m,26,GV):kartya(x,y,34,42,'',1,G)}
+  s=p(20,34)+g(56,34)+sz(118,64,'→',30)+g(142,34)+p(178,34)+(P.no?g(290,10)+sz(342,41,'−',30)+p(360,10):p(290,10)+sz(342,41,'−',30)+g(360,10))+sz(434,41,'= '+K,28)+(P.ossz?p(290,62)+sz(342,93,'+',30)+g(360,62)+sz(P.ossz>9?442:434,93,'= '+P.ossz,28):'')+sz(556,41,K+' · 9 = '+D,28,L);
+  for(q=0;q<n;q++){x=140+q*w;volt=prob.indexOf(jo[q])>=0||kesz&&jo[q]===a;
+   s+='<rect x="'+x+'" y="118" width="'+w+'" height="144" fill="'+(kesz&&jo[q]===a?'#bfe8cd':volt?SA:'none')+'" stroke="#c9b79f"/>'+(volt?sz(x+w/2,150,jo[q],23)+sz(x+w/2,198,ket(ford(jo[q])),23)+sz(x+w/2,246,(jo[q]-ford(jo[q]))*ir,23,L):'')}
+  return s+'<path d="M12 118H624M12 166H624M12 214H624M12 262H624M12 118V262" stroke="#c9b79f" fill="none"/>'+sz(76,148,'próba',17,B)+sz(76,196,'felcserélve',17,B)+sz(76,244,'ennyivel '+mi,P.no?14:15,B)}
+ function proba(x){var m=ford(x),d=(x-m)*ir;$('be').value='';if(x<10||x>99){uz('Ez nem kétjegyű szám.');return}
+  if(!felt(x)){uz(P.ossz?nev(x)+' számjegyeinek összege '+(Math.floor(x/10)+x%10)+'. Olyat próbálj, ahol '+P.ossz+'!':'A tízesek helyén '+P.elso+' álljon!');return}
+  if(d<=0){uz(d?nev(x)+' felcserélve '+(ir>0?'nagyobb':'kisebb')+' lesz. Melyik számjegy legyen a nagyobb?':'Ez felcserélve ugyanannyi marad.');return}
+  if(prob.indexOf(x)<0)prob.push(x);kerdez('Jó próba! '+(ir>0?x+' − '+m:m+' − '+x)+' = '+d+'. Ez '+(d<D?'még kevés.':'már sok.'))}
+ return o={n:'11. Csere',h:'f',v0:v,uj:cseres,a:a,k:(P.ossz?'Egy kétjegyű szám számjegyeinek összege '+P.ossz+'.':'Egy kétjegyű számban a tízesek helyén '+P.elso+' áll.')+' Ha felcserélem a két számjegyet, '+P.mi+' '+mi+' számot kapok. Melyik ez a szám?',
+ segits:function(){if(kesz)return;o.segult=1;
+  if(!S){S=1;kerdez(P.no?'A csere után több a zacskó, és kevesebb az érme. Mennyivel ér többet egy zacskó, mint egy érme?':'A csere után kevesebb a zacskó, és több az érme. Mennyivel ér kevesebbet egy érme, mint egy zacskó?');return}
+  if(S===1){tiz=true;kerdez('Egy zacskóban 10 érme van. '+(P.no?'Mennyivel több ez, mint 1 érme?':'Mennyivel kevesebb az 1 érme?'));return}
+  if(S===2){kell=true;kerdez(valt.length===K?'Számold meg, hány '+A+' helyett lett '+Z+'!':'Koppints '+(P.no?'az érmékre':'a zacskókra')+', amíg '+P.mi+' '+mi+' nem lesz!');return}
+  uz('Csak '+jo.length+' szám jöhet szóba. Próbálj ki egyet!')},
+ valasz:function(x){if(kesz){uz(x===a?'Igaz!':'Ez már kész.');return}
+  if(x===a){if(o.segult){kesz=true;rajz();$('szab').innerHTML='<b>Így megy bármilyen számokkal:</b> cserénél a szám annyiszor 9-cel változik, amennyivel az egyik számjegy nagyobb a másiknál.'}$('be').value='';uz('Igaz!');kovetkezo(o,['Most egy ugyanilyen ▶','Most nagyobb lesz ▶']);return}
+  if(!S&&x===ford(a)&&!maj){maj=1;uz('Majdnem! '+nev(x)+' felcserélve '+(ir>0?'nagyobb':'kisebb')+' lesz, nem '+mi+'.');return}
+  if(S===1&&x===9){S=2;kerdez('Igaz! A szám '+P.mi+' '+mi+' lett. Hány '+A+' helyett lett '+Z+'?');return}
+  if(S===2&&x===K){S=3;kerdez('Igaz! Az elején '+P.k+' több volt '+(P.no?'az érme, mint a zacskó. Zacskóból '+P.elso+' volt.':'a zacskó, mint az érme. Összesen '+P.ossz+' volt.')+' Melyik ez a szám?');return}
+  if(S===3){proba(x);return}
+  o.segits()},
+ parba:function(q,e){if(S!==2||valt.indexOf(q)>=0)return;if(valt.length===K){raz(e);uz('Ez már '+D+'!');return}
+  valt.push(q);rajz();uz(valt.length===K?'Ez már '+D+'! Hány '+A+' helyett lett '+Z+'?':'')},
+ r:function(){if(kesz||S===3)return tabla();if(S===2)return teteje()+sor9();
+  if(S===1)return teteje()+nagyban(P.no?0:1,210,150,2.4)+'<path d="M275 150H360m-10 -8l10 8l-10 8" fill="none" stroke="'+B+'" stroke-width="3"/>'+nagyban(P.no?1:0,430,150,2.4)+sz(320,138,'helyette',15,B)+(tiz?sz(210,226,P.no?'1':'10',28)+sz(430,226,P.no?'10':'1',28):'');
+  return kartya(110,85,60,80,P.elso||'',40,P.elso?LV:L)+kartya(175,85,60,80,'',40,G)+sz(320,140,'→',44)+kartya(405,85,60,80,'',40,G)+kartya(470,85,60,80,P.elso||'',40,P.elso?LV:L)}}}
+function bevalto(d,testv){return {n:'8. Sok tízes',b:d,testv:testv,k:d[0]+' százas, '+d[1]+' tízes és '+d[2]+' egyes. Melyik szám ez?',a:d[0]*100+d[1]*10+d[2],
+ r:function(){var s,q,p,g='';if(!seg)return [d[0]+' százas',d[1]+' tízes',d[2]+' egyes'].map(function(x,j){return kartya(25+j*200,95,190,76,x,27)}).join('');
+  s=NEV.map(function(n,j){return sz(110+j*210,20,n,15)}).join('')+(kint?[0,1,2].map(function(j){return kartya(86+j*210,30,48,52,kint===2?[d[0]+1,d[1]-10,d[2]][j]:'',34,kint===2?'#bfe8cd':'#efe6d6')}).join(''):kartya(86,30,48,52,d[0],34)+kartya(284,30,72,52,d[1],34,'#ffd866')+kartya(506,30,48,52,d[2],34));
+  for(q=0;q<d[0]+(kint?1:0);q++){p=lada(q,d[0]+1);s+=kincs(2,p[0],p[1])}
+  for(q=0;q<d[2];q++)s+=kincs(0,484+(q%3)*46,116+Math.floor(q/3)*42);
+  for(q=0;q<d[1];q++){p=[236+(q%5)*42,118+Math.floor(q/5)*44];if(q>9)s+=kincs(1,p[0],p[1]);else if(!kint)g+='<g class="tz" style="transition:transform .6s ease-in-out,opacity .3s">'+kincs(1,p[0],p[1])+'</g>'}
+  if(kint)return s;p=lada(d[0],d[0]+1);if(st)s+=nagy(2,110,200);
+  return s+'<g id="uj" style="opacity:0;transition:opacity .6s">'+kincs(2,p[0],p[1])+'</g><g id="tiz"'+(st?' style="cursor:pointer"':'')+'><rect id="ker" x="218" y="94" width="206" height="88" rx="12" fill="transparent" stroke="'+(st?'#8b5fd0':'none')+'" stroke-width="4" style="transition:opacity .4s">'+(st?'<animate attributeName="stroke-width" values="3;8;3" dur="1.4s" repeatCount="indefinite"/>':'')+'</rect>'+g+'</g>'},
+ rossz:function(v){return v>999?'Túl nagy lett. Egy helyre csak egy számjegy fér!':''},
+ fogas:'10 érme már egy zacskó, 10 zacskó már egy láda.',
+ lepes:[['Hány zacskó ér annyit, mint egy láda?',10,''],['Melyik szám ez?',d[0]*100+d[1]*10+d[2],'Számold meg a ládákat, a zacskókat és az érméket!']]}}
+function lada(q,n){return [110-(n-1)*20+q*40,116]}
+var KOPP='Koppints a zacskókra, és pakolj be 10-et a ládába!',fk=0;
+function kesobb(ms,g){var m=fk;setTimeout(function(){if(m===fk)g()},ms)}
+function hely10(f,x,y,k){return f===2?[x-76+(k%5)*38,y-18+Math.floor(k/5)*38]:[x-54+(k%5)*27,y-14+Math.floor(k/5)*28]}
+function nagy(f,x,y,rejt){var k,p,s='',test,v=' stroke="'+B+'" stroke-width="2.5"';
+ for(k=0;k<10;k++){p=hely10(f,x,y,k);s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(f===2?15:11)+'" fill="none" stroke="#a98a6a" stroke-width="1.5" stroke-dasharray="3 3"/>'}
+ if(f===2){test='<rect x="'+(x-103)+'" y="'+(y-42)+'" width="206" height="90" rx="8" fill="#a0642f"'+v+'/>';
+  s='<path d="M'+(x-103)+' '+(y-42)+'l12 -20h182l12 20z" fill="#7d4a20"'+v+'/>'+test+'<rect x="'+(x-96)+'" y="'+(y-36)+'" width="192" height="77" rx="6" fill="#f6e6cc"/>'+s+
+  '<g class="tele" style="opacity:0;transition:opacity .4s">'+test+'<path d="M'+(x-103)+' '+(y-8)+'v-22q0 -36 103 -36t103 36v22z" fill="#b9793f"'+v+'/><rect x="'+(x-15)+'" y="'+(y-20)+'" width="30" height="32" rx="5" fill="#ffd866"'+v+'/></g>'}
+ else{test='<path d="M'+(x-56)+' '+(y-48)+'q-36 26 -32 72q4 28 88 28t88 -28q4 -46 -32 -72z" fill="#c86f7d"'+v+'/>';
+  s=test+'<ellipse cx="'+x+'" cy="'+(y-48)+'" rx="56" ry="8" fill="#8f4a57"'+v+'/><rect x="'+(x-70)+'" y="'+(y-30)+'" width="140" height="60" rx="12" fill="#fbe9ec"/>'+s+
+  '<g class="tele" style="opacity:0;transition:opacity .4s">'+test+'<path d="M'+(x-52)+' '+(y-66)+'q52 20 104 0l-22 32h-60z" fill="#c86f7d"'+v+'/><circle cx="'+x+'" cy="'+(y+14)+'" r="18" fill="#ffd866"'+v+'/></g>'}
+ return '<g id="nagy'+f+'" style="transform-origin:'+x+'px '+y+'px;transition:transform .7s ease-in-out,opacity .35s;opacity:'+(rejt?0:1)+'">'+s+'</g>'}
+function becsuk(f,x,y,cel,db,utana){var g=$('kep').querySelector('#nagy'+f);g.querySelector('.tele').style.opacity=1;db.forEach(function(e){e.style.opacity=0});
+ kesobb(900,function(){g.style.transform='translate('+(cel[0]-x)+'px,'+(cel[1]-y)+'px) scale(.17)'});kesobb(1650,function(){g.style.opacity=0;utana()})}
+function lapka(j,m){$('kep').querySelector('#c'+j).innerHTML=kartya(86+j*210,30,48,52,m,34,m===''?'#efe6d6':'#fff')}
+function pakol(){fk++;fut=0;$('extra').innerHTML='';$('ur').style.visibility='hidden';uz('');$('kerd').textContent='Mikor telik meg a zacskó? És a láda?';
+ $('kep').innerHTML=NEV.map(function(n,j){return sz(110+j*210,20,n,15)+'<g id="c'+j+'"></g>'}).join('');[0,1,2].forEach(function(j){lapka(j,'')});
+ tolt(1,530,0,2,[hely10(2,320,195,0)[0],hely10(2,320,195,0)[1]],function(){lapka(2,'0');lapka(1,'1');uz('Megtelt! 10 érme = 1 zacskó.');
+  $('kep').insertAdjacentHTML('beforeend','<g id="elso">'+kincs(1,hely10(2,320,195,0)[0],hely10(2,320,195,0)[1])+'</g>');
+  kesobb(2300,function(){var e=$('kep').querySelector('#elso');tolt(2,320,1,1,[110,130],function(){lapka(1,'0');lapka(0,'1');uz('Megtelt! 10 zacskó = 1 láda. Ez 100 érme.');
+   $('kep').insertAdjacentHTML('beforeend','<g transform="translate(110 130) scale(1.5)">'+kincs(2,0,0)+'</g>');
+   gomb('Vissza a feladathoz ▶',function(){fk++;rajz();uz(F[i].lepes[0][0])})});e.remove()})})}
+function tolt(f,x,elso,j,cel,utana){var K=$('kep'),y=195,s='',k,p,nev=f===2?'zacskóra':'érmére',e;
+ function ide(q){p=hely10(f,x,y,q);return 'translate('+(p[0]-x)+'px,'+(p[1]-108)+'px)'}
+ for(k=0;k<10;k++)s+='<g class="t'+f+'" style="transition:transform .45s ease-in,opacity .25s;opacity:'+(k<elso?1:0)+(k<elso?';transform:'+ide(k):'')+'">'+kincs(f-1,x,108)+'</g>';
+ K.insertAdjacentHTML('beforeend',nagy(f,x,y,1)+s);e=[].slice.call(K.querySelectorAll('.t'+f));kesobb(50,function(){K.querySelector('#nagy'+f).style.opacity=1});
+ function be(q){e[q].style.opacity=1;kesobb(180,function(){e[q].style.transform=ide(q)})}
+ for(k=elso;k<9;k++)(function(q){kesobb(700+(q-elso)*430,function(){be(q);kesobb(560,function(){lapka(j,String(q+1))})})})(k);
+ kesobb(700+(9-elso)*430+700,function(){e[9].style.opacity=1;e[9].style.cursor='pointer';
+  e[9].insertAdjacentHTML('beforeend','<circle class="gyuru" cx="'+x+'" cy="108" r="19" fill="transparent" stroke="#8b5fd0" stroke-width="3"><animate attributeName="stroke-width" values="2;6;2" dur="1.2s" repeatCount="indefinite"/></circle>');
+  uz('Egy hely van még. Koppints a 10. '+nev+'!');
+  var volt=0;function kopp(){if(volt)return;volt=1;uz('');K.querySelector('.gyuru').remove();be(9);lapka(j,'');kesobb(900,function(){becsuk(f,x,y,cel,e,utana)})}
+  e[9].onclick=K.querySelector('#nagy'+f).onclick=kopp})}
+var fut=0;
+function bevalt(){if(fut)return;fut=1;var K=$('kep'),f=F[i],e=[].slice.call(K.querySelectorAll('.tz'));fk++;uz('');$('be').value='';
+ K.querySelector('#ker').style.opacity=0;e.forEach(function(x,q){var p=hely10(2,110,200,q);kesobb(150+q*170,function(){x.style.transform='translate('+(p[0]-236-(q%5)*42)+'px,'+(p[1]-118-Math.floor(q/5)*44)+'px)'})});
+ kesobb(2600,function(){becsuk(2,110,200,lada(f.b[0],f.b[0]+1),e,function(){K.querySelector('#uj').style.opacity=1;kesobb(500,function(){fut=0;kint=true;rajz();uz(f.lepes[1][0])})})})}
+function torol(){if(fut)return;fut=1;var f=F[i],K=$('kep'),g=K.querySelector('#gumi');uz('');$('be').value='';K.querySelector('#ker').style.opacity=0;
+ [-40,-72,-40,-72,-40].forEach(function(x,q){kesobb(q*210,function(){g.style.transform='translate('+x+'px,'+(q%2?6:-4)+'px)'})});
+ kesobb(450,function(){K.querySelector('#tunik').style.opacity=0});kesobb(1250,function(){g.style.opacity=0});
+ kesobb(1500,function(){K.querySelector('#megy').style.transform='translate(210px,0)'});
+ kesobb(2550,function(){fut=0;kint=true;rajz();uz(f.lepes[st][0])})}
+var F=[
+szamjegy(0),
+hanyas(0),
+oldalak(0),
+leszed(0),
+ollo(0),
+fele(0),
+marad(0),
+letakart(0),
+legnagyobb(0),
+mindet(0),
+bevalto([2,15,4]),
+radir(['7','4','5'],'745-ből','4-est','4-esre',75,670),
+atkerul(0),
+csereld(0),
+kartyas(0),
+cseres(0),
+melyik(0),
+vegyes(0)];
+function gomb(t,f){var b=document.createElement('button');b.type='button';b.className='mb';b.textContent=t;b.onclick=f;$('extra').appendChild(b);return b}
+function uz(t){$('uz').textContent=t}
+function rajz(){var f=F[i];$('ur').style.visibility='';$('kep').innerHTML=f.r();$('kerd').textContent=f.k+(f.sorozat?' '+f.lepes[st][0]:'');$('extra').innerHTML='';$('szab').innerHTML='';var el=f.v&&!(seg&&st<2)?'none':'';$('be').style.display=f.valaszt?'none':el;$('ur').querySelector('button').style.display=el;
+ if(f.v)['biztos','lehet, de nem biztos','lehetetlen'].forEach(function(t){gomb(t,function(){if(t===f.v)uz('Igaz!'+(seg?' Fogás: nézd meg a szélső eseteket!':''));else segit()})});
+ if(f.d&&seg&&!kint)$('kep').querySelector('#tunik').onclick=torol;
+ if(f.b&&seg&&st&&!kint)$('kep').querySelector('#tiz').onclick=$('kep').querySelector('#nagy2').onclick=bevalt;
+ if(f.b&&seg&&!st&&!kint)gomb('Mutasd meg!',pakol);
+ if(f.h)hkot(f);
+ if(f.gombok)f.gombok();
+ if(false)[1,2,3].forEach(function(n){gomb(n+(n===3?'-as':'-es'),function(){kor=n;rajz()}).setAttribute('aria-pressed',n===kor)});
+ [].forEach.call($('lepk').children,function(b,q){b.setAttribute('aria-pressed',q===i)})}
+function segit(v){var f=F[i];if(f.h){hsegit(f);return}if(f.v&&seg&&st>1){uz(f.vegen);return}if(f.d&&!kint){if(!seg){seg=true;st=0;rajz()}if(!fut)uz('Koppints a '+f.esre+', és radírozd ki!');return}if(f.b&&seg&&st&&!kint){if(!fut)uz(KOPP);return}if(f.lepes){if(f.sorozat){seg=true;rajz();uz(f.lepes[st][2]);return}var e=!seg&&v!==undefined&&f.rossz?f.rossz(v):'';if(!seg){seg=true;st=0;rajz()}uz((e?e+' ':'')+f.lepes[st][0]);return}seg=true;if(!kor)kor=1;var t=F[i].rossz(v);rajz();uz(t)}
+F.forEach(function(f,q){var b=document.createElement('button');b.className='mb';b.textContent=f.n;b.onclick=function(){fk++;fut=0;if(F[q].d)F[q]=radir(['7','4','5'],'745-ből','4-est','4-esre',75,670);if(F[q].b)F[q]=bevalto([2,15,4]);i=q;st=0;seg=kint=false;kor=0;if(F[q].h)F[q]=F[q].uj(0);$('be').value='';uz('');rajz()};$('lepk').appendChild(b)});
+var UGRAS={'#szamjegy':'1. Számjegy','#hany-kettes':'1. Hány 2-es?','#oldalak':'1. Oldalak','#szedd-le':'2. Szedd le!','#hany-szam':'3. Hány szám?','#a-fele':'4. A fele','#kimarad':'5. Kimarad egy','#letakart':'6. Letakart','#legnagyobb':'6. Legnagyobb','#ird-fel':'7. Írd fel mindet!','#sok-tizes':'8. Sok tízes','#radir':'9. Radír','#atkerul':'10. Átkerül','#csereld-meg':'10. Cseréld meg!','#kartya':'11. Kártya','#csere':'11. Csere','#melyik-lehet':'12. Melyik lehet?','#vegyesen':'13. Vegyesen'};
+F.forEach(function(f,q){if(f.n===UGRAS[location.hash])i=q});
+$('seg').onclick=function(){segit()};
+$('ur').onsubmit=function(e){e.preventDefault();var f=F[i],v=$('be').value.trim();if(f.v&&!seg)return;if(f.valaszt){f.ellenor();return}if(!/^\d+$/.test(v)){uz('Írj be egy számot!');return}v=+v;if(f.h){hvalasz(f,v);return}
+ if((f.d||f.b)&&seg&&!fut&&v===f.a){$('be').value='';if(!f.d){kint=2;rajz()}uz('Igaz! Fogás: '+f.fogas);if(!f.testv){$('extra').innerHTML='';gomb('Most egy ugyanilyen, segítség nélkül ▶',function(){F[i]=f.b?bevalto([4,12,7],1):radir(['8','3','6'],'836-ból','3-ast','3-asra',86,750,1);seg=kint=false;st=0;rajz();uz('')})}return}
+
+ if((f.d||f.b&&st)&&seg&&!kint){segit();return}
+ if(f.lepes&&(seg||f.sorozat)){if(v===f.a){uz('Igaz!'+(seg&&f.fogas?' Fogás: '+f.fogas:''));return}if(v!==f.lepes[st][1]){if(f.b&&!st){$('be').value='';pakol()}else if(f.sorozat)segit();else{var tipp=f.lepes[st][2];uz(typeof tipp==='function'?tipp(v):tipp)}return}
+  $('be').value='';if(st===f.lepes.length-1){if(f.v){st++;rajz();uz(f.vegen)}else uz('Igaz!');return}st++;if(f.sorozat)seg=false;rajz();uz('Igaz!'+(f.sorozat?'':' '+(f.b?KOPP:f.lepes[st][0])));return}
+ if(v===f.a)uz('Igaz!');else segit(v)};
+rajz();
+})();
+</script>
+</body></html>

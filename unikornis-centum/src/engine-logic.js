@@ -487,7 +487,7 @@ function ertekel(valasz) {
     var elsore = elo ? elo.elsore : (J.probak === 0 && !f.vezet);   /* mérés: a végigvezetett lépés nem „elsőre jó” */
     if (f.polc) { polcVezetJo(f); polcJo(f, elsore); }   /* 📚 olvasó-polc: lift / láda / folytatás, mielőtt a láncot nézzük (olvaso-polc.js) */
     var jar = elo ? elo.jar : joKonyvel(f, elsore, mar ? (valasz.h + "m" + valasz.m) : valasz);
-    if (!f.atugrott) { hangJo(); hangCsilla(); }
+    if (!f.atugrott && !f.sajatHang) { hangJo(); hangCsilla(); }   /* sajatHang: a hely a saját „jó válasz” hangját már megszólaltatta (Kincstár) */
     $("jatek-csillampor").textContent = P().csillampor;
     $("visszajelzes").className = "visszajelzes jo";
     $("visszajelzes").textContent = mar

@@ -101,7 +101,7 @@ var SZOL_OSZTALY = {
   "tuske-bolt": [2, 4], "zsibvasar": [2.5, 4], "fizess-pontosan": [2, 4], "szalag-eloszoba": [2, 4],
   "vasar-3": [3, 5], "vasar-3d": [3, 5], "vasar-4": [4, 6],
   "irasbeli-szorzas": [3, 6], "irasbeli-osztas": [4, 6], "josda-eloszoba": [2, 4], "josda-1em": [3, 5],
-  "zaszlofal": [5, 6], "balterem": [5, 6], "kepcsarnok": [5, 6], "ketarcu": [3, 6],
+  "zaszlofal": [5, 6], "balterem": [5, 6], "kepcsarnok": [5, 6], "kincstar": [5, 6], "ketarcu": [3, 6],
   "kiszallo": [2, 6]
 };
 var SZOL_KONYVTAR_OSZTALY = [3, 5];   /* 📚 a könyvtár minden pályája (3. osztályos mesék) */
@@ -111,7 +111,8 @@ var SZOL_FEJTORO_OSZTALY = 5;         /* 🏔️ ha a fejtörő feladatain nincs
 var SZOL_KIHAGY = {
   postafa: "a gyereknek készült levelek maguk jelentkeznek (galamb, láda)",
   dolgozat: "a Posta-kert dolgozatai csak annak szólnak, akinek készültek",
-  felveteli: "a Doromboló-hegy még ködben alszik"
+  felveteli: "a Doromboló-hegy még ködben alszik",
+  kincstar: "próbára vár, egyelőre csak a producer látja (2027-01-02); nyitáskor ide mondat kell, előbb kérdezd meg a producert"
 };
 
 /* ── HELYEK ÉS JUTALMAK · kell: igaz-e most a mondat (csak olyat ígérünk, ami tényleg megtörténik) · nyit: mi nyílik a koppintásra ── */

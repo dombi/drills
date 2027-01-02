@@ -3783,6 +3783,7 @@ img.kbub-kep{ object-fit:contain; }
 #kepernyo-jatek.ta-mod.ta-zaszloterem{ background:linear-gradient(#efe4d6 78%, #d9a878 78%); }
 #kepernyo-jatek.ta-mod.ta-balterem{ background:linear-gradient(#e2e0f4 78%, #e4d8ee 78%); }
 #kepernyo-jatek.ta-mod.ta-kepcsarnok{ background:linear-gradient(#d9e9da 78%, #d9ab78 78%); }
+#kepernyo-jatek.ta-mod.ta-kincstar{ background:linear-gradient(#f3e0c8 78%, #d3dbf8 78%); }
 /* 🖼️ KÉPCSARNOK (kepcsarnok.js, tortaasztal.js, 12-27): a család lélegzik, pislog, integet; az új gyertya felülről érkezik; inga, mutatók, éggömb, lepke */
 .kpc-lelegz{ animation:kpc-lelegz 4.4s ease-in-out infinite; } @keyframes kpc-lelegz{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-2px); } }
 .kpc-pislog{ opacity:0; animation:kpc-pislog 5.2s linear infinite; } @keyframes kpc-pislog{ 0%,94%,100%{ opacity:0; } 95.5%,98%{ opacity:1; } }
@@ -3809,6 +3810,21 @@ img.kbub-kep{ object-fit:contain; }
 .kpc-tuz{ animation:kpc-tuz 3.4s ease-out infinite; } @keyframes kpc-tuz{ 0%{ transform:scale(.1); opacity:0; } 25%{ opacity:1; } 60%{ transform:scale(1); opacity:1; } 100%{ transform:scale(1.12); opacity:0; } }
 .kpc-ko *{ animation:none !important; }   /* a márványszobor nem lélegzik, nem pislog */
 @media (prefers-reduced-motion:reduce){ .kpc-porog, .kpc-tuz, .kpc-hintal, .kpc-vonat, .kpc-billen, .kpc-lebeg, .kpc-lelegz, .kpc-pislog, .kpc-int, .kpc-copf, .kpc-ringat, .kpc-esik, .kpc-lukt2, .kpc-lukt3, .kpc-inga, .kpc-kormut, .kpc-kormut2, .kpc-kandikal, .kpc-gorog, .kpc-repul, .kpc-szarny{ animation:none; } }
+/* 💰 KINCSTÁR (kincstar.js, szamasztal.js, 2027-01-02): a kártyák besuhannak és elsuhannak, a szám szétválik, ② ami nem kell, leesik, a többi a ládába csúszik; a mérleg leng */
+.kin-kopp{ cursor:pointer; } .kin-kopp:hover{ filter:brightness(1.04); }
+.kin-suhan{ animation:kin-suhan .42s cubic-bezier(.2,.8,.3,1.1) both; } @keyframes kin-suhan{ from{ transform:translate(560px,-190px); opacity:0; } 30%{ opacity:1; } to{ transform:translate(0,0); opacity:1; } }
+.kin-szall{ animation:kin-szall .38s ease-in both; } @keyframes kin-szall{ to{ transform:translate(-700px,-120px); opacity:0; } }
+.kin-valik0{ animation:kin-valik0 .35s ease-out; } @keyframes kin-valik0{ from{ transform:translateX(9px); } to{ transform:translateX(0); } }
+.kin-valik1{ animation:kin-valik1 .35s ease-out; } @keyframes kin-valik1{ from{ transform:translateX(-9px); } to{ transform:translateX(0); } }
+.kin-ugrik{ animation:kin-ugrik .4s ease-out; } @keyframes kin-ugrik{ 0%,100%{ transform:translateY(0); } 45%{ transform:translateY(-8px); } }
+.kin-leesik{ animation:kin-leesik .6s ease-in forwards; } @keyframes kin-leesik{ from{ transform:translate(0,0); opacity:1; } to{ transform:translate(14px,150px); opacity:0; } }
+.kin-ladaba{ animation:kin-ladaba .66s ease-in-out both; } @keyframes kin-ladaba{ 0%{ transform:translate(0,0); } 45%{ transform:translate(calc(var(--dx) * .7), -12px); } 88%{ opacity:1; } 100%{ transform:translate(var(--dx), var(--dy)); opacity:0; } }
+.kin-fedel{ animation:kin-fedel .34s ease-in both; } @keyframes kin-fedel{ from{ transform:translateY(-54px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
+.kin-raz{ animation:kin-raz .36s ease-out; } @keyframes kin-raz{ 0%,100%{ transform:translateX(0); } 25%,65%{ transform:translateX(-6px); } 45%,85%{ transform:translateX(6px); } }
+.kin-lukt2{ animation:kin-lukt2 1.8s ease-in-out infinite; } @keyframes kin-lukt2{ 0%,100%{ stroke-width:3; } 50%{ stroke-width:6.5; } }
+.kin-billen{ transform-origin:0 0; animation:kin-billen 5s ease-in-out infinite; } @keyframes kin-billen{ 0%,100%{ transform:rotate(-4.5deg); } 50%{ transform:rotate(4.5deg); } }
+.kin-billenv{ transform-origin:0 0; animation:kin-billenv 5s ease-in-out infinite; } @keyframes kin-billenv{ 0%,100%{ transform:rotate(4.5deg); } 50%{ transform:rotate(-4.5deg); } }
+@media (prefers-reduced-motion:reduce){ .kin-suhan, .kin-szall, .kin-valik0, .kin-valik1, .kin-ugrik, .kin-fedel, .kin-raz, .kin-lukt2, .kin-billen, .kin-billenv{ animation:none; } .kin-leesik, .kin-ladaba{ animation:none; opacity:0; } }
 .ka-gomb{ cursor:pointer; } .ka-gomb:hover{ filter:brightness(1.05); }
 .vz-elo{ cursor:pointer; } .vz-elo:hover{ filter:brightness(1.06); } .vz-uj{ animation:vz-uj .35s ease-out; } @keyframes vz-uj{ from{ opacity:0; } }   /* 🪜 végigvezetés: a fölső sor koppintható, az új kártya beúszik */
 @media (max-width:600px){   /* 📱 a tábla a teljes szélességet kapja, inkább görgetünk; az alsó sáv ne takarja a „Kész” gombot (kis telefonon elnyelte a koppintást) */
@@ -3907,10 +3923,14 @@ img.kbub-kep{ object-fit:contain; }
 @media (prefers-reduced-motion:reduce){ .cb-gomb-fo, .cb-kurzor, .cb-hiv, .cb-leleg, .cb-csillan, .cb-kh-elol, .cb-kh-emel, .cb-kh-hatul, .cb-lebeg, .cb-leng, .cb-lobog, .cb-lukt, .cb-repul, .cb-szarny, .cb-uszik, .cbt-bolint, .cbt-csong, .cbt-ego, .cbt-fodor, .cbt-forog, .cbt-himba, .cbt-kattog, .cbt-lebeg, .cbt-porget, .cbt-szal, .cbt-hinta, .cbt-dodzsi1, .cbt-dodzsi2, .cbt-uszo, .cbt-csuszka, .cbt-porget2, .cbt-vonat, .cbt-kukucs, .cbt-okerek, .cbt-okerek-v, .cbt-konf, .cbt-rak{ animation:none; } .cb-kh-hatul{ visibility:hidden; } .cb-hiv{ opacity:.45; } }
 /* 🖼️ Képcsarnok, nyitott füzet mellett: a kép alacsonyabb a képernyőnél, ezért lejjebb áll (fölötte a selyemfal folytatódik) */
 #kepernyo-jatek.ta-kepcsarnok:not(.sf-keskeny) .jatekter.fuzet-nyitva .bagoly-buborek{ top:clamp(4px, calc((var(--mag) - 560px) * .4), 110px); }
+#kepernyo-jatek.ta-kincstar:not(.sf-keskeny) .jatekter.fuzet-nyitva .bagoly-buborek{ top:clamp(4px, calc((var(--mag) - 560px) * .4), 110px); }
 /* 🖼️ 📱 Képcsarnok, nyitott füzettel: a torták, a négyzet és a gombok mind a füzet fölött látszanak (tortaasztal.js Q.fz) */
 #kepernyo-jatek.ta-kepcsarnok.sf-keskeny .jatekter.fuzet-nyitva .bagoly-buborek{ top:0; left:0; width:100%; max-width:none; margin:0; transform:none; padding:2px 6px 0; max-height:none; overflow:visible; }
+#kepernyo-jatek.ta-kincstar.sf-keskeny .jatekter.fuzet-nyitva .bagoly-buborek{ top:0; left:0; width:100%; max-width:none; margin:0; transform:none; padding:2px 6px 0; max-height:none; overflow:visible; }
 #kepernyo-jatek.ta-kepcsarnok.sf-keskeny .jatekter.fuzet-nyitva #halld-ujra{ display:none; }
+#kepernyo-jatek.ta-kincstar.sf-keskeny .jatekter.fuzet-nyitva #halld-ujra{ display:none; }
 #kepernyo-jatek.ta-kepcsarnok.sf-keskeny .jatekter.fuzet-nyitva .jl-kep{ width:min(100%, calc((var(--mag) - var(--sf-fej, 78px) - var(--sf-alj, 50vh) - 8px) * var(--jl-arany, 1))); }
+#kepernyo-jatek.ta-kincstar.sf-keskeny .jatekter.fuzet-nyitva .jl-kep{ width:min(100%, calc((var(--mag) - var(--sf-fej, 78px) - var(--sf-alj, 50vh) - 8px) * var(--jl-arany, 1))); }
 .zf-vaszon, .zf-nincs, .zf-most, .zf-kesz, .zf-szam, .zt-lapoz{ cursor:pointer; } .zf-vaszon:hover, .zf-nincs:hover, .zf-kesz:hover, .zf-szam:hover, .zt-lapoz:hover{ filter:brightness(1.06); }
 #bh-vilag.bh-varkopp{ cursor:pointer; }
 .zt-terem, .zt-uni{ transition:transform .7s ease-in-out; } .zt-nagyito, .zt-masik{ cursor:pointer; } .zt-nagyito:hover, .zt-masik:hover{ filter:brightness(1.06); }   /* lapozás a kész tárgyak között */

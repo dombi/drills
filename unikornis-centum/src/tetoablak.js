@@ -77,7 +77,7 @@ function taVarialt(pid) { return taLakott(pid) >= 8; }
    kerülő, t: a pálya terve, p: 🎯 a megkezdett állomásból mi van kész }. Szöveg, hogy a két gép közti szinkron egyben vigye át: két félkész állás ne keveredjen össze (sync.js levelenként
    fésül). Ha a lak már nem a mostani szám (a tárgyat egy másik gépen befejezték), a félkész állás nem számít.
    TA_FEL_TERV: ami a J-n él, és az egész pályára szól (melyik állomáson jön régi lépcső, mi volt már) — új teremnél ide kerül a neve. */
-var TA_FEL_TERV = ["kiTerv", "kiLep", "kiJatek", "kiVolt", "kiMeh", "zfTerv", "zfKicsi", "zfVolt", "zfSzamVolt", "zfEgySor", "zfSzin", "kaTerv", "kaJatek", "kaVolt", "tortaTerv", "tortaJatek", "taTorta", "taEllen",
+var TA_FEL_TERV = ["kiTerv", "kiLep", "kiJatek", "kiVolt", "kiMeh", "zfTerv", "zfKicsi", "zfVolt", "zfSzamVolt", "zfEgySor", "zfSzin", "kaTerv", "kaJatek", "kaVolt", "tortaTerv", "tortaJatek", "taTorta", "taEllen", "kincsTerv", "kinJatek",
                    "rcGyujt", "rcVolt", "kcVolt", "kcForma"];
 /* 🎯 itt a megkezdett állomás sem indul elölről (2027-01-01; a producer a dartsról: „mintha nem jegyezné meg, hol tart”): minden kész feladat
    után mentünk, akkor is, ha már minden tárgy áll. Csak olyan pálya kerülhet ide, amelynek a képe az állomáson belül nem gyűjt semmit (L.st). */
@@ -155,9 +155,10 @@ function taMod(pa) {
   k.classList.toggle("ta-egigfa", h === "egigfa");
   k.classList.toggle("ta-csengokert", h === "csengokert");   /* 🔔 a Csengős lugas kertje (csengokert.js, 12-13) */
   k.classList.toggle("ta-ketarcu", h === "ketarcu");   /* 💎 a Kétarcú kristály terme (ketarcu-terem.js, 12-15) */
-  k.classList.toggle("ta-kastely", h === "zaszloterem" || h === "balterem" || h === "kepcsarnok");   /* 🏰 a kastély termeinek közös stílusa */
+  k.classList.toggle("ta-kastely", h === "zaszloterem" || h === "balterem" || h === "kepcsarnok" || h === "kincstar");   /* 🏰 a kastély termeinek közös stílusa */
   k.classList.toggle("ta-balterem", h === "balterem");
   k.classList.toggle("ta-kepcsarnok", h === "kepcsarnok");
+  k.classList.toggle("ta-kincstar", h === "kincstar");   /* 💰 a Kincstár (kincstar.js, 2027-01-02) */
   k.classList.toggle("ta-celbadobo", h === "celbadobo");   /* 🎯 a Célbadobó bódéja (celbadobo.js, 12-29) */
   k.classList.toggle("ta-zaszloterem", h === "zaszloterem");   /* 🏰 a Matekász-kastély Zászlóterme (zaszloterem.js, 12-18) */
   bhVilagTorol();   /* 🏠 a babház-szoba teljes képernyős rétege üresen indul (babhaz.js; a Lámpásházban a bhBelep rajzolja újra) */

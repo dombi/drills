@@ -390,7 +390,7 @@ function bhVege(L, tov) {
     if (lak >= bhMax(L)) { setTimeout(function () { if (JL === L) bhVar(L, 1, function () { bhLefekszik(L, tov); }, BH_TOVABB); }, taVar_ms(600)); return; }
     setTimeout(function () {
       if (JL !== L) return;
-      L.bhVege = true; if (lak === 7 && D.vege8) D.vege8(L); jlRajz();
+      L.bhVege = true; if (lak === 7 && D.vege8) D.vege8(L); if (D.keszHang) D.keszHang(L); jlRajz();   /* keszHang: a hely saját hangja, ha elkészült egy tárgy (Kincstár) */
       var sz = "Kész " + D.nev[lak] + "!"; bhFelirat(sz); mondd(sz);
       if (lak >= 8 && D.masodik && D.masodik.kesz) D.masodik.kesz(L, lak - 8);   /* 🚂 a vonat utat tesz · 🎈 a léghajó kört repül */
       setTimeout(function () {

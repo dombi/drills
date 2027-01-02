@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kincstár — stílusminta (Matekász-kastély)</title>
+<style>/*STILUS*/
+.gombok{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 6px 10px} .gombok button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid #c9a8e6;background:#fff;color:#3a2f4e;cursor:pointer} .gombok button[aria-pressed=true]{background:#6a55b8;border-color:#6a55b8;color:#fff}
+.tel{border:9px solid #3a3148;border-radius:34px;overflow:hidden;max-width:393px;margin:0 auto} .tel svg{width:100%;height:auto}
+.mondat{font-size:18px!important;font-weight:600;color:#3a2f4e!important;text-align:center;min-height:27px}
+.lukt2{animation:lukt2 1.8s ease-in-out infinite} @keyframes lukt2{0%,100%{stroke-width:3}50%{stroke-width:6.5}}
+.valik0{animation:valik0 .35s ease-out} @keyframes valik0{from{transform:translateX(9px)}} .valik1{animation:valik1 .35s ease-out} @keyframes valik1{from{transform:translateX(-9px)}}
+.kk:focus{outline:none} .kk:focus-visible{outline:3px solid #6a55b8;outline-offset:2px}
+.suhan{animation:suhan .42s cubic-bezier(.2,.85,.3,1) both} @keyframes suhan{from{transform:translate(560px,-190px);opacity:0}30%{opacity:1}to{transform:translate(0,0);opacity:1}}
+.szall{animation:szall .38s cubic-bezier(.5,0,.9,.4) both} @keyframes szall{to{transform:translate(-700px,-120px);opacity:0}}
+.jatek{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:12px 6px 4px} .jatek input{font:inherit;font-size:26px;font-weight:700;width:92px;height:52px;text-align:center;border:3px solid #d8a21e;border-radius:12px;color:#3a2f4e} .jatek button,.hang button{font:inherit;font-size:17px;font-weight:600;min-height:52px;padding:8px 20px;border-radius:14px;border:2px solid #8a5fb0;background:#fff;color:#4a3a6e;cursor:pointer} .jatek .fo{background:#8a5fb0;color:#fff}
+.hang{display:flex;gap:8px;flex-wrap:wrap;margin:4px 6px 10px} .hang button{min-height:44px;font-size:15px;padding:6px 14px;border-color:#c9a8e6}
+@media (prefers-reduced-motion:reduce){.suhan,.szall{animation:none}}
+</style></head><body><main>
+<svg width="0" height="0" style="position:absolute"><defs id="kozos"><!--DEFS-->
+<linearGradient id="kbFenylo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".08"/><stop offset="1" stop-color="#7a5a9a" stop-opacity=".18"/></linearGradient>
+<linearGradient id="kiBolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f83d2"/><stop offset=".3" stop-color="#a6a2e2"/><stop offset=".5" stop-color="#cdbdea"/></linearGradient>
+<linearGradient id="kiEste" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea4ea"/><stop offset=".55" stop-color="#d9bfe8"/><stop offset="1" stop-color="#fbd2c0"/></linearGradient>
+<linearGradient id="kiPadF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d0" stop-opacity=".35"/><stop offset=".6" stop-color="#fff3d0" stop-opacity="0"/><stop offset="1" stop-color="#7a3f5a" stop-opacity=".16"/></linearGradient>
+<linearGradient id="kiArF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdf8a" stop-opacity="0"/><stop offset="1" stop-color="#ffdf8a" stop-opacity=".6"/></linearGradient>
+<linearGradient id="kiPosz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c5f0"/><stop offset="1" stop-color="#d3dbf8"/></linearGradient>
+<radialGradient id="kiFenyF" cx=".5" cy=".62" r=".75"><stop offset="0" stop-color="#ffedb0" stop-opacity=".22"/><stop offset=".55" stop-color="#ffedb0" stop-opacity="0"/><stop offset="1" stop-color="#6a3a7a" stop-opacity=".16"/></radialGradient>
+</defs></svg>
+
+<h1>💰 Kincstár: stílusminta</h1>
+<p class="al">2027-01-02. A Matekász-kastély következő terme. Előbb a stílust nézd meg; ha jó, ebben rajzolom meg a két terem 8 + 8 tárgyát.</p>
+
+<div class="dontes"><b>✅ Jóváhagyva (2027-01-02): a terem, a láda, az arany, a számkártyák, a zene, a hangok és a kevés szöveg.</b></div>
+
+<h2>Próbáld ki hanggal!</h2>
+<p class="al">Öt rövid feladat. Az első kettő tanít, ezért teljes mondatot ír és mond. Onnantól a kép vezet: a kártyák besuhannak, és csak a rövid kérdés marad. Kapcsold be a hangszórót!</p>
+<div class="kartya"><svg class="kep" viewBox="0 0 900 330" id="jk"></svg><p class="mondat" id="jsz" aria-live="polite"></p>
+<form class="jatek" id="jf" autocomplete="off"><button type="button" id="jseg">Segíts!</button><input id="jbe" inputmode="numeric" maxlength="3" aria-label="A válaszod"><button class="fo" id="jkesz">Kész ✓</button><button type="button" id="jzene" aria-pressed="false">🎵 Zene</button></form></div>
+
+<h3>A hangok egyenként</h3>
+<div class="hang" id="hg"><button data-h="suhog">A kártya suhog</button><button data-h="valik">A szám szétválik</button><button data-h="erme">Érme</button><button data-h="zacsko">Zacskó</button><button data-h="lada">Láda</button><button data-h="szeker">Szekér</button><button data-h="jo">Jó megoldás</button><button data-h="veg">Elkészült egy tárgy</button></div>
+
+<h2>1. A terem, mielőtt a gyerek bármit épített</h2>
+<p class="al">A Zászlóterem világos kő, a Bálterem lila, a Képcsarnok zöld. Ez mézszínű, és este van. Mozognak a gyertyák lángjai és a fényporszemek.</p>
+<div class="kartya"><svg class="kep" viewBox="0 0 1200 720" data-r="kincstar:0"></svg></div>
+
+<h2>2. Amikor elkészült az 1. tárgy, az óriás kincsesláda</h2>
+<p class="al">Itt csak készen látod. Azt, hogy miből áll össze az 5 eleme, a rajzterv mutatja majd.</p>
+<div class="kartya"><svg class="kep" viewBox="0 0 1200 720" data-r="kincstar:5"></svg></div>
+
+<h2>3. Az arany négy alakja: koppints rájuk!</h2>
+<p class="al">A zacskóból 10 érme ugrik elő, a ládából 10 zacskó, a szekérről 10 láda. A szekéren tényleg tíz láda áll.</p>
+<div class="kartya"><svg class="kep" viewBox="0 0 900 560" id="negy"></svg><p class="mondat" id="nsz" aria-live="polite"></p></div>
+
+<h2>4. Egy szám arannyal</h2>
+<p class="al">A 354: 3 láda, 5 zacskó, 4 érme. Alatta a számjegyei, mindegyik a saját aranya alatt.</p>
+<div class="kartya"><svg class="kep" viewBox="0 0 900 360" id="szam"></svg></div>
+
+<h2>5. A számkártyák</h2>
+<div class="kartya"><svg class="kep" viewBox="0 0 900 232" data-r="kartyafajtak"></svg></div>
+<p class="al">Koppints egy kétjegyű számra, és szétválik számjegyekre!</p>
+<div class="kartya"><svg class="kep" viewBox="0 0 900 200" id="sor"></svg><div class="gombok" style="margin-top:10px"><button id="mind">Mind váljon szét!</button><button id="ossze">Álljanak össze!</button></div></div>
+
+<h2>6. Álló telefonon</h2>
+<p class="al">A kártyák itt több sorban állnak, és elég nagyok az ujjnak. A bal oldali képen csukva van a füzet, a jobb oldalin nyitva: az arany fölötte is látszik.</p>
+<div class="ket"><div class="tel"><svg viewBox="0 0 375 812" data-r="kinTel:kartya:0"></svg></div><div class="tel"><svg viewBox="0 0 375 812" data-r="kinTel:arany:1"></svg></div></div>
+
+<h2>7. Mi új, mi jön a készletből</h2>
+<table>
+<tr><th>Új rajz</th><td>mézszínű kőfal, csillagos boltozat, faragott körív, zömök oszlop, kerek rácsos ablak, álló gyertyatartó, hatszöges kőpadló, óriás kincsesláda, érme, zacskó, láda, szekér, posztós asztal, számkártyák</td></tr>
+<tr><th>Készletből</th><td>színátmenet, színes körvonal, peremfény, láng, korona, csillanás, porszem, füzet</td></tr>
+<tr><th>Nem keverhető össze</th><td>A játék tallérján szám van. A kincstár érméjén korona van, és nem lehet vele fizetni.</td></tr>
+<tr><th>Szabálylista (6–8. pont)</th><td>Bent nincs firka, minden alakon fény-átmenet és peremfény van. A láda nagy és középen áll. Nincs üres keret, számláló, a hátralévő tárgyak helye nem látszik.</td></tr>
+</table>
+<h2>8. Utána</h2>
+<p class="al">A rajzterv: a kincstár és a királyi ékszerműhely 8 + 8 tárgya, mindegyik 5 elemben.</p>
+</main>
+<script>
+/*RAJZ*/
+</script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, van = {};
+  function szinek() { Object.keys(GR).forEach(function (k) { if (!van[k]) { van[k] = 1; $('kozos').insertAdjacentHTML('beforeend', GR[k]); } }); }
+  function be(e, h) { e.innerHTML = h; szinek(); }
+  window.BE = be; document.querySelectorAll('[data-r]').forEach(function (e) { var p = e.dataset.r.split(':'); be(e, window[p[0]].apply(null, p.slice(1).map(function (q) { return isNaN(q) ? q : +q; }))); });
+  function katt(e, f) { function g(ev) { var k = ev.target.closest('.kk'); if (k) f(k.dataset); } e.onclick = g; e.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); g(ev); } }; }
+  /* az arany négy alakja */
+  var k = 0, fut, MO = ['Koppints a zacskóra, a ládára vagy a szekérre!', '1 zacskó = 10 érme', '1 láda = 10 zacskó', '1 szekér = 10 láda'];
+  function N(t) { be($('negy'), negyalak(k, t)); }
+  katt($('negy'), function (d) { if (!+d.k) return; k = k === +d.k ? 0 : +d.k; if (k) for (var h = 0; h < 10; h++) KINHANG.szol(['', 'erme', 'zacsko', 'lada'][k], .25 + h * .05); $('nsz').textContent = MO[k]; cancelAnimationFrame(fut); if (!k || matchMedia('(prefers-reduced-motion:reduce)').matches) return N(1); var q = performance.now(); (function l(n) { var t = Math.max(0, Math.min(1, (n - q) / 900)); N(t); if (t < 1) fut = requestAnimationFrame(l); })(q); });
+  N(0); $('nsz').textContent = MO[0];
+  be($('szam'), szamasztal(900, 40, 360) + szamkep([3, 5, 4], { x: 20, W: 860, y: 218, sor: 5, ly: 74, m: [1.2, .86, .92], lx: [54, 53, 86], kartya: 1, ky: 250, kw: 62, kh: 84 }));
+  /* kártyasor */
+  var sz = {}; function S() { be($('sor'), szamasztal(900, 34, 200) + kartyasor(6, 15, { x: 0, W: 900, y: 84, w1: 50, w2: 80, h: 68, k: 12, ks: 0, m: 38, sorba: 20, szet: sz })); Object.keys(sz).forEach(function (n) { sz[n] = 1; }); }
+  katt($('sor'), function (d) { if (+d.n < 10) return; if (sz[d.n]) delete sz[d.n]; else sz[d.n] = 2; KINHANG.szol(sz[d.n] ? 'valik' : 'suhog'); S(); });
+  $('mind').onclick = function () { for (var n = 10; n < 16; n++) if (!sz[n]) sz[n] = 2; S(); }; $('ossze').onclick = function () { sz = {}; S(); }; S();
+})();
+</script>
+<script>
+/* a kipróbálható minta: két tanító feladat, utána a kép vezet (SZABALYOK 15–16. pont) */
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, LAS = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var F = [[6, 15, 'Leírom a számokat 6-tól 15-ig.'], [8, 13, 'Leírom a számokat 8-tól 13-ig.'], [7, 18, '7-től 18-ig'], [17, 22, '17-től 22-ig'], [5, 11, '5-től 11-ig']];
+  var i = -1, szet = {}, v = 0, all = 'var';
+  function jo(q) { var s = 0, n; for (n = q[0]; n <= q[1]; n++) s += String(n).length; return s; }
+  function uz(t) { $('jsz').textContent = t; }
+  function mondd(t) { if (KINHANG.nemaE() || !window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t), h = speechSynthesis.getVoices().filter(function (x) { return /^hu/i.test(x.lang); })[0]; if (!h) return; u.voice = h; u.lang = 'hu-HU'; u.rate = .95; speechSynthesis.speak(u); }
+  function rajz(be) {
+    var q = F[i], r = i > 1; BE($('jk'), jatekkep(q[0], q[1], szet, v, [q[2], r ? 'Hány számjegy?' : 'Hány számjegyet írtam le?'], r));
+    Object.keys(szet).forEach(function (n) { szet[n] = 1; });
+    if (be) $('jk').querySelectorAll('.kk').forEach(function (e, j) { e.classList.add('suhan'); e.style.animationDelay = j * 75 + 'ms'; KINHANG.szol('suhog', j * .075); });
+  }
+  function kovetkezo() {
+    i++; szet = {}; v = 0; $('jbe').value = '';
+    if (i >= F.length) { all = 'veg'; BE($('jk'), szamasztal(900, 118, 330) + Fo(450, 318, 0, .78, oriasKep(5, 1))); uz('Kész a kincsesláda!'); $('jkesz').textContent = 'Elölről'; KINHANG.szol('veg'); return; }
+    all = 'be'; if (i === 0) v = 10; rajz(1);
+    if (i === 0) { uz('Koppints a 10-re: szétválik számjegyekre!'); mondd(F[0][2] + ' Hány számjegyet írtam le? Koppints a tízre! Szétválik számjegyekre.'); }
+    else if (i === 1) { uz('Számold meg a számjegyeket!'); mondd(F[1][2] + ' Hány számjegyet írtam le?'); } else uz('');
+    KINHANG.zene.szint(0); $('jbe').focus({ preventScroll: true });
+  }
+  function start() { if (!KINHANG.zene.megy()) { KINHANG.zene.kezd(); gombZ(); } i = -1; $('jkesz').textContent = 'Kész ✓'; kovetkezo(); }
+  function gombZ() { $('jzene').setAttribute('aria-pressed', KINHANG.zene.megy()); $('jzene').style.opacity = KINHANG.zene.megy() ? 1 : .5; }
+  function kell() { for (var n = Math.max(10, F[i][0]); n <= F[i][1]; n++) if (!szet[n]) return n; return 0; }
+  function seg() { if (all !== 'be') return; var n = kell(); v = n; rajz(); uz(n ? 'Koppints a ' + n + '-' + (/[1245790]$/.test(n) && n !== 20 ? 're' : 'ra') + '!' : 'Számold meg a számjegyeket!'); }
+  $('jk').onclick = function (e) { var k = e.target.closest('.kk'), n = k && +k.dataset.n; if (!k || all !== 'be' || n < 10) return; if (szet[n]) { delete szet[n]; KINHANG.szol('suhog'); } else { szet[n] = 2; KINHANG.szol('valik'); } if (v === n) { v = 0; uz(''); } rajz(); $('jbe').focus({ preventScroll: true }); };
+  $('jk').onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.onclick(e); } };
+  $('jseg').onclick = seg;
+  $('jzene').onclick = function () { if (KINHANG.zene.megy()) KINHANG.zene.all(); else KINHANG.zene.kezd(); gombZ(); };
+  $('jf').onsubmit = function (e) {
+    e.preventDefault(); if (all === 'var') return; if (all === 'kezd' || all === 'veg') return start();
+    var x = $('jbe').value.trim(); if (!x) return; if (+x !== jo(F[i])) { $('jbe').value = ''; return seg(); }
+    all = 'var'; uz('Igaz!'); KINHANG.szol('jo'); KINHANG.zene.szint(1); for (var n = Math.max(10, F[i][0]); n <= F[i][1]; n++) if (!szet[n]) szet[n] = 2; v = 0; rajz();
+    setTimeout(function () { $('jk').querySelectorAll('.kk').forEach(function (g, j) { g.classList.add('szall'); g.style.animationDelay = j * 35 + 'ms'; if (j % 3 === 0) KINHANG.szol('suhog', j * .035); }); setTimeout(kovetkezo, LAS ? 50 : 800); }, 1300);
+  };
+  $('hg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var h = b.dataset.h; if (h === 'suhog') [0, .09, .18, .27].forEach(function (d) { KINHANG.szol(h, d); }); else if (h === 'erme' || h === 'zacsko') [0, .11, .2, .33].forEach(function (d) { KINHANG.szol(h, d); }); else KINHANG.szol(h); };
+  all = 'kezd'; BE($('jk'), szamasztal(900, 118, 330) + Fo(450, 318, 0, .78, oriasKep(5))); $('jkesz').textContent = '▶ Kezdjük!'; gombZ();
+})();
+</script>
+</body></html>

@@ -51,7 +51,9 @@ MODULES = [
 
     # ── Hang ──
     "audio.js",           # 5a) AudioContext, beep, TTS (mondd), kert-hangok
+    "hangkeszlet.js",     # 5a1b) 🎵 közös hangmotor (HANGKESZLET.uj): hangszerek, mesterhang, zene-ütemező; egy világ csak a dallamát és a hangjait adja
     "dobo-hang.js",       # 5a2) 🎯 a Célbadobó hangjai és halk háttérzenéje (DOBOHANG; saját némító)
+    "kincstar-hang.js",   # 5a3) 💰 a Kincstár hangjai és zenéje (KINHANG; saját némító)
     "speech.js",          # 5b) SpeechRecognition, felmondás-logika
     "buborek.js",         # 5c) 💬 közös buborék (koppintásig marad, a tárgy rajzával) + 🐾 odavisz (a térképen át egy helyre) — Kert-ajándék
 
@@ -149,7 +151,11 @@ MODULES = [
     "kepcsarnok-nagy.js", # 6j5a8b) 🖼️ Képcsarnok ⑥ és ⑧ rajzai: „együtt” szalag, számgyertya, a mesék tárgyai, a táblázat fölötti szalagok (KPC_NAGY)
     "kepcsarnok-targyak.js", # 6j5a9) 🖼️ a Képcsarnok tárgyai és fala (KPC_TARGYAK; a fal egyszer rajzolódik, utána kép)
     "kepcsarnok-este.js", # 6j5a10) 🌙 a Képcsarnok 2. része: az esti születésnapi díszterem tárgyai és fala (KPC_ESTE)
+    "kincstar-rajz.js",   # 6j5a11) 💰 Kincstár-rajzkészlet (KIN_RAJZ): kőfal, ablak, oszlop, padló, érme, ékkő, számolóasztal, számkártyák
+    "kincstar-targyak.js", # 6j5a12) 💰 a Kincstár tárgyai és fala (KIN_TARGYAK; a fal egyszer rajzolódik, utána kép)
     "kepcsarnok.js",      # 6j5c3) 🖼️ Képcsarnok: a mini világ (BH_HAZ.kepcsarnok)
+    "kincstar.js",        # 6j5c5) 💰 Kincstár: a mini világ (BH_HAZ.kincstar)
+    "szamjegy.js",        # 3i8) 💰 számjegyes feladatok: minták, hibák oka, végigvezetés (SZAMJEGY; csak számol)
     "eletkor-nagy.js",    # 3i7) 🎂 életkor ⑥ és ⑧: nagy számok (a többlet levétele), más mesével is; hány év múlva (ELETKOR_NAGY; csak számol)
     "eletkor-egyutt.js",  # 3i6) 🎂 életkor ③–⑤: együtt, a különbség levétele, kétszer annyi (ELETKOR_EGYUTT; csak számol)
     "eletkor.js",         # 3i5) 🎂 életkoros feladatok: minták, hibák oka, végigvezetés lépései (ELETKOR; csak számol)
@@ -168,6 +174,7 @@ MODULES = [
     "kiszallo.js",        # 6j5d1) 🎯 Dupla kiszálló: lépcsők, minták, elbírálás, segítség, bemutató (KISZALLO; csak számol és mond)
     "dobas.js",           # 6j5d4) 🎯 Dupla kiszálló: a dobás képe és menete (GEN.kiszallo, JELENETEK.kiszallo)
     "tortaasztal.js",     # 6j5f) 🎂 Képcsarnok: a tortás képernyő és menete (GEN.kepcsarnok, JELENETEK.kepcsarnok)
+    "szamasztal.js",      # 6j5h) 💰 Kincstár: a számkártyás képernyő és menete (GEN.kincstar, JELENETEK.kincstar)
     "josda.js",          # 6j4g) 🔭 Jósda: kerekítés + becslés (kerekit, kerekEll, Tiki a teknős, a ház, a Lámpás-ösvény), GEN.josda, JELENETEK.josda
     "josda-emelet.js", 
     "szamzar.js",         # 6m) 🔐 Számzár: a Dolgozat-gyakorló képe + feladatai (tárcsák, kar, lakatok; formák: alak talany sorba valogat szomszed kerekit muvelet)

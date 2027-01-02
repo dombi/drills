@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kincstár — rajzterv (Matekász-kastély)</title>
+<style>/*STILUS*/
+.billen{animation:billen 5s ease-in-out infinite} @keyframes billen{0%,100%{transform:rotate(-4.5deg)}50%{transform:rotate(4.5deg)}}
+.billenv{animation:billenv 5s ease-in-out infinite} @keyframes billenv{0%,100%{transform:rotate(4.5deg)}50%{transform:rotate(-4.5deg)}}
+.himbal{animation:himbal 3.4s ease-in-out infinite} @keyframes himbal{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.csavar{animation:csavar 3.2s ease-in-out infinite} @keyframes csavar{0%,20%,100%{transform:translateY(0)}45%,60%{transform:translateY(13px)}}
+.hajt{animation:hajt 3.2s infinite} @keyframes hajt{0%,20%,100%{transform:scaleX(1);animation-timing-function:cubic-bezier(.12,0,.39,0)}32%,80%{transform:scaleX(.05);animation-timing-function:cubic-bezier(.61,1,.88,1)}45%,60%{transform:scaleX(-1);animation-timing-function:cubic-bezier(.12,0,.39,0)}}
+.golyoe{animation:golyoe 3.2s infinite} @keyframes golyoe{0%,20%,100%{transform:translate(0,0);animation-timing-function:cubic-bezier(.12,0,.39,0)}32%,80%{transform:translate(130px,12px) scale(1.14);animation-timing-function:cubic-bezier(.61,1,.88,1)}45%,60%{transform:translate(260px,0);animation-timing-function:cubic-bezier(.12,0,.39,0)}}
+.golyoh{animation:golyoh 3.2s infinite} @keyframes golyoh{0%,20%,100%{transform:translate(0,0);animation-timing-function:cubic-bezier(.12,0,.39,0)}32%,80%{transform:translate(-130px,-10px) scale(.88);animation-timing-function:cubic-bezier(.61,1,.88,1)}45%,60%{transform:translate(-260px,0);animation-timing-function:cubic-bezier(.12,0,.39,0)}}
+.gurul{animation:gurul 2.4s linear infinite} @keyframes gurul{0%{transform:translate(30px,-140px) rotate(0);opacity:0}10%{opacity:1}70%{transform:translate(94px,-88px) rotate(300deg);opacity:1}88%{transform:translate(108px,-68px) rotate(360deg);opacity:1}100%{transform:translate(110px,-62px) rotate(360deg);opacity:0}}
+.szusz{animation:szusz 4.6s ease-in-out infinite;transform-origin:0 -60px} @keyframes szusz{0%,100%{transform:scale(1)}50%{transform:scale(1.012,1.03)}}
+.szusz2{animation:szusz2 4.6s ease-in-out infinite} @keyframes szusz2{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.parapihe{animation:parapihe 3.9s ease-out infinite} @keyframes parapihe{0%{transform:translate(6px,6px);opacity:0}30%{opacity:1}100%{transform:translate(-10px,-62px);opacity:0}}
+.forgo{animation:forgo 2.6s linear infinite} @keyframes forgo{to{transform:rotate(360deg)}}
+.csepp{animation:csepp 1.9s ease-in infinite} @keyframes csepp{0%{transform:translateY(-2px);opacity:0}20%{opacity:1}100%{transform:translateY(4px);opacity:0}}
+.szikra{animation:szikra 1.6s ease-out infinite} @keyframes szikra{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
+.himbalp{transform-origin:0 -182px;animation:himbalp 4.4s ease-in-out infinite} @keyframes himbalp{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+</style></head><body><main>
+<svg width="0" height="0" style="position:absolute"><defs id="kozos"><!--DEFS-->
+<radialGradient id="kmTuz"><stop offset="0" stop-color="#fff2a8" stop-opacity=".95"/><stop offset=".5" stop-color="#ffb04a" stop-opacity=".6"/><stop offset="1" stop-color="#ff8a3a" stop-opacity="0"/></radialGradient>
+<linearGradient id="kmEg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd2f2"/><stop offset=".55" stop-color="#dff0f8"/><stop offset=".8" stop-color="#ffe9cf"/></linearGradient>
+<linearGradient id="kiReggel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff1f6"/><stop offset=".6" stop-color="#fff6e2"/><stop offset="1" stop-color="#ffe9c0"/></linearGradient>
+<linearGradient id="kmFal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcf0ea"/><stop offset="1" stop-color="#f6f6e6"/></linearGradient>
+<linearGradient id="kmNap" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff6cf" stop-opacity=".7"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/></linearGradient>
+</defs></svg>
+
+<h1>💰 Kincstár: rajzterv</h1>
+<p class="al">2027-01-02, a jóváhagyott stílusmintában. Öt jó feladat után kész egy tárgy, és a teremben marad.</p>
+
+<div class="dontes"><b>✅ Jóváhagyva (2027-01-02): a két terem és mind a 16 tárgy.</b><p style="margin:10px 0 0">Kérésedre javítva: a zenélő ékszerdoboz lovának teste van, és minden oldalról látszik, ahogy körbefordul (3. pont, 7. tárgy). A pénzverő karján a golyók is kerekek maradnak forgás közben.</p></div>
+
+<h2>1. A kész Kincstár</h2>
+<p class="al">Balról: drágakőfa, alvó aranysárkány, koronás vitrin, zenélő ékszerdoboz, középen a kincsesláda, jobbra a mérleg, a pénzverő gép és a páncélajtó. Telefonon a kép oldalra húzható.</p>
+<div class="kartya szel" id="k1"><svg class="kep" viewBox="0 0 2400 720"><g data-r="kincsszeles:8"></g></svg></div>
+
+<h2>2. Ezt látja a gyerek egyszerre</h2>
+<p class="al">A kép az unikornissal együtt megy az épülő tárgyhoz. Csak az látszik, ami már kész.</p>
+<div class="ket" id="k2">
+<div class="kartya"><svg class="kep" viewBox="840 0 1200 720"><g id="epulA"></g><use href="#kzUni" transform="translate(1850,704) scale(1.4)"/></svg><p>Áll a láda, most épül a mérleg.</p></div>
+<div class="kartya"><svg class="kep" viewBox="1200 0 1200 720"><g id="epulB"></g><use href="#kzUni" transform="translate(1420,704) scale(1.4)"/></svg><p>Hét tárgy kész, a páncélajtóra már csak a forgatókerék kell.</p></div>
+</div>
+
+<h2>3. A Kincstár tárgyai, öt lépésben</h2>
+<p class="al">Az 5. lépésnél mindig történik valami: kileng a mérleg, gurulnak az érmék, szuszog a sárkány, forog az aranyunikornis, kinyílik az ajtó.</p>
+<div id="targyak"></div>
+
+<h2>4. A királyi ékszerműhely, reggel</h2>
+<p class="al">A páncélajtó ide vezet. Más fal, más mennyezet, más padló, és mind a nyolc tárgy új rajz. A Kincstárban őrzik a kincset, itt készül az új.</p>
+<div class="kartya szel" id="d1"><svg class="kep" viewBox="0 0 2400 720"><g data-r="muhely:8"></g></svg></div>
+<div class="ket" id="d2">
+<div class="kartya"><svg class="kep" viewBox="0 0 1200 720"><g data-r="muhely:0"></g><use href="#kzUni" transform="translate(640,704) scale(1.4)"/></svg><p>Így érkezik meg: a műhely világos és barátságos, de tárgy még nincs benne.</p></div>
+<div class="kartya"><svg class="kep" viewBox="0 0 1200 720"><g id="epulC"></g><use href="#kzUni" transform="translate(760,704) scale(1.4)"/></svg><p>Áll a kemence és a gyöngyös állvány, most épül a csiszolókerék.</p></div>
+</div>
+
+<h2>5. Az ékszerműhely tárgyai, öt lépésben</h2>
+<p class="al">Itt az 5. lépésnél fellobban a tűz, repülnek a szikrák, kigyúl a lámpa, a napfény szivárványra bomlik, és a végén felragyog az új korona.</p>
+<div id="targyak2"></div>
+
+<h2>6. Az ajtó az előcsarnokban</h2>
+<p class="al">A ládikás ajtót az előcsarnokkal együtt már jóváhagytad, itt csak a helyén mutatom.</p>
+<div class="kartya" id="a1"><svg class="kep" viewBox="0 0 1600 900"><g id="csarnokKep"></g></svg></div>
+
+<h2>7. A szabálylista szerint</h2>
+<table>
+<tr><th>Miért van itt?</th><td>A Kincstárban a király kincsei állnak. A műhelyben minden ahhoz kell, hogy elkészüljön az új korona: olvasztás, csiszolás, gyöngyfűzés, végül maga a korona.</td></tr>
+<tr><th>Mozog</th><td>mérleg, gyümölcsök, pénzverő, guruló érmék, szuszogó sárkány, forgó unikornis, hangjegyek, lángok, füst, csiszolókő, szikrák, nyakláncok, prizma, korona sugarai, lepke, porszemek</td></tr>
+<tr><th>Teste van</th><td>Ami forog vagy fordul, közben is tömör marad (17. pont): a ló minden szögben újrarajzolva fordul, a pénzverő golyói kerekek maradnak, a páncélajtónak vastagsága van.</td></tr>
+<tr><th>Hangja</th><td>Az elkészült tárgyat a vadászkürt köszönti (15. pont). A pénzverő érméi csendülnek, a zenélő doboz a terem dallamát játssza.</td></tr>
+<tr><th>Új rajz</th><td>a láda kivételével mind a tárgy, a műhely fala, gerendái, csempéje és padlója</td></tr>
+<tr><th>Készletből</th><td>a láda és a Kincstár fala a stílusmintából, a korona, a drágakő, az érme, a játékló alakja, a rózsa, a levél, a lepke</td></tr>
+<tr><th>Rendben</th><td>Nincs ösvény, számláló vagy üres hely jelölése. Lakó nincs. Bent nincs firka, minden alak fény-átmenetes. A teremben nincs látható feladat; szám csak a láda zárján van, azt a stílusmintán már jóváhagytad.</td></tr>
+<tr><th>Eltérés</th><td>Nincs. Azt, hogy a 2. rész külön terem új tárgyakkal, a tervlapon már jóváhagytad.</td></tr>
+</table>
+<h2>8. Utána</h2>
+<p class="al">1. kód-kör: a közös hangkészlet, az 1–2. lépcső, a Kincstár fala és az első tárgyak.</p>
+</main>
+<script>
+/*RAJZ*/
+</script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, van = {}, W = KINCS;
+  document.querySelectorAll('[data-r]').forEach(function (e) { var a = e.dataset.r.split(':'); e.innerHTML = W[a[0]](+a[1]); });
+  $('epulA').innerHTML = W.kincsszeles(1, 3); $('epulB').innerHTML = W.kincsszeles(7, 3); $('epulC').innerHTML = W.muhely(3, 2);
+  function lista(L, hat, el) { return [1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { var t = L[k], b = t.vb.split(' '); return '<div class="targy" id="' + el + k + '"><h3>' + k + '. ' + t.nev + '</h3><div class="ot">' + t.dn.map(function (n, i) { return '<div class="kartya"><svg class="kep" viewBox="' + t.vb + '"><rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" fill="' + hat + '"/>' + W.kinTargy(L, k, i + 1, true) + '</svg><p>' + (i + 1) + '. ' + n + '</p></div>'; }).join('') + '</div></div>'; }).join(''); }
+  $('targyak').innerHTML = lista(W.KIT, '#f7ead6', 'kin'); $('targyak2').innerHTML = lista(W.KIM, '#e3eff0', 'muh');
+  /* a forgó ló minden oldalról */
+  $('kin7').insertAdjacentHTML('beforeend', '<div class="kartya" id="korbe"><svg class="kep" viewBox="0 0 840 150"><rect width="840" height="150" fill="#f7ead6"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (f, i) { return '<g transform="translate(' + (54 + i * 105) + ',124) scale(1.15)">' + W.forgoLo(f) + '</g>'; }).join('') + '</svg><p>Így fordul körbe a ló: oldalról, hátulról és szemből is van teste.</p></div>');
+  $('csarnokKep').innerHTML = csarnok7({ zaszlo: { jv: 'nagy' }, bal: { jv: 'nagy' }, kepek: { jv: 'kicsi' }, kincs: { vil: 1 }, lovag: 1 });
+  Object.keys(GR).forEach(function (k) { if (!van[k]) { van[k] = 1; $('kozos').insertAdjacentHTML('beforeend', GR[k]); } });
+  /* a mozdulatlan falból egyszer kép készül, így csak a tárgyakat kell mozgás közben rajzolni */
+  document.querySelectorAll('[data-fal]').forEach(function (g) {
+    var k = new Image(), u = URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="720" viewBox="0 0 2400 720"><defs>' + $('kozos').innerHTML + '</defs>' + W.FALAK[+g.dataset.fal] + '</svg>'], { type: 'image/svg+xml' }));
+    k.onload = function () { var c = document.createElement('canvas'); c.width = 2400; c.height = 720; c.getContext('2d').drawImage(k, 0, 0); try { g.innerHTML = '<image width="2400" height="720" href="' + c.toDataURL('image/webp', .92) + '"/>'; } catch (e) { } URL.revokeObjectURL(u); };
+    k.src = u;
+  });
+  /* a ló körbefordul: minden szögben újrarajzolva, nem összenyomva */
+  var elozo = 0; (function forog(t) { if (t - elozo > 45) { elozo = t; document.querySelectorAll('.lat .forgolo').forEach(function (g) { g.innerHTML = W.forgoLo(t / 7000 * 360 % 360); }); } requestAnimationFrame(forog); })(0);
+  /* csak a képernyőn látható képek mozognak, így az oldal nem lassul be */
+  var ir = new IntersectionObserver(function (l) { l.forEach(function (e) { e.target.classList.toggle('lat', e.isIntersecting); }); });
+  document.querySelectorAll('.kep').forEach(function (e) { ir.observe(e); });
+})();
+</script>
+</body></html>
