@@ -37,7 +37,9 @@ var SZOL_UJ = [
   { id: "U7", nap: "2027-01-01", resz: "kiszallo", kell: function () { return szolDartsKesz(P()) && !szolBarmelyik(szolDartsKetnyil); },
     szoveg: "A Célbadobóban már két és három nyíllal is dobhatunk. Próbáljuk ki!" },
   { id: "U8", nap: "2027-01-01", resz: "kiszallo", kell: function () { return szolMasikResz("kiszallo"); },
-    szoveg: "A Célbadobó fénykapuja mögött megnyílt az esti búcsú. Építsünk hajóhintát!" }
+    szoveg: "A Célbadobó fénykapuja mögött megnyílt az esti búcsú. Építsünk hajóhintát!" },
+  { id: "U9", nap: "2027-01-02", palya: "kincstar",
+    szoveg: "A kastélyban kinyílt a Kincstár. Építsünk bele egy óriási kincsesládát!" }
 ];
 /* 🎯 megvan-e neki az egynyilas rész (a következő darabnál jön a két nyíl) · dobott-e már két nyíllal */
 function szolDartsKesz(p) { var t = (p.visszater || {}).kiszallo; return !!t && (t.lep === 5 && (!!t.var || t.sor >= KISZALLO.SORBAN) || t.lep === 6); }
@@ -83,7 +85,8 @@ var SZOL_PALYA = [
   { id: "P34", haz: "balterem", szoveg: "A Bálteremben bál lesz. Segítsünk berendezni!" },
   { id: "P35", haz: "kepcsarnok", szoveg: "A Képcsarnokban a királyi család tortái állnak. Lapozzuk az éveket!" },
   { id: "P36", haz: "kristalyterem", szoveg: "A Visszhang-barlangban kétarcú szavak csillognak. Találjuk meg mindkét arcukat!" },
-  { id: "P37", haz: "celbadobo-bode", szoveg: "A Célbadobóban nyilakat dobálunk a táblára. Építsük ki a bódét a vásárra!" }
+  { id: "P37", haz: "celbadobo-bode", szoveg: "A Célbadobóban nyilakat dobálunk a táblára. Építsük ki a bódét a vásárra!" },
+  { id: "P38", haz: "kincstar", szoveg: "A Kincstárban kártyák hevernek az asztalon. Segítsünk rendet rakni!" }
 ];
 
 /* ── HÁNYADIKOSNAK VALÓ egy pálya: [tól, ig] (a fél a februártól) — a gyereknek csak neki való pályát ajánlunk (a producer, 12-27:
@@ -111,8 +114,7 @@ var SZOL_FEJTORO_OSZTALY = 5;         /* 🏔️ ha a fejtörő feladatain nincs
 var SZOL_KIHAGY = {
   postafa: "a gyereknek készült levelek maguk jelentkeznek (galamb, láda)",
   dolgozat: "a Posta-kert dolgozatai csak annak szólnak, akinek készültek",
-  felveteli: "a Doromboló-hegy még ködben alszik",
-  kincstar: "próbára vár, egyelőre csak a producer látja (2027-01-02); nyitáskor ide mondat kell, előbb kérdezd meg a producert"
+  felveteli: "a Doromboló-hegy még ködben alszik"
 };
 
 /* ── HELYEK ÉS JUTALMAK · kell: igaz-e most a mondat (csak olyat ígérünk, ami tényleg megtörténik) · nyit: mi nyílik a koppintásra ── */

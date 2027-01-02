@@ -180,7 +180,7 @@ Korai „Nincs több!” nem ad semmit; üres falnál csak szól; végigvezetett
 - **⑧** (`lepDoboz`): a piros dobozok az előny; a 2. kérdés a születéskori kor (eddig: „hány évvel idősebb”), a 3.: hány év jut egy dobozba. A rajz és a lépések száma nem változott.
 
 ## 12. Kincstár (1. kód-kör, 2027-01-02; tervlap, stílusminta, rajzterv: `terv/kastely-kincstar-*.html`, ✅)
-**Állapot:** próbára vár (`RECEPT.kincstar.probara: true`): csak a producer MRZS-kódja, a pult „Látszik = igen” vagy a `?kastelyproba=1`, `=2` mutatja. A gyerekek az előcsarnokban egy lobogót és egy padot látnak az ajtó helyén, a Kincstár neve sehol nem jelenik meg. Nyitáskor: a `probara` sor kikerül, és a `szol.js`-ben (SZOL_KIHAGY) dönteni kell, szóljon-e róla az unikornis.
+**Állapot:** ✅ NYITVA a gyerekeknek 2027-01-02 óta (a producer kérésére; a `probara` sor törölve). Kész a 15 lépcsőből 2, a 8 tárgyból 2; a többi a következő kód-körökben jön. Az unikornis szól róla (`szol.js` U9, ajánlás: P38). `?kastelyproba=1`, `=2`: a feladatok arról a lépcsőről jönnek.
 | fájl | mi van benne |
 |---|---|
 | `hangkeszlet.js` | a közös hangmotor (hangszerek, zene-lejátszó, mérés); a `dobo-hang.js` is erre épül |
